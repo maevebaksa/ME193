@@ -30,7 +30,7 @@ The local validation environment used `PYTHONPATH=.sim-deps` and disabled unrela
 | Physics evidence | Exported speed equals centroid displacement divided by measured time; cm/s conversion verified; model remains marked provisional |
 | Packaging | Built wheel contains controller HTML, LX16A driver and shared module; controller JavaScript passes Node syntax parsing |
 
-The release test substitutes local bytes for GitHub HTTPS downloads, so it validates manifest/bundle processing rather than asserting that a public release exists. GitHub publication and any real download verification are separate deployment checks.
+The automated release test substitutes local bytes for GitHub HTTPS downloads. After publication, a separate live check downloaded [v0.1.0](https://github.com/maevebaksa/ME193/releases/tag/v0.1.0) through the actual updater, verified the manifest checksum and model ID, and constructed the robot runtime with both downloaded gaits (`demo-trot` and `optimized-provisional`). That live check passed. GitHub CI also passed for the release source commit.
 
 ## Findings corrected during review
 
