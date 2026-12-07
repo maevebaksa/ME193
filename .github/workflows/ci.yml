@@ -8,6 +8,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install -e '.[sim,dev]'
+      - run: pip install -e '.[sim,dev,controller]'
       - run: python -m pytest -q
+        env:
+          QT_QPA_PLATFORM: offscreen
+          SDL_VIDEODRIVER: dummy
       - run: python -m compileall -q me193

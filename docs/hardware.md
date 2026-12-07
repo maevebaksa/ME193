@@ -16,13 +16,29 @@ Power servos from their appropriately rated external supply and connect the bus 
 
 1. Install project dependencies on the Pi. Set `ME193_TOKEN` to the same secret on the Pi and controller. Set the serial port in `configs/robot.json`.
 2. Start `python -m me193.robot --hardware --setup`. This mode cannot arm or play gaits.
-3. In the controller setup page, scan. This reads servo IDs without commanding positions. Default IDs 1–32; expand the range if needed. Duplicate physical IDs cannot reliably be distinguished; assign unique IDs using the manufacturer's utility first.
+3. In the controller setup page, scan. This reads servo IDs without commanding positions. Default IDs 0–64; expand the range up to 253 if needed. Duplicate physical IDs cannot reliably be distinguished; connect only one of the duplicate-ID servos at a time before readdressing it.
 4. Select a detected ID and explicitly press Identify. It reads the current angle, moves at most 3 degrees over 200 ms, then disables torque. Ensure clearance even for this small move. Scan never identifies automatically.
-5. Assign each motor to front-left/front-right/back-left/back-right hip/knee or an arm axis. Set the measured center, direction and safe minimum/maximum radians relative to center. The software rejects duplicate assignments and servo travel beyond 0–240 degrees.
+5. After identifying which motor moved, use **Readdress** to write its logical ID into the servo's own bus configuration, then assign that detected ID to the matching joint. These are distinct actions: assignment alone only changes the robot configuration. Use the suggested IDs below. Set the measured center, direction and safe minimum/maximum radians relative to center. The software rejects duplicate assignments and servo travel beyond 0–240 degrees.
 6. Confirm all ten assignments. Configuration is atomically saved locally with `calibrated=true`. Restart without `--setup`. Setup completion does not arm the robot.
 7. Test each axis at small offsets in diagnostics before using a gait. Configure the home pose, pneumatic behavior and startup/shutdown script for the physical assembly. Example geometry and gait amplitudes are provisional until CAD and calibration are supplied.
 
 `python -m me193.robot` uses a dry-run backend by default and never accesses GPIO or serial hardware. `--setup` also works without `--hardware` for practicing the wizard.
+
+## Logical servo IDs
+
+| Location | Hip / first axis | Knee / second axis |
+|---|---:|---:|
+| Front left | 11 | 12 |
+| Front right | 21 | 22 |
+| Back left (`rl`) | 31 | 32 |
+| Back right (`rr`) | 41 | 42 |
+| Gripper-carrying arm | 51 | 52 |
+
+Readdressing requires setup mode, disarmed motors, a cleared E-stop and a scanned source ID. The service probes the **actual target ID**, even if it was outside the scan range, before writing. An occupied target is rejected. After writing, the new ID must respond and the old ID must be absent before the operation is reported as verified. Matching configuration references are then saved atomically and calibration is marked incomplete. If verification or saving fails after a write, the UI reports an uncertain outcome and clears discovery: rescan, identify and reassign before continuing. The physical bus write and disk save cannot form a single atomic hardware transaction.
+
+To swap two occupied IDs, first move one motor to an unused temporary ID (for example 200 **only after verifying it is unused**), move the other to the vacated target, then move the temporary ID to its final target. Expand the scan range to include the temporary ID if you rescan. Never assume two servos sharing one ID can be distinguished: identical replies can appear valid. Isolate one motor physically, give it a unique ID, reconnect and rescan. Keep the bus powered reliably during ID writes. No ID is rewritten automatically during scanning or identification.
+
+Dry-run discovery models an independent virtual servo bus, including persistent-in-process ID changes and identification angles. Optional `dry_run_servos` maps IDs to initial angle degrees for practicing a different bus layout; changes to logical joint assignments do not invent or remove simulated motors. Restarting the dry-run service rebuilds its virtual bus from that setting or configured IDs.
 
 ## Network and safety behavior
 
@@ -36,4 +52,4 @@ Passive BLE supports standard Apple iBeacon advertisements and the ME134 manufac
 
 Request: `{"version":1,"id":"unique","seq":1,"type":"status","payload":{},"token":"shared-secret"}`. Responses echo ID and contain `ok`, optional `error`, and `telemetry`.
 
-Supported types: `status`, `heartbeat`, `arm`, `disarm`, `estop`, `reset_estop`; `manual` (`forward`, `turn`, `arm_x`, `arm_y`, all -1..1); `servo` (`joint`, `position_rad`); `grip` (`closed`); `pump` / `valve` (`enabled`); `script` (`steps`); `home`, `startup`, `shutdown`; `gait_upload` (`gait`), `gait_select` (`id`); `ble_mode` (`mode`: `off` or `scan`). Wizard types: `setup_scan` (`max_id`), `setup_identify` (`id`, optional `delta_deg`), `setup_assign` (`joint`, `id`, `zero_deg`, `direction`, `min_rad`, `max_rad`), `setup_complete` (`confirmed`: true).
+Supported types: `status`, `heartbeat`, `arm`, `disarm`, `estop`, `reset_estop`; `manual` (`forward`, `turn`, `arm_x`, `arm_y`, all -1..1); `servo` (`joint`, `position_rad`); `grip` (`closed`); `pump` / `valve` (`enabled`); `script` (`steps`); `home`, `startup`, `shutdown`; `gait_upload` (`gait`), `gait_select` (`id`); `ble_mode` (`mode`: `off` or `scan`). Wizard types: `setup_scan` (`max_id`, default 64), `setup_identify` (`id`, optional `delta_deg`), `setup_readdress` (`id`, `new_id`), `setup_assign` (`joint`, `id`, `zero_deg`, `direction`, `min_rad`, `max_rad`), `setup_complete` (`confirmed`: true). Setup telemetry includes `logical_ids`, `last_identify` and `last_readdress`; successful readdress reports `status: "verified"` with old/new IDs and angle.

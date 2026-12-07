@@ -30,7 +30,8 @@ class RobotClient:
             raise ValueError("Command payload must be an object")
         # A slow setup scan or lost normal request must not delay a stop packet.
         # Its later sequence safely makes a subsequently retried older command stale.
-        if kind in ("estop", "disarm"):
+        neutral = kind == 'manual' and all((payload or {}).get(axis, 0) == 0 for axis in ('forward','turn','arm_x','arm_y'))
+        if kind in ("estop", "disarm") or neutral:
             return self._command(kind, payload)
         with self.wire_lock:
             return self._command(kind, payload)

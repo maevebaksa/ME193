@@ -2,7 +2,17 @@
 import math
 
 
-def validate_config(config):
+class ReaddressUncertain(RuntimeError):
+    """An ID write may have happened, but its final bus state is unverified."""
+
+
+def servo_id(value):
+    if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= 253:
+        raise ValueError('Servo ID must be an integer in 0..253')
+    return value
+
+
+def validate_config(config, allow_duplicate_ids=False):
     ids = []
     for name, joint in config['joints'].items():
         servo_id = joint['id']
@@ -19,7 +29,7 @@ def validate_config(config):
             angle = joint['zero_deg'] + joint['direction'] * math.degrees(value)
             if not 0 <= angle <= 240:
                 raise ValueError(f'{name}: calibrated limit maps outside servo travel 0..240 degrees')
-    if len(ids) != len(set(ids)):
+    if not allow_duplicate_ids and len(ids) != len(set(ids)):
         raise ValueError('Servo IDs must be unique')
     pins = [config['gpio'][name] for name in ('pump', 'valve')]
     if pins[0] == pins[1] or any(isinstance(pin, bool) or not isinstance(pin, int) or not 2 <= pin <= 27 for pin in pins):
@@ -32,6 +42,10 @@ class DryRunHardware:
         self.positions = {name: 0.0 for name in config['joints']}
         self.outputs = {'pump': False, 'valve': False}
         self.armed = False
+        # Independent simulated bus, so changing a logical mapping does not invent motors.
+        initial = config.get('dry_run_servos')
+        self.bus = ({int(key): float(angle) for key, angle in initial.items()} if initial is not None
+                    else {j['id']: float(j['zero_deg']) for j in config['joints'].values()})
 
     def arm(self):
         self.armed = True
@@ -61,15 +75,33 @@ class DryRunHardware:
         self.stop()
 
     def scan(self, max_id):
-        return [{'id': j['id'], 'angle_deg': j['zero_deg']} for j in self.config['joints'].values() if j['id'] <= max_id]
+        return [{'id': key, 'angle_deg': angle} for key, angle in sorted(self.bus.items()) if key <= max_id]
 
     def identify(self, servo_id, delta_deg):
-        return {'id': servo_id, 'angle_deg': 120 + delta_deg, 'dry_run': True}
+        if servo_id not in self.bus:
+            raise ValueError('Servo does not respond; scan again')
+        target = self.bus[servo_id] + delta_deg
+        if not 0 <= target <= 240:
+            raise ValueError('Identify move would exceed servo travel')
+        self.bus[servo_id] = target
+        return {'id': servo_id, 'angle_deg': target, 'dry_run': True}
+
+    def readdress(self, old_id, new_id):
+        servo_id(old_id)
+        servo_id(new_id)
+        if old_id == new_id:
+            raise ValueError('Choose a different target ID')
+        if old_id not in self.bus:
+            raise ValueError('Source servo does not respond; scan again')
+        if new_id in self.bus:
+            raise ValueError('Target ID is already occupied; choose an unused temporary ID')
+        self.bus[new_id] = self.bus.pop(old_id)
+        return {'old_id': old_id, 'new_id': new_id, 'status': 'verified', 'angle_deg': self.bus[new_id], 'dry_run': True}
 
 
 class LX16Hardware(DryRunHardware):
     def __init__(self, config, setup=False):
-        validate_config(config)
+        validate_config(config, allow_duplicate_ids=setup)
         if not setup and not config.get('calibrated', False):
             raise ValueError('Hardware requires calibrated=true after measuring every servo limit and direction')
         super().__init__(config)
@@ -98,13 +130,51 @@ class LX16Hardware(DryRunHardware):
     def scan(self, max_id):
         from lx16a import LX16A
         found = []
-        for servo_id in range(1, max_id + 1):
+        for servo_id in range(0, max_id + 1):
             try:
                 servo = LX16A(servo_id, disable_torque=True)
                 found.append({'id': servo_id, 'angle_deg': servo.get_physical_angle()})
             except Exception:
                 continue
         return found
+
+    @staticmethod
+    def probe_id(address):
+        from lx16a import LX16A, ServoTimeoutError
+        # The driver's constructor performs unrelated reads and torque commands.
+        # ID_READ needs only _id and leaves torque and motion unchanged.
+        probe = LX16A.__new__(LX16A)
+        probe._id = address
+        try:
+            actual = probe.get_id(poll_hardware=True)
+        except ServoTimeoutError:
+            return False
+        if actual != address:
+            raise ValueError('Unexpected ID response; bus state is ambiguous, inspect wiring and rescan')
+        return True
+
+    def readdress(self, old_id, new_id):
+        from lx16a import LX16A
+        import time
+        servo_id(old_id)
+        servo_id(new_id)
+        if old_id == new_id:
+            raise ValueError('Choose a different target ID')
+        if not self.probe_id(old_id):
+            raise ValueError('Source servo does not respond; scan again')
+        # Probe the actual bus, including IDs outside the user's last scan range.
+        if self.probe_id(new_id) or self.probe_id(new_id):
+            raise ValueError('Target ID is already occupied; choose an unused temporary ID')
+        motor = LX16A(old_id, disable_torque=True)
+        try:
+            motor.set_id(new_id)
+            time.sleep(0.05)
+            if not self.probe_id(new_id) or self.probe_id(old_id):
+                raise RuntimeError('New ID missing or old ID still responds')
+            angle = motor.get_physical_angle()
+        except Exception as exc:
+            raise ReaddressUncertain(f'ID write outcome uncertain: {exc}. Rescan before any further assignment or ID write.') from exc
+        return {'old_id': old_id, 'new_id': new_id, 'status': 'verified', 'angle_deg': angle, 'dry_run': False}
 
     def identify(self, servo_id, delta_deg):
         from lx16a import LX16A
@@ -119,10 +189,11 @@ class LX16Hardware(DryRunHardware):
             servo.enable_torque()
             servo.move(target, time=200)
             time.sleep(0.25)
+            measured = servo.get_physical_angle()
         finally:
             servo.move_stop()
             servo.disable_torque()
-        return {'id': servo_id, 'angle_deg': target}
+        return {'id': servo_id, 'angle_deg': measured, 'target_deg': target, 'status': 'verified'}
 
     def move(self, positions):
         # Validate all physical targets before sending any actuator command.

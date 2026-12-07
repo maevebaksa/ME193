@@ -1,0 +1,45 @@
+# Native ME193 desktop app
+
+![Native Drive screen](images/native-controller.png)
+
+The default controller is a **PySide6 Qt Python app with direct UDP transport**. It does not embed the web UI or start an HTTP server. Its stylesheet and reusable buttons, touch pads, sliders, cards and inline panels come from `tools/deck_native.py` in the ME134 repository, reference SHA `74ff22760a85317929a062eefac92e11515d459b`. It retains the 1280×800 window, root margins, 28 px cards, 22 px buttons, pale-blue `#98cbff` actions and dark `#0f1418` background. ME193 uses Drive, Paths, Beacons and System tabs because its functions differ from the fish robot.
+
+## Install and launch
+
+```sh
+python -m pip install -e '.[controller]'
+python -m me193.controller --demo
+python -m me193.controller --demo --setup
+```
+
+Run either demo command, not both. `--demo` owns a separate local dry-run robot with a generated pairing token and an automatically chosen UDP port. It connects automatically. `--setup` starts it in assignment mode. The System page can switch demo modes; switching restarts only the app-owned simulator. No serial or GPIO hardware is opened. Drive uses the tracked provisional configuration; motor setup keeps its own saved practice calibration. This separation means assigning deliberately narrow test limits cannot invalidate the demonstration gait on return to Drive.
+
+For real hardware, run the Pi runtime separately and launch the controller without `--demo`. Enter the Pi hostname/IP, UDP port and shared token in System. `--robot`, `--robot-port`, `--config`, `--gaits`, `--state-dir` and `--fullscreen` are available. If `ME193_TOKEN` is already set, it connects to the configured endpoint at startup. Tokens are not saved to preferences.
+
+On Windows use `.venv\Scripts\pythonw.exe -m me193.controller --demo` for a GUI without a console. On the Steam Deck use `bash scripts/launch-controller.sh --fullscreen` and add that launcher as a non-Steam game, with Steam Input configured as a gamepad.
+
+## Main Drive screen
+
+Choose/upload a gait while disarmed, then explicitly Arm. The left stick moves and turns; the right stick moves the two arm axes. Hold LB to enable manual input. Touch pads use the Hold to move button. A grabs, X releases and B emergency-stops. **Pump on/off and Valve on/off are directly on Drive**, with live output state. The robot still enforces its maximum output pulse duration. Home, Startup, Shutdown and Disarm use the configured runtime behaviors.
+
+Releasing the hold input sends a priority zero-motion command. Switching pages or losing focus clears manual input; backgrounding also stops heartbeats. The robot watchdog remains authoritative. Emergency stop cancels queued commands and bypasses normal transport work. Closing the app requests disarm and, in demo mode, terminates its own simulated robot.
+
+## Motor setup and bus IDs
+
+![Motor setup panel](images/native-motor-setup.png)
+
+In demo mode choose System → Switch demo to motor setup. On the Pi, start its runtime with `--hardware --setup`. Open **Assign motors**:
+
+1. Scan: discovers IDs without commanding movement. The default range includes 0–64.
+2. Select an ID and Identify: requests a bounded +3° move; demo mode only changes its simulated angle.
+3. Select FL/FR/BL/BR hip/knee or arm motor. The app fills the suggested target ID and current calibration fields.
+4. **Program servo ID** changes the device's stored bus address. The service checks target occupancy, writes, then verifies the new ID and disappearance of the old ID. The new ID is selected after verification.
+5. Save assignment after confirming zero, direction and limits. Repeat all ten motors, confirm calibration and Complete setup.
+
+Canonical IDs are FL 11/12, FR 21/22, BL 31/32, BR 41/42 (hip/knee), and arm 51/52. Programming is an explicit separate action; merely choosing a joint or saving a mapping does not rewrite hardware. Occupied targets require a free temporary ID; duplicate source IDs require physically isolating motors. See [hardware guide](hardware.md).
+
+## Paths, beacons and persistence
+
+Paths support edit/reorder/import/export and local named saves. Counts remain gait cycles, with wait steps in seconds. The Beacons page preserves the ME134 native signal bars and map treatment for passive FIS/iBeacon scanning and saved anchor positions. Autonomous RSSI homing/reverse-beacon control is not implemented for ME193.
+
+Preferences, paths and anchors are UTF-8 JSON files under `~/.config/me193` by default. `--state-dir` selects another directory. Demo calibration and logs live there too. Diagnostics explicitly send one configured joint target at a time. Gait downloads use the same checksummed release pipeline as before; downloading does not activate a gait.

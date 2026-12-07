@@ -1,0 +1,374 @@
+"""Native ME193 Qt application, styled with the ME134 native app's components."""
+from __future__ import annotations
+import json
+import os
+from pathlib import Path
+import time
+from PySide6.QtCore import Qt, QTimer, QPointF, QRectF, QEvent
+from PySide6.QtGui import QColor, QPainter, QPen
+from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, QStackedWidget,
+    QLineEdit, QCheckBox, QProgressBar, QFrame, QScrollArea, QFileDialog, QListWidget,
+    QPlainTextEdit, QPushButton)
+from .theme import STYLE, label, button, row, card, number, InlinePanel, InlineChoice, Pad, MaterialSlider
+from me193.shared import validate_gait, LOGICAL_SERVO_IDS
+
+
+def clear_layout(layout):
+    while layout.count():
+        item=layout.takeAt(0)
+        if item.widget(): item.widget().deleteLater()
+        elif item.layout(): clear_layout(item.layout())
+
+
+def joint_title(name):
+    names={'fl':'FL','fr':'FR','rl':'BL','rr':'BR','arm_l':'Arm motor 1','arm_r':'Arm motor 2'}
+    if name in names:return names[name]
+    part,_,joint=name.partition('_')
+    return names.get(part,part)+' · '+joint
+
+
+class Gamepad:
+    """SDL's mapped controller supports Steam Input and four stick axes."""
+    def __init__(self):
+        os.environ.setdefault('PYGAME_HIDE_SUPPORT_PROMPT','1')
+        import pygame
+        from pygame._sdl2 import controller
+        self.pg,self.api=pygame,controller
+        pygame.init();pygame.joystick.init();controller.init();self.device=None
+
+    def poll(self):
+        pg=self.pg;pg.event.pump()
+        if self.device is not None and not self.device.attached():self.device=None
+        if self.device is None:
+            for i in range(self.api.get_count()):
+                if self.api.is_controller(i):self.device=self.api.Controller(i);break
+        if self.device is None:return (0.,0.,0.,0.),set(),False
+        names={'a':pg.CONTROLLER_BUTTON_A,'b':pg.CONTROLLER_BUTTON_B,'x':pg.CONTROLLER_BUTTON_X,
+               'y':pg.CONTROLLER_BUTTON_Y,'lb':pg.CONTROLLER_BUTTON_LEFTSHOULDER,
+               'left':pg.CONTROLLER_BUTTON_DPAD_LEFT,'right':pg.CONTROLLER_BUTTON_DPAD_RIGHT,
+               'up':pg.CONTROLLER_BUTTON_DPAD_UP,'down':pg.CONTROLLER_BUTTON_DPAD_DOWN}
+        axes=tuple(max(-1,min(1,self.device.get_axis(a)/32767)) for a in
+            (pg.CONTROLLER_AXIS_LEFTX,pg.CONTROLLER_AXIS_LEFTY,pg.CONTROLLER_AXIS_RIGHTX,pg.CONTROLLER_AXIS_RIGHTY))
+        return axes,{name for name,key in names.items() if self.device.get_button(key)},True
+
+
+class BeaconMap(QWidget):
+    def __init__(self,owner):
+        super().__init__();self.owner=owner;self.setMinimumSize(260,200)
+    def paintEvent(self,event):
+        p=QPainter(self);p.setRenderHint(QPainter.Antialiasing);p.fillRect(self.rect(),QColor('#192127'))
+        anchors=self.owner.anchors;width=max([2.,*[a['x'] for a in anchors.values()]]);height=max([2.,*[a['y'] for a in anchors.values()]])
+        scale=min((self.width()-60)/width,(self.height()-60)/height);ox=(self.width()-width*scale)/2;oy=(self.height()-height*scale)/2
+        p.setPen(QPen(QColor('#3f6374'),2));p.setBrush(QColor('#102b3e'));p.drawRoundedRect(QRectF(ox,oy,width*scale,height*scale),16,16)
+        live={str(d.get('id')) for d in self.owner.beacons}
+        for identity,a in anchors.items():
+            x,y=ox+a['x']*scale,oy+a['y']*scale;p.setPen(Qt.NoPen);p.setBrush(QColor('#98cbff' if identity in live else '#52616d'));p.drawEllipse(QPointF(x,y),15,15)
+            p.setPen(QColor('#001d32' if identity in live else '#ffffff'));p.drawText(QRectF(x-15,y-15,30,30),Qt.AlignCenter,identity)
+
+
+class MissionControl(QWidget):
+    def __init__(self,backend,config,gait_dir,config_dir=None,preview=False):
+        super().__init__();self.backend=backend;self.config=config;self.gait_dir=Path(gait_dir);self.preview=preview
+        self.config_dir=Path(config_dir or Path.home()/'.config/me193');self.connected=False;self.active=True;self.page=0;self.overlays=[]
+        self.held=False;self.touch_move=(0.,0.);self.touch_arm=(0.,0.);self.previous=set();self.inhibit=True;self.was_driving=False;self.last_drive=0.;self.beacons=[];self.beacon_page=0;self.gaits=[];self.pending_gait=None
+        self.paths=self.load('paths.json',{});self.anchors=self.load('anchors.json',{});self.prefs=self.load('native.json',{})
+        self.steps=[{'command':'forward','cycles':10},{'command':'left','cycles':10},{'command':'forward','cycles':10},{'command':'grab','cycles':1}]
+        self.setWindowTitle('ME193');self.resize(1280,800);self.setMinimumSize(1000,680);self.setStyleSheet(STYLE)
+        self.build();self.backend.telemetry.connect(self.on_telemetry);self.backend.completed.connect(self.on_completed);self.backend.failed.connect(self.on_failed);self.backend.connected_changed.connect(self.on_connected)
+        self.gamepad=None
+        if not preview:
+            try:self.gamepad=Gamepad()
+            except Exception as exc:self.message('Gamepad unavailable · '+str(exc))
+        self.timer=QTimer(self);self.timer.timeout.connect(self.tick);self.timer.start(33)
+        self.heartbeat=QTimer(self);self.heartbeat.timeout.connect(self.send_heartbeat);self.heartbeat.start(200)
+        self.update_timer=QTimer(self);self.update_timer.timeout.connect(self.auto_update);self.update_timer.start(600000)
+        QApplication.instance().applicationStateChanged.connect(self.app_state)
+        self.reload_gaits();self.render_steps();self.render_saved();self.set_page(0,initial=True)
+
+    def load(self,name,fallback):
+        try:return json.loads((self.config_dir/name).read_text(encoding='utf-8'))
+        except (ValueError,OSError):return fallback
+    def save(self,name,value):
+        self.config_dir.mkdir(parents=True,exist_ok=True);path=self.config_dir/name;temp=path.with_suffix('.tmp');temp.write_text(json.dumps(value,indent=2),encoding='utf-8');temp.replace(path)
+    def message(self,text):self.notice.setText(str(text)[:400]);self.notice.setToolTip(str(text))
+    def send(self,kind,payload=None):
+        if not self.connected and kind!='estop':self.message('Connect to the robot in System first.');return
+        self.backend.command(kind,payload or {})
+    def dialog(self,title):
+        panel=InlinePanel(self,title);return panel,panel.content
+    def reset_input(self):
+        self.held=False;self.inhibit=True;self.was_driving=False;self.touch_move=self.touch_arm=(0.,0.)
+        for pad in (getattr(self,'move_pad',None),getattr(self,'arm_pad',None)):
+            if pad:pad.held=False;pad.x=pad.y=0;pad.update()
+    def stop_motion(self):
+        self.reset_input()
+        if self.connected:self.send('manual',dict(forward=0,turn=0,arm_x=0,arm_y=0))
+    def stop(self):self.reset_input();self.send('estop');self.message('Emergency stop requested · waiting for robot acknowledgement')
+    def set_page(self,page,initial=False):
+        if not initial:
+            for panel in list(reversed(self.overlays)):panel.reject()
+            self.stop_motion()
+        self.page=page;self.pages.setCurrentIndex(page)
+        for i,b in enumerate(self.nav):b.setChecked(i==page)
+    def build(self):
+        root=QVBoxLayout(self);root.setContentsMargins(28,20,28,18);root.setSpacing(16)
+        self.connection=label('Offline','muted');self.stop_button=button('B  Stop',self.stop,'stop');self.stop_button.setMinimumWidth(150)
+        header=row(label('ME193','title'));header.addStretch();header.addWidget(self.connection);header.addSpacing(20);header.addWidget(self.stop_button);root.addLayout(header)
+        self.nav=[];navigation=QHBoxLayout();navigation.setSpacing(12)
+        for i,text in enumerate(['Drive','Paths','Beacons','System']):
+            b=button(text,lambda i=i:self.set_page(i));b.setCheckable(True);navigation.addWidget(b);self.nav.append(b)
+        root.addLayout(navigation);self.pages=QStackedWidget();root.addWidget(self.pages,1)
+        self.build_drive();self.build_paths();self.build_beacons();self.build_system()
+        self.notice=label('','notice');self.notice.setMinimumHeight(24);self.notice.setWordWrap(True)
+        self.input_hint=label('LB Hold to move    A Grab    X Release    B Stop','muted');footer=row(self.notice);footer.addStretch();footer.addWidget(self.input_hint);root.addLayout(footer)
+    def build_drive(self):
+        page=QWidget();layout=QVBoxLayout(page);layout.setContentsMargins(0,0,0,0);layout.setSpacing(16)
+        layout.addLayout(row(button('Arm',lambda:self.send('arm'),'primary'),button('Home',lambda:self.send('home')),button('Startup',lambda:self.send('startup')),button('Shutdown',lambda:self.send('shutdown')),button('Disarm',lambda:self.send('disarm'))))
+        content=QHBoxLayout();content.setSpacing(16);controls,box=card();controls.setMaximumWidth(390);box.setSpacing(8)
+        self.state_label=label('Motion '+chr(8212),'muted');box.addLayout(row(label('Gait','heading'),self.state_label));self.gait_choice=InlineChoice(self);box.addWidget(self.gait_choice);box.addWidget(button('Upload && select',self.select_gait))
+        box.addStretch();self.hold_button=button('LB  Hold to move',role='primary');self.hold_button.setMinimumHeight(60);self.hold_button.pressed.connect(lambda:self.set_hold(True));self.hold_button.released.connect(lambda:self.set_hold(False));box.addWidget(self.hold_button)
+        box.addLayout(row(button('A  Grab',lambda:self.send('grip',{'closed':True})),button('X  Release',lambda:self.send('grip',{'closed':False}))))
+        box.addWidget(label('Pneumatics','heading'));box.addLayout(row(button('Pump on',lambda:self.send('pump',{'enabled':True})),button('Pump off',lambda:self.send('pump',{'enabled':False}))))
+        box.addLayout(row(button('Valve on',lambda:self.send('valve',{'enabled':True})),button('Valve off',lambda:self.send('valve',{'enabled':False}))))
+        self.output_label=label('Pump off · Valve off','muted');box.addWidget(self.output_label);content.addWidget(controls,2)
+        visual,box=card();box.addLayout(row(label('Movement','heading'),label('Arm','heading')));pads=QHBoxLayout();pads.setSpacing(12)
+        self.move_pad=Pad();self.arm_pad=Pad();self.move_pad.changed.connect(lambda x,y,h:self.pad_changed('move',x,y,h));self.arm_pad.changed.connect(lambda x,y,h:self.pad_changed('arm',x,y,h));pads.addWidget(self.move_pad);pads.addWidget(self.arm_pad);box.addLayout(pads,1)
+        self.gamepad_label=label('Left stick · move / turn     Right stick · arm','muted');self.gamepad_label.setWordWrap(True);box.addWidget(self.gamepad_label)
+        self.drive_status=label('Select a gait, arm, then hold LB to move.','muted');self.drive_status.setWordWrap(True);box.addWidget(self.drive_status);content.addWidget(visual,3);layout.addLayout(content,1);self.pages.addWidget(page)
+    def set_hold(self,held):
+        self.held=held
+        if held:self.inhibit=False
+        else:self.stop_motion()
+    def pad_changed(self,which,x,y,held):
+        if which=='move':self.touch_move=(x,y)
+        else:self.touch_arm=(x,y)
+    def build_paths(self):
+        page=QWidget();body=QHBoxLayout(page);body.setContentsMargins(0,0,0,0);body.setSpacing(16)
+        left,box=card();box.addWidget(label('Movement path','heading'));self.step_list=QListWidget();self.step_list.setStyleSheet('QListWidget{background:#192127;border:0;} QListWidget::item{padding:10px;border-radius:12px;} QListWidget::item:selected{background:#344c5b;}');box.addWidget(self.step_list,1)
+        box.addLayout(row(button('Add step',self.add_step_dialog),button('Edit',self.edit_step_dialog),button('Remove',self.remove_step)))
+        box.addLayout(row(button('↑',lambda:self.move_step(-1)),button('↓',lambda:self.move_step(1)),button('Run path',self.run_path,'primary'),button('Cancel',lambda:self.send('disarm'))));body.addWidget(left,3)
+        right,box=card();box.addWidget(label('Saved paths','heading'));self.path_name=QLineEdit('Pick and return');box.addWidget(self.path_name);self.saved_choice=InlineChoice(self);box.addWidget(self.saved_choice)
+        box.addLayout(row(button('Save',self.save_path,'primary'),button('Load',self.load_path)));box.addLayout(row(button('Import',self.import_path),button('Export',self.export_path)));box.addWidget(button('Delete saved path',self.delete_path));box.addStretch()
+        hint=label('Cycles repeat the selected gait. Wait uses seconds. Keep the app active while a path runs.','muted');hint.setWordWrap(True);box.addWidget(hint);body.addWidget(right,2);self.pages.addWidget(page)
+    def validate_steps(self,steps):
+        if not isinstance(steps,list) or not 1<=len(steps)<=200:raise ValueError('Use 1–200 path steps')
+        for s in steps:
+            if s.get('command') not in ('forward','backward','left','right','grab','release','wait') or not isinstance(s.get('cycles'),(int,float)) or not 0<s['cycles']<=1000:raise ValueError('Invalid path step')
+        return steps
+    def render_steps(self):
+        selected=self.step_list.currentRow();self.step_list.clear()
+        for i,s in enumerate(self.steps):self.step_list.addItem(f"{i+1:02d}   {s['command'].capitalize()}     {s['cycles']:g} {'s' if s['command']=='wait' else 'cycles'}")
+        if self.steps:self.step_list.setCurrentRow(min(max(selected,0),len(self.steps)-1))
+    def step_dialog(self,index=None):
+        d,box=self.dialog('Edit step' if index is not None else 'Add step');choice=InlineChoice(self)
+        for c in ('forward','backward','left','right','grab','release','wait'):choice.addItem(c.capitalize(),c)
+        value=number(10,.1,1000,1)
+        if index is not None:choice.setCurrentIndex(choice.findData(self.steps[index]['command']));value.setValue(self.steps[index]['cycles'])
+        box.addWidget(choice);box.addLayout(row(label('Cycles / wait seconds'),value))
+        def save():
+            step={'command':choice.currentData(),'cycles':value.value()}
+            if index is None:self.steps.append(step)
+            else:self.steps[index]=step
+            self.render_steps();d.accept()
+        d.actions.addWidget(button('Save step',save,'primary'));d.open()
+    def add_step_dialog(self):self.step_dialog()
+    def edit_step_dialog(self):
+        if self.step_list.currentRow()>=0:self.step_dialog(self.step_list.currentRow())
+    def remove_step(self):
+        i=self.step_list.currentRow()
+        if i>=0:self.steps.pop(i);self.render_steps()
+    def move_step(self,delta):
+        i=self.step_list.currentRow();j=i+delta
+        if 0<=i<len(self.steps) and 0<=j<len(self.steps):self.steps[i],self.steps[j]=self.steps[j],self.steps[i];self.render_steps();self.step_list.setCurrentRow(j)
+    def run_path(self):
+        try:self.send('script',{'steps':self.validate_steps(self.steps)})
+        except ValueError as exc:self.message(exc)
+    def render_saved(self):
+        self.saved_choice.clear()
+        for name in self.paths:self.saved_choice.addItem(name,name)
+    def save_path(self):
+        try:
+            name=self.path_name.text().strip()
+            if not name:raise ValueError('Enter a path name')
+            self.paths[name]=json.loads(json.dumps(self.validate_steps(self.steps)));self.save('paths.json',self.paths);self.render_saved();self.message('Path saved')
+        except (ValueError,OSError) as exc:self.message(exc)
+    def load_path(self):
+        name=self.saved_choice.currentData()
+        if name in self.paths:self.steps=json.loads(json.dumps(self.paths[name]));self.path_name.setText(name);self.render_steps()
+    def delete_path(self):
+        name=self.saved_choice.currentData()
+        if name in self.paths:del self.paths[name];self.save('paths.json',self.paths);self.render_saved()
+    def import_path(self):
+        path,_=QFileDialog.getOpenFileName(self,'Import path','','JSON (*.json)')
+        if path:
+            try:
+                if Path(path).stat().st_size>50000:raise ValueError('Path file exceeds 50 KB')
+                data=json.loads(Path(path).read_text());self.steps=self.validate_steps(data['steps']);self.path_name.setText(str(data.get('name','Imported path')));self.render_steps()
+            except (ValueError,OSError,KeyError) as exc:self.message(exc)
+    def export_path(self):
+        path,_=QFileDialog.getSaveFileName(self,'Export path','me193-path.json','JSON (*.json)')
+        if path:
+            try:Path(path).write_text(json.dumps({'name':self.path_name.text(),'steps':self.validate_steps(self.steps)},indent=2),encoding='utf-8');self.message('Path exported')
+            except (OSError,ValueError) as exc:self.message(exc)
+    def build_beacons(self):
+        page=QWidget();body=QHBoxLayout(page);body.setContentsMargins(0,0,0,0);body.setSpacing(16)
+        signals,box=card();self.visibility=label('0 visible','heading');box.addLayout(row(self.visibility,button('Scan',lambda:self.send('ble_mode',{'mode':'scan'}))))
+        self.beacon_rows=[]
+        for _ in range(6):
+            group=QWidget();group.setObjectName('transparent');line=QHBoxLayout(group);line.setContentsMargins(0,0,0,0)
+            name=button('1');name.setFixedWidth(74);name.setStyleSheet('padding:5px;min-height:26px;');signal=QProgressBar();signal.setRange(0,100);signal.setTextVisible(False);value=label('—','muted');value.setMinimumWidth(100);value.setAlignment(Qt.AlignRight|Qt.AlignVCenter)
+            line.addWidget(name);line.addWidget(signal,1);line.addWidget(value);box.addWidget(group);self.beacon_rows.append((group,name,signal,value))
+        box.addStretch();self.beacon_pager=label('1 / 1','muted');box.addLayout(row(button('‹',lambda:self.change_beacon_page(-1)),self.beacon_pager,button('›',lambda:self.change_beacon_page(1))));box.addWidget(button('Stop scanning',lambda:self.send('ble_mode',{'mode':'off'})));body.addWidget(signals,1)
+        map_card,box=card();box.addLayout(row(label('Workspace','heading'),button('Edit',self.anchor_dialog)));self.beacon_map=BeaconMap(self);box.addWidget(self.beacon_map,1)
+        self.ble_status=label('ME134 FIS + iBeacon scanning','muted');self.ble_status.setWordWrap(True);box.addWidget(self.ble_status);hint=label('Anchor layout only. RSSI navigation and reverse BLE are not enabled on this uncalibrated robot.','muted');hint.setWordWrap(True);box.addWidget(hint);body.addWidget(map_card,1);self.pages.addWidget(page);self.render_beacons()
+    def change_beacon_page(self,delta):self.beacon_page=max(0,min((len(self.beacons)-1)//6,self.beacon_page+delta));self.render_beacons()
+    def render_beacons(self):
+        self.visibility.setText(f'{len(self.beacons)} visible');self.beacon_pager.setText(f'{self.beacon_page+1} / {max(1,(len(self.beacons)+5)//6)}')
+        for i,(group,name,signal,value) in enumerate(self.beacon_rows):
+            index=self.beacon_page*6+i;group.setVisible(index<len(self.beacons))
+            if index<len(self.beacons):
+                d=self.beacons[index];name.setText(str(d.get('id',index+1)));rssi=d.get('rssi',-100);signal.setValue(max(0,min(100,int((rssi+100)*2))));value.setText(f'{rssi:.0f} dBm')
+        self.beacon_map.update() if hasattr(self,'beacon_map') else None
+    def anchor_dialog(self):
+        d,box=self.dialog('Beacon position');identity=number(1,1,16);x=number(0,0,100,2);y=number(0,0,100,2);box.addLayout(row(label('Beacon ID'),identity));box.addLayout(row(label('X · m'),x,label('Y · m'),y))
+        def save():self.anchors[str(identity.value())]={'x':x.value(),'y':y.value()};self.save('anchors.json',self.anchors);self.beacon_map.update();d.accept()
+        def remove():self.anchors.pop(str(identity.value()),None);self.save('anchors.json',self.anchors);self.beacon_map.update();d.accept()
+        d.actions.addWidget(button('Remove',remove));d.actions.addWidget(button('Save',save,'primary'));d.open()
+    def build_system(self):
+        page=QWidget();body=QHBoxLayout(page);body.setContentsMargins(0,0,0,0);body.setSpacing(16)
+        left,box=card();box.addWidget(label('Robot','heading'));self.ip=QLineEdit(getattr(self.backend,'host',self.prefs.get('ip','127.0.0.1')));self.port=number(getattr(self.backend,'port',self.prefs.get('port',19300)),1,65535);box.addLayout(row(self.ip,self.port));self.token=QLineEdit(getattr(self.backend,'token',os.environ.get('ME193_TOKEN','')));self.token.setEchoMode(QLineEdit.Password);self.token.setPlaceholderText('Pairing token · ME193_TOKEN');box.addWidget(self.token);box.addWidget(button('Connect',self.connect_robot,'primary'));self.demo_mode_button=button('Switch demo to motor setup',self.switch_demo_mode);self.demo_mode_button.setVisible(bool(self.config.get('_demo')));box.addWidget(self.demo_mode_button);box.addLayout(row(button('Reset E-stop',lambda:self.send('reset_estop')),button('Disarm',lambda:self.send('disarm'))));box.addStretch();box.addWidget(button('Assign motors',self.setup_dialog));box.addWidget(button('Servo diagnostics',self.diagnostics_dialog));box.addWidget(button('Telemetry',self.telemetry_dialog));body.addWidget(left,1)
+        right,box=card();box.addWidget(label('Updates','heading'));self.repository=QLineEdit(self.prefs.get('repository','maevebaksa/ME193'));box.addWidget(self.repository);box.addWidget(button('Download latest gaits',self.download_gaits,'primary'));self.auto_gaits=QCheckBox('Check gaits every 10 minutes');self.auto_gaits.setChecked(bool(self.prefs.get('auto_gaits',False)));box.addWidget(self.auto_gaits);box.addWidget(button('Reload gait library',self.reload_gaits));hint=label('New gait downloads never activate automatically. Select a compatible gait while disarmed.','muted');hint.setWordWrap(True);box.addWidget(hint);box.addStretch();box.addWidget(button('Update application',self.application_update));box.addWidget(button('Exit',self.close));body.addWidget(right,1);self.pages.addWidget(page)
+    def connect_robot(self):
+        self.stop_motion();self.backend.connect_robot(self.ip.text().strip(),self.port.value(),self.token.text());self.save('native.json',dict(ip=self.ip.text().strip(),port=self.port.value(),repository=self.repository.text().strip(),auto_gaits=self.auto_gaits.isChecked()))
+    def switch_demo_mode(self):
+        if not self.config.get('_demo'):return
+        self.stop_motion()
+        setup=not getattr(self,'telemetry',{}).get('setup',{}).get('enabled',False)
+        self.message('Restarting demo simulator in '+('motor setup' if setup else 'Drive')+' mode...')
+        self.backend.switch_demo_mode(setup)
+    def application_update(self):
+        if hasattr(self.backend,'update_software'):self.backend.update_software(self.repository.text().strip())
+        else:self.message('Run scripts/update-software.sh while disarmed, then restart this app.')
+    def download_gaits(self):self.backend.download_gaits(self.repository.text().strip(),self.gait_dir,self.config['model_id'])
+    def auto_update(self):
+        if self.auto_gaits.isChecked():self.download_gaits()
+    def reload_gaits(self):
+        self.gaits=[]
+        for path in self.gait_dir.glob('*.json'):
+            try:self.gaits.append(validate_gait(json.loads(path.read_text(encoding='utf-8'))))
+            except (ValueError,OSError,KeyError):pass
+        self.gait_choice.clear()
+        for gait in self.gaits:self.gait_choice.addItem(gait['name'],gait['id'])
+    def select_gait(self):
+        gait=next((g for g in self.gaits if g['id']==self.gait_choice.currentData()),None)
+        if gait:self.pending_gait=gait['id'];self.send('gait_upload',{'gait':gait})
+    def telemetry_dialog(self):
+        d,box=self.dialog('Robot telemetry');text=QPlainTextEdit();text.setReadOnly(True);text.setPlainText(json.dumps(getattr(self,'telemetry',{}),indent=2));text.setMinimumHeight(250);box.addWidget(text);d.open()
+    def diagnostics_dialog(self):
+        d,box=self.dialog('Individual servo positioning');enable=QCheckBox('Enable manual positioning');box.addWidget(enable);hint=label('The robot must be armed. Positions are radians around the configured neutral.','muted');hint.setWordWrap(True);box.addWidget(hint)
+        for joint,settings in self.config['joints'].items():
+            value=number(0,settings['min_rad'],settings['max_rad'],3);value.setSingleStep(.01)
+            def move(joint=joint,value=value):
+                if enable.isChecked():self.send('servo',{'joint':joint,'position_rad':value.value()})
+                else:self.message('Enable manual positioning first')
+            box.addLayout(row(label(joint_title(joint)),value,button('Send',move)))
+        d.open()
+    def setup_dialog(self):
+        d,box=self.dialog('Assign motors');self.setup_panel=d
+        hint=label('Support the robot. Scan, identify one motor, then assign its physical joint. Start the Pi service with --hardware --setup.','muted');hint.setWordWrap(True);box.addWidget(hint)
+        self.motor_choice=InlineChoice(self);box.addLayout(row(button('1 · Scan',lambda:self.send('setup_scan',{})),self.motor_choice));box.addWidget(button('2 · Identify (+3° nudge)',self.identify_motor))
+        self.assignment_choice=InlineChoice(self)
+        for joint in self.config['joints']:self.assignment_choice.addItem(joint_title(joint),joint)
+        box.addWidget(self.assignment_choice);self.new_motor_id=number(LOGICAL_SERVO_IDS.get(self.assignment_choice.currentData(),11),1,253);box.addLayout(row(label('New servo ID'),self.new_motor_id));box.addWidget(button('Program servo ID',self.readdress_motor));self.readdress_status=label('Programming changes the physical servo address. Identify before programming.','muted');self.readdress_status.setWordWrap(True);box.addWidget(self.readdress_status);self.zero_deg=number(120,0,240,1);self.direction=InlineChoice(self);self.direction.addItem('Normal +1',1);self.direction.addItem('Reversed −1',-1)
+        box.addLayout(row(label('Neutral · degrees'),self.zero_deg));box.addWidget(self.direction);self.min_rad=number(-.5,-3.1416,3.1416,3);self.max_rad=number(.5,-3.1416,3.1416,3);box.addLayout(row(label('Minimum radians'),self.min_rad));box.addLayout(row(label('Maximum radians'),self.max_rad));box.addWidget(button('3 · Save assignment',self.assign_motor,'primary'))
+        self.assignment_status=label('No scan yet','muted');self.assignment_status.setWordWrap(True);box.addWidget(self.assignment_status);confirmation=label('Verify all ten motor assignments, neutral angles, directions, and mechanical limits before completing setup.','muted');confirmation.setWordWrap(True);box.addWidget(confirmation);self.setup_confirm=QCheckBox('Assignments verified');box.addWidget(self.setup_confirm)
+        self.assignment_choice.currentIndexChanged.connect(self.fill_assignment_fields);self.fill_assignment_fields();d.actions.addWidget(button('4 · Complete setup',self.complete_setup,'primary'));d.open();self.render_setup(getattr(self,'telemetry',{}).get('setup',{}))
+    def fill_assignment_fields(self, _index=None):
+        joint=self.assignment_choice.currentData()
+        settings=self.config['joints'].get(joint,{})
+        self.new_motor_id.setValue(LOGICAL_SERVO_IDS.get(joint,settings.get('id',11)))
+        self.zero_deg.setValue(settings.get('zero_deg',120))
+        self.direction.setCurrentIndex(self.direction.findData(settings.get('direction',1)))
+        self.min_rad.setValue(settings.get('min_rad',-.5))
+        self.max_rad.setValue(settings.get('max_rad',.5))
+    def identify_motor(self):
+        identity=self.motor_choice.currentData()
+        if identity is None:self.message('Scan and select a motor first')
+        else:self.send('setup_identify',{'id':identity,'delta_deg':3})
+    def readdress_motor(self):
+        identity=self.motor_choice.currentData()
+        if identity is None:self.message('Scan and identify a motor first');return
+        self.send('setup_readdress',{'id':identity,'new_id':self.new_motor_id.value()})
+    def assign_motor(self):
+        identity=self.motor_choice.currentData()
+        if identity is None:self.message('Scan and select a motor first');return
+        self.send('setup_assign',dict(joint=self.assignment_choice.currentData(),id=identity,zero_deg=self.zero_deg.value(),direction=self.direction.currentData(),min_rad=self.min_rad.value(),max_rad=self.max_rad.value()))
+    def complete_setup(self):
+        if self.setup_confirm.isChecked():self.send('setup_complete',{'confirmed':True})
+        else:self.message('Verify and confirm the motor assignments first')
+    def render_setup(self,setup):
+        if not hasattr(self,'setup_panel') or self.setup_panel.closed:return
+        current=self.motor_choice.currentData();result=setup.get('last_readdress') or {};new_id=result.get('new_id');signature=(result.get('old_id'),new_id,result.get('status'));
+        if result and signature!=getattr(self,'_last_readdress_signature',None):
+            self._last_readdress_signature=signature
+            if result.get('status')=='verified':current=new_id
+            self.readdress_status.setText('ID '+str(result.get('old_id'))+' → '+str(new_id)+' · '+str(result.get('status','unknown')))
+        self.motor_choice.clear()
+        for motor in setup.get('detected',[]):self.motor_choice.addItem(f"ID {motor['id']} · {motor.get('angle_deg',0):.1f}°",motor['id'])
+        index=self.motor_choice.findData(current)
+        if index>=0:self.motor_choice.setCurrentIndex(index)
+        assignments=setup.get('assignments',{});self.assignment_status.setText(' · '.join(f'{joint_title(j)} = {v["id"]}' for j,v in assignments.items()))
+        if assignments:self.config['joints']=assignments
+    def on_connected(self,connected):self.connected=connected;self.connection.setText('Connected' if connected else 'Offline')
+    def on_telemetry(self,telemetry):
+        self.telemetry=telemetry;self.demo_mode_button.setText('Switch demo to Drive' if telemetry.get('setup',{}).get('enabled') else 'Switch demo to motor setup');self.connection.setText(('DEMO · ' if self.config.get('_demo') else '')+('SETUP · ' if telemetry.get('setup',{}).get('enabled') else '')+('Armed' if telemetry.get('armed') else 'Disarmed')+' · '+self.ip.text());self.state_label.setText('Motion '+str(telemetry.get('state','—')));outputs=telemetry.get('outputs',{});self.output_label.setText('Pump '+('on' if outputs.get('pump') else 'off')+' · Valve '+('on' if outputs.get('valve') else 'off'));self.drive_status.setText('Gait '+str(telemetry.get('gait') or 'none')+' · '+('E-STOP LATCHED' if telemetry.get('estop') else 'LB / hold button enables manual motion'))
+        ble=telemetry.get('ble',{});devices=ble.get('devices',[]);self.beacons=devices if isinstance(devices,list) else list(devices.values());self.ble_status.setText(str(ble.get('error') or ('BLE '+str(ble.get('mode','off')))));self.beacon_page=min(self.beacon_page,max(0,(len(self.beacons)-1)//6));self.render_beacons();self.render_setup(telemetry.get('setup',{}))
+    def on_completed(self,kind,result):
+        if kind=='gait_upload' and self.pending_gait:
+            identity=self.pending_gait;self.pending_gait=None;self.send('gait_select',{'id':identity})
+        if kind in ('download_gaits','gait_update','updates'):self.reload_gaits()
+        if kind not in ('heartbeat','manual','status'):self.message(kind.replace('_',' ')+' acknowledged')
+    def on_failed(self,kind,error):
+        if kind=='gait_upload':self.pending_gait=None
+        self.message(str(error))
+        if kind=='manual':self.reset_input()
+    def send_heartbeat(self):
+        if self.connected and self.active and not self.preview:self.backend.command('heartbeat',{})
+    def tick(self):
+        if self.preview:return
+        axes=(0.,0.,0.,0.);pressed=set();present=False
+        if self.gamepad:
+            try:axes,pressed,present=self.gamepad.poll()
+            except Exception as exc:self.gamepad=None;self.message('Gamepad disconnected · '+str(exc))
+        edges=pressed-self.previous;self.previous=pressed
+        if 'b' in edges:self.stop()
+        if not 'lb' in pressed:self.inhibit=False
+        enabled=self.held or ('lb' in pressed and not self.inhibit)
+        driving=self.connected and self.active and self.page==0 and not self.overlays and enabled
+        if self.active:
+            if 'a' in edges:
+                if self.page==0 and not self.overlays:self.send('grip',{'closed':True})
+                elif isinstance(QApplication.focusWidget(),QPushButton):QApplication.focusWidget().click()
+            if 'x' in edges and self.page==0 and not self.overlays:self.send('grip',{'closed':False})
+            if 'down' in edges or 'right' in edges:self.focusNextChild()
+            if 'up' in edges or 'left' in edges:self.focusPreviousChild()
+        if driving and time.monotonic()-self.last_drive>=.1:
+            self.last_drive=time.monotonic()
+            if present and 'lb' in pressed:
+                x,y,rx,ry=(v if abs(v)>.16 else 0 for v in axes)
+            else:x,y=self.touch_move;rx,ry=self.touch_arm
+            self.send('manual',dict(forward=-y,turn=x,arm_x=rx,arm_y=-ry))
+        if self.was_driving and not driving:self.stop_motion()
+        self.was_driving=driving
+    def app_state(self,state):
+        self.active=state==Qt.ApplicationActive
+        if not self.active:self.stop_motion()
+    def keyPressEvent(self,event):
+        if event.key()==Qt.Key_Space and not isinstance(QApplication.focusWidget(),QLineEdit):self.stop();event.accept()
+        elif event.key()==Qt.Key_Escape and self.overlays:self.overlays[-1].reject();event.accept()
+        else:super().keyPressEvent(event)
+    def resizeEvent(self,event):
+        super().resizeEvent(event)
+        for panel in self.overlays:panel.setGeometry(self.rect())
+    def closeEvent(self,event):
+        self.timer.stop();self.heartbeat.stop();self.update_timer.stop();self.backend.shutdown();event.accept()

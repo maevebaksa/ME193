@@ -1,7 +1,12 @@
 import unittest
+import tempfile
+import json
+import types
+from pathlib import Path
+from unittest.mock import patch
 from me193.robot.runtime import RobotRuntime
 from me193.robot.ble import parse_me134, parse_ibeacon
-from me193.robot.hardware import validate_config
+from me193.robot.hardware import validate_config, LX16Hardware, ReaddressUncertain
 
 
 class RuntimeTests(unittest.TestCase):
@@ -139,6 +144,85 @@ class RuntimeTests(unittest.TestCase):
         self.now = .1
         self.runtime.tick()
         self.assertEqual(self.runtime.hardware.positions['hip'], .4)
+
+    def test_readdress_persists_and_dry_bus_stays_independent(self):
+        self.runtime.setup = True
+        with tempfile.TemporaryDirectory() as directory:
+            self.runtime.config_path = Path(directory) / 'robot.json'
+            self.send('setup_scan')
+            self.send('setup_identify', {'id': 1, 'delta_deg': 2})
+            self.assertEqual(self.runtime.last_identify['angle_deg'], 122)
+            reply = self.send('setup_readdress', {'id': 1, 'new_id': 11})
+            self.assertTrue(reply['ok'], reply)
+            self.assertEqual(self.runtime.last_readdress['status'], 'verified')
+            self.assertEqual(json.loads(self.runtime.config_path.read_text())['joints']['hip']['id'], 11)
+            self.config['joints']['hip']['id'] = 52
+            self.send('setup_scan')
+            self.assertEqual(self.runtime.detected, [{'id': 11, 'angle_deg': 122}])
+
+    def test_readdress_rejects_occupied_unscanned_id_and_estop(self):
+        self.runtime.setup = True
+        self.runtime.hardware.bus[90] = 120
+        self.send('setup_scan')
+        self.assertFalse(self.send('setup_readdress', {'id': 1, 'new_id': 90})['ok'])
+        self.assertIn(1, self.runtime.hardware.bus)
+        self.send('estop')
+        self.assertFalse(self.send('setup_readdress', {'id': 1, 'new_id': 11})['ok'])
+        self.assertFalse(self.send('setup_readdress', {'id': 1.5, 'new_id': 11})['ok'])
+
+    def test_readdress_uncertainty_requires_rescan(self):
+        self.runtime.setup = True
+        self.send('setup_scan')
+        with patch.object(self.runtime.hardware, 'readdress', side_effect=ReaddressUncertain('Rescan required')) as write:
+            self.assertFalse(self.send('setup_readdress', {'id': 1, 'new_id': 11})['ok'])
+            self.assertEqual(self.runtime.last_readdress['status'], 'uncertain')
+            self.assertEqual(self.runtime.detected, [])
+            self.assertFalse(self.send('setup_readdress', {'id': 1, 'new_id': 11})['ok'])
+            self.assertEqual(write.call_count, 1)
+
+    def test_readdress_duplicate_request_does_not_repeat_write(self):
+        self.runtime.setup = True
+        self.send('setup_scan')
+        packet = {'version': 1, 'id': 'rewrite', 'seq': 20, 'type': 'setup_readdress',
+                  'payload': {'id': 1, 'new_id': 11}, 'token': 'secret'}
+        first = self.runtime.receive(packet, ('127.0.0.1', 1))
+        again = self.runtime.receive(packet, ('127.0.0.1', 2))
+        self.assertTrue(first['ok'])
+        self.assertEqual(first, again)
+        self.assertEqual(list(self.runtime.hardware.bus), [11])
+
+    def test_real_backend_readdress_verifies_bus_without_hardware(self):
+        bus = {1: 123.}
+        writes = []
+        class Timeout(Exception):
+            pass
+        class FakeServo:
+            def __init__(self, address, disable_torque=False):
+                self._id = address
+                assert disable_torque
+            def get_id(self, poll_hardware=False):
+                if self._id not in bus:
+                    raise Timeout()
+                return self._id
+            def set_id(self, new):
+                writes.append((self._id, new))
+                bus[new] = bus.pop(self._id)
+                self._id = new
+            def get_physical_angle(self):
+                return bus[self._id]
+        module = types.SimpleNamespace(LX16A=FakeServo, ServoTimeoutError=Timeout)
+        hardware = LX16Hardware.__new__(LX16Hardware)
+        with patch.dict('sys.modules', {'lx16a': module}), patch('time.sleep'):
+            result = hardware.readdress(1, 11)
+            self.assertEqual(result['status'], 'verified')
+            self.assertEqual(bus, {11: 123.})
+            bus[12] = 120
+            with self.assertRaisesRegex(ValueError, 'occupied'):
+                hardware.readdress(11, 12)
+            self.assertEqual(len(writes), 1)
+            with patch.object(FakeServo, 'set_id', lambda self, new: None):
+                with self.assertRaises(ReaddressUncertain):
+                    hardware.readdress(11, 13)
 
 
 if __name__ == '__main__':

@@ -1,5 +1,6 @@
 """Authenticated UDP commands drive a single nonblocking motion loop."""
 import argparse
+import copy
 import asyncio
 import hmac
 import json
@@ -9,9 +10,9 @@ from pathlib import Path
 import time
 from collections import OrderedDict
 
-from me193.shared import sample_gait, validate_gait
+from me193.shared import sample_gait, validate_gait, LOGICAL_SERVO_IDS
 from .ble import BeaconScanner
-from .hardware import DryRunHardware, LX16Hardware
+from .hardware import DryRunHardware, LX16Hardware, ReaddressUncertain, servo_id
 
 
 def finite(value, low, high):
@@ -49,6 +50,8 @@ class RobotRuntime:
         self.detected = []
         self.assigned = set()
         self.output_started = {}
+        self.last_identify = None
+        self.last_readdress = None
 
     def check_gait(self, value):
         gait = validate_gait(value)
@@ -85,7 +88,8 @@ class RobotRuntime:
                 'gait': self.gait_id, 'gaits': list(self.gaits),
                 'script': {'active': self.step_command, 'remaining': len(self.steps)},
                 'ble': {'mode': self.ble.mode, 'devices': self.ble.snapshot(), 'error': self.ble.error},
-                'setup': {'enabled': self.setup, 'detected': self.detected, 'assignments': self.config['joints'], 'assigned': sorted(self.assigned)}}
+                'setup': {'enabled': self.setup, 'detected': self.detected, 'assignments': self.config['joints'], 'assigned': sorted(self.assigned),
+                          'logical_ids': LOGICAL_SERVO_IDS, 'last_identify': self.last_identify, 'last_readdress': self.last_readdress}}
 
     def receive(self, packet, client=('local', 0)):
         client = client[0] if isinstance(client, tuple) else client
@@ -136,31 +140,63 @@ class RobotRuntime:
             if not self.setup or self.armed:
                 raise ValueError('Start service with --setup and keep it disarmed for setup commands')
             if kind == 'setup_scan':
-                maximum = int(finite(payload.get('max_id', 32), 1, 253))
+                maximum = int(finite(payload.get('max_id', 64), 1, 253))
                 self.detected = self.hardware.scan(maximum)
             elif kind == 'setup_identify':
-                servo_id = int(payload['id'])
-                if servo_id not in [d['id'] for d in self.detected]:
+                address = servo_id(payload['id'])
+                if address not in [d['id'] for d in self.detected]:
                     raise ValueError('Scan and select a detected servo first')
                 if self.estop:
                     raise ValueError('Reset emergency stop before identify')
-                self.hardware.identify(servo_id, finite(payload.get('delta_deg', 3), -3, 3))
+                self.last_identify = self.hardware.identify(address, finite(payload.get('delta_deg', 3), -3, 3))
+                for item in self.detected:
+                    if item['id'] == address:
+                        item['angle_deg'] = self.last_identify['angle_deg']
+            elif kind == 'setup_readdress':
+                if self.estop:
+                    raise ValueError('Reset emergency stop before changing a servo ID')
+                old_id, new_id = servo_id(payload['id']), servo_id(payload['new_id'])
+                if old_id not in [d['id'] for d in self.detected]:
+                    raise ValueError('Scan and select a detected source servo first')
+                self.last_readdress = {'old_id': old_id, 'new_id': new_id, 'status': 'rejected'}
+                try:
+                    result = self.hardware.readdress(old_id, new_id)
+                except ReaddressUncertain as exc:
+                    self.detected = []
+                    self.last_readdress.update(status='uncertain', error=str(exc))
+                    raise ValueError(str(exc)) from exc
+                updated = copy.deepcopy(self.config)
+                for joint in updated['joints'].values():
+                    if joint['id'] == old_id:
+                        joint['id'] = new_id
+                updated['calibrated'] = False
+                try:
+                    self.save_config(updated)
+                except Exception as exc:
+                    self.detected = []
+                    self.config['calibrated'] = False
+                    self.last_readdress.update(status='uncertain', error=f'Bus ID changed, but configuration save failed: {exc}')
+                    raise ValueError('Bus ID changed, but configuration save failed. Rescan and reassign before use.') from exc
+                self.config.clear()
+                self.config.update(updated)
+                self.detected = [dict(item, id=new_id, angle_deg=result['angle_deg']) if item['id'] == old_id else item for item in self.detected]
+                self.last_readdress = result
             elif kind == 'setup_assign':
                 name = payload['joint']
                 if name not in self.config['joints']:
                     raise ValueError('Unknown joint')
-                servo_id = int(payload['id'])
-                if servo_id not in [d['id'] for d in self.detected]:
+                address = servo_id(payload['id'])
+                if address not in [d['id'] for d in self.detected]:
                     raise ValueError('Servo must be detected before assignment')
                 joint = dict(self.config['joints'][name])
-                joint.update(id=servo_id, zero_deg=finite(payload['zero_deg'], 0, 240),
+                joint.update(id=address, zero_deg=finite(payload['zero_deg'], 0, 240),
                     direction=finite(payload['direction'], -1, 1),
                     min_rad=finite(payload['min_rad'], -4.2, 4.2), max_rad=finite(payload['max_rad'], -4.2, 4.2))
                 if joint['direction'] not in (-1, 1) or joint['min_rad'] >= joint['max_rad']:
                     raise ValueError('Direction must be +/-1 and min must be less than max')
                 for value in (joint['min_rad'], joint['max_rad']):
                     finite(joint['zero_deg'] + joint['direction'] * math.degrees(value), 0, 240)
-                if any(other != name and other in self.assigned and j['id'] == servo_id for other, j in self.config['joints'].items()):
+                if any(other != name and other in self.assigned and j['id'] == address for other, j in self.config['joints'].items()):
                     raise ValueError('That motor has already been assigned to another joint')
                 self.config['joints'][name] = joint
                 self.assigned.add(name)
@@ -279,10 +315,10 @@ class RobotRuntime:
             result.append(copy)
         return result
 
-    def save_config(self):
+    def save_config(self, config=None):
         if self.config_path:
             temp = self.config_path.with_suffix('.tmp')
-            temp.write_text(json.dumps(self.config, indent=2), encoding='utf-8')
+            temp.write_text(json.dumps(self.config if config is None else config, indent=2), encoding='utf-8')
             temp.replace(self.config_path)
 
     def grip(self, closed):

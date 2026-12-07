@@ -1,0 +1,287 @@
+"""Native Qt widget and direct-UDP interoperability tests; no browser or server."""
+import copy
+import json
+import os
+from pathlib import Path
+import socket
+import threading
+import time
+
+os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
+import pytest
+pytest.importorskip('PySide6')
+from PySide6.QtCore import QObject, Signal, QEvent, Qt
+from PySide6.QtWidgets import QApplication, QPushButton
+from PySide6.QtGui import QFontDatabase
+from PySide6.QtTest import QTest
+
+from me193.controller.native_core import Backend
+from me193.robot.runtime import RobotRuntime
+
+ROOT=Path(__file__).resolve().parents[1]
+
+@pytest.fixture(scope='module')
+def app():
+    application=QApplication.instance() or QApplication([])
+    # Windows offscreen QPA does not discover system fonts as the real desktop does.
+    for name in ('segoeui.ttf','seguisb.ttf','segoeuib.ttf'):
+        font=Path('C:/Windows/Fonts')/name
+        if font.exists():QFontDatabase.addApplicationFont(str(font))
+    return application
+
+def until(predicate,timeout=3000):
+    end=time.monotonic()+timeout/1000
+    while not predicate() and time.monotonic()<end: QTest.qWait(10)
+    assert predicate(), 'Qt asynchronous operation did not complete'
+
+@pytest.fixture
+def udp_robot():
+    config=json.loads((ROOT/'configs/robot.json').read_text())
+    gait=json.loads((ROOT/'gaits/demo-trot.json').read_text())
+    runtime=RobotRuntime(config,[gait],token='native-test')
+    sock=socket.socket(socket.AF_INET,socket.SOCK_DGRAM)
+    sock.bind(('127.0.0.1',0));sock.settimeout(.02)
+    stop=threading.Event();errors=[]
+    def serve():
+        try:
+            while not stop.is_set():
+                try:
+                    packet,address=sock.recvfrom(65535)
+                    response=runtime.receive(json.loads(packet),address)
+                    sock.sendto(json.dumps(response).encode(),address)
+                except socket.timeout:pass
+                runtime.tick()
+        except Exception as exc:errors.append(exc)
+    thread=threading.Thread(target=serve,daemon=True);thread.start()
+    yield runtime,sock.getsockname()[1]
+    stop.set();thread.join(2);sock.close();runtime.stop()
+    assert not errors
+
+def test_native_backend_direct_udp_lifecycle_and_outputs(app,udp_robot):
+    runtime,port=udp_robot;backend=Backend(port=port,token='native-test')
+    completed=[];failures=[];telemetry=[]
+    backend.completed.connect(lambda kind,result:completed.append(kind))
+    backend.failed.connect(lambda kind,error:failures.append((kind,error)))
+    backend.telemetry.connect(telemetry.append)
+    try:
+        assert backend.connect_robot('127.0.0.1',port,'native-test')
+        until(lambda:backend.connected)
+        assert backend.command('arm');until(lambda:'arm' in completed)
+        assert backend.command('pump',{'enabled':True});until(lambda:'pump' in completed)
+        assert runtime.hardware.outputs['pump']
+        assert backend.command('grip',{'closed':False});until(lambda:'grip' in completed)
+        assert runtime.hardware.outputs=={'pump':False,'valve':True}
+        assert backend.command('estop');until(lambda:'estop' in completed)
+        assert not runtime.armed and runtime.estop
+        assert telemetry[-1]['estop']
+        assert not failures
+    finally:backend.shutdown()
+
+def test_native_backend_urgent_stop_cancels_queued_work(app):
+    backend=Backend();backend.connected=True
+    entered=threading.Event();release=threading.Event();calls=[];delivered=[]
+    class Client:
+        def command(self,kind,payload=None):
+            calls.append(kind)
+            if kind=='manual':entered.set();release.wait(2)
+            return {'telemetry':{'state':kind}}
+    backend.client=Client();backend.telemetry.connect(lambda t:delivered.append(t['state']))
+    try:
+        assert backend.command('manual',{'forward':1})
+        until(entered.is_set)
+        assert backend.command('pump',{'enabled':True})
+        assert backend.command('estop')
+        until(lambda:'estop' in delivered)
+        release.set();until(lambda:not backend._pending)
+        QTest.qWait(30)
+        assert calls==['manual','estop']
+        assert delivered==['estop']
+    finally:release.set();backend.shutdown()
+
+def test_native_backend_rejects_nonfinite_before_wire(app):
+    backend=Backend();backend.connected=True;failures=[]
+    backend.failed.connect(lambda kind,error:failures.append((kind,error)))
+    try:
+        assert not backend.command('manual',{'forward':float('nan')})
+        assert failures and not backend._pending
+    finally:backend.shutdown()
+
+def test_native_neutral_release_cannot_be_dropped_behind_pending_motion(app):
+    backend=Backend();backend.connected=True;entered=threading.Event();release=threading.Event();calls=[];done=[]
+    class Client:
+        def command(self,kind,payload=None):
+            calls.append((kind,payload))
+            if kind=='manual' and payload.get('forward')==1:entered.set();release.wait(2)
+            return {'telemetry':{'neutral':not bool((payload or {}).get('forward'))}}
+    backend.client=Client();backend.completed.connect(lambda kind,result:done.append(kind))
+    try:
+        backend.command('manual',{'forward':1});until(entered.is_set)
+        assert backend.command('manual',{'forward':0,'turn':0,'arm_x':0,'arm_y':0})
+        until(lambda:'stop_motion' in done)
+        assert calls[1][1]['forward']==0
+        release.set();until(lambda:not backend._pending)
+        assert done==['stop_motion']
+    finally:release.set();backend.shutdown()
+
+def test_native_neutral_release_bypasses_wire_lock(app,udp_robot):
+    runtime,port=udp_robot;backend=Backend(port=port,token='native-test');done=[]
+    backend.completed.connect(lambda kind,result:done.append(kind))
+    try:
+        backend.connect_robot('127.0.0.1',port,'native-test');until(lambda:backend.connected)
+        backend.command('arm');until(lambda:runtime.armed)
+        backend.command('manual',{'forward':1});until(lambda:runtime.manual['forward']==1)
+        backend.client.wire_lock.acquire()
+        try:
+            backend.command('manual',{'forward':0})
+            until(lambda:'stop_motion' in done)
+            assert runtime.manual['forward']==0
+        finally:backend.client.wire_lock.release()
+    finally:backend.shutdown()
+
+def test_native_demo_mode_switch_disarms_before_handler_and_reconnects(app,udp_robot):
+    runtime,port=udp_robot;backend=Backend(port=port,token='native-test');calls=[]
+    def switch(setup):
+        assert not runtime.armed
+        calls.append(setup);runtime.setup=setup
+    backend.demo_mode_handler=switch
+    try:
+        backend.connect_robot('127.0.0.1',port,'native-test');until(lambda:backend.connected)
+        backend.command('arm');until(lambda:runtime.armed)
+        backend.switch_demo_mode(True)
+        until(lambda:backend.connected and calls==[True])
+        assert runtime.setup
+        backend.switch_demo_mode(False)
+        until(lambda:backend.connected and calls==[True,False])
+        assert not runtime.setup
+    finally:backend.shutdown()
+
+def test_native_backend_shutdown_disarms_current_robot(app,udp_robot):
+    runtime,port=udp_robot;backend=Backend(port=port,token='native-test')
+    backend.connect_robot('127.0.0.1',port,'native-test');until(lambda:backend.connected)
+    backend.command('arm');until(lambda:runtime.armed)
+    backend.shutdown();until(lambda:not runtime.armed)
+
+def test_native_backend_real_udp_motor_readdress_and_rediscovery(app,udp_robot):
+    runtime,port=udp_robot;runtime.setup=True
+    backend=Backend(port=port,token='native-test');completed=[];failures=[]
+    backend.completed.connect(lambda kind,result:completed.append(kind))
+    backend.failed.connect(lambda kind,error:failures.append((kind,error)))
+    try:
+        backend.connect_robot('127.0.0.1',port,'native-test');until(lambda:backend.connected)
+        backend.command('setup_scan');until(lambda:'setup_scan' in completed)
+        old=runtime.detected[0]['id'];existing={d['id'] for d in runtime.detected}
+        new=next(n for n in (51,52,61,62) if n not in existing)
+        backend.command('setup_identify',{'id':old,'delta_deg':3});until(lambda:'setup_identify' in completed)
+        backend.command('setup_readdress',{'id':old,'new_id':new});until(lambda:'setup_readdress' in completed)
+        assert runtime.last_readdress['status']=='verified'
+        completed.clear();backend.command('setup_scan');until(lambda:'setup_scan' in completed)
+        ids={d['id'] for d in runtime.detected}
+        assert new in ids and old not in ids
+        assert not failures
+    finally:backend.shutdown()
+
+class FakeBackend(QObject):
+    telemetry=Signal(dict)
+    completed=Signal(str,object)
+    failed=Signal(str,str)
+    connected_changed=Signal(bool)
+    host='127.0.0.1';port=19300;token=''
+    def __init__(self):
+        super().__init__();self.calls=[];self.closed=False
+    def command(self,kind,payload=None):self.calls.append((kind,payload or {}));return True
+    def connect_robot(self,*args):self.calls.append(('connect',args))
+    def download_gaits(self,*args):self.calls.append(('download',args))
+    def shutdown(self):self.closed=True
+
+@pytest.fixture
+def window(app,tmp_path):
+    from me193.controller.native import MissionControl
+    backend=FakeBackend();config=json.loads((ROOT/'configs/robot.json').read_text())
+    widget=MissionControl(backend,config,ROOT/'gaits',config_dir=tmp_path,preview=True)
+    widget.show();QTest.qWait(30);widget.on_connected(True)
+    widget.timer.stop();widget.heartbeat.stop();widget.update_timer.stop()
+    yield widget,backend
+    widget.close();widget.deleteLater();app.processEvents()
+
+def find_button(widget,text):
+    matches=[b for b in widget.findChildren(QPushButton) if b.text()==text]
+    assert len(matches)==1,(text,len(matches))
+    return matches[0]
+
+def test_native_drive_pump_valve_buttons_visible_and_emit_commands(window):
+    widget,backend=window
+    assert widget.size().width()==1280 and widget.size().height()==800
+    for name,kind,enabled in [('Pump on','pump',True),('Pump off','pump',False),('Valve on','valve',True),('Valve off','valve',False)]:
+        control=find_button(widget,name)
+        assert control.isVisibleTo(widget)
+        position=control.mapTo(widget,control.rect().topLeft())
+        assert position.x()>=0 and position.y()>=0
+        assert position.x()+control.width()<=1280
+        assert position.y()+control.height()<=800
+        QTest.mouseClick(control,Qt.LeftButton)
+        assert backend.calls[-1]==(kind,{'enabled':enabled})
+
+def test_native_wizard_scan_identify_assignment_readdress_and_complete(window):
+    widget,backend=window;widget.set_page(3);widget.setup_dialog();QTest.qWait(20)
+    QTest.mouseClick(find_button(widget,'1 · Scan'),Qt.LeftButton)
+    assert backend.calls[-1]==('setup_scan',{})
+    widget.render_setup({'detected':[{'id':8,'angle_deg':120}], 'assignments':{}})
+    widget.identify_motor();assert backend.calls[-1]==('setup_identify',{'id':8,'delta_deg':3})
+    widget.new_motor_id.setValue(11);widget.readdress_motor()
+    assert backend.calls[-1]==('setup_readdress',{'id':8,'new_id':11})
+    widget.render_setup({'detected':[{'id':11,'angle_deg':120}], 'last_readdress':{'old_id':8,'new_id':11,'status':'verified'}})
+    assert widget.motor_choice.currentData()==11
+    widget.assign_motor();kind,payload=backend.calls[-1]
+    assert kind=='setup_assign' and payload['id']==11 and payload['joint']=='fl_hip'
+    before=len(backend.calls);widget.complete_setup();assert len(backend.calls)==before
+    widget.setup_confirm.setChecked(True);widget.complete_setup()
+    assert backend.calls[-1]==('setup_complete',{'confirmed':True})
+
+def test_native_focus_loss_and_close_stop_intent(window):
+    widget,backend=window;widget.held=True;widget.touch_move=(1,1)
+    widget.app_state(Qt.ApplicationInactive)
+    assert not widget.active and not widget.held and widget.touch_move==(0,0)
+    assert backend.calls[-1]==('manual',{'forward':0,'turn':0,'arm_x':0,'arm_y':0})
+    before=len(backend.calls);widget.preview=False;widget.send_heartbeat()
+    assert len(backend.calls)==before
+    widget.close();assert backend.closed
+
+def test_native_gamepad_deadman_and_two_stick_mapping(window):
+    widget,backend=window;widget.preview=False;widget.active=True
+    class Gamepad:
+        buttons=set()
+        def poll(self):return (.4,-.6,.3,-.2),self.buttons,True
+    pad=Gamepad();widget.gamepad=pad
+    widget.tick();assert not backend.calls
+    pad.buttons={'lb'};widget.last_drive=0;widget.tick()
+    assert backend.calls[-1]==('manual',{'forward':.6,'turn':.4,'arm_x':.3,'arm_y':.2})
+    pad.buttons=set();widget.tick()
+    assert backend.calls[-1]==('manual',{'forward':0,'turn':0,'arm_x':0,'arm_y':0})
+    pad.buttons={'a'};widget.tick();assert backend.calls[-1]==('grip',{'closed':True})
+    pad.buttons={'x'};widget.tick();assert backend.calls[-1]==('grip',{'closed':False})
+
+def test_native_gait_selection_waits_for_upload_ack(window):
+    widget,backend=window;widget.select_gait()
+    assert backend.calls[-1][0]=='gait_upload'
+    identity=backend.calls[-1][1]['gait']['id']
+    widget.on_completed('gait_upload',{})
+    assert backend.calls[-1]==('gait_select',{'id':identity})
+
+def test_native_panels_remain_inside_deck_viewport(window):
+    widget,backend=window
+    for page in range(4):
+        widget.set_page(page);QTest.qWait(15)
+        assert widget.width()==1280 and widget.height()==800
+        for control in widget.pages.currentWidget().findChildren(QPushButton):
+            if control.isVisibleTo(widget):
+                point=control.mapTo(widget,control.rect().topLeft())
+                assert 0<=point.x() and point.x()+control.width()<=1280,control.text()
+                assert 0<=point.y() and point.y()+control.height()<=800,control.text()
+    for opener in (widget.setup_dialog,widget.diagnostics_dialog):
+        opener();QTest.qWait(20);panel=widget.overlays[-1]
+        assert panel.panel.width()<=820
+        origin=panel.panel.mapTo(widget,panel.panel.rect().topLeft())
+        assert origin.y()+panel.panel.height()<=800
+        assert panel.scroll.widget().width()<=panel.scroll.viewport().width()
+        assert panel.scroll.verticalScrollBar().maximum()>0
+        panel.reject();QTest.qWait(10)

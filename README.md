@@ -14,42 +14,46 @@ python -m venv .venv
 source .venv/bin/activate
 # Windows PowerShell instead:
 # .venv\Scripts\Activate.ps1
-python -m pip install -e '.[sim,dev]'
+python -m pip install -e '.[controller,sim,dev]'
 ```
 
-For the controller alone, `python -m pip install -e .` is enough. On the Pi use `python -m pip install -e '.[robot]'`.
+For the native controller alone, use `python -m pip install -e '.[controller]'`. On the Pi use `python -m pip install -e '.[robot]'`.
 
-Run a safe local demo in two terminals, setting the **same** private token in each:
+Launch the **native Python desktop app** with its own simulated robot:
 
 ```sh
-export ME193_TOKEN='choose-your-own-long-random-token'
-python -m me193.robot --bind 127.0.0.1
+python -m me193.controller --demo
 ```
+
+For motor discovery, identification, and actual simulated bus-ID rewriting:
 
 ```sh
-export ME193_TOKEN='choose-your-own-long-random-token'
-python -m me193.controller
+python -m me193.controller --demo --setup
 ```
 
-PowerShell uses `$env:ME193_TOKEN='choose-your-own-long-random-token'` instead of `export`. Open **http://127.0.0.1:8080**, enter the token in **System**, and connect. The demo never opens serial or GPIO. Select a gait while disarmed, arm, then use Drive or run a path. E-STOP stays visible on every tab.
+Both launch a real Qt window, with no browser or HTTP server. The **System** page can switch the local demo between Drive and motor setup. The robot is dry-run only; closing the app stops its owned simulator. Practice calibration is stored separately in the app's state directory. Drive preview uses the original provisional configuration so narrowed practice limits cannot break it.
+
+For a real Pi, start `python -m me193.robot --hardware --config configs/robot.local.json` on the Pi with `ME193_TOKEN` set. Open `python -m me193.controller` on the Deck/PC and enter its address, port, and matching token in System. The app uses direct acknowledged UDP. Physical motors require completed calibration. Use `--fullscreen` on the Deck.
+
+The earlier browser controller remains available only through `python -m me193.controller --web`; it is no longer the default.
 
 ## What is included
 
 | Component | Features | Guide |
 |---|---|---|
 | Pi runtime | LX16A adapter, GPIO 17/27, pneumatic pulses, scripts, watchdog, E-stop, ME134 BLE parsing | [Hardware and commissioning](docs/hardware.md) |
-| Steam Deck UI | Paths, gamepad/touch movement and arm, gripper, lifecycle, diagnostics, motor mapping, beacon layout | [Controller](docs/controller.md) |
+| Native Steam Deck UI | Paths, gamepad/touch movement and arm, Drive pump/valve, diagnostics, servo ID programming | [Native controller](docs/native-controller.md) |
 | MuJoCo | URDF/MJCF generation, mass/inertia/contact/limits, FK/IK, footage and telemetry | [Simulation and optimization](docs/simulation.md) |
 | Optimization | Random search, hill climber, cross-entropy, repeated seeds, learning curves, data-only gait export | [Simulation and optimization](docs/simulation.md) |
 | Distribution | GitHub gait releases, checksum/model validation, Deck download and UDP upload, idle software updates | [Updates and recovery](docs/updates.md) |
 | CAD handoff | Empty `cad/` directory, component/axis/mass requirements, replacement workflow | [CAD handoff](docs/cad-handoff.md) |
 | Verification | Independent system compatibility tests and limitations | [Validation](docs/validation.md) |
 
-The UI follows the dark teal/mint style of [your ME134 controller](https://github.com/maevebaksa/ME134-Code/blob/main/tools/deck.html). Existing `lx16a.py` and `servo-control.py` are preserved; the latter is a legacy Windows-only script, not the new runtime entry point.
+The native UI reuses the exact colors, stylesheet, card/button geometry, touch controls, and inline panels from [your ME134 Qt app](https://github.com/maevebaksa/ME134-Code/blob/main/tools/deck_native.py). ME193-specific controls replace fish-specific functions; pump/valve controls are directly on Drive. Existing `lx16a.py` and `servo-control.py` are preserved; the latter is a legacy Windows-only script, not the new runtime entry point.
 
 ## Physical setup
 
-Copy `configs/robot.json` to `configs/robot.local.json`. Set the serial port. Start `python -m me193.robot --hardware --setup --config configs/robot.local.json`, then use the System motor wizard to scan IDs, identify one motor with a small nudge, and assign all FL/FR/BL/BR hips/knees and two arm axes. Measure limits, direction, and neutral positions. Completing the wizard saves calibration; restart without `--setup` for operation. Read the hardware guide before enabling physical outputs.
+Copy `configs/robot.json` to `configs/robot.local.json`. Set the serial port. Start `python -m me193.robot --hardware --setup --config configs/robot.local.json`, then use the System motor wizard to scan IDs, identify one motor with a small nudge, and assign all FL/FR/BL/BR hips/knees and two arm axes. Use **Program servo ID** to write the suggested logical bus ID, then save the assignment. Target-ID conflicts are rejected and the write is verified. Measure limits, direction, and neutral positions. Completing the wizard saves calibration; restart without `--setup` for operation. Read the hardware guide before enabling physical outputs.
 
 GPIO 17 is pump control; GPIO 27 is valve control. The Pi uses **3.3 V GPIO**, so the 5 V active-low board needs a compatible level-shifting interface. The default pneumatic sequence assumes pump-on inflates and valve-on vents; verify your board and plumbing. A configurable pulse timeout bounds both outputs. Emergency stop disables torque, so support the mechanism during setup.
 

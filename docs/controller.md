@@ -1,6 +1,8 @@
-# Steam Deck mission control
+# Legacy browser controller
 
-Run from the project root with `python -m me193.controller`, then open <http://127.0.0.1:8080> in Chromium or Firefox. There are no controller Python dependencies beyond the standard library. The robot runtime can run on the same computer in dry-run mode first. For the Pi, enter its Wi-Fi hostname/IP, UDP port 19300, and matching `ME193_TOKEN` in System. Tokens remain in process/browser memory and are not written to saved paths.
+The default is now the [native Qt Python app](native-controller.md). This page documents the earlier browser interface.
+
+Run from the project root with `python -m me193.controller --web`, then open <http://127.0.0.1:8080> in Chromium or Firefox. There are no controller Python dependencies beyond the standard library. The robot runtime can run on the same computer in dry-run mode first. For the Pi, enter its Wi-Fi hostname/IP, UDP port 19300, and matching `ME193_TOKEN` in System. Tokens remain in process/browser memory and are not written to saved paths.
 
 The layout follows the ME134 controller's dark teal surfaces, mint actions, rounded panels, tabs, and persistent stop control, based on <https://github.com/maevebaksa/ME134-Code/blob/main/tools/deck.html>.
 

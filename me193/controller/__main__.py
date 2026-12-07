@@ -1,3 +1,93 @@
-from .server import main
+"""Native Python controller. Use --web only for the legacy browser interface."""
+import argparse
+import json
+import os
+from pathlib import Path
+import secrets
+import socket
+import subprocess
+import sys
 
-main()
+
+def main():
+    if '--web' in sys.argv:
+        sys.argv.remove('--web')
+        from .server import main as web_main
+        return web_main()
+    parser = argparse.ArgumentParser(description='ME193 native Qt controller')
+    parser.add_argument('--robot', default='127.0.0.1')
+    parser.add_argument('--robot-port', type=int, default=19300)
+    parser.add_argument('--config', default='configs/robot.json')
+    parser.add_argument('--gaits', default='gaits')
+    parser.add_argument('--state-dir', default=str(Path.home()/'.config/me193'))
+    parser.add_argument('--demo', action='store_true', help='Launch and own an isolated local dry-run robot')
+    parser.add_argument('--setup', action='store_true', help='Use motor assignment mode with --demo')
+    parser.add_argument('--fullscreen', action='store_true')
+    args = parser.parse_args()
+    if args.setup and not args.demo: parser.error('--setup is for --demo; start the real robot service with --setup separately')
+    try:
+        from PySide6.QtWidgets import QApplication
+        from PySide6.QtCore import QTimer
+        from .native_core import Backend
+        from .native import MissionControl
+    except ImportError as exc:
+        raise SystemExit(f'Native UI dependency missing: {exc}\nInstall with: python -m pip install -e ".[controller]"')
+    config_path = Path(args.config).resolve()
+    config = json.loads(config_path.read_text(encoding='utf-8'))
+    state_dir = Path(args.state_dir).resolve()
+    state_dir.mkdir(parents=True, exist_ok=True)
+    child, log = None, None
+    token = os.environ.get('ME193_TOKEN', '')
+    if args.demo:
+        setup_config_path = state_dir/'demo-robot.local.json'
+        if not setup_config_path.exists(): setup_config_path.write_text(json.dumps(config, indent=2), encoding='utf-8')
+        config_path = setup_config_path if args.setup else state_dir/'demo-drive.local.json'
+        if not args.setup: config_path.write_text(json.dumps(config, indent=2), encoding='utf-8')
+        config = json.loads(config_path.read_text(encoding='utf-8'))
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as reservation:
+            reservation.bind(('127.0.0.1', 0)); args.robot_port = reservation.getsockname()[1]
+        args.robot, token = '127.0.0.1', secrets.token_urlsafe(24)
+        env = dict(os.environ, ME193_TOKEN=token)
+        log = open(state_dir/'demo-robot.log', 'w', encoding='utf-8')
+        command = [sys.executable, '-m', 'me193.robot', '--bind', args.robot, '--port', str(args.robot_port),
+                   '--config', str(config_path), '--gaits', str(Path(args.gaits).resolve())]
+        if args.setup: command.append('--setup')
+        child = subprocess.Popen(command, env=env, stdout=log, stderr=log,
+                                 creationflags=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0)
+        config['_demo'] = True
+    app = QApplication(sys.argv[:1])
+    app.setApplicationName('ME193'); app.setOrganizationName('ME193')
+    backend = Backend(args.robot, args.robot_port, token)
+    if args.demo:
+        base_command = [part for part in command if part != '--setup']
+        def switch_demo(setup):
+            nonlocal child
+            child.terminate()
+            try: child.wait(timeout=3)
+            except subprocess.TimeoutExpired: child.kill(); child.wait(timeout=3)
+            # Drive preview uses the unmodified provisional pose limits. Practice setup
+            # calibration may deliberately narrow them and invalidate demonstration gaits.
+            drive_config = state_dir/'demo-drive.local.json'
+            if not setup:
+                drive_config.write_text(Path(args.config).read_text(encoding='utf-8'),encoding='utf-8')
+            launch = list(base_command)
+            launch[launch.index('--config')+1] = str(setup_config_path if setup else drive_config)
+            if setup: launch.append('--setup')
+            child = subprocess.Popen(launch,env=env,stdout=log,stderr=log,
+                                     creationflags=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0)
+        backend.demo_mode_handler = switch_demo
+    window = MissionControl(backend, config, Path(args.gaits).resolve(), config_dir=state_dir)
+    if args.fullscreen: window.showFullScreen()
+    else: window.show()
+    if token: QTimer.singleShot(500, lambda: backend.connect_robot(args.robot,args.robot_port,token))
+    try: return app.exec()
+    finally:
+        backend.shutdown()
+        if child:
+            child.terminate()
+            try: child.wait(timeout=3)
+            except subprocess.TimeoutExpired: child.kill(); child.wait(timeout=3)
+        if log: log.close()
+
+
+if __name__ == '__main__': sys.exit(main())

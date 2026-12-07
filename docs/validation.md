@@ -1,10 +1,10 @@
 # Independent integration validation
 
-Validated December 7, 2026 by a dedicated test agent, separate from implementation. The agent wrote `tests/test_integration.py`, reviewed component contracts, and reported production fixes to the implementation agents.
+Validated December 7, 2026 by a dedicated test agent, separate from implementation. The agent wrote `tests/test_integration.py` and `tests/test_native_controller.py`, reviewed component contracts, and reported production fixes to the implementation agents.
 
 ## Result
 
-**41 tests passed** with Python 3.12 and MuJoCo 4.1.0 on Windows. This includes the pytest simulation tests, unittest runtime/transport tests, and 12 independent integration/contract checks. Local HTTP and UDP tests needed permission to run outside the network sandbox; their initial sandbox timeouts were environmental, not accepted as passing tests.
+**60 tests passed** with Python 3.12, MuJoCo 4.1.0 and PySide6 6.12.1 on Windows. This includes 14 native Qt tests, 12 independent integration/contract checks, and the existing simulation, runtime, transport and shared-data tests. Local HTTP and UDP tests needed permission to run outside the network sandbox; their initial sandbox timeouts were environmental, not accepted as passing tests.
 
 Reproduce from the repository root after installing the simulation/development dependencies:
 
@@ -12,7 +12,22 @@ Reproduce from the repository root after installing the simulation/development d
 python -m pytest -q
 ```
 
-The local validation environment used `PYTHONPATH=.sim-deps` and disabled unrelated globally installed pytest plugins. CI installs the declared project dependencies and runs pytest directly.
+Install `.[controller,sim,dev]` to run all tests. The local validation environment used the project `.venv`, `PYTHONPATH=.sim-deps`, `QT_QPA_PLATFORM=offscreen`, and disabled unrelated globally installed pytest plugins. CI installs the declared project dependencies and runs pytest directly. Native tests skip when optional PySide6 dependencies are absent; a skipped native test module is not a full validation run.
+
+## Native Qt controller checks
+
+The native application is tested directly with QtTest offscreen. It does not start or require an HTTP server or browser. Windows offscreen rendering explicitly loads the installed Segoe UI fonts because the offscreen Qt platform does not automatically discover them.
+
+- Pump on/off and valve on/off buttons are visible on the main Drive screen at 1280 × 800; actual clicks emit the correct existing robot commands.
+- All four pages remain within the Deck viewport. Motor setup and diagnostics use vertically scrolling inline panels without clipped horizontal content.
+- The motor wizard emits scan, identify, ID programming, assignment, and explicit completion commands. Verified ID programming selects the new address. A separate real-UDP test verifies that a motor readdressed above 32 is rediscovered by the default scan.
+- The native backend connects directly over UDP and exercises arm, pneumatics, E-stop and shutdown. No browser-side proxy is involved.
+- Urgent E-stop cancels queued ordinary commands. Releasing the deadman cannot be swallowed by an in-flight nonzero movement command: the neutral request uses a separate urgent queue identity, bypasses the transport lock, and suppresses stale telemetry.
+- Gamepad intent tests verify left-stick movement/turning, right-stick arm positioning, LB deadman release, and A/X grip commands using synthetic controller input.
+- Focus loss clears motion input and stops heartbeat transmission. Closing the application disarms the active robot connection.
+- Gait selection waits for upload acknowledgement before selection. Demo mode switching disarms before invoking its mode handler and reconnects to the resulting runtime; the real child-process launch is a separate launcher check.
+
+Review found and corrected an empty-anchor Beacons painting error and horizontal clipping in the setup panel. The original 41-test suite remains covered; added physical-ID backend tests and native tests bring the current total to 60.
 
 ## Interfaces exercised
 
@@ -44,6 +59,6 @@ The automated release test substitutes local bytes for GitHub HTTPS downloads. A
 
 No physical robot, Pi GPIO, serial bus, real BLE radio, Steam Deck gamepad, electrical interface, or soft gripper was connected during these tests. The hardware backend still needs bench commissioning with the robot supported, correct driver wiring, measured joint limits, and a physical motor-power cutoff. Motor identify runs a bounded synchronous nudge, so software E-stop processing has a brief delay during that operation.
 
-Browser visual interaction was not tested because the user stopped computer use. The HTML/JavaScript were reviewed and parsed, and their HTTP endpoints were exercised. Steam Deck button mapping, touch ergonomics, display layout, and focus behavior need an on-device check.
+Browser visual interaction was not tested because the user stopped computer use. The legacy HTML/JavaScript were reviewed and parsed, and their HTTP endpoints remain exercised as compatibility tests. The primary native application was tested with QtTest, including geometry, synthetic button clicks and focus state. A real Steam Deck gamepad and touchscreen still require on-device mapping and ergonomics checks.
 
 Simulation results are measurements of the provisional geometry and contact model. They do not predict the final physical robot's speed. The final STEP assembly, masses, inertia, calibration and contact properties must replace the provisional values before hardware gait validation. Plot error bands summarize search-seed variability, not physical uncertainty.
