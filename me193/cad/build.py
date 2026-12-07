@@ -11,7 +11,7 @@ import trimesh
 
 R=np.array([[-1.,0,0],[0,0,1],[0,1,0]])
 def vec(x):return ' '.join(f'{float(v):.12g}' for v in x)
-def build(source='artifacts/cad_inspection/assembly.json',out='models/cad_passive',passive_feet=True):
+def build(source='artifacts/cad_inspection/assembly.json',out='models/cad_passive',passive_feet=True,foot_stop_scan=None):
     src=Path(source);out=Path(out);out.mkdir(parents=True,exist_ok=True);(out/'meshes').mkdir(exist_ok=True)
     a=json.loads(src.read_text());cs=a['components'];masses=json.loads(Path('configs/component_masses.json').read_text())
     links={'base':{'origin':np.zeros(3),'parent':None,'components':[]}}
@@ -74,6 +74,21 @@ def build(source='artifacts/cad_inspection/assembly.json',out='models/cad_passiv
             item['foot_centroid_from_pin_m']=(R@np.array(foot['com_mm'])*.001-anchor).tolist()
             item['lower_length_m']=float(np.linalg.norm(anchor-links[lower]['origin']))
             profile['passive_joints'][joint]=dict(axis=[0,1,0],limited=False,damping_Nm_s_rad=.001,stiffness=0.,frictionloss_Nm=0.,source_component=foot['id'],source_bore_radius_mm=4.,origin_robot_m=anchor.tolist())
+    if foot_stop_scan is not None:
+        if not passive_feet:raise ValueError('CAD foot stops require passive feet')
+        scan_path=Path(foot_stop_scan);scan=json.loads(scan_path.read_text(encoding='utf8'))
+        profile['model_id']='me193-cad-bracket-v3'
+        profile['passive_foot_initialization']='sole_down'
+        profile['foot_stop_scan']=str(scan_path)
+        profile['foot_stop_scan_sha256']=hashlib.sha256(scan_path.read_bytes()).hexdigest()
+        profile['assumptions']=[a for a in profile['assumptions'] if not a.startswith('User confirms free foot pins.')]
+        profile['assumptions'].append('Passive angular stops derive from exact STEP foot-shank intersection, threshold0.01mm3. Numerical damping0.001Nm s/rad remains unmeasured. No orientation controller.')
+        profile['contact_scenario']='all_grippy_estimated_mu_0.8'
+        for leg,item in profile['legs'].items():
+            r=scan[leg];bounds=sorted(math.radians(b['clear_deg']) for b in r['bounds'])
+            if r['neutral_overlap_mm3']>.01 or any(b['blocked_deg'] is None for b in r['bounds']):raise ValueError('Foot stop scan has no valid bounded neutral interval')
+            spec=profile['passive_joints'][leg+'_foot_pin'];spec.update(limited=True,min_rad=bounds[0],max_rad=bounds[1],limit_basis='Exact CAD BRep intersection foot against adjacent lower-leg bracket; ideal geometry, not manufactured tolerance')
+            item.update(sole_normal_local=[0,0,-1],sole_plane_offset_m=-.0185)
     owner[85]=None
     categories={0:'pla',1:'pla',2:'diminus_dc6v_air_pump',3:'yynmos_4',4:'battery',5:'zk_jva_12kx',30:'buslinker_v2_2',31:'solenoid_0520f_6v',72:'pla'}
     allocated={}
@@ -136,6 +151,10 @@ def build(source='artifacts/cad_inspection/assembly.json',out='models/cad_passiv
         if link.get('passive'):
             j=body.find('joint');j.attrib.pop('range',None);j.set('limited','false');j.set('damping','.001');j.set('armature','0');j.set('stiffness','0');j.set('frictionloss','0')
             uj.set('type','continuous');uj.remove(uj.find('limit'));uj.find('dynamics').set('damping','.001')
+            spec=profile['passive_joints'][joint]
+            if spec['limited']:
+                j.set('limited','true');j.set('range',vec([spec['min_rad'],spec['max_rad']]))
+                uj.set('type','revolute');ET.SubElement(uj,'limit',lower=str(spec['min_rad']),upper=str(spec['max_rad']),effort='0',velocity='1000')
         I=link['inertia'];ET.SubElement(body,'inertial',pos=vec(link['com']),mass=str(link['mass']),fullinertia=vec([I[0,0],I[1,1],I[2,2],I[0,1],I[0,2],I[1,2]]))
         ui=ET.SubElement(ul,'inertial');ET.SubElement(ui,'origin',xyz=vec(link['com']));ET.SubElement(ui,'mass',value=str(link['mass']));ET.SubElement(ui,'inertia',ixx=str(I[0,0]),iyy=str(I[1,1]),izz=str(I[2,2]),ixy=str(I[0,1]),ixz=str(I[0,2]),iyz=str(I[1,2]))
         for c in link['components']:
@@ -160,7 +179,7 @@ def build(source='artifacts/cad_inspection/assembly.json',out='models/cad_passiv
             if mesh:attr['mesh']=mesh
             else:attr['size']=vec(size)
             if cname.endswith('_foot'):
-                attr['friction']='.8 .01 .001' if cname.startswith('f') else '.25 .01 .001';attr['priority']='1'
+                attr['friction']='.8 .005 .0001' if foot_stop_scan is not None else ('.8 .01 .001' if cname.startswith('f') else '.25 .01 .001');attr['priority']='1'
             ET.SubElement(body,'geom',**attr)
             uc=ET.SubElement(ul,'collision',name=cname);ET.SubElement(uc,'origin',xyz=vec(p));ug=ET.SubElement(uc,'geometry')
             if mesh:ET.SubElement(ug,'mesh',filename='meshes/'+mesh+'.stl')
@@ -174,4 +193,13 @@ def build(source='artifacts/cad_inspection/assembly.json',out='models/cad_passiv
     (out/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n');print(json.dumps({k:profile[k] for k in ('model_id','total_mass_kg','spawn_height_m')},indent=2))
     return profile
 
-if __name__=='__main__':build()
+if __name__=='__main__':
+    import argparse
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--variant',choices=('bracket','free','rigid'),default='bracket')
+    parser.add_argument('--out')
+    parser.add_argument('--foot-stop-scan',default='artifacts/cad_foot_clearance/clearance_scan.json')
+    args=parser.parse_args()
+    defaults={'bracket':'models/cad_bracket','free':'models/cad_passive','rigid':'models/cad'}
+    build(out=args.out or defaults[args.variant],passive_feet=args.variant!='rigid',
+          foot_stop_scan=args.foot_stop_scan if args.variant=='bracket' else None)

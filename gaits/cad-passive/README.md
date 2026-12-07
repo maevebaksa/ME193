@@ -1,3 +1,5 @@
+> **Superseded unrestricted-hinge model.** These v2 gaits allowed inverted rear feet. Current programming is in `gaits/cad-bracket`, with its matching robot configuration.
+
 # Corrected four-leg gait
 
 `four-leg-fast.json` uses model `me193-cad-passive-v2`. All eight leg motors cycle; the two arm targets remain fixed. Four foot hinges have no servos and receive no IDs or motor commands.

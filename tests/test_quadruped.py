@@ -86,12 +86,12 @@ def test_runtime_slews_all_eight_and_preserves_manual_arm(profile):
         for part in ('hip','knee'):assert np.ptp([v[leg+'_'+part] for v in samples])>1e-3
 
 
-@pytest.mark.parametrize('published',[False,True],ids=['generated','published-passive'])
+@pytest.mark.parametrize('published',[False,True,'bracket'],ids=['generated','published-passive','published-bracket'])
 def test_four_leg_release_download_and_actual_udp(profile,tmp_path,published):
     from me193.controller.server import RobotClient
     from me193.robot.runtime import RobotRuntime,UDPProtocol
     from me193.updates import build_bundle,download_gaits
-    gait=json.loads((ROOT/'gaits/cad-passive/four-leg-fast.json').read_text()) if published else make_quadruped_gait(profile)
+    gait=json.loads((ROOT/('gaits/cad-bracket/four-leg-fast.json' if published=='bracket' else 'gaits/cad-passive/four-leg-fast.json')).read_text()) if published else make_quadruped_gait(profile)
     source=tmp_path/'four-leg.json';source.write_text(json.dumps(gait))
     release=tmp_path/'release';build_bundle([ROOT/'gaits/demo-trot.json'],release,additional_paths=[ROOT/'gaits/cad/forward.json',source])
     assets={p.name:'https://github.com/a/b/releases/download/test/'+p.name for p in release.glob('*.json')}
@@ -101,7 +101,7 @@ def test_four_leg_release_download_and_actual_udp(profile,tmp_path,published):
     assert downloaded[gait['id']]==gait and 'cad-forward-best' not in downloaded
     envelope=dict(version=1,id='a'*32,seq=1234567890123456,type='gait_upload',payload={'gait':gait},token='test')
     assert len(json.dumps(envelope).encode())<60000
-    config=json.loads((ROOT/'configs/robot-cad-passive.json').read_text());runtime=RobotRuntime(config,[],token='test',gait_dir=tmp_path/'robot')
+    config=json.loads((ROOT/('configs/robot-cad-bracket.json' if published=='bracket' else 'configs/robot-cad-passive.json')).read_text());runtime=RobotRuntime(config,[],token='test',gait_dir=tmp_path/'robot')
     loop=asyncio.new_event_loop();ready=threading.Event();state={}
     def worker():
         asyncio.set_event_loop(loop)
@@ -139,3 +139,37 @@ def test_published_passive_gait_config_and_startup_match_certified_trial():
     now=[0.];runtime=RobotRuntime(config,[gait],clock=lambda:now[0]);runtime.dispatch('arm',{});runtime.dispatch('startup',{})
     for _ in range(160):now[0]+=.02;runtime.last_seen=now[0];runtime.tick()
     assert runtime.hardware.positions==pytest.approx(initial)
+
+
+def test_final_bracket_gait_config_verified_rate_and_three_second_startup():
+    from me193.robot.runtime import RobotRuntime
+    gait=json.loads((ROOT/'gaits/cad-bracket/four-leg-fast.json').read_text())
+    config=json.loads((ROOT/'configs/robot-cad-bracket.json').read_text())
+    assert gait['id']==config['default_gait']=='bracket-four-leg-fast'
+    assert gait['model_id']==config['model_id']=='me193-cad-bracket-v3'
+    assert {n:s['id'] for n,s in config['joints'].items()}==LOGICAL_SERVO_IDS
+    assert config['gait_slew_rad_s']==gait['metadata']['target_slew_rad_s']==3.
+    for duration in (30,60):
+        folder=ROOT/f'artifacts/cad_bracket_slew_search/upper_cap/cap_3.0_{duration}s'
+        source=json.loads((folder/'gait.json').read_text());metrics=json.loads((folder/'metrics.json').read_text())
+        for key in ('model_id','frequency_hz','joints','trajectory'):assert gait[key]==source[key]
+        assert metrics['paddle_slew_rad_s']==gait['metadata']['target_slew_rad_s']
+        assert metrics['feet_never_inverted'] is True
+    initial=sample_gait(gait,0);assert config['home']==pytest.approx(initial)
+    for action in ('startup','home'):
+        assert config['scripts'][action][0]['positions']==pytest.approx(initial)
+        assert config['scripts'][action][0]['duration_s']==3
+    now=[0.];runtime=RobotRuntime(config,[gait],clock=lambda:now[0]);runtime.dispatch('arm',{});runtime.dispatch('startup',{})
+    for _ in range(160):now[0]+=.02;runtime.last_seen=now[0];runtime.tick()
+    assert runtime.hardware.positions==pytest.approx(initial)
+    runtime.dispatch('manual',{'forward':1});previous=dict(runtime.hardware.positions);largest=0.
+    for _ in range(150):
+        now[0]+=.02;runtime.last_seen=now[0];runtime.tick()
+        largest=max(largest,max(abs(runtime.hardware.positions[n]-previous[n]) for n in previous))
+        assert all(abs(runtime.hardware.positions[n]-previous[n])<=.060000001 for n in previous)
+        previous=dict(runtime.hardware.positions)
+    assert largest==pytest.approx(.06)
+    lower=copy.deepcopy(config);lower['gait_slew_rad_s']=2.
+    with pytest.raises(ValueError,match='higher target slew'):RobotRuntime(lower,[gait])
+    restricted=RobotRuntime(lower,[])
+    with pytest.raises(ValueError,match='higher target slew'):restricted.dispatch('gait_upload',{'gait':gait})

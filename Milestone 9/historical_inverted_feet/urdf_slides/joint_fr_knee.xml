@@ -1,0 +1,9 @@
+<joint name="fr_knee" type="revolute">
+    <parent link="fr_upper" />
+    <child link="fr_lower" />
+    <origin xyz="0.140940478688 -1.48820220314e-08 -0.00680880437869" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-1.0" upper="1.0" effort="1.4709975" velocity="5.8177642" />
+    <dynamics damping=".06" />
+  </joint>
+  

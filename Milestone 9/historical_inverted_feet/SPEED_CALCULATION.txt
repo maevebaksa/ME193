@@ -1,0 +1,11 @@
+REAR-FOOT ORIENTATION UNDER REVIEW: The rear feet appear inverted in the v2 video. The 2.510 cm/s figure is an existing simulation measurement, not a validated prediction for the physical robot. Presentation recommendations are provisional until the foot geometry/orientation is checked and any corrected model receives new long-duration verification. Original v2 telemetry and videos are preserved; do not relabel them as corrected-orientation results.
+
+CORRECTED PASSIVE-FOOT MODEL me193-cad-passive-v2
+Four legs actively cycle (8 commanded joints); arms hold fixed targets; four foot-pin hinges remain passive.
+Trial=60s; settling=5s; measured interval=54.998000000028s.
+Whole-body centroid forward displacement=1.380491290950m.
+v=dx/dt=0.025100754408m/s=2.510075441cm/s.
+Complete-cycle base speed=0.025211157332m/s (different estimator).
+Friction: {"fl_foot": [0.8, 0.005, 0.0001], "fr_foot": [0.8, 0.005, 0.0001], "rl_foot": [0.8, 0.005, 0.0001], "rr_foot": [0.8, 0.005, 0.0001]}; coefficients are assumed, not measured.
+6V torque-speed envelope;1rad/s target slew. Estimated model mass; no hardware performance claim.
+The selected movie, if included, is a separate trial with its own measured interval and metrics.

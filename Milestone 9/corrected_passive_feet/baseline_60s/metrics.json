@@ -1,5 +1,5 @@
 {
-  "model_id": "me193-cad-passive-v2",
+  "model_id": "me193-cad-bracket-v3",
   "provisional": false,
   "hardware_validated": false,
   "simulator": "MuJoCo",
@@ -91,77 +91,134 @@
     "meshes\\part_061.stl": "d6aafe1d9e491add0172b1097a62a0ca9b28bfa4634482d282452b8cf8c2452b",
     "meshes\\part_071.stl": "8d440adafa5ae83a92417a7e7826b7571410f786052e0e0347c1f0d4dbee4342"
   },
-  "pad_friction": {
-    "fl_foot": [
-      0.8,
-      0.005,
-      0.0001
-    ],
-    "fr_foot": [
-      0.8,
-      0.005,
-      0.0001
-    ],
-    "rl_foot": [
-      0.8,
-      0.005,
-      0.0001
-    ],
-    "rr_foot": [
-      0.8,
-      0.005,
-      0.0001
-    ]
+  "pad_friction": {},
+  "peak_ground_contact_force_N": 31.240498541467655,
+  "passive_foot_initialization": "sole_down",
+  "foot_orientation": {
+    "fl": {
+      "initial_sole_tilt_deg": 0.0,
+      "initial_inverted": false,
+      "maximum_sole_tilt_deg": 3.0386259988429343,
+      "maximum_motion_sole_tilt_deg": 3.0386259988429343,
+      "inverted_steps": 0,
+      "inverted_motion_steps": 0,
+      "minimum_pin_angle_rad": -0.7912692868501617,
+      "maximum_pin_angle_rad": -0.48763355499798794,
+      "maximum_actuator_torque_Nm": 0.0
+    },
+    "rl": {
+      "initial_sole_tilt_deg": 0.0,
+      "initial_inverted": false,
+      "maximum_sole_tilt_deg": 2.980483336633,
+      "maximum_motion_sole_tilt_deg": 2.980483336633,
+      "inverted_steps": 0,
+      "inverted_motion_steps": 0,
+      "minimum_pin_angle_rad": 0.8740793179139301,
+      "maximum_pin_angle_rad": 1.1918713719391487,
+      "maximum_actuator_torque_Nm": 0.0
+    },
+    "rr": {
+      "initial_sole_tilt_deg": 0.0,
+      "initial_inverted": false,
+      "maximum_sole_tilt_deg": 2.980493216240636,
+      "maximum_motion_sole_tilt_deg": 2.980493216240636,
+      "inverted_steps": 0,
+      "inverted_motion_steps": 0,
+      "minimum_pin_angle_rad": 0.9906837851859788,
+      "maximum_pin_angle_rad": 1.2482504125125509,
+      "maximum_actuator_torque_Nm": 0.0
+    },
+    "fr": {
+      "initial_sole_tilt_deg": 0.0,
+      "initial_inverted": false,
+      "maximum_sole_tilt_deg": 2.980702910750779,
+      "maximum_motion_sole_tilt_deg": 2.980702910750779,
+      "inverted_steps": 0,
+      "inverted_motion_steps": 0,
+      "minimum_pin_angle_rad": -0.7695630009028989,
+      "maximum_pin_angle_rad": -0.46938777156371303,
+      "maximum_actuator_torque_Nm": 0.0
+    }
   },
-  "peak_ground_contact_force_N": 29.33006145693995,
-  "profile_sha256": "868552011fd5f4707fea67cc347ac20a8c95137bdd0b479c30e03feb3c49c734",
-  "runner_sha256": "540e44be7a8ebf1d8578c666145f63f7432788b36965cc829b3739edba7e5d6e",
+  "feet_never_inverted": true,
+  "foot_contact": {
+    "fl": {
+      "motion_steps": 27500,
+      "loaded_motion_steps": 27088,
+      "unloaded_motion_steps": 412,
+      "peak_normal_force_N": 12.705846792311503,
+      "loaded_threshold_N": 0.1
+    },
+    "rl": {
+      "motion_steps": 27500,
+      "loaded_motion_steps": 27479,
+      "unloaded_motion_steps": 21,
+      "peak_normal_force_N": 13.032595572322029,
+      "loaded_threshold_N": 0.1
+    },
+    "rr": {
+      "motion_steps": 27500,
+      "loaded_motion_steps": 27387,
+      "unloaded_motion_steps": 113,
+      "peak_normal_force_N": 12.094874871568951,
+      "loaded_threshold_N": 0.1
+    },
+    "fr": {
+      "motion_steps": 27500,
+      "loaded_motion_steps": 26628,
+      "unloaded_motion_steps": 872,
+      "peak_normal_force_N": 12.122157152059673,
+      "loaded_threshold_N": 0.1
+    }
+  },
+  "profile_sha256": "90bba6bc37e617990a93f0ee7512bb302ba8a96dc5c0312dd25d0f38dd5ea48c",
+  "runner_sha256": "41f5e4f9538b5c0abbd1d3863bf6c025065f4471a587681b5857425f023f94ca",
   "paddle_slew_rad_s": 1.0,
   "actuator_envelope": "symmetric_linear_estimate",
-  "model_sha256": "9f57d1fafef72c7fb226f0e8abf90436e00cd40df9543157d5e762d775c51e84",
+  "model_sha256": "435969565b801808f5a2d3a0f87c9f8377adb0b8ec968c0a96d342438e1d885d",
   "duration_s": 60,
   "settle_s": 5,
   "measured_interval_s": 54.998000000027695,
   "centroid_start_m": [
-    -0.004183703354641681,
-    0.0047285965391500335,
-    0.1803522349431706
+    0.03715169495330098,
+    0.004197505774469543,
+    0.1853846048557315
   ],
   "centroid_end_m": [
-    0.15472846123126124,
-    0.01350472233904447,
-    0.18000616595859306
+    0.17815204158338876,
+    0.012390732608006804,
+    0.18511527422677596
   ],
-  "forward_displacement_m": 0.15891216458590293,
-  "speed_m_s": 0.0028894171530932564,
-  "speed_cm_s": 0.2889417153093256,
-  "lateral_displacement_m": 0.008776125799894436,
-  "absolute_mechanical_work_J": 32.33312746549866,
-  "base_forward_displacement_m": 0.15921210429584665,
-  "maximum_body_tilt_deg": 4.995037108363194,
+  "forward_displacement_m": 0.1410003466300878,
+  "speed_m_s": 0.002563735892760042,
+  "speed_cm_s": 0.25637358927600423,
+  "lateral_displacement_m": 0.008193226833537261,
+  "absolute_mechanical_work_J": 32.307674462887945,
+  "base_forward_displacement_m": 0.14106220471201014,
+  "maximum_body_tilt_deg": 3.3799428134322502,
   "joint_limit_margins_rad": {
-    "fl_hip": 0.7075144645597207,
-    "fl_knee": 0.18832916779898745,
-    "fr_hip": 0.7060866432993509,
-    "fr_knee": 0.22330078453455937,
-    "rl_hip": 0.3743220224038841,
-    "rl_knee": 0.19140755244173846,
-    "rr_hip": 0.3559889301257548,
-    "rr_knee": 0.14690029244804548,
-    "arm_l": 0.6450593752439279,
-    "arm_r": 0.6750022147645871
+    "fl_hip": 0.7096677599409635,
+    "fl_knee": 0.18902623801163554,
+    "fr_hip": 0.7065901152768455,
+    "fr_knee": 0.2244033822813346,
+    "rl_hip": 0.37390673320732704,
+    "rl_knee": 0.1975443796150399,
+    "rr_hip": 0.35298384874221556,
+    "rr_knee": 0.15302194156407956,
+    "arm_l": 0.6541689747738673,
+    "arm_r": 0.6793079908633348
   },
-  "minimum_joint_limit_margin_rad": 0.14690029244804548,
-  "maximum_heading_error_deg": 2.8127611952033655,
-  "unwrapped_heading_change_deg": 2.6917439874410087,
-  "final_heading_change_deg": 2.6917439874410087,
+  "minimum_joint_limit_margin_rad": 0.15302194156407956,
+  "maximum_heading_error_deg": 1.531133041512426,
+  "unwrapped_heading_change_deg": 0.46856711805307966,
+  "final_heading_change_deg": 0.4685671180530826,
   "completed_gait_cycles": 16,
   "control_period_s": 3.3333333333333335,
   "phase_aligned_end_time_s": 58.33600000002533,
   "phase_alignment_tolerance_s": 0.002,
-  "phase_aligned_speed_m_s": 0.0029167863826826544,
-  "phase_aligned_base_speed_m_s": 0.002919103836551095,
-  "peak_joint_constraint_norm_Nm": 2.4018346907417105,
+  "phase_aligned_speed_m_s": 0.00257068336402791,
+  "phase_aligned_base_speed_m_s": 0.0025702265211568582,
+  "peak_joint_constraint_norm_Nm": 2.4228399321468843,
   "fallen": false,
   "environment": "flat",
   "disabled_motor": null,

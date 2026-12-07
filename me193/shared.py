@@ -22,6 +22,12 @@ def validate_gait(gait):
     if not isinstance(gait.get('name'), str) or not 1 <= len(gait['name']) <= 120:
         raise ValueError('Invalid gait name')
     finite(gait.get('frequency_hz'), 'frequency_hz', 0.05, 5)
+    metadata=gait.get('metadata',{})
+    if not isinstance(metadata,dict):raise ValueError('Gait metadata must be an object')
+    if 'target_slew_rad_s' in metadata:
+        finite(metadata['target_slew_rad_s'],'target_slew_rad_s',.05,5.)
+        if 'trajectory' not in gait and 'paddle' not in gait:
+            raise ValueError('Declared target slew requires a trajectory or paddle gait')
     joints = gait.get('joints')
     if not isinstance(joints, dict) or not 1 <= len(joints) <= 64:
         raise ValueError('Expected 1–64 joints')

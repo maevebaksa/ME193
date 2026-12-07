@@ -1,18 +1,19 @@
 # ME193 · Robot and gait laboratory
 
+
 A modular platform for a four-legged robot with two LX16A bus servos per leg, a two-axis arm, and a soft pneumatic gripper. Includes a Raspberry Pi runtime, a Steam Deck mission controller, MuJoCo simulation, and reproducible gait optimization.
 
 **Current status:** native Python controller, Pi runtime, and an actual STEP-derived URDF/MuJoCo model with measured simulation experiments. Estimated model mass is 2.719 kg. Physical actuator calibration, pad friction, and Steam Deck gamepad behavior still require commissioning. The robot starts disarmed. No command received over Wi-Fi executes arbitrary code.
 
-The current CAD model is **me193-cad-passive-v2**, with four freely pinned feet, eight leg motors and two arm motors. See [passive feet](docs/passive-feet-model.md), [CAD model](docs/cad-model.md), and [component mass sources](docs/component-mass-sources.md). The former rigid-foot gait speeds, including the 1.951 cm/s result, are superseded and are not predictions for this robot.
+The current CAD model is **me193-cad-bracket-v3**, with four passive feet constrained by CAD-derived bracket stops, eight leg motors and two arm motors. See [passive feet](docs/bracket-feet-model.md), [CAD model](docs/cad-model.md), and [component mass sources](docs/component-mass-sources.md). The former rigid-foot 1.951 cm/s and unrestricted-hinge 2.510 cm/s results are superseded. The latter let the rear feet flip onto their tops; it is not valid evidence for the physical robot.
 
-For PowerPoint ingredients, open **[Milestone 9](Milestone%209/START_HERE.md)** and **[Milestone 10](Milestone%2010/START_HERE.md)**. Each contains current-model evidence, captions, speed calculations, full URDF and a rubric guide. Old evidence is explicitly quarantined under `historical_rigid_feet`. You prepare the decks and supply personal details, physical photos and posting links.
+For PowerPoint ingredients, open **[Milestone 9](Milestone%209/START_HERE.md)** and **[Milestone 10](Milestone%2010/START_HERE.md)**. Each contains current-model evidence, captions, speed calculations, full URDF and a rubric guide. Old evidence is explicitly quarantined under `historical_rigid_feet` and `historical_inverted_feet`. You prepare the decks and supply personal details, physical photos and posting links.
 
-Corrected four-leg experiments are under `artifacts/cad_quadruped_passive`; [the gait guide](docs/four-leg-gaits.md) describes their assumptions. These are simulated candidates, not hardware measurements. Grippy rear pads and slippery rear pads are separate physical configurations; selecting a gait cannot change the pads.
+Corrected four-leg experiments are under `artifacts/cad_quadruped_bracket`; [the gait guide](docs/four-leg-gaits.md) describes their assumptions. These are simulated candidates, not hardware measurements. Grippy rear pads and slippery rear pads are separate physical configurations; selecting a gait cannot change the pads.
 
-**Fastest verified corrected-model gait:** **0.02510 m/s = 2.510 cm/s**, measured over 54.998 seconds after settling in a 60-second trial. All eight leg motors cycle; four foot hinges rotate with zero actuator torque. No falls or joint-stop support occurred. This requires grippy pads on **all four feet** (assumed friction 0.8); the same gait fails directional checks with slippery rear pads. Watch the [30-second movie](artifacts/cad_quadruped_passive/finalist_video/gait.mp4) and see the [full result](artifacts/cad_quadruped_passive/FINAL_REPORT.md). This is the fastest verified candidate tested, not a global optimum.
+**Fastest verified corrected-model gait:** **0.04679 m/s = 4.679 cm/s**, measured after settling in a 60-second trial. All eight leg motors cycle; the four feet remain unactuated, gravity-stabilized and constrained by actual CAD bracket-interference limits. Soles face down throughout, with no active-servo stop support. This is a mostly contact-sliding crawl, not demonstrated lift-clear walking. All four feet use assumed grippy friction 0.8; the portable gait declares a 3 rad/s target slew, matched by the robot profile, while the 6 V torque-speed model remains unchanged. See the [movie](artifacts/cad_quadruped_bracket/finalist_video/gait.mp4), [full result](artifacts/cad_quadruped_bracket/FINAL_REPORT.md), and [assumption sensitivity](artifacts/cad_bracket_assumptions/README.md). This is the fastest verified candidate tested, not a global optimum.
 
-The CAD dry-run launcher is `scripts/launch-cad-controller.cmd`. The corrected profile uses `configs/robot-cad-passive.json` and `gaits/cad-passive`, with separate practice calibration. No real robot is connected by the demo. Add `--setup` to practice motor identification and ID rewriting. The legacy `configs/robot-cad.json` / `gaits/cad` pair remains historical and must not be used as validated corrected-physics programming.
+The CAD dry-run launcher is `scripts/launch-cad-controller.cmd`. The corrected profile uses `configs/robot-cad-bracket.json` and `gaits/cad-bracket`, with separate practice calibration. No real robot is connected by the demo. Add `--setup` to practice motor identification and ID rewriting. The legacy `configs/robot-cad.json` / `gaits/cad` pair remains historical and must not be used as validated corrected-physics programming.
 
 ## Start here
 
@@ -79,9 +80,9 @@ python -m me193.sim run --gait artifacts/optimization/best_gait.json --out artif
 python -m me193.sim.evidence
 ```
 
-Current assignment evidence is organized in the two Milestone folders above. The corrected source model is `models/cad_passive/robot.xml` with `robot.urdf` alongside it. Use pin-center IK, because two leg motors cannot control a passive foot's angle. Final candidates require positive centroid/body progress, no falls, and heading/lateral and joint-limit checks in 30- and 60-second trials.
+Current assignment evidence is organized in the two Milestone folders above. The corrected source model is `models/cad_bracket/robot.xml` with `robot.urdf` alongside it. Use pin-center IK, because two leg motors cannot control a passive foot's angle. Final candidates require positive centroid/body progress, no falls, and heading/lateral and joint-limit checks in 30- and 60-second trials.
 
-Files under `models/cad` and earlier `artifacts/cad_*` studies represent the superseded rigid-foot model unless explicitly marked passive-v2. Files directly under `artifacts/` may represent the original provisional robot. Keep all three model generations separate. No discussion-board or portfolio posting has been performed.
+`models/cad` is the superseded rigid-foot model; `models/cad_passive` is the superseded unrestricted-hinge v2 model. Only bracket-v3 studies include the actual foot stops and corrected initialization. Files directly under `artifacts/` may represent the original provisional robot. Keep all model generations separate. No discussion-board or portfolio posting has been performed.
 
 ## Development
 

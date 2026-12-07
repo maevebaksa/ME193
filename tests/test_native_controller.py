@@ -194,14 +194,15 @@ class FakeBackend(QObject):
     def shutdown(self):self.closed=True
 
 
-def test_passive_model_ui_displays_pad_requirement_and_only_ten_servo_assignments(app,tmp_path):
+@pytest.mark.parametrize('model',['passive','bracket'])
+def test_passive_model_ui_displays_pad_requirement_and_only_ten_servo_assignments(app,tmp_path,model):
     from me193.controller.native import MissionControl
     from me193.shared import LOGICAL_SERVO_IDS
-    config=json.loads((ROOT/'configs/robot-cad-passive.json').read_text())
-    backend=FakeBackend();widget=MissionControl(backend,config,ROOT/'gaits/cad-passive',config_dir=tmp_path,preview=True)
+    config=json.loads((ROOT/f'configs/robot-cad-{model}.json').read_text())
+    backend=FakeBackend();widget=MissionControl(backend,config,ROOT/f'gaits/cad-{model}',config_dir=tmp_path,preview=True)
     try:
         widget.timer.stop();widget.heartbeat.stop();widget.update_timer.stop()
-        widget.on_telemetry({'gait':'passive-four-leg-fast','armed':False,'outputs':{},'setup':{}})
+        widget.on_telemetry({'gait':config['default_gait'],'armed':False,'outputs':{},'setup':{}})
         text=widget.drive_status.text().lower()
         assert 'grippy' in text and 'all four' in text and 'slippery rear' in text
         widget.setup_dialog()

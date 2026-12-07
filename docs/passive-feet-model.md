@@ -1,3 +1,5 @@
+> **Historical v2 model.** Its unrestricted hinges omitted bracket interference and allowed inverted rear feet. Use [the bracket-limited v3 model](bracket-feet-model.md). The old descriptions below document superseded assumptions.
+
 # CAD model with freely pinned feet
 
 The user confirmed that each bottom foot rotates freely on its pin. The corrected model is `models/cad_passive`, model ID `me193-cad-passive-v2`. The earlier `models/cad` remains a historical rigid-foot model; its locomotion results do not establish performance of this robot.

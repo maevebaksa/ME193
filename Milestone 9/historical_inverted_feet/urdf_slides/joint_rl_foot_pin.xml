@@ -1,0 +1,8 @@
+<joint name="rl_foot_pin" type="continuous">
+    <parent link="rl_lower" />
+    <child link="rl_pad" />
+    <origin xyz="-0.0308010480094 -0.000214915161041 -0.159044947935" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <dynamics damping=".001" />
+  </joint>
+  

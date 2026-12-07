@@ -1,5 +1,7 @@
 # Independent four-leg gait validation
 
+**Current result: corrected v3 bracket model independently certified; 155 tests pass.** The final gait achieves 4.678833 cm/s centroid speed over the 60-second verification, with all soles within 2.911° of downward and no inversion. See the final section for publication, rate and movie checks. The earlier v2 free-hinge finalist below ran with inverted rear feet; those speed claims remain withdrawn. Historical sections document how the issue was found and corrected.
+
 This follow-up checks four-leg propulsion separately from the previously certified front-only paddle. Testing remains headless; no desktop window or focus is manipulated. Physical gait certification is pending selection and long-run evidence.
 
 **Model correction in progress:** the user confirmed that all four foot bottoms rotate freely on pins. The earlier rigid-foot physics results, including front-only speed certification, do not represent this mechanism and are superseded. Previous generator tests establish the old software contract only; corrected-model validation must include four passive hinges and exactly ten actuators. The preservation baseline below identifies the superseded rigid-foot model, rather than preventing the required correction.
@@ -81,3 +83,67 @@ The published `gaits/cad-passive/four-leg-fast.json`, ID `passive-four-leg-fast`
 An offscreen native-controller check verifies the Drive status displays the all-four-grippy-pad requirement and warns against slippery rear pads. The motor assignment selector contains exactly ten motor joints and no passive pin joints.
 
 The corrected final movie decodes as **900 frames, 30 fps, 960×640, 30 seconds**. Its saved gait matches the published file, and its displacement/elapsed-time calculation reproduces **2.463270 cm/s**. The last decoded frame was visually inspected: robot and passive pads are visible, with readable world-distance ruler and time/displacement overlay. The last-frame displacement is slightly earlier than the final metrics endpoint because frames are recorded at 30 Hz. Evidence is saved as `passive_movie_certification.json` and `passive_movie_last_frame.png` under `artifacts/cad_validation/`.
+
+## Rear-foot inversion diagnosis
+
+Independent replay of the v2 30-second finalist confirms that the CAD meshes are correctly oriented at the CAD zero pose: all four sole outward normals point downward. The freely rotating model then flips RR at **0.130 s** and RL at **0.466 s**, during initial settling. RR is inverted for 14,936 of 15,000 physics steps, and RL for 14,768; both spend most of those steps in ground contact. Neither front foot inverts. Results are in `artifacts/cad_validation/orientation_fast09_30s.json`.
+
+The foot COM is approximately 10.547 mm below its pin at the CAD zero pose, which provides gravitational restoring torque. This alone does not prevent the simulated initial contact flip. The real bracket/leg interference must be represented from CAD, and orientation must be checked throughout startup and locomotion. Arbitrary foot position servos or invented angular stops would not be a valid correction.
+
+## CAD bracket correction: independent pre-search audit
+
+`models/cad_bracket/` uses model ID `me193-cad-bracket-v3`. Its passive angular bounds come from exact STEP foot-versus-adjacent-leg solid intersections, rather than guessed rotation limits. The scan defines first interference at 0.01 mm³ overlap and uses the last clear angle; no extra guard band is claimed.
+
+| Passive pin | Lower clear angle | Upper clear angle |
+|---|---:|---:|
+| FL | −116.1844° | +63.8156° |
+| FR | −114.5337° | +65.4663° |
+| RL | −79.0396° | +100.9604° |
+| RR | −75.3329° | +104.6671° |
+
+The independent audit reloads exported BRep solids, checks their volumes against the original CAD manifest, applies a separate transform implementation, and recomputes intersections 0.1° inside and outside every boundary. All eight boundaries give the expected clear/interfering result. Evidence: `artifacts/cad_validation/cad_interference_verification.json` and `verify_cad_interference.py`.
+
+**Thirteen targeted tests passed in 7.63 seconds.** The three new bracket tests verify exact compiled limits, ten actuators, no spring/servo holding inside the allowed foot interval, and correctly directed passive constraint force only beyond the CAD limits. Sole-down initialization places all four soles flat at t=0; it sets only the starting free coordinates and applies no subsequent orientation control. Robot mass is unchanged. Additional tests independently verify gravity's restoring torque from the actual foot COM lever arm.
+
+Runner orientation checks now include initial orientation, every physics step including settling, separate post-settling statistics, and 50 Hz passive-angle/world-normal/actuator-torque telemetry. A regression test detects the old v2 rear-foot inversion. A synthetic narrow-range test confirms that invalid sole-down startup is rejected; that synthetic test is explicitly not evidence for the actual CAD bounds.
+
+The v3 model represents geometric interference with compliant numerical joint limits. It does not identify the real bracket's material compliance, backlash, print tolerances or friction. Fresh v3 long-run certification must require no sole inversion throughout startup and locomotion and no active-servo stop exploitation. Previous v1/v2 speeds remain historical and withdrawn.
+
+## Per-foot contact accounting audit
+
+Two additional tests wrap the actual MuJoCo contact-force callback and independently reconstruct forces over every physics step. Both a ground-plane trial and a raised world-body platform trial pass: no contact force is counted twice, platform contacts are included, each CSV row matches the independent per-foot sum, peak values agree, and loaded/unloaded counts partition all measured steps at the 0.1 N threshold. Summed foot force does not exceed the total world-contact normal force. The bracket test module now passes **five tests** (4.90 seconds for this run).
+
+These metrics sum contact-normal magnitudes; they are not a world-vertical force component when touching an obstacle's side. The 50 Hz CSV can miss peaks between samples, so reported peaks and loaded-step counts correctly use every physics step. No force or state is modified by the accounting instrumentation.
+
+## Portable target-slew validation
+
+`tests/test_target_slew.py` passed **17 tests in 0.68 seconds**. Invalid declared rates (including NaN, infinity, booleans, strings and out-of-range values) are rejected. A gait exceeding the local robot ceiling is rejected during service construction and upload, with no gait file written.
+
+A subsequent regression also rejects declaring target slew on the unslewed pure-sinusoid representation, preventing silently ignored rate metadata. The slew module now passes **18 tests**.
+
+Actual runtime increments are checked at declared 0.5, 1, 1.5 and 2 rad/s. A 0.7 rad/s gait produces exactly identical 100-step command traces under local ceilings of 0.7, 2 and 5 rad/s. Thus raising the ceiling does not silently increase a lower-rate gait's verified target slew. Legacy trajectories without the new field retain their local configured rate. Final publication must additionally match `metadata.target_slew_rad_s`, the local ceiling and the simulation's recorded rate.
+
+## Final v3 certification and publication
+
+The final frozen gait is `gaits/cad-bracket/four-leg-fast.json`, ID `bracket-four-leg-fast`, model `me193-cad-bracket-v3`. Its declared target slew is **3 rad/s**, matching both recorded trials and the local ceiling in `configs/robot-cad-bracket.json`. The modeled 6 V servo torque-speed envelope is unchanged. Startup and home match the exact phase-zero sample over three seconds; a robot profile capped at 2 rad/s rejects this gait at service startup and upload.
+
+Independent per-step reproductions of the exact selected 30/60-second trials produce:
+
+| Measurement | 30 s trial | 60 s trial |
+|---|---:|---:|
+| Centroid speed | 4.689485 cm/s | 4.678833 cm/s |
+| Phase-aligned base speed | 4.747345 cm/s | 4.700182 cm/s |
+| Forward displacement after settling | 1.172277 m | 2.573265 m |
+| Lateral displacement | −0.131091 m | −0.307802 m |
+| Maximum heading excursion | 5.870° | 5.944° |
+| Final heading change | −5.340° | −0.775° |
+| Maximum sole tilt, all feet/all steps | 2.911° | 2.911° |
+| Minimum active-joint limit margin | 0.066088 rad | 0.066082 rad |
+
+Both trials have zero inverted-foot steps, no falls, **zero active or passive joint-stop constraint steps**, and **zero passive-foot actuator torque**. All eight leg joints move. All four feet rotate freely while their soles remain nearly level; the final motion does not rely on bracket-stop support or hidden foot orientation control. Per-foot loaded/unloaded counts reproduce the source records exactly. The feet remain loaded for most of the cycle, so this is four-leg propulsion with substantial sliding contact, not a claim that each planned recovery completely lifts off.
+
+Evidence is in `artifacts/cad_validation/bracket_cap_3.0_30s_certification.json`, `bracket_cap_3.0_60s_certification.json` and matching `_feet.csv` files. All 85 model asset hashes and the model/profile hashes were checked against the recorded trials. Published behavioral fields match both source trials exactly.
+
+**Final regression: 155 tests passed in 27.59 seconds**, entirely headless/offscreen. This includes the actual published-gait release/download/UDP roundtrip, startup/home, lower-ceiling rejection, Drive grippy-pad requirement, and exactly ten servo assignments with no passive pins offered as motors.
+
+The final 3 rad/s movie decodes as **900 frames, 30 fps, 960×640, 30 seconds**; its saved gait and metrics match the published behavior. The decoded final frame and both rear/side detail images were visually inspected: the flat soles face downward, the passive pin/bracket arrangement is visible, and rear feet are not inverted. `bracket_movie_certification.json` records the movie check. All four pads use friction 0.8 as a simulation assumption; hardware speed, pin friction and material compliance remain unmeasured.

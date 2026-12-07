@@ -4,7 +4,11 @@ The GitHub repository is the source backup. Software and gait data use separate 
 
 ## Corrected passive-foot release
 
-Version 0.4 uses `me193-cad-passive-v2`, `configs/robot-cad-passive.json` and `gaits/cad-passive`. The CAD launcher selects this profile and a separate dry-run calibration directory. The release includes a model-specific gait bundle; old `me193-cad-v1` rigid-foot gaits are excluded from the new release. Model mismatch rejection is intentional: do not relabel old trajectories to bypass it. The passive feet have no motor IDs; the existing ten logical servo IDs are unchanged.
+**Current release 0.5:** use `me193-cad-bracket-v3`, `configs/robot-cad-bracket.json` and `gaits/cad-bracket`. The actual foot-to-bracket CAD interference limits are included. Version 0.4's unrestricted hinges allowed inverted rear feet and its speed evidence is superseded. The CAD launcher now selects v3 with separate practice calibration.
+
+Each optimized trajectory may declare `metadata.target_slew_rad_s`. The robot uses that exact rate within its local `gait_slew_rad_s` ceiling, and rejects a gait requiring a higher ceiling. The final v3 gait and profile both use 3 rad/s; the physical 6 V servo model is unchanged. Updating data does not silently raise the robot's permitted target rate. This field is not accepted on unslewed sinusoidal definitions.
+
+Historical version 0.4 used `me193-cad-passive-v2`, `configs/robot-cad-passive.json` and `gaits/cad-passive`. Current releases exclude both old v1/v2 gait bundles. Model mismatch rejection is intentional: do not relabel old trajectories to bypass it. The passive feet have no motor IDs; the existing ten logical servo IDs are unchanged.
 
 The fast four-leg gait explicitly requires grippy material on every foot, including rear contact edges. Its pad requirement appears in the Drive status. Downloading gait data cannot change the physical pads. Existing hardware calibration is not silently overwritten; commission the corrected profile before hardware use.
 

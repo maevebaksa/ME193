@@ -1,5 +1,7 @@
 # Corrected passive-foot four-leg result
 
+> **Superseded orientation model.** Independent replay confirmed the rear feet invert during settling because this version omits bracket interference. These speed figures describe that v2 simulation only. The user confirmed that the physical bracket prevents a full flip; CAD-derived interference and new orientation-qualified trials are required before using this result for the physical robot.
+
 Model: me193-cad-passive-v2; all eight leg motors cycle, both arm motors fixed. Four foot hinges are passive and unactuated. All-foot friction0.8 is exploratory and requires grippy rear pads. User confirmed pad edges are covered.
 
 | Trial | COM cm/s | Phase base cm/s | Final yaw deg | Max yaw deg | Lateral m | Min joint margin rad |

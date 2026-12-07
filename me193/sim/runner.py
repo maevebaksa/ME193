@@ -86,7 +86,38 @@ def run_trial(gait, model_path='models/robot.xml', duration=8., settle=1., recor
     base=mujoco.mj_name2id(model,mujoco.mjtObj.mjOBJ_BODY,'base')
     target=ik_sampler(0) if use_ik else sample(gait,0)
     for name,qid,aid in zip(JOINTS,qids,aids):data.qpos[qid]=target[name];data.ctrl[aid]=target[name]
+    passive_feet={}
+    for leg,item in profile.get('legs',{}).items():
+        name=leg+'_foot_pin'
+        if name not in profile.get('passive_joints',{}):continue
+        jid=mujoco.mj_name2id(model,mujoco.mjtObj.mjOBJ_JOINT,name)
+        bid=mujoco.mj_name2id(model,mujoco.mjtObj.mjOBJ_BODY,leg+'_pad')
+        if min(jid,bid)<0:raise ValueError('Passive foot profile differs from model')
+        normal=np.asarray(item.get('sole_normal_local',[0.,0.,-1.]),dtype=float)
+        if normal.shape!=(3,) or not np.isfinite(normal).all() or not np.isclose(np.linalg.norm(normal),1.):raise ValueError('Foot sole normal must be a finite unit vector')
+        qid=int(model.jnt_qposadr[jid]);vid=int(model.jnt_dofadr[jid])
+        if profile.get('passive_foot_initialization')=='sole_down':
+            # CAD links share +Y hinge axes and reproduce sole-down at all q=0.
+            # This sets only the initial free configuration, never control torque.
+            angle=-target[item['hip_joint']]-target[item['knee_joint']]
+            if model.jnt_limited[jid] and not model.jnt_range[jid,0]<=angle<=model.jnt_range[jid,1]:
+                raise ValueError(f'Initial sole-down foot pose exceeds CAD interference range: {name}')
+            data.qpos[qid]=angle
+        passive_feet[leg]=dict(jid=jid,bid=bid,qid=qid,vid=vid,normal=normal)
     mujoco.mj_forward(model,data)
+    foot_stats={}
+    for leg,p in passive_feet.items():
+        initial_normal=data.xmat[p['bid']].reshape(3,3)@p['normal']
+        initial_tilt=math.degrees(math.acos(float(np.clip(-initial_normal[2],-1.,1.))))
+        foot_stats[leg]=dict(initial_sole_tilt_deg=initial_tilt,initial_inverted=bool(initial_normal[2]>=0.),
+            maximum_sole_tilt_deg=initial_tilt,maximum_motion_sole_tilt_deg=initial_tilt if settle==0 else 0.,inverted_steps=0,
+            inverted_motion_steps=0,minimum_pin_angle_rad=float(data.qpos[p['qid']]),maximum_pin_angle_rad=float(data.qpos[p['qid']]),
+            maximum_actuator_torque_Nm=0.)
+    foot_rows=[]
+    foot_geom_to_leg={gi:leg for leg,p in passive_feet.items() for gi in range(model.ngeom) if model.geom_bodyid[gi]==p['bid']}
+    foot_contact={leg:dict(motion_steps=0,loaded_motion_steps=0,unloaded_motion_steps=0,
+        peak_normal_force_N=0.,loaded_threshold_N=.1) for leg in passive_feet}
+    foot_contact_rows=[]
     previous_targets=dict(target)
     if not math.isfinite(paddle_slew_rad_s) or not .05<=paddle_slew_rad_s<=5:
         raise ValueError('Paddle slew must be in .05..5 rad/s, matching robot configuration')
@@ -127,6 +158,20 @@ def run_trial(gait, model_path='models/robot.xml', duration=8., settle=1., recor
                 ai=aids[JOINTS.index(disabled_motor)];model.actuator_gainprm[ai,:]=0;model.actuator_biasprm[ai,:]=0
             if environment=='wind':data.xfrc_applied[base,1]=.8*math.sin(2*t)
             mujoco.mj_step(model,data);mujoco.mj_forward(model,data)
+            foot_values=[]
+            for leg,p in passive_feet.items():
+                normal=data.xmat[p['bid']].reshape(3,3)@p['normal']
+                tilt=math.degrees(math.acos(float(np.clip(-normal[2],-1.,1.))))
+                angle=float(data.qpos[p['qid']]);torque=float(data.qfrc_actuator[p['vid']]);stats=foot_stats[leg]
+                stats['maximum_sole_tilt_deg']=max(stats['maximum_sole_tilt_deg'],tilt)
+                stats['inverted_steps']+=int(normal[2]>=0.)
+                if data.time>=settle:
+                    stats['maximum_motion_sole_tilt_deg']=max(stats['maximum_motion_sole_tilt_deg'],tilt)
+                    stats['inverted_motion_steps']+=int(normal[2]>=0.)
+                stats['minimum_pin_angle_rad']=min(stats['minimum_pin_angle_rad'],angle)
+                stats['maximum_pin_angle_rad']=max(stats['maximum_pin_angle_rad'],angle)
+                stats['maximum_actuator_torque_Nm']=max(stats['maximum_actuator_torque_Nm'],abs(torque))
+                foot_values.extend([angle,tilt,*normal,torque])
             for name,jid,qid in zip(JOINTS,ids,qids):
                 if name in limit_margins:
                     limit_margins[name]=min(limit_margins[name],float(data.qpos[qid]-model.jnt_range[jid,0]),float(model.jnt_range[jid,1]-data.qpos[qid]))
@@ -150,15 +195,26 @@ def run_trial(gait, model_path='models/robot.xml', duration=8., settle=1., recor
                 energy+=float(np.sum(np.abs(data.actuator_force[aids]*data.actuator_velocity[aids])))*model.opt.timestep
                 impact=max(impact,float(np.linalg.norm(data.qfrc_constraint[vids])))
                 ground_force=0.
+                foot_force={leg:0. for leg in passive_feet}
                 for ci in range(data.ncon):
                     contact=data.contact[ci]
                     if model.geom_bodyid[contact.geom1]==0 or model.geom_bodyid[contact.geom2]==0:
                         force=np.zeros(6);mujoco.mj_contactForce(model,data,ci,force)
                         ground_force+=max(0.,float(force[0]))
+                        for geom in (contact.geom1,contact.geom2):
+                            leg=foot_geom_to_leg.get(geom)
+                            if leg is not None:foot_force[leg]+=max(0.,float(force[0]))
+                for leg,force in foot_force.items():
+                    stats=foot_contact[leg];stats['motion_steps']+=1
+                    stats['loaded_motion_steps']+=int(force>=stats['loaded_threshold_N'])
+                    stats['unloaded_motion_steps']+=int(force<stats['loaded_threshold_N'])
+                    stats['peak_normal_force_N']=max(stats['peak_normal_force_N'],force)
                 contact_peak=max(contact_peak,ground_force)
                 fallen=fallen or data.xpos[base,2]<profile.get('fall_height_m',initial_height*.4) or data.xmat[base,8]<math.cos(math.radians(65))
             if data.time>=next_log:
                 rows.append([float(data.time),*com,*data.qpos[qids],*data.qvel[vids],*data.qfrc_actuator[vids]])
+                if passive_feet:foot_rows.append([float(data.time),*foot_values])
+                if passive_feet and data.time>=settle:foot_contact_rows.append([float(data.time),*foot_force.values()])
                 next_log+=.02
             if renderer and data.time>=next_frame:
                 camera.lookat[:]=data.xpos[base];renderer.update_scene(data,camera=camera)
@@ -179,6 +235,9 @@ def run_trial(gait, model_path='models/robot.xml', duration=8., settle=1., recor
     elapsed=end[0]-start[0];delta=end[1]-start[1]
     result=dict(model_id=gait['model_id'],provisional=gait['model_id']=='me193-provisional-v1',hardware_validated=False,simulator='MuJoCo',simulator_version=mujoco.__version__,
                 asset_sha256=asset_hashes,pad_friction=pad_friction or {},peak_ground_contact_force_N=contact_peak,
+                passive_foot_initialization=profile.get('passive_foot_initialization','cad_zero'),
+                foot_orientation=foot_stats,feet_never_inverted=all(not s['initial_inverted'] and s['inverted_steps']==0 for s in foot_stats.values()) if foot_stats else None,
+                foot_contact=foot_contact,
                 profile_sha256=hashlib.sha256(profile_path.read_bytes()).hexdigest() if profile_path.exists() else None,
                 runner_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
                 paddle_slew_rad_s=paddle_slew_rad_s if 'paddle' in gait or 'trajectory' in gait else None,
@@ -206,6 +265,11 @@ def run_trial(gait, model_path='models/robot.xml', duration=8., settle=1., recor
         headers=['time_s','com_x_m','com_y_m','com_z_m']+[n+'_rad' for n in JOINTS]+[n+'_rad_s' for n in JOINTS]+[n+'_Nm' for n in JOINTS]
         with (path/'telemetry.csv').open('w',newline='') as f:
             w=csv.writer(f);w.writerow(headers);w.writerows(rows)
+        if passive_feet:
+            with (path/'foot_telemetry.csv').open('w',newline='') as f:
+                w=csv.writer(f);w.writerow(['time_s']+[leg+'_'+field for leg in passive_feet for field in ('pin_rad','sole_tilt_deg','sole_normal_x','sole_normal_y','sole_normal_z','actuator_Nm')]);w.writerows(foot_rows)
+            with (path/'foot_contact.csv').open('w',newline='') as f:
+                w=csv.writer(f);w.writerow(['time_s']+[leg+'_normal_force_N' for leg in passive_feet]);w.writerows(foot_contact_rows)
         plot_trial(np.array(rows),path)
     return result
 

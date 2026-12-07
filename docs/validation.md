@@ -4,6 +4,8 @@ Validated December 7, 2026 by a dedicated test agent, separate from implementati
 
 ## Result
 
+**Final CAD-bracket v3 verification: 155 tests passed in 27.59 seconds**, headless/offscreen. Published 3 rad/s gait and configuration, release/download/UDP, startup/home, lower-cap rejection, and UI pad/motor mapping pass. Independent corrected-model 30/60-second certification confirms no foot inversion or hidden passive actuation. See [four-leg-validation.md](four-leg-validation.md); previous v1/v2 physics performance claims are historical and superseded.
+
 **Corrected passive-foot final verification: 125 tests passed in 64.13 seconds.** This includes the published v2 gait, configuration startup/home, release/download/UDP roundtrip and offscreen pad-requirement/motor-assignment checks. See [four-leg-validation.md](four-leg-validation.md) for independent 30/60-second physics and final movie certification. Earlier rigid-foot performance certifications are superseded by the mechanical correction.
 
 **Final CAD/publication verification: 102 tests passed in 19.21 seconds.** The final run used offscreen Qt and dummy SDL drivers, including the real stable-gait release/download/UDP roundtrip. CAD physics, independent 60-second gait certification and the decoded final movie are documented in [cad-validation.md](cad-validation.md). The 62-test result below records the earlier pre-CAD milestone.

@@ -1,6 +1,6 @@
 # Corrected passive-foot supplementary experiments
 
-All runs use me193-cad-passive-v2, four freely pinned feet, ten actuators, estimated all-foot friction 0.8 and 6 V motor limits. These are additional experiments, not the fastest-gait selection or hardware measurements.
+All runs use the model and exact input hashes in inputs.json, four passive feet, ten actuators, estimated all-foot friction 0.8 and 6 V motor limits. These are additional experiments, not the fastest-gait selection or hardware measurements.
 
 The wind, obstacle and disabled-front-left-knee cases hold the selected gait fixed. Inspect actual centroid traces and video before claiming obstacle traversal: a box at x=0.5 m does not prove the robot encountered or crossed it. Failed or reversing cases still document a tested environment/damage scenario, not successful robustness.
 
@@ -12,9 +12,9 @@ Multi-objective runs use the same 8-evaluation budget and seed. Score combines s
 
 | Case | COM cm/s | Fell | Final yaw degrees |
 |---|---:|---|---:|
-| wind | 2.4511 | False | 9.381 |
-| obstacle | 1.1205 | False | 6.787 |
-| disabled_fl_knee | -0.0566 | True | -25.818 |
-| sinusoidal | -1.2065 | False | -1.007 |
+| wind | 4.6977 | False | -6.194 |
+| obstacle | 1.1184 | False | -4.039 |
+| disabled_fl_knee | 1.9823 | False | -63.374 |
+| sinusoidal | -1.7287 | False | -0.241 |
 
 Both multi-objective searches selected the same candidate in this budget. No energy or impact improvement was found; the equal bars are real results, not missing data.

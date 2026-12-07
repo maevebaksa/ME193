@@ -1,8 +1,9 @@
-<joint name="rr_foot_pin" type="continuous">
+<joint name="rr_foot_pin" type="revolute">
     <parent link="rr_lower" />
     <child link="rr_pad" />
     <origin xyz="-0.0410188822755 -0.000214915161042 -0.156720934442" rpy="0 0 0" />
     <axis xyz="0 1 0" />
     <dynamics damping=".001" />
+    <limit lower="-1.3148079564943" upper="1.826784697095493" effort="0" velocity="1000" />
   </joint>
   

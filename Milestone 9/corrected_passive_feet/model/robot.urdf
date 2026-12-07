@@ -1,4 +1,4 @@
-<robot name="me193-cad-passive-v2">
+<robot name="me193-cad-bracket-v3">
   <link name="base">
     <inertial>
       <origin xyz="0.00361980733579 0.00623338715067 0.0465831508692" />
@@ -867,12 +867,13 @@
       </geometry>
     </collision>
   </link>
-  <joint name="fl_foot_pin" type="continuous">
+  <joint name="fl_foot_pin" type="revolute">
     <parent link="fl_lower" />
     <child link="fl_pad" />
     <origin xyz="0.071484264532 0.000214915161041 -0.145375375921" rpy="0 0 0" />
     <axis xyz="0 1 0" />
     <dynamics damping=".001" />
+    <limit lower="-2.027800096174674" upper="1.113792557415119" effort="0" velocity="1000" />
   </joint>
   <link name="rl_pad">
     <inertial>
@@ -895,12 +896,13 @@
       </geometry>
     </collision>
   </link>
-  <joint name="rl_foot_pin" type="continuous">
+  <joint name="rl_foot_pin" type="revolute">
     <parent link="rl_lower" />
     <child link="rl_pad" />
     <origin xyz="-0.0308010480094 -0.000214915161041 -0.159044947935" rpy="0 0 0" />
     <axis xyz="0 1 0" />
     <dynamics damping=".001" />
+    <limit lower="-1.3795014656945048" upper="1.7620911878952883" effort="0" velocity="1000" />
   </joint>
   <link name="rr_pad">
     <inertial>
@@ -923,12 +925,13 @@
       </geometry>
     </collision>
   </link>
-  <joint name="rr_foot_pin" type="continuous">
+  <joint name="rr_foot_pin" type="revolute">
     <parent link="rr_lower" />
     <child link="rr_pad" />
     <origin xyz="-0.0410188822755 -0.000214915161042 -0.156720934442" rpy="0 0 0" />
     <axis xyz="0 1 0" />
     <dynamics damping=".001" />
+    <limit lower="-1.3148079564943" upper="1.826784697095493" effort="0" velocity="1000" />
   </joint>
   <link name="fr_pad">
     <inertial>
@@ -951,11 +954,12 @@
       </geometry>
     </collision>
   </link>
-  <joint name="fr_foot_pin" type="continuous">
+  <joint name="fr_foot_pin" type="revolute">
     <parent link="fr_lower" />
     <child link="fr_pad" />
     <origin xyz="0.0672670419262 0.000214915161041 -0.147374166903" rpy="0 0 0" />
     <axis xyz="0 1 0" />
     <dynamics damping=".001" />
+    <limit lower="-1.9989900195021968" upper="1.1426026340875963" effort="0" velocity="1000" />
   </joint>
 </robot>

@@ -1,6 +1,6 @@
 # CAD handoff
 
-The supplied STEP assembly is now in `cad/me193robot.STEP`. Its corrected output is `models/cad_passive`, with ten motor joints and four freely pinned feet. Keep future revisions in `cad/` with their revision names. Include separate moving components and joint axis/origin information; do not fuse the assembly into one mesh. See [the current model](passive-feet-model.md).
+The supplied STEP assembly is now in `cad/me193robot.STEP`. Its corrected output is `models/cad_bracket`, with ten motor joints and four freely pinned feet. Keep future revisions in `cad/` with their revision names. Include separate moving components and joint axis/origin information; do not fuse the assembly into one mesh. See [the current model](bracket-feet-model.md).
 
 Needed for the physical model: units, FL/FR/BL/BR orientation, hip and knee axes, arm axes, zero pose, motor travel/direction and gear ratios, measured link masses or material densities, payload and tubing mass, foot contact material, and photographs of the real build. STEP alone generally does not encode servo calibration or actuator limits.
 

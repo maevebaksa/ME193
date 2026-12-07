@@ -118,3 +118,63 @@ def test_passive_qzero_preserves_every_cad_visual_world_placement(passive):
             vertices=m.mesh_vert[start:start+count]@d.geom_xmat[geom].reshape(3,3).T+d.geom_xpos[geom]
             bounds.append(np.r_[vertices.min(axis=0),vertices.max(axis=0)])
         np.testing.assert_allclose(*bounds,atol=1e-7)
+
+
+def test_foot_com_produces_gravity_restoring_torque_without_position_controller(passive):
+    mj,model,_,_=passive;data=mj.MjData(model);data.qpos[2]=2.
+    for leg in ('fl','fr','rl','rr'):
+        jid=model.joint(leg+'_foot_pin').id;qi=model.jnt_qposadr[jid];di=model.jnt_dofadr[jid];body=model.body(leg+'_pad').id
+        assert model.body_ipos[body,2]<-.01
+        for angle in (-.3,.3):
+            data.qpos[qi]=angle;mj.mj_forward(model,data)
+            lever=data.xipos[body]-data.xanchor[jid]
+            expected=np.dot(np.cross(lever,model.body_mass[body]*model.opt.gravity),data.xaxis[jid])
+            assert -data.qfrc_bias[di]==pytest.approx(expected,abs=1e-10)
+            assert expected*angle<0 and data.qfrc_actuator[di]==0
+        data.qpos[qi]=0
+
+
+def test_runner_detects_v2_inverted_rear_feet_and_records_actual_normals(tmp_path,monkeypatch):
+    pytest.importorskip('mujoco')
+    import csv
+    from me193.sim import runner
+    monkeypatch.setattr(runner,'plot_trial',lambda *args:None)
+    gait=json.loads((ROOT/'artifacts/cad_quadruped_passive/fast09_30s/gait.json').read_text())
+    friction={leg+'_foot':[.8,.005,.0001] for leg in ('fl','fr','rl','rr')}
+    result=runner.run_trial(gait,ROOT/'models/cad_passive/robot.xml',duration=.8,settle=.7,record_dir=tmp_path,pad_friction=friction)
+    assert result['feet_never_inverted'] is False
+    for leg in ('rl','rr'):
+        assert result['foot_orientation'][leg]['inverted_steps']>0
+        assert result['foot_orientation'][leg]['maximum_sole_tilt_deg']>90
+    rows=list(csv.DictReader((tmp_path/'foot_telemetry.csv').open()))
+    for leg in ('fl','fr','rl','rr'):
+        assert all(float(row[leg+'_actuator_Nm'])==0 for row in rows)
+        angles=np.degrees(np.arccos(np.clip([-float(row[leg+'_sole_normal_z']) for row in rows],-1,1)))
+        np.testing.assert_allclose(angles,[float(row[leg+'_sole_tilt_deg']) for row in rows],atol=1e-9)
+        assert max(angles)<=result['foot_orientation'][leg]['maximum_sole_tilt_deg']+1e-9
+
+
+@pytest.mark.parametrize('synthetic_narrow_limit',[False,True])
+def test_runner_sole_down_initialization_and_range_guard(tmp_path,monkeypatch,synthetic_narrow_limit):
+    pytest.importorskip('mujoco')
+    import shutil,csv
+    from me193.sim import runner
+    folder=tmp_path/'model';shutil.copytree(ROOT/'models/cad_passive',folder)
+    profile=json.loads((folder/'profile.json').read_text());profile['passive_foot_initialization']='sole_down'
+    (folder/'profile.json').write_text(json.dumps(profile))
+    gait=json.loads((ROOT/'artifacts/cad_quadruped_passive/fast09_30s/gait.json').read_text())
+    if synthetic_narrow_limit:
+        # Test only the API guard; these are deliberately synthetic, not CAD stop claims.
+        tree=ET.parse(folder/'robot.xml');joint=tree.find(".//joint[@name='fl_foot_pin']")
+        joint.set('limited','true');joint.set('range','-.1 .1');tree.write(folder/'robot.xml')
+        with pytest.raises(ValueError,match='Initial sole-down'):runner.run_trial(gait,folder/'robot.xml',duration=.05,settle=0)
+        return
+    monkeypatch.setattr(runner,'plot_trial',lambda *args:None)
+    result=runner.run_trial(gait,folder/'robot.xml',duration=.05,settle=0,record_dir=tmp_path/'run')
+    rows=list(csv.DictReader((tmp_path/'run/foot_telemetry.csv').open()))
+    assert result['passive_foot_initialization']=='sole_down'
+    for leg in ('fl','fr','rl','rr'):
+        assert result['foot_orientation'][leg]['initial_sole_tilt_deg']<1e-5
+        assert result['foot_orientation'][leg]['initial_inverted'] is False
+        assert float(rows[0][leg+'_sole_tilt_deg'])<1
+        assert all(float(row[leg+'_actuator_Nm'])==0 for row in rows)

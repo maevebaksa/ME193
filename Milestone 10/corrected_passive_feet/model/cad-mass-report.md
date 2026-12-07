@@ -27,7 +27,7 @@ The three soft fingers preserve their pneumatic voids and use the requested TPE 
 
 ## Approximate support balance
 
-After 3 seconds settling at zero CAD joint targets, whole-robot COM is (0.0269, 0.0072, 0.1708) m in the simulation world. Mean front/back foot-centroid x positions are 0.2932 and -0.2909 m. A two-support static moment balance estimates **54.4% of weight on the front pair and 45.6% on the rear pair**, or about 14.5 N front and12.2 N rear.
+After 3 seconds settling at zero CAD joint targets, whole-robot COM is (0.0393, 0.0045, 0.1715) m in the simulation world. Mean front/back foot-centroid x positions are 0.3049 and -0.2776 m. A two-support static moment balance estimates **54.4% of weight on the front pair and 45.6% on the rear pair**, or about 14.5 N front and12.2 N rear.
 
 This uses foot-centroid locations rather than exact pressure centers, and is not a force-sensor measurement or a dynamic load prediction. The fixed-command rear joints can deflect under finite servo stiffness. Static joint gravity generalized forces alone would not equal required support torque because the ground contacts share load; no unsupported motor-capability conclusion is drawn from the mass table.
 
@@ -37,6 +37,6 @@ The CAD contains ten physical servo assemblies, each with three geometry pieces;
 
 Weigh or obtain slicer extrusion volume for printed parts, then weigh the actual pump, valve, converter, BusLinker and battery. Add wiring, pneumatic tubing, fittings, screws, adhesives and other parts absent from CAD. Servo horn/coupler allocation assumes the complete 54 g mass covers the represented pieces; weigh accessories if the quoted servo weight excludes them.
 
-Detailed sources and confidence labels: [component mass sources](component-mass-sources.md). Assembly ownership, per-part calculations and full inertia tensors: `models/cad_passive/manifest.json`. Machine-readable budget and support estimate: `artifacts/cad_passive_inspection/mass_summary.json`.
+Detailed sources and confidence labels: [component mass sources](component-mass-sources.md). Assembly ownership, per-part calculations and full inertia tensors: `models/cad_bracket/manifest.json`. Machine-readable budget and support estimate: `artifacts/cad_bracket_inspection/mass_summary.json`.
 
 The current feet rotate freely on passive pins. Foot-centroid locations are observed after settling, not fixed offsets of the lower leg. The support estimate uses centroid positions rather than actual centers of pressure; it is not a gait performance result.

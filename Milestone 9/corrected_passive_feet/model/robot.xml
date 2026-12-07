@@ -1,4 +1,4 @@
-<mujoco model="me193-cad-passive-v2">
+<mujoco model="me193-cad-bracket-v3">
   <compiler angle="radian" meshdir="meshes" inertiafromgeom="false" fusestatic="false" />
   <option timestep=".002" gravity="0 0 -9.81" integrator="implicitfast" iterations="80" />
   <visual>
@@ -162,11 +162,11 @@
           <geom name="part_040_visual" type="mesh" mesh="part_040" contype="0" conaffinity="0" group="1" rgba=".12 .65 .7 1" />
           <site name="fl_toe" pos="0.071484264532 0.000214915161041 -0.145375375921" size=".004" rgba="1 .2 .1 1" />
           <body name="fl_pad" pos="0.071484264532 0.000214915161041 -0.145375375921">
-            <joint name="fl_foot_pin" axis="0 1 0" limited="false" damping=".001" armature="0" stiffness="0" frictionloss="0" />
+            <joint name="fl_foot_pin" axis="0 1 0" limited="true" damping=".001" armature="0" stiffness="0" frictionloss="0" range="-2.02780009617 1.11379255742" />
             <inertial pos="1.38462519228e-10 0 -0.0105471334142" mass="0.01631169771229685" fullinertia="2.12979513283e-06 4.17606140378e-06 4.86035687182e-06 1.9521217985e-14 -1.46873833226e-14 3.15308382511e-15" />
             <geom name="part_041_visual" type="mesh" mesh="part_041" contype="0" conaffinity="0" group="1" rgba=".12 .65 .7 1" />
             <site name="fl_foot_centroid" pos="1.38462519228e-10 0 -0.0105471334142" size=".004" rgba="1 .2 .1 1" />
-            <geom name="fl_foot" type="mesh" pos="0 0 0" group="3" rgba=".3 .5 .9 .25" mesh="part_041" friction=".8 .01 .001" priority="1" />
+            <geom name="fl_foot" type="mesh" pos="0 0 0" group="3" rgba=".3 .5 .9 .25" mesh="part_041" friction=".8 .005 .0001" priority="1" />
           </body>
         </body>
       </body>
@@ -186,11 +186,11 @@
           <geom name="part_050_visual" type="mesh" mesh="part_050" contype="0" conaffinity="0" group="1" rgba=".12 .65 .7 1" />
           <site name="rl_toe" pos="-0.0308010480094 -0.000214915161041 -0.159044947935" size=".004" rgba="1 .2 .1 1" />
           <body name="rl_pad" pos="-0.0308010480094 -0.000214915161041 -0.159044947935">
-            <joint name="rl_foot_pin" axis="0 1 0" limited="false" damping=".001" armature="0" stiffness="0" frictionloss="0" />
+            <joint name="rl_foot_pin" axis="0 1 0" limited="true" damping=".001" armature="0" stiffness="0" frictionloss="0" range="-1.37950146569 1.7620911879" />
             <inertial pos="-1.38462519228e-10 0 -0.0105471334142" mass="0.01631169771229685" fullinertia="2.12979513283e-06 4.17606140378e-06 4.86035687182e-06 1.95212128785e-14 1.46874173661e-14 -3.15309744252e-15" />
             <geom name="part_051_visual" type="mesh" mesh="part_051" contype="0" conaffinity="0" group="1" rgba=".12 .65 .7 1" />
             <site name="rl_foot_centroid" pos="-1.38462519228e-10 0 -0.0105471334142" size=".004" rgba="1 .2 .1 1" />
-            <geom name="rl_foot" type="mesh" pos="0 0 0" group="3" rgba=".3 .5 .9 .25" mesh="part_051" friction=".25 .01 .001" priority="1" />
+            <geom name="rl_foot" type="mesh" pos="0 0 0" group="3" rgba=".3 .5 .9 .25" mesh="part_051" friction=".8 .005 .0001" priority="1" />
           </body>
         </body>
       </body>
@@ -210,11 +210,11 @@
           <geom name="part_060_visual" type="mesh" mesh="part_060" contype="0" conaffinity="0" group="1" rgba=".12 .65 .7 1" />
           <site name="rr_toe" pos="-0.0410188822755 -0.000214915161042 -0.156720934442" size=".004" rgba="1 .2 .1 1" />
           <body name="rr_pad" pos="-0.0410188822755 -0.000214915161042 -0.156720934442">
-            <joint name="rr_foot_pin" axis="0 1 0" limited="false" damping=".001" armature="0" stiffness="0" frictionloss="0" />
+            <joint name="rr_foot_pin" axis="0 1 0" limited="true" damping=".001" armature="0" stiffness="0" frictionloss="0" range="-1.31480795649 1.8267846971" />
             <inertial pos="-1.38462574739e-10 0 -0.0105471334142" mass="0.01631169771229685" fullinertia="2.12979513283e-06 4.17606140378e-06 4.86035687182e-06 1.95212213894e-14 1.46873765139e-14 -3.15309744252e-15" />
             <geom name="part_061_visual" type="mesh" mesh="part_061" contype="0" conaffinity="0" group="1" rgba=".12 .65 .7 1" />
             <site name="rr_foot_centroid" pos="-1.38462574739e-10 0 -0.0105471334142" size=".004" rgba="1 .2 .1 1" />
-            <geom name="rr_foot" type="mesh" pos="0 0 0" group="3" rgba=".3 .5 .9 .25" mesh="part_061" friction=".25 .01 .001" priority="1" />
+            <geom name="rr_foot" type="mesh" pos="0 0 0" group="3" rgba=".3 .5 .9 .25" mesh="part_061" friction=".8 .005 .0001" priority="1" />
           </body>
         </body>
       </body>
@@ -234,11 +234,11 @@
           <geom name="part_070_visual" type="mesh" mesh="part_070" contype="0" conaffinity="0" group="1" rgba=".12 .65 .7 1" />
           <site name="fr_toe" pos="0.0672670419262 0.000214915161041 -0.147374166903" size=".004" rgba="1 .2 .1 1" />
           <body name="fr_pad" pos="0.0672670419262 0.000214915161041 -0.147374166903">
-            <joint name="fr_foot_pin" axis="0 1 0" limited="false" damping=".001" armature="0" stiffness="0" frictionloss="0" />
+            <joint name="fr_foot_pin" axis="0 1 0" limited="true" damping=".001" armature="0" stiffness="0" frictionloss="0" range="-1.9989900195 1.14260263409" />
             <inertial pos="1.38462519228e-10 0 -0.0105471334142" mass="0.016311697712296847" fullinertia="2.12979513283e-06 4.17606140378e-06 4.86035687182e-06 1.95212128785e-14 -1.468739694e-14 3.15311105993e-15" />
             <geom name="part_071_visual" type="mesh" mesh="part_071" contype="0" conaffinity="0" group="1" rgba=".12 .65 .7 1" />
             <site name="fr_foot_centroid" pos="1.38462519228e-10 0 -0.0105471334142" size=".004" rgba="1 .2 .1 1" />
-            <geom name="fr_foot" type="mesh" pos="0 0 0" group="3" rgba=".3 .5 .9 .25" mesh="part_071" friction=".8 .01 .001" priority="1" />
+            <geom name="fr_foot" type="mesh" pos="0 0 0" group="3" rgba=".3 .5 .9 .25" mesh="part_071" friction=".8 .005 .0001" priority="1" />
           </body>
         </body>
       </body>

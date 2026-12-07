@@ -1,26 +1,15 @@
-# Four-leg gait study
+# Four-leg optimization with CAD bracket stops
 
-`me193.sim.quadruped.make_quadruped_gait(profile, ...)` generates portable periodic IK trajectories for all eight leg motors while holding the two arm motors fixed. Crawl uses FL, RR, FR, RL recovery ordering and duty factor at least 0.75. Trot pairs FL/RR and FR/RL. Per-side stroke and height, rear stroke/lift, front/rear centers, frequency and duty factor are configurable. Every frame must remain inside assumed active-joint limits with a commanded margin; unreachable IK is rejected rather than clipped.
+The current model is `me193-cad-bracket-v3` in `models/cad_bracket`. Each foot rotates freely under gravity within interference limits measured from the actual STEP foot and lower-leg solids. The 10.547 mm COM offset below each pin makes the foot tend to hang sole-down. The simulator initializes feet sole-down, then applies no foot actuator or leveling spring. See [the CAD evidence](bracket-feet-model.md).
 
-The current study uses `models/cad_passive`, with the user's confirmed four freely pinned feet. The controlled Cartesian endpoint is the pin center, not the passive sole or centroid. Planned recovery is not evidence of actual loss of ground contact. The previous rigid-foot study directory is historical and its performance claims are superseded.
+The selected gait achieves **4.6788 cm/s whole-body centroid speed** in a 60-second trial, after five seconds settling. The target slew is 3 rad/s; the confirmed 6 V torque-speed envelope is unchanged. All eight leg joints cycle and both arm targets stay fixed. This is a mostly contact-sliding crawl: planned Cartesian pin lift is not proof of real sole clearance. Actual sole angles and contact loads are recorded.
 
-Run headlessly:
+## Optimization and alternatives
 
-```powershell
-$env:PYTHONPATH=(Join-Path (Get-Location) '.sim-deps')
-python scripts/run_quadruped_study.py --model-dir models/cad_passive --out artifacts/cad_quadruped_reproduction --no-video
-```
+The main study compares random search, hill climbing and cross-entropy optimization with three seeds and equal eight-evaluation budgets. It varies frequency, stride, lift, stance duty, fore/rear placement, body height and left/right or rear stroke balance. A separate local refinement explores promising regions. Compact trot variants, deeper/high-lift crawls and six rear-phase shifts are measured alternatives, not invented successes. A paired target-slew study and further timing/lift refinement test 1, 1.5, 2, 2.5 and 3 rad/s without increasing motor capability. The winning commands and exact source records are in `artifacts/cad_quadruped_bracket/final_selection.json`.
 
-Initial screens compare crawl and trot with all feet at sliding friction0.8, and front0.8/rear0.1. Coefficients are exploratory, not measured. The user confirmed pad coverage includes contact edges. All trials preserve the CAD masses, ten6V actuator torque-speed envelopes and1rad/s target slew. No passive foot actuator, spring or invented stop is introduced.
+The final winner must pass both 30- and 60-second checks: positive COM and complete-cycle body progress, no falls, endpoint yaw within 15 degrees, maximum heading error within 20 degrees, lateral displacement below max(2 cm, 20% of forward distance), at least 0.02 rad active-joint clearance, and no inverted sole at any physics step including initialization/settling. Passive feet must have zero actuator torque. Independent replay checks actual constraints rather than only commanded bounds.
 
-The selected baseline family/contact receives equal random, hill-climber and cross-entropy search budgets: three seeds, eight evaluations each,18seconds with3seconds settling. Learning curves report maximum upright phase-aligned base speed versus evaluation with across-seed spread. Candidate ranking penalizes yaw, lateral motion, falls and insufficient actual joint margin. Equal search budgets do not imply global optimality.
+All four feet use nominal sliding friction 0.8. Seven fixed-gait sensitivity runs vary friction, pin damping and per-component PLA mass estimates; their results are in `artifacts/cad_bracket_assumptions`. Favorable sensitivity-case speeds do not replace the nominal optimized result. These deterministic tests are not hardware measurements or confidence intervals.
 
-Final qualification requires positive whole-body COM and cycle-aligned base speed at30and60seconds, no fall, endpoint yaw within15degrees, maximum heading deviation within20degrees, lateral displacement at most max(2cm,20%of forward displacement), and actual active-joint margin at least0.02rad throughout settling and motion. All8leg motor targets must cycle and arm targets remain fixed. Candidate commands alone cannot establish physical joint-stop clearance; actual simulated margins are recorded separately.
-
-The final verified result is 2.5101 cm/s whole-body COM speed over54.998 seconds after settling (1.38049m forward); phase-aligned base speed is2.5211cm/s. Endpoint yaw8.355 degrees, maximum13.216 degrees, lateral0.19217m and actual active-joint margin0.06805rad pass the stated gates. Independent replay found zero active joint-stop constraint steps and zero actuator torque on all four passive feet.
-
-This fast crawl assumes grippy material on ALL four feet (friction0.8). Applying the exact gait with rear friction0.1 produced a159.26degree turn over60seconds, so it is NOT a forward recommendation for slippery rear pads. Coefficients remain unmeasured.
-
-The movie, frame sequence, learning curves and full report are in `artifacts/cad_quadruped_passive`. Equal-budget searches total72evaluations; a separate24evaluation local refinement produced the winner. This is the fastest verified candidate among those tested, not a global optimum. Existing front-only releases are not silently reused with this different model.
-
-The study manifest records the generator hash at evaluation time. An exact archived copy is `artifacts/cad_quadruped_passive/generator_at_study.py`; its outdated centroid wording was subsequently corrected in the maintained generator docstring without changing numeric behavior. Reproduction uses a fresh output directory so source-version mismatches cannot silently reuse cached trials.
+The current movie, figures and rubric guides are in the two Milestone folders. Historical rigid-foot and inverted-foot traces remain clearly archived. Reproduction source bytes and model/profile/mesh hashes are recorded so the generations cannot be mixed.

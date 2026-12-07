@@ -1,5 +1,5 @@
 {
-  "model_id": "me193-cad-passive-v2",
+  "model_id": "me193-cad-bracket-v3",
   "cad_derived": true,
   "provisional": false,
   "physical_parameters_estimated": true,
@@ -180,7 +180,13 @@
         1.384625192279998e-10,
         0.0,
         -0.010547133414166798
-      ]
+      ],
+      "sole_normal_local": [
+        0,
+        0,
+        -1
+      ],
+      "sole_plane_offset_m": -0.0185
     },
     "rl": {
       "hip_joint": "rl_hip",
@@ -218,7 +224,13 @@
         -1.384625192279998e-10,
         0.0,
         -0.010547133414166798
-      ]
+      ],
+      "sole_normal_local": [
+        0,
+        0,
+        -1
+      ],
+      "sole_plane_offset_m": -0.0185
     },
     "rr": {
       "hip_joint": "rr_hip",
@@ -256,7 +268,13 @@
         -1.3846257473915102e-10,
         0.0,
         -0.010547133414166798
-      ]
+      ],
+      "sole_normal_local": [
+        0,
+        0,
+        -1
+      ],
+      "sole_plane_offset_m": -0.0185
     },
     "fr": {
       "hip_joint": "fr_hip",
@@ -294,7 +312,13 @@
         1.384625192279998e-10,
         0.0,
         -0.010547133414166854
-      ]
+      ],
+      "sole_normal_local": [
+        0,
+        0,
+        -1
+      ],
+      "sole_plane_offset_m": -0.0185
     }
   },
   "home_pose": {
@@ -327,7 +351,7 @@
     "Printed shell volume is clipped surface-area times thickness estimate; print orientation unavailable.",
     "Servo54g distributed over its three CAD pieces by solid volume; external accessories need weighing.",
     "All hinge axes use common robot +Y even when CAD shaft face direction is reversed.",
-    "User confirms free foot pins. Continuous hinge has no invented angular stops; damping0.001Nm s/rad is numerical, unmeasured. Foot-to-shank interference is not modeled."
+    "Passive angular stops derive from exact STEP foot-shank intersection, threshold0.01mm3. Numerical damping0.001Nm s/rad remains unmeasured. No orientation controller."
   ],
   "passive_joints": {
     "fl_foot_pin": {
@@ -336,7 +360,7 @@
         1,
         0
       ],
-      "limited": false,
+      "limited": true,
       "damping_Nm_s_rad": 0.001,
       "stiffness": 0.0,
       "frictionloss_Nm": 0.0,
@@ -346,7 +370,10 @@
         0.2974844799505582,
         0.08999999984448646,
         -0.13441251403948548
-      ]
+      ],
+      "min_rad": -2.027800096174674,
+      "max_rad": 1.113792557415119,
+      "limit_basis": "Exact CAD BRep intersection foot against adjacent lower-leg bracket; ideal geometry, not manufactured tolerance"
     },
     "rl_foot_pin": {
       "axis": [
@@ -354,7 +381,7 @@
         1,
         0
       ],
-      "limited": false,
+      "limited": true,
       "damping_Nm_s_rad": 0.001,
       "stiffness": 0.0,
       "frictionloss_Nm": 0.0,
@@ -364,7 +391,10 @@
         -0.2567822841052409,
         0.09000000015550239,
         -0.1484792275355154
-      ]
+      ],
+      "min_rad": -1.3795014656945048,
+      "max_rad": 1.7620911878952883,
+      "limit_basis": "Exact CAD BRep intersection foot against adjacent lower-leg bracket; ideal geometry, not manufactured tolerance"
     },
     "rr_foot_pin": {
       "axis": [
@@ -372,7 +402,7 @@
         1,
         0
       ],
-      "limited": false,
+      "limited": true,
       "damping_Nm_s_rad": 0.001,
       "stiffness": 0.0,
       "frictionloss_Nm": 0.0,
@@ -382,7 +412,10 @@
         -0.26709798969052373,
         -0.09074999984447958,
         -0.14374727397104478
-      ]
+      ],
+      "min_rad": -1.3148079564943,
+      "max_rad": 1.826784697095493,
+      "limit_basis": "Exact CAD BRep intersection foot against adjacent lower-leg bracket; ideal geometry, not manufactured tolerance"
     },
     "fr_foot_pin": {
       "axis": [
@@ -390,7 +423,7 @@
         1,
         0
       ],
-      "limited": false,
+      "limited": true,
       "damping_Nm_s_rad": 0.001,
       "stiffness": 0.0,
       "frictionloss_Nm": 0.0,
@@ -400,7 +433,10 @@
         0.29325439561437955,
         -0.0892500150375498,
         -0.1366829712821753
-      ]
+      ],
+      "min_rad": -1.9989900195021968,
+      "max_rad": 1.1426026340875963,
+      "limit_basis": "Exact CAD BRep intersection foot against adjacent lower-leg bracket; ideal geometry, not manufactured tolerance"
     }
   },
   "ik_endpoint": "foot_pin_center",
@@ -410,6 +446,10 @@
     "rr": "rr_foot_centroid",
     "fr": "fr_foot_centroid"
   },
+  "passive_foot_initialization": "sole_down",
+  "foot_stop_scan": "artifacts\\cad_foot_clearance\\clearance_scan.json",
+  "foot_stop_scan_sha256": "977aa9ab75fb100698dd4c1f2d3ce4a33d79676b311019aaaa5b6196ea9b40ec",
+  "contact_scenario": "all_grippy_estimated_mu_0.8",
   "spawn_height_m": 0.175,
   "fall_height_m": 0.065,
   "total_mass_kg": 2.7189312543621615,

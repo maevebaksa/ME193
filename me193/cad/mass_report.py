@@ -3,7 +3,7 @@ from pathlib import Path
 from collections import defaultdict
 import json
 
-def report(model_dir='models/cad_passive', out='artifacts/cad_passive_inspection', document='docs/cad-mass-report.md'):
+def report(model_dir='models/cad_bracket', out='artifacts/cad_bracket_inspection', document='docs/cad-mass-report.md'):
     import numpy as np
     import mujoco
     import matplotlib

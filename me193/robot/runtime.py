@@ -60,6 +60,9 @@ class RobotRuntime:
             raise ValueError('Gait model_id does not match the configured robot')
         if set(gait['joints']) - set(self.config['joints']):
             raise ValueError('Gait references unknown joints')
+        required_rate=gait.get('metadata',{}).get('target_slew_rad_s')
+        if required_rate is not None and required_rate>finite(self.config.get('gait_slew_rad_s',1.),.05,5.)+1e-9:
+            raise ValueError('Gait requires a higher target slew than this robot profile permits')
         for name, wave in gait['joints'].items():
             joint = self.config['joints'][name]
             amplitude = abs(wave['amplitude_rad'])
@@ -387,8 +390,8 @@ class RobotRuntime:
                 center = gait['joints'][name]['offset_rad']
                 targets[name] = center + ((value-center)*abs(forward) + (turning[name]-center)*abs(turn))/denominator
             if 'paddle' in gait or 'trajectory' in gait:
-                # Bound entry/reversal motion, including moving into the fixed rear support pose.
-                rate=finite(self.config.get('gait_slew_rad_s',1.0),.05,5.)
+                # Use the verified gait rate within the configured robot ceiling.
+                rate=finite(gait.get('metadata',{}).get('target_slew_rad_s',self.config.get('gait_slew_rad_s',1.0)),.05,5.)
                 for name,value in targets.items():
                     current=self.hardware.positions[name]
                     targets[name]=current+max(-rate*dt,min(rate*dt,value-current))
