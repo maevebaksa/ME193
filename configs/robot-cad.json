@@ -110,36 +110,36 @@
       {
         "command": "pose",
         "positions": {
-          "fl_hip": 0.0,
-          "fl_knee": 0.0,
-          "rl_hip": 0.0,
-          "rl_knee": 0.0,
-          "rr_hip": 0.0,
-          "rr_knee": 0.0,
-          "fr_hip": 0.0,
-          "fr_knee": 0.0,
+          "fl_hip": -0.018630181911834853,
+          "fl_knee": 0.6258543453516463,
+          "rl_hip": -0.7034330409241036,
+          "rl_knee": -0.6221536022730421,
+          "rr_hip": -0.7216036503084977,
+          "rr_knee": -0.6651478617031361,
+          "fr_hip": 0.1069283934752816,
+          "fr_knee": 0.8066929707027031,
           "arm_l": 0.0,
           "arm_r": 0.0
         },
-        "duration_s": 2
+        "duration_s": 3.0
       }
     ],
     "home": [
       {
         "command": "pose",
         "positions": {
-          "fl_hip": 0.0,
-          "fl_knee": 0.0,
-          "rl_hip": 0.0,
-          "rl_knee": 0.0,
-          "rr_hip": 0.0,
-          "rr_knee": 0.0,
-          "fr_hip": 0.0,
-          "fr_knee": 0.0,
+          "fl_hip": -0.018630181911834853,
+          "fl_knee": 0.6258543453516463,
+          "rl_hip": -0.7034330409241036,
+          "rl_knee": -0.6221536022730421,
+          "rr_hip": -0.7216036503084977,
+          "rr_knee": -0.6651478617031361,
+          "fr_hip": 0.1069283934752816,
+          "fr_knee": 0.8066929707027031,
           "arm_l": 0.0,
           "arm_r": 0.0
         },
-        "duration_s": 2
+        "duration_s": 3.0
       }
     ],
     "shutdown": [
@@ -156,14 +156,14 @@
     "type": "pneumatic"
   },
   "home": {
-    "fl_hip": 0.0,
-    "fl_knee": 0.0,
-    "rl_hip": 0.0,
-    "rl_knee": 0.0,
-    "rr_hip": 0.0,
-    "rr_knee": 0.0,
-    "fr_hip": 0.0,
-    "fr_knee": 0.0,
+    "fl_hip": -0.018630181911834853,
+    "fl_knee": 0.6258543453516463,
+    "rl_hip": -0.7034330409241036,
+    "rl_knee": -0.6221536022730421,
+    "rr_hip": -0.7216036503084977,
+    "rr_knee": -0.6651478617031361,
+    "fr_hip": 0.1069283934752816,
+    "fr_knee": 0.8066929707027031,
     "arm_l": 0.0,
     "arm_r": 0.0
   },
@@ -171,5 +171,6 @@
   "valve_max_on_s": 3,
   "servo_bus_voltage_v": 6,
   "gait_slew_rad_s": 1.0,
-  "calibration_note": "CAD q=0 is assembly pose, not confirmed electrical servo zero. Set IDs, directions and zero degrees with the assignment wizard before enabling hardware. Gait direction in CAD profile is not bus direction."
+  "calibration_note": "CAD q=0 is assembly pose, not confirmed electrical servo zero. Set IDs, directions and zero degrees with the assignment wizard before enabling hardware. Gait direction in CAD profile is not bus direction.",
+  "default_gait": "cad-forward-best"
 }

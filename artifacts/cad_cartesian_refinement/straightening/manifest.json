@@ -1,0 +1,42 @@
+{
+  "base_parameters": {
+    "frequency_hz": 0.374,
+    "stroke_m": 0.0541,
+    "lift_m": 0.0248,
+    "duty_factor": 0.578,
+    "front_hip_rad": 0.03,
+    "front_knee_rad": 0.735,
+    "rear_pose": {
+      "rl_hip": -0.42296069690693994,
+      "rl_knee": -0.6174904512804309,
+      "rr_hip": -0.4175254671381108,
+      "rr_knee": -0.6974031290637814
+    }
+  },
+  "friction": {
+    "fl_foot": [
+      0.8,
+      0.005,
+      0.0001
+    ],
+    "fr_foot": [
+      0.8,
+      0.005,
+      0.0001
+    ],
+    "rl_foot": [
+      0.1,
+      0.005,
+      0.0001
+    ],
+    "rr_foot": [
+      0.1,
+      0.005,
+      0.0001
+    ]
+  },
+  "duration_s": 30,
+  "settle_s": 5,
+  "criteria": "upright positive forward; |yaw|<=15deg; |lateral|<=max(0.02m,0.2*forward_m)",
+  "model_id": "me193-cad-v1"
+}

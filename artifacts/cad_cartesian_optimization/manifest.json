@@ -1,0 +1,73 @@
+{
+  "model_id": "me193-cad-v1",
+  "model_sha256": "ccd8ecaa6be1ffb63d4bdeff7f08df1dab84de6ff6e10f22deadf0796ca5fdf4",
+  "profile_sha256": "330d69474165a494c1da7ba7bc156485259815605ffa2e5cb2e935cbc02d60a5",
+  "seed_candidate_sha256": "302e8ff2999f31d8cfe112c5fb1c47f90cedbdb0ac5dad4e81a2555767d2c4f1",
+  "fixed_front_hip_rad": 0.03,
+  "fixed_front_knee_rad": 0.735,
+  "fixed_rear_pose": {
+    "rl_hip": -0.42296069690693994,
+    "rl_knee": -0.6174904512804309,
+    "rr_hip": -0.4175254671381108,
+    "rr_knee": -0.6974031290637814
+  },
+  "mode": "alternating",
+  "bounds": {
+    "frequency_hz": [
+      0.15,
+      0.5
+    ],
+    "stroke_m": [
+      0.02,
+      0.06
+    ],
+    "lift_m": [
+      0.01,
+      0.035
+    ],
+    "duty_factor": [
+      0.5,
+      0.8
+    ]
+  },
+  "pad_friction": {
+    "fl_foot": [
+      0.8,
+      0.005,
+      0.0001
+    ],
+    "fr_foot": [
+      0.8,
+      0.005,
+      0.0001
+    ],
+    "rl_foot": [
+      0.1,
+      0.005,
+      0.0001
+    ],
+    "rr_foot": [
+      0.1,
+      0.005,
+      0.0001
+    ]
+  },
+  "paddle_slew_rad_s": 1.0,
+  "methods": [
+    "random",
+    "hillclimb",
+    "cem"
+  ],
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "iterations_per_run": 12,
+  "duration_s": 18.0,
+  "settle_s": 3.0,
+  "objective_speed": "phase_aligned_base_speed_m_s",
+  "invalid_candidate_policy": "record reason and parameters; count evaluation; no substitute gait",
+  "servo_bus_voltage_v": 6,
+  "hardware_validated": false
+}

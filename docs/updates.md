@@ -31,3 +31,8 @@ Keep physical calibration in `configs/robot.local.json` and use that configurati
 ## Recovery
 
 Git retains earlier source/gait versions. Stop the robot, inspect `git log`, then check out a known good commit. Roll back a gait by downloading its old release or restoring its JSON from Git, then upload/select while disarmed. Do not silently mix a gait with a different robot model ID.
+# CAD gait channel
+
+Release manifests now map model IDs to separate bundles. The original `gaits.json` remains compatible with the provisional demonstration; `me193-cad-v1-gaits.json` contains the current CAD controller choices. Checksums cover both. A CAD client downloads its matching bundle and the robot still validates the model ID, declared joint envelopes and full trajectory before accepting it.
+
+`gaits/cad/forward.json` has stable ID `cad-forward-best`; the neighboring lower-drift variant is `cad-forward-balanced`. Failed experiments are kept in nested directories and are not included by the release workflow's `gaits/cad/*.json` selection. Gait updates contain data only. Physical calibration is never replaced by a gait download.

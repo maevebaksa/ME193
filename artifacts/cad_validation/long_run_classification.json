@@ -1,0 +1,271 @@
+{
+  "criteria": "60 s; upright; positive phase-aligned base and COM and overall COM speed; abs heading<=15 deg; abs lateral<=max(.02m,.2*forward displacement)",
+  "results": [
+    {
+      "source": "artifacts\\cad_cartesian\\summary.json#verification60",
+      "qualifies_straight": false,
+      "reasons": [
+        "heading exceeds 15 degrees",
+        "lateral drift exceeds tolerance"
+      ],
+      "metrics": {
+        "duration_s": 60,
+        "fallen": false,
+        "speed_cm_s": 0.7069451241317367,
+        "phase_aligned_base_speed_m_s": 0.0071267776802386665,
+        "phase_aligned_speed_m_s": 0.006938612044503041,
+        "final_heading_change_deg": -53.165338601371424,
+        "forward_displacement_m": 0.38880567937016836,
+        "lateral_displacement_m": -0.10692896854421191,
+        "paddle_slew_rad_s": 1.0
+      }
+    },
+    {
+      "source": "artifacts\\cad_cartesian\\deep_12_60s\\metrics.json",
+      "qualifies_straight": false,
+      "reasons": [
+        "heading exceeds 15 degrees"
+      ],
+      "metrics": {
+        "duration_s": 60,
+        "fallen": false,
+        "speed_cm_s": 0.28707078475505304,
+        "phase_aligned_base_speed_m_s": 0.002585123847367204,
+        "phase_aligned_speed_m_s": 0.0025188770069117447,
+        "final_heading_change_deg": -49.49384797284411,
+        "forward_displacement_m": 0.15788319019966357,
+        "lateral_displacement_m": 0.019620485299969594,
+        "paddle_slew_rad_s": 1.0
+      }
+    },
+    {
+      "source": "artifacts\\cad_cartesian\\deep_14_60s\\metrics.json",
+      "qualifies_straight": false,
+      "reasons": [
+        "heading exceeds 15 degrees"
+      ],
+      "metrics": {
+        "duration_s": 60,
+        "fallen": false,
+        "speed_cm_s": 0.25587929947501487,
+        "phase_aligned_base_speed_m_s": 0.002738666573613441,
+        "phase_aligned_speed_m_s": 0.0026662759018548097,
+        "final_heading_change_deg": -36.52291159745561,
+        "forward_displacement_m": 0.14072849712533955,
+        "lateral_displacement_m": 0.017493759204109546,
+        "paddle_slew_rad_s": 1.0
+      }
+    },
+    {
+      "source": "artifacts\\cad_cartesian\\deep_14_slew2_60s\\metrics.json",
+      "qualifies_straight": false,
+      "reasons": [
+        "heading exceeds 15 degrees"
+      ],
+      "metrics": {
+        "duration_s": 60,
+        "fallen": false,
+        "speed_cm_s": 0.25587929947501487,
+        "phase_aligned_base_speed_m_s": 0.002738666573613441,
+        "phase_aligned_speed_m_s": 0.0026662759018548097,
+        "final_heading_change_deg": -36.52291159745561,
+        "forward_displacement_m": 0.14072849712533955,
+        "lateral_displacement_m": 0.017493759204109546,
+        "paddle_slew_rad_s": 2.0
+      }
+    },
+    {
+      "source": "artifacts\\cad_cartesian\\deep_15_60s\\metrics.json",
+      "qualifies_straight": true,
+      "reasons": [],
+      "metrics": {
+        "duration_s": 60,
+        "fallen": false,
+        "speed_cm_s": 0.10173743600428102,
+        "phase_aligned_base_speed_m_s": 0.0010325658879877231,
+        "phase_aligned_speed_m_s": 0.0010365883613386213,
+        "final_heading_change_deg": -10.706995018921349,
+        "forward_displacement_m": 0.05595355505366265,
+        "lateral_displacement_m": 0.015791295872076495,
+        "paddle_slew_rad_s": 1.0
+      }
+    },
+    {
+      "source": "artifacts\\cad_cartesian\\triangle_02_slew2_60s\\metrics.json",
+      "qualifies_straight": false,
+      "reasons": [
+        "heading exceeds 15 degrees",
+        "lateral drift exceeds tolerance"
+      ],
+      "metrics": {
+        "duration_s": 60,
+        "fallen": false,
+        "speed_cm_s": 0.7069451241317367,
+        "phase_aligned_base_speed_m_s": 0.0071267776802386665,
+        "phase_aligned_speed_m_s": 0.006938612044503041,
+        "final_heading_change_deg": -53.165338601371424,
+        "forward_displacement_m": 0.38880567937016836,
+        "lateral_displacement_m": -0.10692896854421191,
+        "paddle_slew_rad_s": 2.0
+      }
+    },
+    {
+      "source": "artifacts\\cad_cartesian\\verification60_0\\metrics.json",
+      "qualifies_straight": true,
+      "reasons": [],
+      "metrics": {
+        "duration_s": 60,
+        "fallen": false,
+        "speed_cm_s": 0.06000008101547569,
+        "phase_aligned_base_speed_m_s": 0.0005815235697301194,
+        "phase_aligned_speed_m_s": 0.0005846901564436773,
+        "final_heading_change_deg": -5.630133267024597,
+        "forward_displacement_m": 0.032998844556907936,
+        "lateral_displacement_m": 0.006627750375363402,
+        "paddle_slew_rad_s": 1.0
+      }
+    },
+    {
+      "source": "artifacts\\cad_cartesian\\verification60_1\\metrics.json",
+      "qualifies_straight": true,
+      "reasons": [],
+      "metrics": {
+        "duration_s": 60,
+        "fallen": false,
+        "speed_cm_s": 0.05286787105620477,
+        "phase_aligned_base_speed_m_s": 0.0005189484138092152,
+        "phase_aligned_speed_m_s": 0.0005234655617687721,
+        "final_heading_change_deg": -9.117142985125035,
+        "forward_displacement_m": 0.02907627172350614,
+        "lateral_displacement_m": 0.015463064929471523,
+        "paddle_slew_rad_s": 1.0
+      }
+    },
+    {
+      "source": "artifacts\\cad_cartesian\\verification60_2\\metrics.json",
+      "qualifies_straight": true,
+      "reasons": [],
+      "metrics": {
+        "duration_s": 60,
+        "fallen": false,
+        "speed_cm_s": 0.06851648318521164,
+        "phase_aligned_base_speed_m_s": 0.00012351133219913826,
+        "phase_aligned_speed_m_s": 0.00012509633312256385,
+        "final_heading_change_deg": -5.070369480339397,
+        "forward_displacement_m": 0.037682695422221676,
+        "lateral_displacement_m": 0.01870381177644329,
+        "paddle_slew_rad_s": 1.0
+      }
+    },
+    {
+      "source": "artifacts\\cad_runs_sustained\\early_60s_hillclimb_1\\metrics.json",
+      "qualifies_straight": true,
+      "reasons": [],
+      "metrics": {
+        "duration_s": 60,
+        "fallen": false,
+        "speed_cm_s": 0.024606501103619064,
+        "phase_aligned_base_speed_m_s": 0.000388233020686852,
+        "phase_aligned_speed_m_s": 0.00031676041668332686,
+        "final_heading_change_deg": -0.014556789297350657,
+        "forward_displacement_m": 0.013533083476975228,
+        "lateral_displacement_m": -0.000764704191359317,
+        "paddle_slew_rad_s": 1.0
+      }
+    },
+    {
+      "source": "artifacts\\cad_runs_sustained\\top3\\comparison.json#candidates#0#sixty_seconds",
+      "qualifies_straight": true,
+      "reasons": [],
+      "metrics": {
+        "duration_s": 60.0,
+        "fallen": false,
+        "speed_cm_s": 0.024606501103619064,
+        "phase_aligned_base_speed_m_s": 0.000388233020686852,
+        "phase_aligned_speed_m_s": 0.00031676041668332686,
+        "final_heading_change_deg": -0.014556789297350657,
+        "forward_displacement_m": 0.013533083476975228,
+        "lateral_displacement_m": -0.000764704191359317,
+        "paddle_slew_rad_s": 1.0
+      }
+    },
+    {
+      "source": "artifacts\\cad_runs_sustained\\top3\\comparison.json#candidates#1#sixty_seconds",
+      "qualifies_straight": false,
+      "reasons": [
+        "phase_aligned_base_speed_m_s not positive or missing",
+        "phase_aligned_speed_m_s not positive or missing"
+      ],
+      "metrics": {
+        "duration_s": 60.0,
+        "fallen": false,
+        "speed_cm_s": 0.006200143336107574,
+        "phase_aligned_base_speed_m_s": -5.190910273178805e-05,
+        "phase_aligned_speed_m_s": -5.0314171738596854e-05,
+        "final_heading_change_deg": -2.55403824779733,
+        "forward_displacement_m": 0.003409954831994161,
+        "lateral_displacement_m": 0.011036135190888315,
+        "paddle_slew_rad_s": 1.0
+      }
+    },
+    {
+      "source": "artifacts\\cad_runs_sustained\\top3\\comparison.json#candidates#2#sixty_seconds",
+      "qualifies_straight": false,
+      "reasons": [
+        "phase_aligned_base_speed_m_s not positive or missing",
+        "phase_aligned_speed_m_s not positive or missing",
+        "speed_m_s not positive or missing"
+      ],
+      "metrics": {
+        "duration_s": 60.0,
+        "fallen": false,
+        "speed_cm_s": -0.007277701489092704,
+        "phase_aligned_base_speed_m_s": -8.434696268232357e-05,
+        "phase_aligned_speed_m_s": -9.290200569296796e-05,
+        "final_heading_change_deg": -0.044052404023918884,
+        "forward_displacement_m": -0.004002590264973221,
+        "lateral_displacement_m": -0.0002928396811626866,
+        "paddle_slew_rad_s": 1.0
+      }
+    },
+    {
+      "source": "artifacts\\cad_cartesian_optimization\\early60_random1\\metrics.json",
+      "qualifies_straight": false,
+      "reasons": [
+        "heading exceeds 15 degrees",
+        "lateral drift exceeds tolerance"
+      ],
+      "metrics": {
+        "duration_s": 60,
+        "fallen": false,
+        "speed_cm_s": 1.2899068149366655,
+        "phase_aligned_base_speed_m_s": 0.012616914761056931,
+        "phase_aligned_speed_m_s": 0.012264305682677869,
+        "final_heading_change_deg": -84.02910916561444,
+        "forward_displacement_m": 0.7094229500792245,
+        "lateral_displacement_m": -0.7032859708442732,
+        "paddle_slew_rad_s": 1
+      }
+    },
+    {
+      "source": "artifacts\\cad_cartesian_optimization\\baseline\\60s\\metrics.json",
+      "qualifies_straight": false,
+      "reasons": [
+        "heading exceeds 15 degrees",
+        "lateral drift exceeds tolerance"
+      ],
+      "metrics": {
+        "duration_s": 60.0,
+        "fallen": false,
+        "speed_cm_s": 0.7069451241317367,
+        "phase_aligned_base_speed_m_s": 0.0071267776802386665,
+        "phase_aligned_speed_m_s": 0.006938612044503041,
+        "final_heading_change_deg": -53.165338601371424,
+        "forward_displacement_m": 0.38880567937016836,
+        "lateral_displacement_m": -0.10692896854421191,
+        "paddle_slew_rad_s": 1.0
+      }
+    }
+  ],
+  "qualified_count": 6
+}

@@ -4,6 +4,8 @@ Validated December 7, 2026 by a dedicated test agent, separate from implementati
 
 ## Result
 
+**Final CAD/publication verification: 102 tests passed in 19.21 seconds.** The final run used offscreen Qt and dummy SDL drivers, including the real stable-gait release/download/UDP roundtrip. CAD physics, independent 60-second gait certification and the decoded final movie are documented in [cad-validation.md](cad-validation.md). The 62-test result below records the earlier pre-CAD milestone.
+
 **62 tests passed** with Python 3.12, MuJoCo 4.1.0 and PySide6 6.12.1 on Windows. This includes 14 native Qt widget/backend tests, two native CLI subprocess tests, 12 independent integration/contract checks, and the existing simulation, runtime, transport and shared-data tests. Local HTTP and UDP tests needed permission to run outside the network sandbox; their initial sandbox timeouts were environmental, not accepted as passing tests.
 
 Reproduce from the repository root after installing the simulation/development dependencies:

@@ -60,3 +60,29 @@ def test_best_speed_is_independent_of_penalized_score(monkeypatch):
     result=search.optimize(iterations=3,energy_weight=.1)
     assert [h['best_speed_m_s'] for h in result['history']]==[.2,.4,.4]
     assert result['best']['metrics']['speed_m_s']==.2
+
+
+def test_infeasible_search_candidates_are_recorded_without_invented_measurements():
+    import json
+    from me193.sim.optimize import optimize
+    def impossible(parameters):raise ValueError('Foot target exceeds knee travel')
+    result=optimize(iterations=3,gait_factory=impossible,invalid_candidates='record')
+    assert result['best'] is None
+    assert len(result['history'])==3
+    for row in result['history']:
+        assert row['invalid'] and row['speed_m_s'] is None and row['fallen'] is None
+        assert row['error']=='Foot target exceeds knee travel' and row['parameters']
+    json.dumps(result,allow_nan=False)
+
+
+def test_configured_recommended_gait_selected_without_arming():
+    import json
+    from pathlib import Path
+    from me193.robot.runtime import RobotRuntime
+    from me193.sim.paddle import make_paddle_gait
+    profile=json.loads(Path('models/cad/profile.json').read_text())
+    config=json.loads(Path('configs/robot-cad.json').read_text())
+    gaits=[make_paddle_gait(profile,mode=mode) for mode in ('alternating','synchronized')]
+    config['default_gait']=gaits[1]['id']
+    runtime=RobotRuntime(config,gaits)
+    assert runtime.gait_id==gaits[1]['id'] and not runtime.armed

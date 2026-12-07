@@ -29,7 +29,8 @@ class RobotRuntime:
         self.config, self.token, self.clock = config, token, clock
         self.hardware = hardware or DryRunHardware(config)
         self.gaits = {g['id']: self.check_gait(g) for g in gaits}
-        self.gait_id = next(iter(self.gaits), None)
+        preferred=config.get('default_gait')
+        self.gait_id = preferred if preferred in self.gaits else next(iter(self.gaits), None)
         self.gait_dir = Path(gait_dir) if gait_dir else None
         self.armed = False
         self.estop = False

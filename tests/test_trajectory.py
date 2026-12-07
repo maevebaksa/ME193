@@ -132,7 +132,8 @@ def test_cartesian_keyframes_actual_cad_stance_height_and_recovery():
         stance.sort();assert all(b[1]<a[1] for a,b in zip(stance,stance[1:]))
 
 
-def test_actual_cartesian_gait_release_and_udp_roundtrip(tmp_path):
+@pytest.mark.parametrize('stable',[False,True],ids=['generated','published-primary'])
+def test_actual_cartesian_gait_release_and_udp_roundtrip(tmp_path,stable):
     import asyncio
     import threading
     from unittest.mock import patch
@@ -142,7 +143,8 @@ def test_actual_cartesian_gait_release_and_udp_roundtrip(tmp_path):
     from me193.updates import build_bundle,download_gaits
     profile=json.loads((ROOT/'models/cad/profile.json').read_text())
     config=json.loads((ROOT/'configs/robot-cad.json').read_text())
-    gait=make_cartesian_paddle(profile);source=tmp_path/'input.json';source.write_text(json.dumps(gait))
+    gait=json.loads((ROOT/'gaits/cad/forward.json').read_text()) if stable else make_cartesian_paddle(profile)
+    source=tmp_path/'input.json';source.write_text(json.dumps(gait))
     release=tmp_path/'release';build_bundle([ROOT/'gaits/demo-trot.json'],release,additional_paths=[source])
     assets={p.name:'https://github.com/a/b/releases/download/test/'+p.name for p in release.glob('*.json')}
     with patch('me193.updates.check_release',return_value={'assets':assets}),patch('me193.updates._get',side_effect=lambda u:(release/u.rsplit('/',1)[1]).read_bytes()):
@@ -169,3 +171,44 @@ def test_actual_cartesian_gait_release_and_udp_roundtrip(tmp_path):
     finally:
         if 'transport' in state:loop.call_soon_threadsafe(state['transport'].close)
         loop.call_soon_threadsafe(loop.stop);thread.join(3);runtime.stop()
+
+
+def test_published_gaits_match_certified_behavior_and_startup_pose():
+    primary=json.loads((ROOT/'gaits/cad/forward.json').read_text())
+    balanced=json.loads((ROOT/'gaits/cad/forward-balanced.json').read_text())
+    assert primary['id']=='cad-forward-best' and balanced['id']=='cad-forward-balanced'
+    for published,relative in ((primary,'artifacts/cad_cartesian_refinement/support_balanced/trial_01/gait.json'),
+                               (balanced,'artifacts/cad_cartesian_refinement/support_balanced/trial_00/gait.json')):
+        reference=json.loads((ROOT/relative).read_text())
+        for key in ('schema_version','model_id','frequency_hz','joints','trajectory'):
+            assert published[key]==reference[key]
+        validate_gait(published)
+    config=json.loads((ROOT/'configs/robot-cad.json').read_text())
+    assert config['default_gait']==primary['id']
+    assert config['home']==pytest.approx(sample_gait(primary,0))
+
+
+def test_asymmetric_front_balance_preserves_fixed_rear_and_cartesian_contract():
+    from me193.sim.cartesian_paddle import make_cartesian_paddle
+    from me193.cad.kinematics import fk
+    profile=json.loads((ROOT/'models/cad/profile.json').read_text())
+    rear={'rl_hip':-.26,'rl_knee':-.68,'rr_hip':-.28,'rr_knee':-.73}
+    gait=validate_gait(make_cartesian_paddle(profile,left_stroke_scale=.8,right_stroke_scale=1.2,
+        left_height_offset_m=.004,right_height_offset_m=-.003,rear_pose=rear))
+    fixed={**rear,'arm_l':0.,'arm_r':0.}
+    for frame in gait['trajectory']['frames']:
+        assert {n:frame['positions'][n] for n in fixed}==fixed
+        for leg,scale,height,offset in (('fl',.8,.004,0),('fr',1.2,-.003,.5)):
+            phase=(frame['phase']+offset)%1
+            if phase>=.65:continue
+            positions=frame['positions'];point=fk(profile,leg,positions[leg+'_hip'],positions[leg+'_knee'])
+            neutral=fk(profile,leg,.05,0);u=phase/.65
+            assert point[0]==pytest.approx(neutral[0]+.04*scale*(.5-u*u*(3-2*u)),abs=1e-9)
+            assert point[2]==pytest.approx(neutral[2]+height,abs=1e-9)
+    for command in ('forward','backward','left','right'):
+        for i in range(100):
+            values=sample_gait(gait,i/17,command)
+            assert {n:values[n] for n in fixed}==fixed
+    for kwargs in ({'left_stroke_scale':float('nan')},{'right_stroke_scale':2.},
+                   {'left_height_offset_m':True},{'right_height_offset_m':.03}):
+        with pytest.raises(ValueError):make_cartesian_paddle(profile,**kwargs)

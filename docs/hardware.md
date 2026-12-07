@@ -20,7 +20,7 @@ Power servos from their appropriately rated external supply and connect the bus 
 4. Select a detected ID and explicitly press Identify. It reads the current angle, moves at most 3 degrees over 200 ms, then disables torque. Ensure clearance even for this small move. Scan never identifies automatically.
 5. After identifying which motor moved, use **Readdress** to write its logical ID into the servo's own bus configuration, then assign that detected ID to the matching joint. These are distinct actions: assignment alone only changes the robot configuration. Use the suggested IDs below. Set the measured center, direction and safe minimum/maximum radians relative to center. The software rejects duplicate assignments and servo travel beyond 0–240 degrees.
 6. Confirm all ten assignments. Configuration is atomically saved locally with `calibrated=true`. Restart without `--setup`. Setup completion does not arm the robot.
-7. Test each axis at small offsets in diagnostics before using a gait. Configure the home pose, pneumatic behavior and startup/shutdown script for the physical assembly. Example geometry and gait amplitudes are provisional until CAD and calibration are supplied.
+7. Test each axis at small offsets in diagnostics before using a gait. Configure the home pose, pneumatic behavior and startup/shutdown script for the physical assembly. The supplied final STEP now has a model in `models/cad`; use `configs/robot-cad.json` as the calibration template, then save a private `.local.json` copy. CAD joint zero is the imported assembly pose, not a verified electrical servo angle.
 
 `python -m me193.robot` uses a dry-run backend by default and never accesses GPIO or serial hardware. `--setup` also works without `--hardware` for practicing the wizard.
 

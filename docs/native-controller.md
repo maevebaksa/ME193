@@ -12,7 +12,9 @@ python -m me193.controller --demo
 python -m me193.controller --demo --setup
 ```
 
-Run either demo command, not both. `--demo` owns a separate local dry-run robot with a generated pairing token and an automatically chosen UDP port. It connects automatically. `--setup` starts it in assignment mode. The System page can switch demo modes; switching restarts only the app-owned simulator. No serial or GPIO hardware is opened. Drive uses the tracked provisional configuration; motor setup keeps its own saved practice calibration. This separation means assigning deliberately narrow test limits cannot invalidate the demonstration gait on return to Drive.
+Run either demo command, not both. `--demo` owns a separate local dry-run robot with a generated pairing token and an automatically chosen UDP port. It connects automatically. `--setup` starts it in assignment mode. The System page can switch demo modes; switching restarts only the app-owned simulator. No serial or GPIO hardware is opened. Drive uses the supplied `--config` template; motor setup keeps its own saved practice calibration. This separation means assigning deliberately narrow test limits cannot invalidate the demonstration gait on return to Drive.
+
+For the final CAD robot, double-click `scripts/launch-cad-controller.cmd` on Windows, or run `python -m me193.controller --demo --config configs/robot-cad.json --gaits gaits/cad --state-dir .local-cad-demo`. Add `--setup` to practice logical ID assignment. It uses a separate state directory from the original provisional demo.
 
 For real hardware, run the Pi runtime separately and launch the controller without `--demo`. Enter the Pi hostname/IP, UDP port and shared token in System. `--robot`, `--robot-port`, `--config`, `--gaits`, `--state-dir` and `--fullscreen` are available. If `ME193_TOKEN` is already set, it connects to the configured endpoint at startup. Tokens are not saved to preferences.
 

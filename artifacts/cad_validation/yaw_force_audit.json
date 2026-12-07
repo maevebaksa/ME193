@@ -1,0 +1,1285 @@
+{
+  "source": "artifacts\\cad_cartesian_optimization\\early60_random1",
+  "gait_sha256": "b0af26d186bee9bf6c0d1393e9cb8e4165ce4def7d3d85693d6e751e3c36ce88",
+  "duration_s": 54.998000000027695,
+  "period_s": 2.670477550656253,
+  "initial_heading_rad": 0.030762984412357103,
+  "final_heading_rad": -1.435823966429421,
+  "sign_convention": "Positive yaw is counterclockwise about world +Z; force on robot equals contact.frame.T @ localforce when robot is geom2, negated when robot geom1.",
+  "feet": {
+    "fl": {
+      "world_Fx_impulse_Ns": 3.2167799879217296,
+      "world_Fy_impulse_Ns": -17.573170262507112,
+      "world_Fz_impulse_Ns": 332.2484752028838,
+      "yaw_angular_impulse_Nms": -3.756149633883549,
+      "body_forward_impulse_Ns": 20.95864964139412,
+      "body_lateral_impulse_Ns": -14.709288880790918,
+      "normal_impulse_Ns": 332.2484752028838,
+      "longitudinal_yaw_impulse_Nms": -1.7656293914954475,
+      "lateral_yaw_impulse_Nms": -1.990520242388095
+    },
+    "fr": {
+      "world_Fx_impulse_Ns": 12.81776384317843,
+      "world_Fy_impulse_Ns": 1.86096325503403,
+      "world_Fz_impulse_Ns": 357.5068937093831,
+      "yaw_angular_impulse_Nms": 2.7919666805286214,
+      "body_forward_impulse_Ns": 7.7185866228720865,
+      "body_lateral_impulse_Ns": 19.704015759383367,
+      "normal_impulse_Ns": 357.5068937093831,
+      "longitudinal_yaw_impulse_Nms": 0.3030303122718543,
+      "lateral_yaw_impulse_Nms": 2.488936368256769
+    },
+    "rl": {
+      "world_Fx_impulse_Ns": -3.5671006858966594,
+      "world_Fy_impulse_Ns": 13.807367202910973,
+      "world_Fz_impulse_Ns": 443.39558321427324,
+      "yaw_angular_impulse_Nms": 0.8193443843031102,
+      "body_forward_impulse_Ns": -15.007516623756208,
+      "body_lateral_impulse_Ns": 4.341297899852278,
+      "normal_impulse_Ns": 443.39558321427324,
+      "longitudinal_yaw_impulse_Nms": 1.2942213252595822,
+      "lateral_yaw_impulse_Nms": -0.47487694095647887
+    },
+    "rr": {
+      "world_Fx_impulse_Ns": -12.477063196381707,
+      "world_Fy_impulse_Ns": 1.8784436915304605,
+      "world_Fz_impulse_Ns": 333.7952544437359,
+      "yaw_angular_impulse_Nms": 0.14487570863697988,
+      "body_forward_impulse_Ns": -10.196824533196578,
+      "body_lateral_impulse_Ns": -9.331240765184702,
+      "normal_impulse_Ns": 333.7952544437359,
+      "longitudinal_yaw_impulse_Nms": -0.992984194513204,
+      "lateral_yaw_impulse_Nms": 1.1378599031501866
+    },
+    "other": {
+      "world_Fx_impulse_Ns": 0.0,
+      "world_Fy_impulse_Ns": 0.0,
+      "world_Fz_impulse_Ns": 0.0,
+      "yaw_angular_impulse_Nms": 0.0,
+      "body_forward_impulse_Ns": 0.0,
+      "body_lateral_impulse_Ns": 0.0,
+      "normal_impulse_Ns": 0.0,
+      "longitudinal_yaw_impulse_Nms": 0.0,
+      "lateral_yaw_impulse_Nms": 0.0
+    }
+  },
+  "cycle_integrals": {
+    "0": {
+      "fl": {
+        "world_Fx_impulse_Ns": 0.8408179493188374,
+        "world_Fy_impulse_Ns": -0.09107416148650083,
+        "world_Fz_impulse_Ns": 16.515790718652752,
+        "yaw_angular_impulse_Nms": -0.1449608474773128,
+        "body_forward_impulse_Ns": 1.2989794626599704,
+        "body_lateral_impulse_Ns": -0.5806533731965398,
+        "normal_impulse_Ns": 16.515790718652752,
+        "longitudinal_yaw_impulse_Nms": -0.10033782842023431,
+        "lateral_yaw_impulse_Nms": -0.04462301905707872
+      },
+      "fr": {
+        "world_Fx_impulse_Ns": 0.1386725695613249,
+        "world_Fy_impulse_Ns": 0.08082685495377319,
+        "world_Fz_impulse_Ns": 16.816005297316746,
+        "yaw_angular_impulse_Nms": 0.09881683439455402,
+        "body_forward_impulse_Ns": 0.08682371554159964,
+        "body_lateral_impulse_Ns": 0.6598715916946012,
+        "normal_impulse_Ns": 16.816005297316746,
+        "longitudinal_yaw_impulse_Nms": -0.006947851590383481,
+        "lateral_yaw_impulse_Nms": 0.10576468598493799
+      },
+      "rl": {
+        "world_Fx_impulse_Ns": -0.6159193316849503,
+        "world_Fy_impulse_Ns": 0.19678771150247404,
+        "world_Fz_impulse_Ns": 21.90280452150872,
+        "yaw_angular_impulse_Nms": 0.06535270258894742,
+        "body_forward_impulse_Ns": -0.7745176547678065,
+        "body_lateral_impulse_Ns": 0.07238797890724931,
+        "normal_impulse_Ns": 21.90280452150872,
+        "longitudinal_yaw_impulse_Nms": 0.06761949258578306,
+        "lateral_yaw_impulse_Nms": -0.002266789996835707
+      },
+      "rr": {
+        "world_Fx_impulse_Ns": -0.19892021382993658,
+        "world_Fy_impulse_Ns": -0.3849163290807292,
+        "world_Fz_impulse_Ns": 15.996869613491397,
+        "yaw_angular_impulse_Nms": 0.024982663310857082,
+        "body_forward_impulse_Ns": -0.2492797433355464,
+        "body_lateral_impulse_Ns": -0.36072463802456883,
+        "normal_impulse_Ns": 15.996869613491397,
+        "longitudinal_yaw_impulse_Nms": -0.022927506986694938,
+        "lateral_yaw_impulse_Nms": 0.04791017029755201
+      },
+      "other": {
+        "world_Fx_impulse_Ns": 0.0,
+        "world_Fy_impulse_Ns": 0.0,
+        "world_Fz_impulse_Ns": 0.0,
+        "yaw_angular_impulse_Nms": 0.0,
+        "body_forward_impulse_Ns": 0.0,
+        "body_lateral_impulse_Ns": 0.0,
+        "normal_impulse_Ns": 0.0,
+        "longitudinal_yaw_impulse_Nms": 0.0,
+        "lateral_yaw_impulse_Nms": 0.0
+      }
+    },
+    "1": {
+      "fl": {
+        "world_Fx_impulse_Ns": 0.08539322901651954,
+        "world_Fy_impulse_Ns": -0.5653918252002359,
+        "world_Fz_impulse_Ns": 17.07645251426435,
+        "yaw_angular_impulse_Nms": -0.18161014993873323,
+        "body_forward_impulse_Ns": 0.6158843784658992,
+        "body_lateral_impulse_Ns": -1.0829338750769535,
+        "normal_impulse_Ns": 17.07645251426435,
+        "longitudinal_yaw_impulse_Nms": -0.04891159855900591,
+        "lateral_yaw_impulse_Nms": -0.1326985513797271
+      },
+      "fr": {
+        "world_Fx_impulse_Ns": 0.4438740784638645,
+        "world_Fy_impulse_Ns": 0.26147696696118533,
+        "world_Fz_impulse_Ns": 16.25584170685897,
+        "yaw_angular_impulse_Nms": 0.15750874123427377,
+        "body_forward_impulse_Ns": 0.4019602484937899,
+        "body_lateral_impulse_Ns": 0.9685438964641944,
+        "normal_impulse_Ns": 16.25584170685897,
+        "longitudinal_yaw_impulse_Nms": 0.021632710303947617,
+        "lateral_yaw_impulse_Nms": 0.1358760309303261
+      },
+      "rl": {
+        "world_Fx_impulse_Ns": -0.376056089703174,
+        "world_Fy_impulse_Ns": 0.5888523476856218,
+        "world_Fz_impulse_Ns": 21.186776133432627,
+        "yaw_angular_impulse_Nms": 0.006785721110844661,
+        "body_forward_impulse_Ns": -0.6197803850225265,
+        "body_lateral_impulse_Ns": 0.3970534355894734,
+        "normal_impulse_Ns": 21.186776133432627,
+        "longitudinal_yaw_impulse_Nms": 0.0510064427532132,
+        "lateral_yaw_impulse_Nms": -0.04422072164236858
+      },
+      "rr": {
+        "world_Fx_impulse_Ns": -0.1952594582421097,
+        "world_Fy_impulse_Ns": -0.3104414587799689,
+        "world_Fz_impulse_Ns": 16.706198175297384,
+        "yaw_angular_impulse_Nms": 0.018098975900215662,
+        "body_forward_impulse_Ns": -0.222129563317457,
+        "body_lateral_impulse_Ns": -0.30477957937269334,
+        "normal_impulse_Ns": 16.706198175297384,
+        "longitudinal_yaw_impulse_Nms": -0.021232478473809897,
+        "lateral_yaw_impulse_Nms": 0.03933145437402531
+      },
+      "other": {
+        "world_Fx_impulse_Ns": 0.0,
+        "world_Fy_impulse_Ns": 0.0,
+        "world_Fz_impulse_Ns": 0.0,
+        "yaw_angular_impulse_Nms": 0.0,
+        "body_forward_impulse_Ns": 0.0,
+        "body_lateral_impulse_Ns": 0.0,
+        "normal_impulse_Ns": 0.0,
+        "longitudinal_yaw_impulse_Nms": 0.0,
+        "lateral_yaw_impulse_Nms": 0.0
+      }
+    },
+    "2": {
+      "fl": {
+        "world_Fx_impulse_Ns": 0.2037864592954056,
+        "world_Fy_impulse_Ns": -0.3435095782081811,
+        "world_Fz_impulse_Ns": 16.58323652862646,
+        "yaw_angular_impulse_Nms": -0.15195294686330713,
+        "body_forward_impulse_Ns": 0.7423206184762362,
+        "body_lateral_impulse_Ns": -0.852436260901805,
+        "normal_impulse_Ns": 16.58323652862646,
+        "longitudinal_yaw_impulse_Nms": -0.055435950521732294,
+        "lateral_yaw_impulse_Nms": -0.09651699634157476
+      },
+      "fr": {
+        "world_Fx_impulse_Ns": 0.35534261199476846,
+        "world_Fy_impulse_Ns": -0.07263680561178446,
+        "world_Fz_impulse_Ns": 16.843531323977793,
+        "yaw_angular_impulse_Nms": 0.11998148037769557,
+        "body_forward_impulse_Ns": 0.38067463944953345,
+        "body_lateral_impulse_Ns": 0.7290518589422652,
+        "normal_impulse_Ns": 16.843531323977793,
+        "longitudinal_yaw_impulse_Nms": 0.01362325099300162,
+        "lateral_yaw_impulse_Nms": 0.10635822938469339
+      },
+      "rl": {
+        "world_Fx_impulse_Ns": -0.42262229569372606,
+        "world_Fy_impulse_Ns": 0.6717070490904662,
+        "world_Fz_impulse_Ns": 21.712193528018624,
+        "yaw_angular_impulse_Nms": 0.017218276384747575,
+        "body_forward_impulse_Ns": -0.7656282259437738,
+        "body_lateral_impulse_Ns": 0.4032811832916988,
+        "normal_impulse_Ns": 21.712193528018624,
+        "longitudinal_yaw_impulse_Nms": 0.062447252992592066,
+        "lateral_yaw_impulse_Nms": -0.04522897660784434
+      },
+      "rr": {
+        "world_Fx_impulse_Ns": -0.19727520215163397,
+        "world_Fy_impulse_Ns": -0.2659944387418577,
+        "world_Fz_impulse_Ns": 16.059857379941956,
+        "yaw_angular_impulse_Nms": 0.018196466723553736,
+        "body_forward_impulse_Ns": -0.1955097964758464,
+        "body_lateral_impulse_Ns": -0.282117799388071,
+        "normal_impulse_Ns": 16.059857379941956,
+        "longitudinal_yaw_impulse_Nms": -0.018575357493281333,
+        "lateral_yaw_impulse_Nms": 0.036771824216834906
+      },
+      "other": {
+        "world_Fx_impulse_Ns": 0.0,
+        "world_Fy_impulse_Ns": 0.0,
+        "world_Fz_impulse_Ns": 0.0,
+        "yaw_angular_impulse_Nms": 0.0,
+        "body_forward_impulse_Ns": 0.0,
+        "body_lateral_impulse_Ns": 0.0,
+        "normal_impulse_Ns": 0.0,
+        "longitudinal_yaw_impulse_Nms": 0.0,
+        "lateral_yaw_impulse_Nms": 0.0
+      }
+    },
+    "3": {
+      "fl": {
+        "world_Fx_impulse_Ns": 0.4271075586866581,
+        "world_Fy_impulse_Ns": -0.22704863713760456,
+        "world_Fz_impulse_Ns": 16.167179880666833,
+        "yaw_angular_impulse_Nms": -0.12661709257570453,
+        "body_forward_impulse_Ns": 0.9123322005103761,
+        "body_lateral_impulse_Ns": -0.5656770988403206,
+        "normal_impulse_Ns": 16.167179880666833,
+        "longitudinal_yaw_impulse_Nms": -0.06895567527584928,
+        "lateral_yaw_impulse_Nms": -0.05766141729985502
+      },
+      "fr": {
+        "world_Fx_impulse_Ns": 0.22566825189400228,
+        "world_Fy_impulse_Ns": -0.35645573819700244,
+        "world_Fz_impulse_Ns": 17.364844107725343,
+        "yaw_angular_impulse_Nms": 0.0790304682451475,
+        "body_forward_impulse_Ns": 0.3872411385931194,
+        "body_lateral_impulse_Ns": 0.46462155851118564,
+        "normal_impulse_Ns": 17.364844107725343,
+        "longitudinal_yaw_impulse_Nms": 0.008041734565582595,
+        "lateral_yaw_impulse_Nms": 0.0709887336795647
+      },
+      "rl": {
+        "world_Fx_impulse_Ns": -0.442624436276694,
+        "world_Fy_impulse_Ns": 0.8064320763978744,
+        "world_Fz_impulse_Ns": 22.05275255104462,
+        "yaw_angular_impulse_Nms": 0.031118903001479393,
+        "body_forward_impulse_Ns": -0.9270382730336472,
+        "body_lateral_impulse_Ns": 0.39848095976259557,
+        "normal_impulse_Ns": 22.05275255104462,
+        "longitudinal_yaw_impulse_Nms": 0.07664581064184495,
+        "lateral_yaw_impulse_Nms": -0.045526907640365696
+      },
+      "rr": {
+        "world_Fx_impulse_Ns": -0.28166946488604433,
+        "world_Fy_impulse_Ns": -0.19967098450393844,
+        "world_Fz_impulse_Ns": 15.619292062309793,
+        "yaw_angular_impulse_Nms": 0.012670247677062851,
+        "body_forward_impulse_Ns": -0.24253529427083434,
+        "body_lateral_impulse_Ns": -0.2778718462149019,
+        "normal_impulse_Ns": 15.619292062309793,
+        "longitudinal_yaw_impulse_Nms": -0.023153590849402814,
+        "lateral_yaw_impulse_Nms": 0.03582383852646584
+      },
+      "other": {
+        "world_Fx_impulse_Ns": 0.0,
+        "world_Fy_impulse_Ns": 0.0,
+        "world_Fz_impulse_Ns": 0.0,
+        "yaw_angular_impulse_Nms": 0.0,
+        "body_forward_impulse_Ns": 0.0,
+        "body_lateral_impulse_Ns": 0.0,
+        "normal_impulse_Ns": 0.0,
+        "longitudinal_yaw_impulse_Nms": 0.0,
+        "lateral_yaw_impulse_Nms": 0.0
+      }
+    },
+    "4": {
+      "fl": {
+        "world_Fx_impulse_Ns": 1.2675681897406645,
+        "world_Fy_impulse_Ns": -0.2614424291773218,
+        "world_Fz_impulse_Ns": 15.360967422638081,
+        "yaw_angular_impulse_Nms": -0.0692018753492688,
+        "body_forward_impulse_Ns": 1.4404864898352185,
+        "body_lateral_impulse_Ns": 0.165280625654482,
+        "normal_impulse_Ns": 15.360967422638081,
+        "longitudinal_yaw_impulse_Nms": -0.11136431140855513,
+        "lateral_yaw_impulse_Nms": 0.0421624360592863
+      },
+      "fr": {
+        "world_Fx_impulse_Ns": -0.23598387413224461,
+        "world_Fy_impulse_Ns": -0.7266376961194271,
+        "world_Fz_impulse_Ns": 18.51452874504874,
+        "yaw_angular_impulse_Nms": -0.02307717992347057,
+        "body_forward_impulse_Ns": 0.37468081307928475,
+        "body_lateral_impulse_Ns": -0.1387161077133256,
+        "normal_impulse_Ns": 18.51452874504874,
+        "longitudinal_yaw_impulse_Nms": -0.007693488628733232,
+        "lateral_yaw_impulse_Nms": -0.015383691294737338
+      },
+      "rl": {
+        "world_Fx_impulse_Ns": -0.6499620847258746,
+        "world_Fy_impulse_Ns": 1.1586072312448599,
+        "world_Fz_impulse_Ns": 22.563428722275034,
+        "yaw_angular_impulse_Nms": 0.07798703263409326,
+        "body_forward_impulse_Ns": -1.3859572128307285,
+        "body_lateral_impulse_Ns": 0.3249281786634391,
+        "normal_impulse_Ns": 22.563428722275034,
+        "longitudinal_yaw_impulse_Nms": 0.11880205835986954,
+        "lateral_yaw_impulse_Nms": -0.040815025725776166
+      },
+      "rr": {
+        "world_Fx_impulse_Ns": -0.47435650606705587,
+        "world_Fy_impulse_Ns": -0.09144635390736458,
+        "world_Fz_impulse_Ns": 14.832969897899343,
+        "yaw_angular_impulse_Nms": 0.00564183432471619,
+        "body_forward_impulse_Ns": -0.3811034109502602,
+        "body_lateral_impulse_Ns": -0.33176205010234594,
+        "normal_impulse_Ns": 14.832969897899343,
+        "longitudinal_yaw_impulse_Nms": -0.03676591962510613,
+        "lateral_yaw_impulse_Nms": 0.042407753949822276
+      },
+      "other": {
+        "world_Fx_impulse_Ns": 0.0,
+        "world_Fy_impulse_Ns": 0.0,
+        "world_Fz_impulse_Ns": 0.0,
+        "yaw_angular_impulse_Nms": 0.0,
+        "body_forward_impulse_Ns": 0.0,
+        "body_lateral_impulse_Ns": 0.0,
+        "normal_impulse_Ns": 0.0,
+        "longitudinal_yaw_impulse_Nms": 0.0,
+        "lateral_yaw_impulse_Nms": 0.0
+      }
+    },
+    "5": {
+      "fl": {
+        "world_Fx_impulse_Ns": 0.27190026760957847,
+        "world_Fy_impulse_Ns": -1.2759905300172463,
+        "world_Fz_impulse_Ns": 15.68572649845334,
+        "yaw_angular_impulse_Nms": -0.21935295468447222,
+        "body_forward_impulse_Ns": 1.2178249799406582,
+        "body_lateral_impulse_Ns": -0.8108843738986101,
+        "normal_impulse_Ns": 15.68572649845334,
+        "longitudinal_yaw_impulse_Nms": -0.1034797103327817,
+        "lateral_yaw_impulse_Nms": -0.11587324435169036
+      },
+      "fr": {
+        "world_Fx_impulse_Ns": 0.9279149222368871,
+        "world_Fy_impulse_Ns": -0.00869037902346751,
+        "world_Fz_impulse_Ns": 17.90393464002806,
+        "yaw_angular_impulse_Nms": 0.16442002046337206,
+        "body_forward_impulse_Ns": 0.7586365094355286,
+        "body_lateral_impulse_Ns": 0.9429321570539894,
+        "normal_impulse_Ns": 17.90393464002806,
+        "longitudinal_yaw_impulse_Nms": 0.044711270849819136,
+        "lateral_yaw_impulse_Nms": 0.11970874961355286
+      },
+      "rl": {
+        "world_Fx_impulse_Ns": -0.4393335094649212,
+        "world_Fy_impulse_Ns": 1.1533730412596142,
+        "world_Fz_impulse_Ns": 21.823210080024886,
+        "yaw_angular_impulse_Nms": 0.06576254884604629,
+        "body_forward_impulse_Ns": -1.222728349931589,
+        "body_lateral_impulse_Ns": 0.3226375426240794,
+        "normal_impulse_Ns": 21.823210080024886,
+        "longitudinal_yaw_impulse_Nms": 0.10504163345214935,
+        "lateral_yaw_impulse_Nms": -0.039279084606103104
+      },
+      "rr": {
+        "world_Fx_impulse_Ns": -0.7567769573361545,
+        "world_Fy_impulse_Ns": 0.13960390514539817,
+        "world_Fz_impulse_Ns": 15.787216501080287,
+        "yaw_angular_impulse_Nms": -0.00859477790016706,
+        "body_forward_impulse_Ns": -0.6434962787101614,
+        "body_lateral_impulse_Ns": -0.4333864491616473,
+        "normal_impulse_Ns": 15.787216501080287,
+        "longitudinal_yaw_impulse_Nms": -0.06133986529473506,
+        "lateral_yaw_impulse_Nms": 0.052745087394567826
+      },
+      "other": {
+        "world_Fx_impulse_Ns": 0.0,
+        "world_Fy_impulse_Ns": 0.0,
+        "world_Fz_impulse_Ns": 0.0,
+        "yaw_angular_impulse_Nms": 0.0,
+        "body_forward_impulse_Ns": 0.0,
+        "body_lateral_impulse_Ns": 0.0,
+        "normal_impulse_Ns": 0.0,
+        "longitudinal_yaw_impulse_Nms": 0.0,
+        "lateral_yaw_impulse_Nms": 0.0
+      }
+    },
+    "6": {
+      "fl": {
+        "world_Fx_impulse_Ns": 0.32079047994388843,
+        "world_Fy_impulse_Ns": -1.2632719372508796,
+        "world_Fz_impulse_Ns": 15.81749731428257,
+        "yaw_angular_impulse_Nms": -0.2067685335204728,
+        "body_forward_impulse_Ns": 1.2468156506124912,
+        "body_lateral_impulse_Ns": -0.744888347201393,
+        "normal_impulse_Ns": 15.81749731428257,
+        "longitudinal_yaw_impulse_Nms": -0.10308146413172267,
+        "lateral_yaw_impulse_Nms": -0.10368706938875008
+      },
+      "fr": {
+        "world_Fx_impulse_Ns": 0.8202355554799958,
+        "world_Fy_impulse_Ns": 0.1425506375568183,
+        "world_Fz_impulse_Ns": 17.742070813159156,
+        "yaw_angular_impulse_Nms": 0.1551008389635128,
+        "body_forward_impulse_Ns": 0.5630264569359993,
+        "body_lateral_impulse_Ns": 0.9743953396565473,
+        "normal_impulse_Ns": 17.742070813159156,
+        "longitudinal_yaw_impulse_Nms": 0.03156631308186817,
+        "lateral_yaw_impulse_Nms": 0.12353452588164482
+      },
+      "rl": {
+        "world_Fx_impulse_Ns": -0.3234248037244652,
+        "world_Fy_impulse_Ns": 0.9689285678242411,
+        "world_Fz_impulse_Ns": 21.66063041509619,
+        "yaw_angular_impulse_Nms": 0.055433959844013864,
+        "body_forward_impulse_Ns": -1.0125346008428786,
+        "body_lateral_impulse_Ns": 0.26826918442994535,
+        "normal_impulse_Ns": 21.66063041509619,
+        "longitudinal_yaw_impulse_Nms": 0.08699151866440112,
+        "lateral_yaw_impulse_Nms": -0.031557558820387153
+      },
+      "rr": {
+        "world_Fx_impulse_Ns": -0.7946237198169512,
+        "world_Fy_impulse_Ns": 0.14890864044725258,
+        "world_Fz_impulse_Ns": 15.99551096309983,
+        "yaw_angular_impulse_Nms": -0.005548999317158876,
+        "body_forward_impulse_Ns": -0.6653150533531201,
+        "body_lateral_impulse_Ns": -0.4709169426331477,
+        "normal_impulse_Ns": 15.99551096309983,
+        "longitudinal_yaw_impulse_Nms": -0.06320899912325913,
+        "lateral_yaw_impulse_Nms": 0.057659999806100225
+      },
+      "other": {
+        "world_Fx_impulse_Ns": 0.0,
+        "world_Fy_impulse_Ns": 0.0,
+        "world_Fz_impulse_Ns": 0.0,
+        "yaw_angular_impulse_Nms": 0.0,
+        "body_forward_impulse_Ns": 0.0,
+        "body_lateral_impulse_Ns": 0.0,
+        "normal_impulse_Ns": 0.0,
+        "longitudinal_yaw_impulse_Nms": 0.0,
+        "lateral_yaw_impulse_Nms": 0.0
+      }
+    },
+    "7": {
+      "fl": {
+        "world_Fx_impulse_Ns": 0.4225855721681942,
+        "world_Fy_impulse_Ns": -1.155763767653708,
+        "world_Fz_impulse_Ns": 15.486170276898381,
+        "yaw_angular_impulse_Nms": -0.18371934298626774,
+        "body_forward_impulse_Ns": 1.2447541449485682,
+        "body_lateral_impulse_Ns": -0.5902508333115338,
+        "normal_impulse_Ns": 15.486170276898381,
+        "longitudinal_yaw_impulse_Nms": -0.10266451614841499,
+        "lateral_yaw_impulse_Nms": -0.08105482683785281
+      },
+      "fr": {
+        "world_Fx_impulse_Ns": 0.6380601155604522,
+        "world_Fy_impulse_Ns": -0.0059728611127858565,
+        "world_Fz_impulse_Ns": 18.152206658412158,
+        "yaw_angular_impulse_Nms": 0.12288920369037806,
+        "body_forward_impulse_Ns": 0.5634947998424498,
+        "body_lateral_impulse_Ns": 0.7938561989243345,
+        "normal_impulse_Ns": 18.152206658412158,
+        "longitudinal_yaw_impulse_Nms": 0.02297536457290092,
+        "lateral_yaw_impulse_Nms": 0.09991383911747684
+      },
+      "rl": {
+        "world_Fx_impulse_Ns": -0.37039500279512466,
+        "world_Fy_impulse_Ns": 1.0112828186494682,
+        "world_Fz_impulse_Ns": 21.809561752847703,
+        "yaw_angular_impulse_Nms": 0.0683885972482489,
+        "body_forward_impulse_Ns": -1.0942386676974198,
+        "body_lateral_impulse_Ns": 0.21117806773630715,
+        "normal_impulse_Ns": 21.809561752847703,
+        "longitudinal_yaw_impulse_Nms": 0.09517529451090727,
+        "lateral_yaw_impulse_Nms": -0.026786697262658345
+      },
+      "rr": {
+        "world_Fx_impulse_Ns": -0.7367446006590913,
+        "world_Fy_impulse_Ns": 0.10481615215472088,
+        "world_Fz_impulse_Ns": 15.769754524728905,
+        "yaw_angular_impulse_Nms": 0.000401422400041144,
+        "body_forward_impulse_Ns": -0.5926520583229287,
+        "body_lateral_impulse_Ns": -0.46925629447112277,
+        "normal_impulse_Ns": 15.769754524728905,
+        "longitudinal_yaw_impulse_Nms": -0.05634903974737693,
+        "lateral_yaw_impulse_Nms": 0.056750462147418135
+      },
+      "other": {
+        "world_Fx_impulse_Ns": 0.0,
+        "world_Fy_impulse_Ns": 0.0,
+        "world_Fz_impulse_Ns": 0.0,
+        "yaw_angular_impulse_Nms": 0.0,
+        "body_forward_impulse_Ns": 0.0,
+        "body_lateral_impulse_Ns": 0.0,
+        "normal_impulse_Ns": 0.0,
+        "longitudinal_yaw_impulse_Nms": 0.0,
+        "lateral_yaw_impulse_Nms": 0.0
+      }
+    },
+    "8": {
+      "fl": {
+        "world_Fx_impulse_Ns": 0.3394730523711959,
+        "world_Fy_impulse_Ns": -1.2402587786783594,
+        "world_Fz_impulse_Ns": 15.499173491265921,
+        "yaw_angular_impulse_Nms": -0.20235090580070866,
+        "body_forward_impulse_Ns": 1.2562980400802342,
+        "body_lateral_impulse_Ns": -0.6934372329755727,
+        "normal_impulse_Ns": 15.499173491265921,
+        "longitudinal_yaw_impulse_Nms": -0.10363433577811972,
+        "lateral_yaw_impulse_Nms": -0.09871657002258918
+      },
+      "fr": {
+        "world_Fx_impulse_Ns": 0.7496602321076719,
+        "world_Fy_impulse_Ns": 0.041807387540179604,
+        "world_Fz_impulse_Ns": 18.137334901880312,
+        "yaw_angular_impulse_Nms": 0.13813751421580936,
+        "body_forward_impulse_Ns": 0.600013153074587,
+        "body_lateral_impulse_Ns": 0.9332182140752961,
+        "normal_impulse_Ns": 18.137334901880312,
+        "longitudinal_yaw_impulse_Nms": 0.022737595326461524,
+        "lateral_yaw_impulse_Nms": 0.11539991888934766
+      },
+      "rl": {
+        "world_Fx_impulse_Ns": -0.3457006982643563,
+        "world_Fy_impulse_Ns": 1.0416296121778392,
+        "world_Fz_impulse_Ns": 21.841921473397047,
+        "yaw_angular_impulse_Nms": 0.06630352915204077,
+        "body_forward_impulse_Ns": -1.1134682111881582,
+        "body_lateral_impulse_Ns": 0.2330653843191104,
+        "normal_impulse_Ns": 21.841921473397047,
+        "longitudinal_yaw_impulse_Nms": 0.09592885501131182,
+        "lateral_yaw_impulse_Nms": -0.029625325859271013
+      },
+      "rr": {
+        "world_Fx_impulse_Ns": -0.738352267918934,
+        "world_Fy_impulse_Ns": 0.12814063966392894,
+        "world_Fz_impulse_Ns": 15.79854662352505,
+        "yaw_angular_impulse_Nms": 0.00053440819636411,
+        "body_forward_impulse_Ns": -0.5957558718876981,
+        "body_lateral_impulse_Ns": -0.4755210069279168,
+        "normal_impulse_Ns": 15.79854662352505,
+        "longitudinal_yaw_impulse_Nms": -0.0570285760035546,
+        "lateral_yaw_impulse_Nms": 0.05756298419991863
+      },
+      "other": {
+        "world_Fx_impulse_Ns": 0.0,
+        "world_Fy_impulse_Ns": 0.0,
+        "world_Fz_impulse_Ns": 0.0,
+        "yaw_angular_impulse_Nms": 0.0,
+        "body_forward_impulse_Ns": 0.0,
+        "body_lateral_impulse_Ns": 0.0,
+        "normal_impulse_Ns": 0.0,
+        "longitudinal_yaw_impulse_Nms": 0.0,
+        "lateral_yaw_impulse_Nms": 0.0
+      }
+    },
+    "9": {
+      "fl": {
+        "world_Fx_impulse_Ns": 0.270743040380603,
+        "world_Fy_impulse_Ns": -1.0789778574645694,
+        "world_Fz_impulse_Ns": 15.594785470627802,
+        "yaw_angular_impulse_Nms": -0.1886938587731279,
+        "body_forward_impulse_Ns": 1.1109838800886669,
+        "body_lateral_impulse_Ns": -0.657595170444552,
+        "normal_impulse_Ns": 15.594785470627802,
+        "longitudinal_yaw_impulse_Nms": -0.09609347521947507,
+        "lateral_yaw_impulse_Nms": -0.09260038355365303
+      },
+      "fr": {
+        "world_Fx_impulse_Ns": 0.6908160394039543,
+        "world_Fy_impulse_Ns": -0.03425437805602736,
+        "world_Fz_impulse_Ns": 17.968873852244013,
+        "yaw_angular_impulse_Nms": 0.1367982696030451,
+        "body_forward_impulse_Ns": 0.6225229389899724,
+        "body_lateral_impulse_Ns": 0.9060172292364569,
+        "normal_impulse_Ns": 17.968873852244013,
+        "longitudinal_yaw_impulse_Nms": 0.02586013465109537,
+        "lateral_yaw_impulse_Nms": 0.11093813495194947
+      },
+      "rl": {
+        "world_Fx_impulse_Ns": -0.2481727169317625,
+        "world_Fy_impulse_Ns": 0.8975969473469634,
+        "world_Fz_impulse_Ns": 21.741406243700965,
+        "yaw_angular_impulse_Nms": 0.05685830235046888,
+        "body_forward_impulse_Ns": -0.9527519635538889,
+        "body_lateral_impulse_Ns": 0.1905830977477184,
+        "normal_impulse_Ns": 21.741406243700965,
+        "longitudinal_yaw_impulse_Nms": 0.08144517044303265,
+        "lateral_yaw_impulse_Nms": -0.024586868092563902
+      },
+      "rr": {
+        "world_Fx_impulse_Ns": -0.6981229448702334,
+        "world_Fy_impulse_Ns": 0.15375060979836788,
+        "world_Fz_impulse_Ns": 15.908630140191958,
+        "yaw_angular_impulse_Nms": -0.0027284579767778215,
+        "body_forward_impulse_Ns": -0.584674512949646,
+        "body_lateral_impulse_Ns": -0.4522436423641576,
+        "normal_impulse_Ns": 15.908630140191958,
+        "longitudinal_yaw_impulse_Nms": -0.05706194483083746,
+        "lateral_yaw_impulse_Nms": 0.05433348685405959
+      },
+      "other": {
+        "world_Fx_impulse_Ns": 0.0,
+        "world_Fy_impulse_Ns": 0.0,
+        "world_Fz_impulse_Ns": 0.0,
+        "yaw_angular_impulse_Nms": 0.0,
+        "body_forward_impulse_Ns": 0.0,
+        "body_lateral_impulse_Ns": 0.0,
+        "normal_impulse_Ns": 0.0,
+        "longitudinal_yaw_impulse_Nms": 0.0,
+        "lateral_yaw_impulse_Nms": 0.0
+      }
+    },
+    "10": {
+      "fl": {
+        "world_Fx_impulse_Ns": 0.16974835896313428,
+        "world_Fy_impulse_Ns": -0.9251145664457937,
+        "world_Fz_impulse_Ns": 15.689034196326366,
+        "yaw_angular_impulse_Nms": -0.17582392531276134,
+        "body_forward_impulse_Ns": 0.9342113504281877,
+        "body_lateral_impulse_Ns": -0.6465683920936971,
+        "normal_impulse_Ns": 15.689034196326366,
+        "longitudinal_yaw_impulse_Nms": -0.08307953457058054,
+        "lateral_yaw_impulse_Nms": -0.09274439074218069
+      },
+      "fr": {
+        "world_Fx_impulse_Ns": 0.6285931639202701,
+        "world_Fy_impulse_Ns": 0.002580655598842155,
+        "world_Fz_impulse_Ns": 17.886014929825066,
+        "yaw_angular_impulse_Nms": 0.13325571047582244,
+        "body_forward_impulse_Ns": 0.5695790087402086,
+        "body_lateral_impulse_Ns": 0.936932601376772,
+        "normal_impulse_Ns": 17.886014929825066,
+        "longitudinal_yaw_impulse_Nms": 0.023329602181414524,
+        "lateral_yaw_impulse_Nms": 0.10992610829440812
+      },
+      "rl": {
+        "world_Fx_impulse_Ns": -0.09410392332540117,
+        "world_Fy_impulse_Ns": 0.7532383430264638,
+        "world_Fz_impulse_Ns": 21.620476157731783,
+        "yaw_angular_impulse_Nms": 0.039944875897055095,
+        "body_forward_impulse_Ns": -0.7634899783218851,
+        "body_lateral_impulse_Ns": 0.20188422066941314,
+        "normal_impulse_Ns": 21.620476157731783,
+        "longitudinal_yaw_impulse_Nms": 0.0658160272987358,
+        "lateral_yaw_impulse_Nms": -0.025871151401680493
+      },
+      "rr": {
+        "world_Fx_impulse_Ns": -0.6971618520261584,
+        "world_Fy_impulse_Ns": 0.16603138226228495,
+        "world_Fz_impulse_Ns": 16.022069817694344,
+        "yaw_angular_impulse_Nms": -0.0014561575634333586,
+        "body_forward_impulse_Ns": -0.5832817237350222,
+        "body_lateral_impulse_Ns": -0.4709558940018617,
+        "normal_impulse_Ns": 16.022069817694344,
+        "longitudinal_yaw_impulse_Nms": -0.0578476327832029,
+        "lateral_yaw_impulse_Nms": 0.056391475219769484
+      },
+      "other": {
+        "world_Fx_impulse_Ns": 0.0,
+        "world_Fy_impulse_Ns": 0.0,
+        "world_Fz_impulse_Ns": 0.0,
+        "yaw_angular_impulse_Nms": 0.0,
+        "body_forward_impulse_Ns": 0.0,
+        "body_lateral_impulse_Ns": 0.0,
+        "normal_impulse_Ns": 0.0,
+        "longitudinal_yaw_impulse_Nms": 0.0,
+        "lateral_yaw_impulse_Nms": 0.0
+      }
+    },
+    "11": {
+      "fl": {
+        "world_Fx_impulse_Ns": 0.11031315740584662,
+        "world_Fy_impulse_Ns": -0.7610561470063526,
+        "world_Fz_impulse_Ns": 15.666652956824045,
+        "yaw_angular_impulse_Nms": -0.15562236538608037,
+        "body_forward_impulse_Ns": 0.7803871762500939,
+        "body_lateral_impulse_Ns": -0.5847632727916745,
+        "normal_impulse_Ns": 15.666652956824045,
+        "longitudinal_yaw_impulse_Nms": -0.07093936445351937,
+        "lateral_yaw_impulse_Nms": -0.08468300093256137
+      },
+      "fr": {
+        "world_Fx_impulse_Ns": 0.5395731304710197,
+        "world_Fy_impulse_Ns": -0.07563938806512506,
+        "world_Fz_impulse_Ns": 17.90724330695151,
+        "yaw_angular_impulse_Nms": 0.12516871430283133,
+        "body_forward_impulse_Ns": 0.5814935657066671,
+        "body_lateral_impulse_Ns": 0.8787274175744708,
+        "normal_impulse_Ns": 17.90724330695151,
+        "longitudinal_yaw_impulse_Nms": 0.02503373184996187,
+        "lateral_yaw_impulse_Nms": 0.10013498245286935
+      },
+      "rl": {
+        "world_Fx_impulse_Ns": 0.022688634563762935,
+        "world_Fy_impulse_Ns": 0.6412415199003683,
+        "world_Fz_impulse_Ns": 21.623727796583978,
+        "yaw_angular_impulse_Nms": 0.029024536506299926,
+        "body_forward_impulse_Ns": -0.6290756757705941,
+        "body_lateral_impulse_Ns": 0.2058110583225689,
+        "normal_impulse_Ns": 21.623727796583978,
+        "longitudinal_yaw_impulse_Nms": 0.05508769830285819,
+        "lateral_yaw_impulse_Nms": -0.026063161796558175
+      },
+      "rr": {
+        "world_Fx_impulse_Ns": -0.6756280358603947,
+        "world_Fy_impulse_Ns": 0.20389480894886586,
+        "world_Fz_impulse_Ns": 16.044174522108424,
+        "yaw_angular_impulse_Nms": -0.0011713970161228034,
+        "body_forward_impulse_Ns": -0.5768172887576051,
+        "body_lateral_impulse_Ns": -0.4743555927454767,
+        "normal_impulse_Ns": 16.044174522108424,
+        "longitudinal_yaw_impulse_Nms": -0.05765325505767385,
+        "lateral_yaw_impulse_Nms": 0.05648185804155118
+      },
+      "other": {
+        "world_Fx_impulse_Ns": 0.0,
+        "world_Fy_impulse_Ns": 0.0,
+        "world_Fz_impulse_Ns": 0.0,
+        "yaw_angular_impulse_Nms": 0.0,
+        "body_forward_impulse_Ns": 0.0,
+        "body_lateral_impulse_Ns": 0.0,
+        "normal_impulse_Ns": 0.0,
+        "longitudinal_yaw_impulse_Nms": 0.0,
+        "lateral_yaw_impulse_Nms": 0.0
+      }
+    },
+    "12": {
+      "fl": {
+        "world_Fx_impulse_Ns": -0.03661141102282872,
+        "world_Fy_impulse_Ns": -0.6781478234129634,
+        "world_Fz_impulse_Ns": 15.706811723857689,
+        "yaw_angular_impulse_Nms": -0.14809388826493838,
+        "body_forward_impulse_Ns": 0.6553370036335344,
+        "body_lateral_impulse_Ns": -0.6052485033053043,
+        "normal_impulse_Ns": 15.706811723857689,
+        "longitudinal_yaw_impulse_Nms": -0.05586722318103337,
+        "lateral_yaw_impulse_Nms": -0.0922266650839048
+      },
+      "fr": {
+        "world_Fx_impulse_Ns": 0.5294625334639446,
+        "world_Fy_impulse_Ns": 0.04429361655406548,
+        "world_Fz_impulse_Ns": 17.859580354555522,
+        "yaw_angular_impulse_Nms": 0.1252823770586091,
+        "body_forward_impulse_Ns": 0.4490582990088015,
+        "body_lateral_impulse_Ns": 0.9344351343690198,
+        "normal_impulse_Ns": 17.859580354555522,
+        "longitudinal_yaw_impulse_Nms": 0.02396037758752906,
+        "lateral_yaw_impulse_Nms": 0.1013219994710799
+      },
+      "rl": {
+        "world_Fx_impulse_Ns": 0.19332944174207653,
+        "world_Fy_impulse_Ns": 0.50367549821661,
+        "world_Fz_impulse_Ns": 21.631765203221676,
+        "yaw_angular_impulse_Nms": 0.011226878965569063,
+        "body_forward_impulse_Ns": -0.4469862449473146,
+        "body_lateral_impulse_Ns": 0.253583983667843,
+        "normal_impulse_Ns": 21.631765203221676,
+        "longitudinal_yaw_impulse_Nms": 0.039964441615910284,
+        "lateral_yaw_impulse_Nms": -0.02873756265034126
+      },
+      "rr": {
+        "world_Fx_impulse_Ns": -0.6772433223595741,
+        "world_Fy_impulse_Ns": 0.23630475223598332,
+        "world_Fz_impulse_Ns": 16.063511306956087,
+        "yaw_angular_impulse_Nms": 0.0047418580769467015,
+        "body_forward_impulse_Ns": -0.5549625369196164,
+        "body_lateral_impulse_Ns": -0.4979609937616331,
+        "normal_impulse_Ns": 16.063511306956087,
+        "longitudinal_yaw_impulse_Nms": -0.05462652647315274,
+        "lateral_yaw_impulse_Nms": 0.05936838455009939
+      },
+      "other": {
+        "world_Fx_impulse_Ns": 0.0,
+        "world_Fy_impulse_Ns": 0.0,
+        "world_Fz_impulse_Ns": 0.0,
+        "yaw_angular_impulse_Nms": 0.0,
+        "body_forward_impulse_Ns": 0.0,
+        "body_lateral_impulse_Ns": 0.0,
+        "normal_impulse_Ns": 0.0,
+        "longitudinal_yaw_impulse_Nms": 0.0,
+        "lateral_yaw_impulse_Nms": 0.0
+      }
+    },
+    "13": {
+      "fl": {
+        "world_Fx_impulse_Ns": -0.4326377468628292,
+        "world_Fy_impulse_Ns": -0.8370857534053106,
+        "world_Fz_impulse_Ns": 16.29751739227773,
+        "yaw_angular_impulse_Nms": -0.21129703632187768,
+        "body_forward_impulse_Ns": 0.7558121485462227,
+        "body_lateral_impulse_Ns": -0.9829931899659577,
+        "normal_impulse_Ns": 16.29751739227773,
+        "longitudinal_yaw_impulse_Nms": -0.06851753043118532,
+        "lateral_yaw_impulse_Nms": -0.14277950589069205
+      },
+      "fr": {
+        "world_Fx_impulse_Ns": 0.8975064365279948,
+        "world_Fy_impulse_Ns": 0.024819869611598464,
+        "world_Fz_impulse_Ns": 16.937643452999655,
+        "yaw_angular_impulse_Nms": 0.18885943762680005,
+        "body_forward_impulse_Ns": 0.4637252267316657,
+        "body_lateral_impulse_Ns": 1.2089669523484643,
+        "normal_impulse_Ns": 16.937643452999655,
+        "longitudinal_yaw_impulse_Nms": 0.03793044566645789,
+        "lateral_yaw_impulse_Nms": 0.15092899196034232
+      },
+      "rl": {
+        "world_Fx_impulse_Ns": 0.11892381560347315,
+        "world_Fy_impulse_Ns": 0.5067187862797264,
+        "world_Fz_impulse_Ns": 21.34862061008137,
+        "yaw_angular_impulse_Nms": 0.028883489139057947,
+        "body_forward_impulse_Ns": -0.478057052878102,
+        "body_lateral_impulse_Ns": 0.1651883355996334,
+        "normal_impulse_Ns": 21.34862061008137,
+        "longitudinal_yaw_impulse_Nms": 0.04260963250611827,
+        "lateral_yaw_impulse_Nms": -0.01372614336706036
+      },
+      "rr": {
+        "world_Fx_impulse_Ns": -0.592918763195192,
+        "world_Fy_impulse_Ns": 0.2477475709448662,
+        "world_Fz_impulse_Ns": 16.618423893800855,
+        "yaw_angular_impulse_Nms": 0.003975842994345194,
+        "body_forward_impulse_Ns": -0.4889866139672161,
+        "body_lateral_impulse_Ns": -0.4357247362442965,
+        "normal_impulse_Ns": 16.618423893800855,
+        "longitudinal_yaw_impulse_Nms": -0.04827235637292093,
+        "lateral_yaw_impulse_Nms": 0.05224819936726608
+      },
+      "other": {
+        "world_Fx_impulse_Ns": 0.0,
+        "world_Fy_impulse_Ns": 0.0,
+        "world_Fz_impulse_Ns": 0.0,
+        "yaw_angular_impulse_Nms": 0.0,
+        "body_forward_impulse_Ns": 0.0,
+        "body_lateral_impulse_Ns": 0.0,
+        "normal_impulse_Ns": 0.0,
+        "longitudinal_yaw_impulse_Nms": 0.0,
+        "lateral_yaw_impulse_Nms": 0.0
+      }
+    },
+    "14": {
+      "fl": {
+        "world_Fx_impulse_Ns": -0.42589972191973924,
+        "world_Fy_impulse_Ns": -0.7772253983078334,
+        "world_Fz_impulse_Ns": 16.337066783248225,
+        "yaw_angular_impulse_Nms": -0.20588810320393264,
+        "body_forward_impulse_Ns": 0.6818113918572162,
+        "body_lateral_impulse_Ns": -0.977523838745531,
+        "normal_impulse_Ns": 16.337066783248225,
+        "longitudinal_yaw_impulse_Nms": -0.061589433500692715,
+        "lateral_yaw_impulse_Nms": -0.14429866970324012
+      },
+      "fr": {
+        "world_Fx_impulse_Ns": 0.8640756757865793,
+        "world_Fy_impulse_Ns": 0.0774043156866681,
+        "world_Fz_impulse_Ns": 16.9744779701568,
+        "yaw_angular_impulse_Nms": 0.18138942763206944,
+        "body_forward_impulse_Ns": 0.4365477577446496,
+        "body_lateral_impulse_Ns": 1.2197249514480126,
+        "normal_impulse_Ns": 16.9744779701568,
+        "longitudinal_yaw_impulse_Nms": 0.032772916606220115,
+        "lateral_yaw_impulse_Nms": 0.14861651102584925
+      },
+      "rl": {
+        "world_Fx_impulse_Ns": 0.17051179403268513,
+        "world_Fy_impulse_Ns": 0.4672870813073061,
+        "world_Fz_impulse_Ns": 21.33447721251038,
+        "yaw_angular_impulse_Nms": 0.019148417621980465,
+        "body_forward_impulse_Ns": -0.4237300586868011,
+        "body_lateral_impulse_Ns": 0.2011911069543423,
+        "normal_impulse_Ns": 21.33447721251038,
+        "longitudinal_yaw_impulse_Nms": 0.0376341736685976,
+        "lateral_yaw_impulse_Nms": -0.01848575604661714
+      },
+      "rr": {
+        "world_Fx_impulse_Ns": -0.6174231818537955,
+        "world_Fy_impulse_Ns": 0.23936441998944147,
+        "world_Fz_impulse_Ns": 16.587374947951666,
+        "yaw_angular_impulse_Nms": 0.00536846205998747,
+        "body_forward_impulse_Ns": -0.49767021597740235,
+        "body_lateral_impulse_Ns": -0.4582707660782469,
+        "normal_impulse_Ns": 16.587374947951666,
+        "longitudinal_yaw_impulse_Nms": -0.04956569719497393,
+        "lateral_yaw_impulse_Nms": 0.054934159254961284
+      },
+      "other": {
+        "world_Fx_impulse_Ns": 0.0,
+        "world_Fy_impulse_Ns": 0.0,
+        "world_Fz_impulse_Ns": 0.0,
+        "yaw_angular_impulse_Nms": 0.0,
+        "body_forward_impulse_Ns": 0.0,
+        "body_lateral_impulse_Ns": 0.0,
+        "normal_impulse_Ns": 0.0,
+        "longitudinal_yaw_impulse_Nms": 0.0,
+        "lateral_yaw_impulse_Nms": 0.0
+      }
+    },
+    "15": {
+      "fl": {
+        "world_Fx_impulse_Ns": -0.37970488714524797,
+        "world_Fy_impulse_Ns": -0.7684134422139598,
+        "world_Fz_impulse_Ns": 16.303342435075482,
+        "yaw_angular_impulse_Nms": -0.19836405660939568,
+        "body_forward_impulse_Ns": 0.6793430544686562,
+        "body_lateral_impulse_Ns": -0.9277598360393531,
+        "normal_impulse_Ns": 16.303342435075482,
+        "longitudinal_yaw_impulse_Nms": -0.06147147272813527,
+        "lateral_yaw_impulse_Nms": -0.13689258388126066
+      },
+      "fr": {
+        "world_Fx_impulse_Ns": 0.8458574055067418,
+        "world_Fy_impulse_Ns": 0.07846583045917838,
+        "world_Fz_impulse_Ns": 17.00331453189329,
+        "yaw_angular_impulse_Nms": 0.17576276868356744,
+        "body_forward_impulse_Ns": 0.43962977045040147,
+        "body_lateral_impulse_Ns": 1.1934592372467072,
+        "normal_impulse_Ns": 17.00331453189329,
+        "longitudinal_yaw_impulse_Nms": 0.031011275493793643,
+        "lateral_yaw_impulse_Nms": 0.1447514931897739
+      },
+      "rl": {
+        "world_Fx_impulse_Ns": 0.1638309352728677,
+        "world_Fy_impulse_Ns": 0.44483823136828,
+        "world_Fz_impulse_Ns": 21.315762036745763,
+        "yaw_angular_impulse_Nms": 0.01914492606957023,
+        "body_forward_impulse_Ns": -0.40152446593689345,
+        "body_lateral_impulse_Ns": 0.1856402175712426,
+        "normal_impulse_Ns": 21.315762036745763,
+        "longitudinal_yaw_impulse_Nms": 0.03585506178766586,
+        "lateral_yaw_impulse_Nms": -0.016710135718095417
+      },
+      "rr": {
+        "world_Fx_impulse_Ns": -0.6254489853945668,
+        "world_Fy_impulse_Ns": 0.24597546491779154,
+        "world_Fz_impulse_Ns": 16.59515168587373,
+        "yaw_angular_impulse_Nms": 0.004363020641345484,
+        "body_forward_impulse_Ns": -0.5106545925351184,
+        "body_lateral_impulse_Ns": -0.4579469416794345,
+        "normal_impulse_Ns": 16.59515168587373,
+        "longitudinal_yaw_impulse_Nms": -0.0504149501157466,
+        "lateral_yaw_impulse_Nms": 0.05477797075709213
+      },
+      "other": {
+        "world_Fx_impulse_Ns": 0.0,
+        "world_Fy_impulse_Ns": 0.0,
+        "world_Fz_impulse_Ns": 0.0,
+        "yaw_angular_impulse_Nms": 0.0,
+        "body_forward_impulse_Ns": 0.0,
+        "body_lateral_impulse_Ns": 0.0,
+        "normal_impulse_Ns": 0.0,
+        "longitudinal_yaw_impulse_Nms": 0.0,
+        "lateral_yaw_impulse_Nms": 0.0
+      }
+    },
+    "16": {
+      "fl": {
+        "world_Fx_impulse_Ns": -0.27387854523973976,
+        "world_Fy_impulse_Ns": -0.8500208359551481,
+        "world_Fz_impulse_Ns": 16.097336897519067,
+        "yaw_angular_impulse_Nms": -0.19772121252714622,
+        "body_forward_impulse_Ns": 0.7743862633353387,
+        "body_lateral_impulse_Ns": -0.873480368600791,
+        "normal_impulse_Ns": 16.097336897519067,
+        "longitudinal_yaw_impulse_Nms": -0.06820463563181024,
+        "lateral_yaw_impulse_Nms": -0.12951657689533577
+      },
+      "fr": {
+        "world_Fx_impulse_Ns": 0.8139898739609347,
+        "world_Fy_impulse_Ns": 0.08283628877855048,
+        "world_Fz_impulse_Ns": 17.303725788652933,
+        "yaw_angular_impulse_Nms": 0.17164011732074444,
+        "body_forward_impulse_Ns": 0.45026009323319943,
+        "body_lateral_impulse_Ns": 1.1720365864348417,
+        "normal_impulse_Ns": 17.303725788652933,
+        "longitudinal_yaw_impulse_Nms": 0.030434593298364315,
+        "lateral_yaw_impulse_Nms": 0.1412055240223804
+      },
+      "rl": {
+        "world_Fx_impulse_Ns": 0.13146491286730252,
+        "world_Fy_impulse_Ns": 0.5160359616327055,
+        "world_Fz_impulse_Ns": 21.46290497704383,
+        "yaw_angular_impulse_Nms": 0.023876783359250347,
+        "body_forward_impulse_Ns": -0.4786275502767663,
+        "body_lateral_impulse_Ns": 0.19245888517138451,
+        "normal_impulse_Ns": 21.46290497704383,
+        "longitudinal_yaw_impulse_Nms": 0.04248611614387367,
+        "lateral_yaw_impulse_Nms": -0.01860933278462313
+      },
+      "rr": {
+        "world_Fx_impulse_Ns": -0.6709531965881911,
+        "world_Fy_impulse_Ns": 0.26758149874848464,
+        "world_Fz_impulse_Ns": 16.38972194534136,
+        "yaw_angular_impulse_Nms": 0.0033495647694121965,
+        "body_forward_impulse_Ns": -0.5592048274813641,
+        "body_lateral_impulse_Ns": -0.48726025358434993,
+        "normal_impulse_Ns": 16.38972194534136,
+        "longitudinal_yaw_impulse_Nms": -0.05508442791077116,
+        "lateral_yaw_impulse_Nms": 0.058433992680183164
+      },
+      "other": {
+        "world_Fx_impulse_Ns": 0.0,
+        "world_Fy_impulse_Ns": 0.0,
+        "world_Fz_impulse_Ns": 0.0,
+        "yaw_angular_impulse_Nms": 0.0,
+        "body_forward_impulse_Ns": 0.0,
+        "body_lateral_impulse_Ns": 0.0,
+        "normal_impulse_Ns": 0.0,
+        "longitudinal_yaw_impulse_Nms": 0.0,
+        "lateral_yaw_impulse_Nms": 0.0
+      }
+    },
+    "17": {
+      "fl": {
+        "world_Fx_impulse_Ns": -0.20070274153551876,
+        "world_Fy_impulse_Ns": -0.841477997711055,
+        "world_Fz_impulse_Ns": 16.04325766680914,
+        "yaw_angular_impulse_Nms": -0.1906268004446845,
+        "body_forward_impulse_Ns": 0.7967213600675155,
+        "body_lateral_impulse_Ns": -0.8132028744045602,
+        "normal_impulse_Ns": 16.04325766680914,
+        "longitudinal_yaw_impulse_Nms": -0.07004160790288887,
+        "lateral_yaw_impulse_Nms": -0.12058519254179591
+      },
+      "fr": {
+        "world_Fx_impulse_Ns": 0.7395557338042676,
+        "world_Fy_impulse_Ns": 0.06891145975421908,
+        "world_Fz_impulse_Ns": 17.336031974248215,
+        "yaw_angular_impulse_Nms": 0.16262853610410927,
+        "body_forward_impulse_Ns": 0.43654936604447214,
+        "body_lateral_impulse_Ns": 1.1082140990363853,
+        "normal_impulse_Ns": 17.336031974248215,
+        "longitudinal_yaw_impulse_Nms": 0.029886880965887066,
+        "lateral_yaw_impulse_Nms": 0.1327416551382222
+      },
+      "rl": {
+        "world_Fx_impulse_Ns": 0.13196430177664703,
+        "world_Fy_impulse_Ns": 0.49751484093363385,
+        "world_Fz_impulse_Ns": 21.488898785039005,
+        "yaw_angular_impulse_Nms": 0.023375737308947566,
+        "body_forward_impulse_Ns": -0.46480513248674277,
+        "body_lateral_impulse_Ns": 0.1845876677729253,
+        "normal_impulse_Ns": 21.488898785039005,
+        "longitudinal_yaw_impulse_Nms": 0.041156984702488006,
+        "lateral_yaw_impulse_Nms": -0.0177812473935406
+      },
+      "rr": {
+        "world_Fx_impulse_Ns": -0.6815038254699445,
+        "world_Fy_impulse_Ns": 0.27323129683368774,
+        "world_Fz_impulse_Ns": 16.351746043188225,
+        "yaw_angular_impulse_Nms": 0.003060224537560492,
+        "body_forward_impulse_Ns": -0.5705697246450334,
+        "body_lateral_impulse_Ns": -0.49339894571372644,
+        "normal_impulse_Ns": 16.351746043188225,
+        "longitudinal_yaw_impulse_Nms": -0.056065829875402276,
+        "lateral_yaw_impulse_Nms": 0.059126054412962877
+      },
+      "other": {
+        "world_Fx_impulse_Ns": 0.0,
+        "world_Fy_impulse_Ns": 0.0,
+        "world_Fz_impulse_Ns": 0.0,
+        "yaw_angular_impulse_Nms": 0.0,
+        "body_forward_impulse_Ns": 0.0,
+        "body_lateral_impulse_Ns": 0.0,
+        "normal_impulse_Ns": 0.0,
+        "longitudinal_yaw_impulse_Nms": 0.0,
+        "lateral_yaw_impulse_Nms": 0.0
+      }
+    },
+    "18": {
+      "fl": {
+        "world_Fx_impulse_Ns": -0.13302477120583034,
+        "world_Fy_impulse_Ns": -0.8133144604178209,
+        "world_Fz_impulse_Ns": 16.003399733844233,
+        "yaw_angular_impulse_Nms": -0.1788452928103284,
+        "body_forward_impulse_Ns": 0.7932773985673159,
+        "body_lateral_impulse_Ns": -0.7364235160481906,
+        "normal_impulse_Ns": 16.003399733844233,
+        "longitudinal_yaw_impulse_Nms": -0.06910423075336596,
+        "lateral_yaw_impulse_Nms": -0.10974106205696231
+      },
+      "fr": {
+        "world_Fx_impulse_Ns": 0.6874963147630825,
+        "world_Fy_impulse_Ns": 0.04045571820058553,
+        "world_Fz_impulse_Ns": 17.399575908597857,
+        "yaw_angular_impulse_Nms": 0.15306886189321006,
+        "body_forward_impulse_Ns": 0.4467576239048124,
+        "body_lateral_impulse_Ns": 1.0534658560895276,
+        "normal_impulse_Ns": 17.399575908597857,
+        "longitudinal_yaw_impulse_Nms": 0.02886149362833878,
+        "lateral_yaw_impulse_Nms": 0.12420736826487182
+      },
+      "rl": {
+        "world_Fx_impulse_Ns": 0.1375105782265022,
+        "world_Fy_impulse_Ns": 0.5012618717521231,
+        "world_Fz_impulse_Ns": 21.49476799490763,
+        "yaw_angular_impulse_Nms": 0.022656593062974902,
+        "body_forward_impulse_Ns": -0.46731888542399375,
+        "body_lateral_impulse_Ns": 0.19149245658287525,
+        "normal_impulse_Ns": 21.49476799490763,
+        "longitudinal_yaw_impulse_Nms": 0.041549514378903,
+        "lateral_yaw_impulse_Nms": -0.01889292131592797
+      },
+      "rr": {
+        "world_Fx_impulse_Ns": -0.6848838687478312,
+        "world_Fy_impulse_Ns": 0.2823377797271703,
+        "world_Fz_impulse_Ns": 16.33677811041466,
+        "yaw_angular_impulse_Nms": 0.002897192673240445,
+        "body_forward_impulse_Ns": -0.5778859874143691,
+        "body_lateral_impulse_Ns": -0.4974394497833142,
+        "normal_impulse_Ns": 16.33677811041466,
+        "longitudinal_yaw_impulse_Nms": -0.05665946730752349,
+        "lateral_yaw_impulse_Nms": 0.05955665998076371
+      },
+      "other": {
+        "world_Fx_impulse_Ns": 0.0,
+        "world_Fy_impulse_Ns": 0.0,
+        "world_Fz_impulse_Ns": 0.0,
+        "yaw_angular_impulse_Nms": 0.0,
+        "body_forward_impulse_Ns": 0.0,
+        "body_lateral_impulse_Ns": 0.0,
+        "normal_impulse_Ns": 0.0,
+        "longitudinal_yaw_impulse_Nms": 0.0,
+        "lateral_yaw_impulse_Nms": 0.0
+      }
+    },
+    "19": {
+      "fl": {
+        "world_Fx_impulse_Ns": -0.1834874610359961,
+        "world_Fy_impulse_Ns": -0.8347317788519589,
+        "world_Fz_impulse_Ns": 16.04233247964668,
+        "yaw_angular_impulse_Nms": -0.18631880789901262,
+        "body_forward_impulse_Ns": 0.8001092822800137,
+        "body_lateral_impulse_Ns": -0.7859805763611174,
+        "normal_impulse_Ns": 16.04233247964668,
+        "longitudinal_yaw_impulse_Nms": -0.06957222607387607,
+        "lateral_yaw_impulse_Nms": -0.11674658182513646
+      },
+      "fr": {
+        "world_Fx_impulse_Ns": 0.7276237288745626,
+        "world_Fy_impulse_Ns": 0.03438045630926188,
+        "world_Fz_impulse_Ns": 17.328952953761178,
+        "yaw_angular_impulse_Nms": 0.15953787459202226,
+        "body_forward_impulse_Ns": 0.45776685839263537,
+        "body_lateral_impulse_Ns": 1.0851459588462533,
+        "normal_impulse_Ns": 17.328952953761178,
+        "longitudinal_yaw_impulse_Nms": 0.030415076879135083,
+        "lateral_yaw_impulse_Nms": 0.1291227977128874
+      },
+      "rl": {
+        "world_Fx_impulse_Ns": 0.13366316980709267,
+        "world_Fy_impulse_Ns": 0.5067388187084091,
+        "world_Fz_impulse_Ns": 21.45724781287911,
+        "yaw_angular_impulse_Nms": 0.02391287145987314,
+        "body_forward_impulse_Ns": -0.47472067840801163,
+        "body_lateral_impulse_Ns": 0.18773105894468667,
+        "normal_impulse_Ns": 21.45724781287911,
+        "longitudinal_yaw_impulse_Nms": 0.042093040388645475,
+        "lateral_yaw_impulse_Nms": -0.018180168928772212
+      },
+      "rr": {
+        "world_Fx_impulse_Ns": -0.6825306549666179,
+        "world_Fy_impulse_Ns": 0.2838291567658118,
+        "world_Fz_impulse_Ns": 16.35909036650453,
+        "yaw_angular_impulse_Nms": 0.0032956614590349126,
+        "body_forward_impulse_Ns": -0.5743997404084724,
+        "body_lateral_impulse_Ns": -0.49767013276240984,
+        "normal_impulse_Ns": 16.35909036650453,
+        "longitudinal_yaw_impulse_Nms": -0.056322599653428305,
+        "lateral_yaw_impulse_Nms": 0.05961826111246328
+      },
+      "other": {
+        "world_Fx_impulse_Ns": 0.0,
+        "world_Fy_impulse_Ns": 0.0,
+        "world_Fz_impulse_Ns": 0.0,
+        "yaw_angular_impulse_Nms": 0.0,
+        "body_forward_impulse_Ns": 0.0,
+        "body_lateral_impulse_Ns": 0.0,
+        "normal_impulse_Ns": 0.0,
+        "longitudinal_yaw_impulse_Nms": 0.0,
+        "lateral_yaw_impulse_Nms": 0.0
+      }
+    },
+    "20": {
+      "fl": {
+        "world_Fx_impulse_Ns": 0.5524999589889301,
+        "world_Fy_impulse_Ns": -1.9838525565043157,
+        "world_Fz_impulse_Ns": 12.274742821078311,
+        "yaw_angular_impulse_Nms": -0.23231963713399137,
+        "body_forward_impulse_Ns": 2.220573366341912,
+        "body_lateral_impulse_Ns": -0.3618685722419489,
+        "normal_impulse_Ns": 12.274742821078311,
+        "longitudinal_yaw_impulse_Nms": -0.19328326647245864,
+        "lateral_yaw_impulse_Nms": -0.039036370661532815
+      },
+      "fr": {
+        "world_Fx_impulse_Ns": 0.7897693435283354,
+        "world_Fy_impulse_Ns": 2.160440443254721,
+        "world_Fz_impulse_Ns": 7.871160491088619,
+        "yaw_angular_impulse_Nms": 0.06576666357451681,
+        "body_forward_impulse_Ns": -1.7518553605212555,
+        "body_lateral_impulse_Ns": 1.679115027767197,
+        "normal_impulse_Ns": 7.871160491088619,
+        "longitudinal_yaw_impulse_Nms": -0.16711311601080708,
+        "lateral_yaw_impulse_Nms": 0.23287977958532396
+      },
+      "rl": {
+        "world_Fx_impulse_Ns": -0.442673377198628,
+        "world_Fy_impulse_Ns": -0.026381153394063418,
+        "world_Fz_impulse_Ns": 10.322249206184848,
+        "yaw_angular_impulse_Nms": 0.06693970175159131,
+        "body_forward_impulse_Ns": -0.11053735580681462,
+        "body_lateral_impulse_Ns": -0.45013610447628755,
+        "normal_impulse_Ns": 10.322249206184848,
+        "longitudinal_yaw_impulse_Nms": 0.008865105050677832,
+        "lateral_yaw_impulse_Nms": 0.05807459670091341
+      },
+      "rr": {
+        "world_Fx_impulse_Ns": -0.7992661741412637,
+        "world_Fy_impulse_Ns": 0.009395177960272911,
+        "world_Fz_impulse_Ns": 11.952365922336426,
+        "yaw_angular_impulse_Nms": 0.052797652665956554,
+        "body_forward_impulse_Ns": -0.3299396977818622,
+        "body_lateral_impulse_Ns": -0.7016768101693845,
+        "normal_impulse_Ns": 11.952365922336426,
+        "longitudinal_yaw_impulse_Nms": -0.03282817334035062,
+        "lateral_yaw_impulse_Nms": 0.08562582600630707
+      },
+      "other": {
+        "world_Fx_impulse_Ns": 0.0,
+        "world_Fy_impulse_Ns": 0.0,
+        "world_Fz_impulse_Ns": 0.0,
+        "yaw_angular_impulse_Nms": 0.0,
+        "body_forward_impulse_Ns": 0.0,
+        "body_lateral_impulse_Ns": 0.0,
+        "normal_impulse_Ns": 0.0,
+        "longitudinal_yaw_impulse_Nms": 0.0,
+        "lateral_yaw_impulse_Nms": 0.0
+      }
+    }
+  },
+  "momentum_check": {
+    "contact_plus_gravity_impulse_Ns": [
+      -0.009620051178206523,
+      -0.02639611303164968,
+      0.00019370964355402975
+    ],
+    "actual_linear_momentum_change_Ns": [
+      -0.009662560807466712,
+      -0.02648273827731066,
+      0.00026052688146759647
+    ],
+    "residual_Ns": [
+      4.25096292601887e-05,
+      8.662524566097757e-05,
+      -6.681723791356672e-05
+    ],
+    "contact_yaw_impulse_Nms": 3.713958516252114e-05,
+    "actual_angular_momentum_change_z_Nms": 3.741904673786005e-05,
+    "yaw_residual_Nms": -2.794615753389128e-07
+  }
+}

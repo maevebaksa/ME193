@@ -39,6 +39,14 @@ def run_trial(gait, model_path='models/robot.xml', duration=8., settle=1., recor
     if compiler is not None:
         for attr in ('meshdir','texturedir','assetdir'):
             compiler.attrib.pop(attr,None)
+    if video:
+        # Visual-only world rulers: explicit 10 cm spacing, no collision or mass.
+        world=root.find('worldbody')
+        for index in range(-10,31):
+            for side in (-1,1):
+                ET.SubElement(world,'geom',dict(name=f'video_ruler_{index}_{side}',type='box',
+                    pos=f'{index*.1} {side*.35} .001',size='.0015 .015 .001',
+                    rgba='.8 .8 .8 1',contype='0',conaffinity='0',mass='0',group='2'))
     model=mujoco.MjModel.from_xml_string(ET.tostring(root,encoding='unicode'));data=mujoco.MjData(model)
     ik_sampler=ik_targets
     if use_ik and gait['model_id']!='me193-provisional-v1':
@@ -85,11 +93,14 @@ def run_trial(gait, model_path='models/robot.xml', duration=8., settle=1., recor
     renderer=None;writer=None;frames=[];rows=[];start=None;end=None;energy=0.;impact=0.;contact_peak=0.;fallen=False
     initial_height=float(data.xpos[base,2])
     base_start=None;base_end=None;cycle_end=None;completed_cycles=0;heading_start=None;max_tilt=0.
+    previous_heading=None;unwrapped_heading=0.;max_heading_error=0.
+    limit_margins={name:float('inf') for name,jid in zip(JOINTS,ids) if model.jnt_limited[jid]}
     period=1./((.5 if gait['model_id']!='me193-provisional-v1' else 1.) if use_ik else gait['frequency_hz'])
     path=Path(record_dir) if record_dir else None
     if path:path.mkdir(parents=True,exist_ok=True)
     if video and path:
         import imageio.v2 as imageio
+        from PIL import Image,ImageDraw
         renderer=mujoco.Renderer(model,height=640,width=960)
         writer=imageio.get_writer(str(path/'gait.mp4'),fps=30,codec='libx264',quality=8)
         camera=mujoco.MjvCamera();camera.azimuth=135;camera.elevation=-23;camera.distance=1.0
@@ -116,11 +127,19 @@ def run_trial(gait, model_path='models/robot.xml', duration=8., settle=1., recor
                 ai=aids[JOINTS.index(disabled_motor)];model.actuator_gainprm[ai,:]=0;model.actuator_biasprm[ai,:]=0
             if environment=='wind':data.xfrc_applied[base,1]=.8*math.sin(2*t)
             mujoco.mj_step(model,data);mujoco.mj_forward(model,data)
+            for name,jid,qid in zip(JOINTS,ids,qids):
+                if name in limit_margins:
+                    limit_margins[name]=min(limit_margins[name],float(data.qpos[qid]-model.jnt_range[jid,0]),float(model.jnt_range[jid,1]-data.qpos[qid]))
             com=data.subtree_com[base].copy()
             if data.time>=settle:
                 if start is None:start=(float(data.time),com.copy())
                 if base_start is None:base_start=data.xpos[base].copy()
                 if heading_start is None:heading_start=math.atan2(data.xmat[base,3],data.xmat[base,0])
+                heading=math.atan2(data.xmat[base,3],data.xmat[base,0])
+                if previous_heading is not None:
+                    change=heading-previous_heading
+                    unwrapped_heading+=math.atan2(math.sin(change),math.cos(change))
+                previous_heading=heading;max_heading_error=max(max_heading_error,abs(unwrapped_heading))
                 max_tilt=max(max_tilt,math.acos(float(np.clip(data.xmat[base,8],-1.,1.))))
                 base_end=data.xpos[base].copy()
                 end=(float(data.time),com.copy())
@@ -143,7 +162,13 @@ def run_trial(gait, model_path='models/robot.xml', duration=8., settle=1., recor
                 next_log+=.02
             if renderer and data.time>=next_frame:
                 camera.lookat[:]=data.xpos[base];renderer.update_scene(data,camera=camera)
-                frame=renderer.render();writer.append_data(frame)
+                frame=renderer.render()
+                annotated=Image.fromarray(frame);draw=ImageDraw.Draw(annotated)
+                dx=float(com[0]-start[1][0]) if start is not None else 0.
+                draw.rectangle((12,12,640,61),fill=(20,25,32))
+                draw.text((22,21),f'ME193 CAD simulation | t = {data.time:.2f} s | centroid dx = {dx:+.3f} m',fill='white')
+                draw.text((22,40),'World ruler ticks: 0.10 m | displacement measured after settling',fill=(190,205,220))
+                frame=np.asarray(annotated);writer.append_data(frame)
                 if len(frames)<6 and data.time>=len(frames)*duration/6:
                     imageio.imwrite(path/f'frame_{len(frames):02d}.png',frame);frames.append(str(path/f'frame_{len(frames):02d}.png'))
                 next_frame+=1/30
@@ -164,6 +189,10 @@ def run_trial(gait, model_path='models/robot.xml', duration=8., settle=1., recor
                 lateral_displacement_m=float(delta[1]),absolute_mechanical_work_J=energy,
                 base_forward_displacement_m=float(base_end[0]-base_start[0]),
                 maximum_body_tilt_deg=math.degrees(max_tilt),
+                joint_limit_margins_rad=limit_margins,
+                minimum_joint_limit_margin_rad=min(limit_margins.values()) if limit_margins else None,
+                maximum_heading_error_deg=math.degrees(max_heading_error),
+                unwrapped_heading_change_deg=math.degrees(unwrapped_heading),
                 final_heading_change_deg=math.degrees(math.atan2(math.sin(math.atan2(data.xmat[base,3],data.xmat[base,0])-heading_start),math.cos(math.atan2(data.xmat[base,3],data.xmat[base,0])-heading_start))),
                 completed_gait_cycles=completed_cycles,
                 control_period_s=period,phase_aligned_end_time_s=cycle_end[0] if cycle_end else None,

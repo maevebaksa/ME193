@@ -1,0 +1,27 @@
+{
+  "gait_id": "cad-ik-paddle",
+  "gait_sha256": "c4bafdd6c8b0738b7dc8cb6394daaf5d4c2878949dcc418b04de2cfcf6a3534c",
+  "model_sha256": "ccd8ecaa6be1ffb63d4bdeff7f08df1dab84de6ff6e10f22deadf0796ca5fdf4",
+  "profile_sha256": "330d69474165a494c1da7ba7bc156485259815605ffa2e5cb2e935cbc02d60a5",
+  "runner_sha256": "540e44be7a8ebf1d8578c666145f63f7432788b36965cc829b3739edba7e5d6e",
+  "front_sliding_coefficients": [
+    0.6,
+    0.8,
+    1.0
+  ],
+  "rear_sliding_coefficients": [
+    0.05,
+    0.1,
+    0.25
+  ],
+  "torsional_coefficient": 0.005,
+  "rolling_coefficient": 0.0001,
+  "duration_s": 30.0,
+  "settle_s": 5.0,
+  "paddle_slew_rad_s": 1.0,
+  "servo_bus_voltage_v": 6,
+  "hardware_validated": false,
+  "retuning_between_cases": false,
+  "foot_surface_assumption": "Friction applies to the entire foot collision proxy, including edges; user confirmed edge pad coverage. Coefficients remain unmeasured assumptions.",
+  "interpretation": "Unmeasured contact sensitivity cases; not probability samples or certified friction bounds. Mass, gait, voltage and target slew are held constant."
+}

@@ -6,6 +6,8 @@ A modular platform for a four-legged robot with two LX16A bus servos per leg, a 
 
 The final-CAD workspace is documented in [CAD model](docs/cad-model.md), [component mass sources](docs/component-mass-sources.md), [doggy paddle](docs/doggy-paddle.md), and [assignment evidence](docs/cad-assignment-evidence.md). The paddle drives only the front legs; rear joints hold a support pose. Gaits remain simulation candidates until hardware commissioning.
 
+**Best tested qualifying gait:** 0.01951 m/s (**1.951 cm/s**) centroid speed in a 60-second simulation, with no falls or active joint-stop constraints. See the [final report](artifacts/cad_cartesian_refinement/FINAL_REPORT.md), [annotated movie](artifacts/cad_cartesian_refinement/finalist_30s/gait.mp4), and [friction sensitivity](artifacts/cad_robustness_finalist_098/summary.json). Nominal front/rear friction is 0.8/0.1; these are estimates. The pads must cover the contact edges, as confirmed for this build.
+
 To try the final robot profile without hardware, double-click `scripts/launch-cad-controller.cmd`, or run:
 
 ```sh
@@ -13,6 +15,8 @@ python -m me193.controller --demo --config configs/robot-cad.json --gaits gaits/
 ```
 
 Add `--setup` to practice motor identification and logical ID rewriting. This demo uses separate calibration files from the earlier provisional robot.
+
+The default is **Doggy paddle (fast)**; **Doggy paddle (lower drift)** is the slightly slower neighboring variant. Startup/Home moves into the selected default support pose over three seconds. Older failed/curved experiments are archived under `gaits/cad/experimental` and excluded from the normal Drive menu and release bundle. An already-open controller must be relaunched to load a changed configuration; practice motor assignments remain in its separate state directory.
 
 ## Start here
 
@@ -79,7 +83,9 @@ python -m me193.sim run --gait artifacts/optimization/best_gait.json --out artif
 python -m me193.sim.evidence
 ```
 
-`artifacts/` contains actual sample runs, videos, frames, centroid traces, motor plots, optimization history, and material for your assignment slides. In the final matched 14-second measurement windows, the hand-coded baseline measured **0.2105 m/s** and the selected optimized gait measured **25.08 cm/s**, a **19.1%** improvement. The optimized run remained upright with about **2.7 cm** lateral drift. See [results and limitations](artifacts/RESULTS.md), [the recommended video](artifacts/best_long/gait.mp4), and [slide-ready assets](artifacts/slide_assets). These are provisional-model measurements, not final hardware performance or a global maximum.
+The final robot's evidence is under `artifacts/cad_*`: CAD renders, full URDF and highlighted parts, videos, centroid and motor traces, seeded searches, and long-run heading checks. Start with [CAD assignment evidence](docs/cad-assignment-evidence.md) and the [suggested slide plan](docs/assignment-slide-plan.md). A positive short trial is not sufficient: final forward candidates must maintain positive centroid/body progress, remain upright, and satisfy heading/lateral limits in longer runs.
+
+The older files directly under `artifacts/` describe a **different provisional model**. Its approximately 25 cm/s result is historical demonstration evidence, not the final CAD robot's performance. Keep those results separate from the CAD assignment figures and hardware gait selection.
 
 You prepare the assignment decks. No discussion-board or portfolio posting has been performed. Add your CAD to `cad/` when ready; the placeholder robot must then be replaced and optimization rerun.
 

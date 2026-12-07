@@ -1,0 +1,62 @@
+{
+  "model_id": "me193-cad-v1",
+  "model_sha256": "ccd8ecaa6be1ffb63d4bdeff7f08df1dab84de6ff6e10f22deadf0796ca5fdf4",
+  "seed": 7,
+  "budgets": {
+    "random": 16,
+    "hillclimb": 16
+  },
+  "bounds": {
+    "frequency_hz": [
+      0.3,
+      0.8
+    ],
+    "stroke_m": [
+      0.04,
+      0.08
+    ],
+    "lift_m": [
+      0.01,
+      0.025
+    ],
+    "duty_factor": [
+      0.45,
+      0.7
+    ]
+  },
+  "front_hip_rad": 0.03,
+  "front_knee_rad": 0.735,
+  "rear_pose": {
+    "rl_hip": -0.42296069690693994,
+    "rl_knee": -0.6174904512804309,
+    "rr_hip": -0.4175254671381108,
+    "rr_knee": -0.6974031290637814
+  },
+  "pad_friction": {
+    "fl_foot": [
+      0.8,
+      0.005,
+      0.0001
+    ],
+    "fr_foot": [
+      0.8,
+      0.005,
+      0.0001
+    ],
+    "rl_foot": [
+      0.1,
+      0.005,
+      0.0001
+    ],
+    "rr_foot": [
+      0.1,
+      0.005,
+      0.0001
+    ]
+  },
+  "paddle_slew_rad_s": 1.0,
+  "trial_duration_s": 18.0,
+  "settle_s": 3.0,
+  "selection_metric": "phase_aligned_base_speed_m_s",
+  "hardware_validated": false
+}

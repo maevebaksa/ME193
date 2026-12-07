@@ -53,6 +53,66 @@ def trial(gait, path, model, duration, settle, friction, video=False):
         record_dir=path, video=video, pad_friction=friction, paddle_slew_rad_s=1.)
 
 
+def posed_paddle(profile, parameters, mode):
+    parameters=dict(parameters)
+    posed=copy.deepcopy(profile)
+    rear=None
+    if 'front_hip_offset' in parameters:
+        for leg in ('fl','fr'):
+            posed['joints'][leg+'_hip']['neutral_rad']=parameters['front_hip_offset']
+            posed['joints'][leg+'_knee']['neutral_rad']=parameters['front_knee_offset']
+        rear={leg+'_'+part:parameters['rear_'+part+'_pose'] for leg in ('rl','rr') for part in ('hip','knee')}
+        parameters={key:value for key,value in parameters.items() if key in ('frequency_hz','stroke_rad','lift_rad','duty_factor')}
+    return make_paddle_gait(posed,parameters,mode=mode,rear_pose=rear)
+
+
+def verify_top_three(out, model, profile):
+    if (out/'summary.json').exists():
+        summary=json.loads((out/'summary.json').read_text())
+    else:
+        screen=json.loads((out/'screening.json').read_text())['selected']
+        manifest=json.loads((out/'manifest.json').read_text())
+        if len(list((out/'optimization').glob('*.json'))) != 3*len(manifest['seeds']):
+            raise ValueError('Finish all optimization runs before ranking candidates')
+        summary={'selected_mode':screen['mode'],'selected_contact_scenario':screen['scenario'],
+                 'winner_long':{'pad_friction':screen['metrics']['pad_friction']}}
+    pool=[]
+    for path in (out/'optimization').glob('*.json'):
+        run=json.loads(path.read_text())
+        for entry in run['history']:
+            if not entry['fallen']:
+                pool.append({'method':run['method'],'seed':run['seed'],**entry})
+    pool.sort(key=lambda entry:entry['score'],reverse=True)
+    selected=[];seen=set()
+    for entry in pool:
+        identity=json.dumps(entry['parameters'],sort_keys=True)
+        if identity in seen:continue
+        seen.add(identity);selected.append(entry)
+        if len(selected)==3:break
+    friction=summary['winner_long']['pad_friction'];verified=[]
+    for rank,entry in enumerate(selected,1):
+        gait=posed_paddle(profile,entry['parameters'],summary['selected_mode'])
+        name=f"rank_{rank}_{entry['method']}_{entry['seed']}_{entry['iteration']}"
+        thirty=trial(gait,out/'top3'/name/'30s',model,30.,3.,friction)
+        sixty=trial(gait,out/'top3'/name/'60s',model,60.,5.,friction)
+        eligible=all(not m['fallen'] and m['speed_m_s']>0 and m['phase_aligned_speed_m_s']>0 and m['phase_aligned_base_speed_m_s']>0 for m in (thirty,sixty))
+        verified.append({'training':entry,'gait':gait,'thirty_seconds':thirty,'sixty_seconds':sixty,'positive_upright_both_windows':eligible})
+    good=[entry for entry in verified if entry['positive_upright_both_windows']]
+    winner=max(good,key=lambda entry:entry['sixty_seconds']['phase_aligned_base_speed_m_s']) if good else None
+    write(out/'top3'/'comparison.json',{'candidate_selection':'Top three unique upright penalized training scores across every evaluation',
+        'matched_environment':friction,'candidates':verified,'winner':winner,
+        'selection_metric':'60s phase-aligned base speed, gated by positive COM/base and upright at both30/60s'})
+    if winner:
+        gait=winner['gait'];gait['id']='cad-paddle-sustained';gait['name']='CAD front paddle · sustained candidate'
+        gait['metadata']={'hardware_validated':False,'sustained_simulation_verified':True,
+            'verification_seconds':[30,60],'phase_aligned_base_speed_m_s':winner['sixty_seconds']['phase_aligned_base_speed_m_s'],
+            'whole_body_speed_m_s':winner['sixty_seconds']['speed_m_s'],'contact_scenario':summary['selected_contact_scenario'],
+            'servo_bus_voltage_v':6,'paddle_slew_rad_s':1.}
+        write('gaits/cad/optimized-sustained.json',gait)
+        write(out/'top3'/'verified_gait.json',gait)
+    print('Top-three verified winner:',None if winner is None else winner['sixty_seconds']['phase_aligned_base_speed_m_s'],flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--model', default='models/cad/robot.xml')
@@ -69,10 +129,14 @@ def main():
     parser.add_argument('--publish-dir', default='gaits/cad')
     parser.add_argument('--sustained-only', action='store_true', help='Add 30s verification of an existing study winner, with 3s settling')
     parser.add_argument('--speed-metric', default='speed_m_s', choices=('speed_m_s','phase_aligned_speed_m_s','phase_aligned_base_speed_m_s'))
+    parser.add_argument('--verify-top3', action='store_true', help='Compare the top three unique training candidates over matched30/60s trials')
     args = parser.parse_args()
     if args.iterations < 1 or not args.seeds:
         parser.error('Provide a positive evaluation budget and at least one seed')
     model, out = Path(args.model), Path(args.out)
+    if args.verify_top3:
+        verify_top_three(out,model,json.loads(Path(args.profile).read_text()))
+        return
     if args.sustained_only:
         summary=json.loads((out/'summary.json').read_text())
         winner=json.loads((out/'best_gait.json').read_text())
@@ -119,17 +183,7 @@ def main():
     write(out/'screening.json', {'trials':screens,'selected':selected,
         'selection_note':('Contact scenario forced by CLI; mode selected on short screening score.' if args.scenario else 'Mode/contact scenario selected on short screening score.')+' Friction is assumed and reported, not identified.'})
     def factory(parameters):
-        parameters=dict(parameters)
-        posed=copy.deepcopy(profile)
-        if args.posture_search:
-            for leg in ('fl','fr'):
-                posed['joints'][leg+'_hip']['neutral_rad']=parameters['front_hip_offset']
-                posed['joints'][leg+'_knee']['neutral_rad']=parameters['front_knee_offset']
-            rear={leg+'_'+part:parameters['rear_'+part+'_pose'] for leg in ('rl','rr') for part in ('hip','knee')}
-            parameters={key:value for key,value in parameters.items() if key in ('frequency_hz','stroke_rad','lift_rad','duty_factor')}
-        else:
-            rear=None
-        return make_paddle_gait(posed,parameters,mode=mode,rear_pose=rear)
+        return posed_paddle(profile,parameters,mode)
     bounds = (('frequency_hz','stroke_rad','lift_rad','duty_factor'),
               [.2,.15,.1,.45],[.8,.65,.7,.75])
     if args.posture_search:
