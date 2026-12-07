@@ -8,6 +8,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Install Qt headless graphics libraries
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libopengl0 libgl1 libxkbcommon0
       - run: pip install -e '.[sim,dev,controller]'
       - run: python -m pytest -q
         env:
