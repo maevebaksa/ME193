@@ -13,6 +13,8 @@ The GitHub repository is the source backup. Software and gait data use separate 
 
 The checksum detects corruption; it is not an independent signature. Trust depends on GitHub HTTPS and repository/release access. Never grant release write access to untrusted users. Public repository updates work without credentials. Private release downloads are not yet supported end-to-end (the API token can read metadata, but browser asset URLs still need access).
 
+The updater uses `truststore` for operating-system certificate verification, including Windows certificate chains. HTTPS verification and hostname checks remain enabled. Install the project's dependencies rather than disabling certificate checks if an older standalone Python environment cannot verify GitHub.
+
 ## Software automatic updates
 
 Clone the trusted repository into `~/ME193`, then install the optional user timer:

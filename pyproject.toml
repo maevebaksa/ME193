@@ -4,10 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "me193-robot"
-version = "0.3.0"
+version = "0.3.1"
 description = "ME193 robot, Steam Deck controller, MuJoCo and gait optimization"
 requires-python = ">=3.10"
-dependencies = []
+dependencies = ["truststore>=0.10"]
 
 [project.optional-dependencies]
 controller = ["PySide6>=6.7,<7", "pygame>=2.5,<3"]

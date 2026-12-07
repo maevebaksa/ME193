@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import re
+import ssl
 import tempfile
 import urllib.request
 from .shared import validate_gait
@@ -21,7 +22,12 @@ def _get(url):
     token = os.environ.get('ME193_GITHUB_TOKEN')
     if token and url.startswith('https://api.github.com/'):
         headers['Authorization'] = 'Bearer ' + token
-    with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=15) as response:
+    try:
+        import truststore
+        context=truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    except ImportError:
+        context=ssl.create_default_context()
+    with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=15, context=context) as response:
         data = response.read(MAX_BYTES + 1)
     if len(data) > MAX_BYTES:
         raise ValueError('Release asset exceeds 2 MB limit')
