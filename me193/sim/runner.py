@@ -11,28 +11,81 @@ from .gaits import sample, ik_targets
 from .model import JOINTS
 
 def run_trial(gait, model_path='models/robot.xml', duration=8., settle=1., record_dir=None,
-              environment='flat', disabled_motor=None, use_ik=False, video=False):
+              environment='flat', disabled_motor=None, use_ik=False, video=False,
+              pad_friction=None,paddle_slew_rad_s=1.0):
     import mujoco
     gait=validate_gait(gait)
     if set(gait['joints'])!=set(JOINTS):raise ValueError('Gait must contain exactly the configured simulator joints')
     if duration<=settle or settle<0:raise ValueError('duration must exceed nonnegative settle time')
     if environment not in ('flat','obstacles','wind'):raise ValueError('Unknown environment')
     if disabled_motor is not None and disabled_motor not in JOINTS:raise ValueError('Unknown motor')
-    xml=Path(model_path).read_text()
+    model_path=Path(model_path).resolve()
+    xml=model_path.read_text()
+    profile_path=model_path.parent/'profile.json'
+    profile=json.loads(profile_path.read_text()) if profile_path.exists() else {}
     if ET.fromstring(xml).get('model')!=gait['model_id']:raise ValueError('Gait model_id does not match the simulator model')
     if environment=='obstacles':
         xml=xml.replace('</worldbody>','<geom name="obstacle" type="box" pos=".5 0 .025" size=".025 .4 .025" rgba=".9 .3 .2 1"/></worldbody>')
-    model=mujoco.MjModel.from_xml_string(xml);data=mujoco.MjData(model)
+    # XML strings have no source directory: explicitly resolve external assets.
+    root=ET.fromstring(xml);compiler=root.find('compiler')
+    asset_hashes={}
+    for kind in ('mesh','texture','hfield'):
+        directory=compiler.get(kind+'dir','') if compiler is not None else ''
+        for asset in root.findall('asset/'+kind):
+            if asset.get('file'):
+                file=(model_path.parent/directory/asset.get('file')).resolve()
+                asset_hashes[str(file.relative_to(model_path.parent))]=hashlib.sha256(file.read_bytes()).hexdigest()
+                asset.set('file',str(file))
+    if compiler is not None:
+        for attr in ('meshdir','texturedir','assetdir'):
+            compiler.attrib.pop(attr,None)
+    model=mujoco.MjModel.from_xml_string(ET.tostring(root,encoding='unicode'));data=mujoco.MjData(model)
+    ik_sampler=ik_targets
+    if use_ik and gait['model_id']!='me193-provisional-v1':
+        if not profile.get('legs'):raise ValueError('CAD IK requires actual leg geometry in profile.json')
+        from me193.cad.kinematics import fk,ik
+        def ik_sampler(t):
+            positions=dict(profile['home_pose'])
+            for leg,phase in (('fl',0.),('fr',math.pi)):
+                theta=2*math.pi*.5*t+phase
+                target=fk(profile,leg)
+                target[0]+=.01*math.cos(theta)
+                target[2]+=.008*max(0.,math.sin(theta))
+                h,k=ik(profile,leg,target)
+                positions[leg+'_hip']=h;positions[leg+'_knee']=k
+            return positions
+    if pad_friction:
+        for name,coefficients in pad_friction.items():
+            geom=mujoco.mj_name2id(model,mujoco.mjtObj.mjOBJ_GEOM,name)
+            values=np.asarray(coefficients,dtype=float)
+            if geom<0 or values.shape!=(3,) or not np.all(np.isfinite(values)) or np.any(values<0):
+                raise ValueError('Pad friction requires a real geom and three nonnegative finite coefficients')
+            model.geom_friction[geom]=values
+            # Equal-priority contacts use the maximum coefficient: let the pad
+            # override the floor, otherwise a slippery rear pad stays grippy.
+            model.geom_priority[geom]=int(np.max(model.geom_priority))+1
     ids=[mujoco.mj_name2id(model,mujoco.mjtObj.mjOBJ_JOINT,n) for n in JOINTS]
     if min(ids)<0:raise ValueError('Model joint mapping differs from gait joint names')
     qids=[int(model.jnt_qposadr[i]) for i in ids];vids=[int(model.jnt_dofadr[i]) for i in ids]
     aids=[mujoco.mj_name2id(model,mujoco.mjtObj.mjOBJ_ACTUATOR,n) for n in JOINTS]
     if min(aids)<0:raise ValueError('Model must supply named position actuators')
+    for name,jid,aid in zip(JOINTS,ids,aids):
+        definition=gait['joints'][name]
+        low=definition['offset_rad']-abs(definition['amplitude_rad'])
+        high=definition['offset_rad']+abs(definition['amplitude_rad'])
+        if model.jnt_limited[jid] and (low<model.jnt_range[jid,0]-1e-8 or high>model.jnt_range[jid,1]+1e-8):
+            raise ValueError(f'Gait exceeds joint limits: {name}')
     base=mujoco.mj_name2id(model,mujoco.mjtObj.mjOBJ_BODY,'base')
-    target=ik_targets(0) if use_ik else sample(gait,0)
+    target=ik_sampler(0) if use_ik else sample(gait,0)
     for name,qid,aid in zip(JOINTS,qids,aids):data.qpos[qid]=target[name];data.ctrl[aid]=target[name]
     mujoco.mj_forward(model,data)
-    renderer=None;writer=None;frames=[];rows=[];start=None;end=None;energy=0.;impact=0.;fallen=False
+    previous_targets=dict(target)
+    if not math.isfinite(paddle_slew_rad_s) or not .05<=paddle_slew_rad_s<=5:
+        raise ValueError('Paddle slew must be in .05..5 rad/s, matching robot configuration')
+    renderer=None;writer=None;frames=[];rows=[];start=None;end=None;energy=0.;impact=0.;contact_peak=0.;fallen=False
+    initial_height=float(data.xpos[base,2])
+    base_start=None;base_end=None;cycle_end=None;completed_cycles=0;heading_start=None;max_tilt=0.
+    period=1./((.5 if gait['model_id']!='me193-provisional-v1' else 1.) if use_ik else gait['frequency_hz'])
     path=Path(record_dir) if record_dir else None
     if path:path.mkdir(parents=True,exist_ok=True)
     if video and path:
@@ -41,11 +94,24 @@ def run_trial(gait, model_path='models/robot.xml', duration=8., settle=1., recor
         writer=imageio.get_writer(str(path/'gait.mp4'),fps=30,codec='libx264',quality=8)
         camera=mujoco.MjvCamera();camera.azimuth=135;camera.elevation=-23;camera.distance=1.0
     next_frame=0.;next_log=0.
+    actuator_spec=profile.get('actuator',{})
+    stall=actuator_spec.get('torque_limit_nm')
+    no_load=actuator_spec.get('speed_limit_rad_s')
     try:
         for _ in range(int(math.ceil(duration/model.opt.timestep))):
             t=float(data.time)
-            targets=ik_targets(max(0,t-settle)) if use_ik else sample(gait,max(0,t-settle))
+            targets=ik_sampler(max(0,t-settle)) if use_ik else sample(gait,max(0,t-settle))
+            if 'paddle' in gait or 'trajectory' in gait:
+                max_step=paddle_slew_rad_s*model.opt.timestep
+                targets={n:previous_targets[n]+max(-max_step,min(max_step,v-previous_targets[n])) for n,v in targets.items()}
+            previous_targets=dict(targets)
             for name,aid in zip(JOINTS,aids):data.ctrl[aid]=targets[name]
+            if stall and no_load:
+                # Conservative symmetric linear torque-speed envelope; not a
+                # measured servo controller or continuous thermal rating.
+                limits=stall*np.maximum(0.,1.-np.abs(data.actuator_velocity[aids])/no_load)
+                model.actuator_forcerange[aids,0]=-limits
+                model.actuator_forcerange[aids,1]=limits
             if disabled_motor:
                 ai=aids[JOINTS.index(disabled_motor)];model.actuator_gainprm[ai,:]=0;model.actuator_biasprm[ai,:]=0
             if environment=='wind':data.xfrc_applied[base,1]=.8*math.sin(2*t)
@@ -53,12 +119,27 @@ def run_trial(gait, model_path='models/robot.xml', duration=8., settle=1., recor
             com=data.subtree_com[base].copy()
             if data.time>=settle:
                 if start is None:start=(float(data.time),com.copy())
+                if base_start is None:base_start=data.xpos[base].copy()
+                if heading_start is None:heading_start=math.atan2(data.xmat[base,3],data.xmat[base,0])
+                max_tilt=max(max_tilt,math.acos(float(np.clip(data.xmat[base,8],-1.,1.))))
+                base_end=data.xpos[base].copy()
                 end=(float(data.time),com.copy())
-                energy+=float(np.sum(np.abs(data.actuator_force[aids]*data.qvel[vids])))*model.opt.timestep
+                cycle=int((data.time-start[0]+1e-9)/period)
+                if cycle>completed_cycles:
+                    completed_cycles=cycle
+                    cycle_end=(float(data.time),com.copy(),base_end.copy())
+                energy+=float(np.sum(np.abs(data.actuator_force[aids]*data.actuator_velocity[aids])))*model.opt.timestep
                 impact=max(impact,float(np.linalg.norm(data.qfrc_constraint[vids])))
-                fallen=fallen or data.xpos[base,2]<.08
+                ground_force=0.
+                for ci in range(data.ncon):
+                    contact=data.contact[ci]
+                    if model.geom_bodyid[contact.geom1]==0 or model.geom_bodyid[contact.geom2]==0:
+                        force=np.zeros(6);mujoco.mj_contactForce(model,data,ci,force)
+                        ground_force+=max(0.,float(force[0]))
+                contact_peak=max(contact_peak,ground_force)
+                fallen=fallen or data.xpos[base,2]<profile.get('fall_height_m',initial_height*.4) or data.xmat[base,8]<math.cos(math.radians(65))
             if data.time>=next_log:
-                rows.append([float(data.time),*com,*data.qpos[qids],*data.qvel[vids],*data.actuator_force[aids]])
+                rows.append([float(data.time),*com,*data.qpos[qids],*data.qvel[vids],*data.qfrc_actuator[vids]])
                 next_log+=.02
             if renderer and data.time>=next_frame:
                 camera.lookat[:]=data.xpos[base];renderer.update_scene(data,camera=camera)
@@ -69,14 +150,28 @@ def run_trial(gait, model_path='models/robot.xml', duration=8., settle=1., recor
     finally:
         if writer:writer.close()
         if renderer:renderer.close()
+    if start is None or end[0]<=start[0]:raise ValueError('Trial needs at least two measured physics steps')
     elapsed=end[0]-start[0];delta=end[1]-start[1]
-    result=dict(model_id=gait['model_id'],provisional=True,simulator='MuJoCo',simulator_version=mujoco.__version__,
+    result=dict(model_id=gait['model_id'],provisional=gait['model_id']=='me193-provisional-v1',hardware_validated=False,simulator='MuJoCo',simulator_version=mujoco.__version__,
+                asset_sha256=asset_hashes,pad_friction=pad_friction or {},peak_ground_contact_force_N=contact_peak,
+                profile_sha256=hashlib.sha256(profile_path.read_bytes()).hexdigest() if profile_path.exists() else None,
+                runner_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+                paddle_slew_rad_s=paddle_slew_rad_s if 'paddle' in gait or 'trajectory' in gait else None,
+                actuator_envelope='symmetric_linear_estimate' if stall and no_load else 'constant_torque_limit',
                 model_sha256=hashlib.sha256(xml.encode()).hexdigest(),duration_s=duration,settle_s=settle,
                 measured_interval_s=elapsed,centroid_start_m=start[1].tolist(),centroid_end_m=end[1].tolist(),
                 forward_displacement_m=float(delta[0]),speed_m_s=float(delta[0]/elapsed),speed_cm_s=float(100*delta[0]/elapsed),
                 lateral_displacement_m=float(delta[1]),absolute_mechanical_work_J=energy,
+                base_forward_displacement_m=float(base_end[0]-base_start[0]),
+                maximum_body_tilt_deg=math.degrees(max_tilt),
+                final_heading_change_deg=math.degrees(math.atan2(math.sin(math.atan2(data.xmat[base,3],data.xmat[base,0])-heading_start),math.cos(math.atan2(data.xmat[base,3],data.xmat[base,0])-heading_start))),
+                completed_gait_cycles=completed_cycles,
+                control_period_s=period,phase_aligned_end_time_s=cycle_end[0] if cycle_end else None,
+                phase_alignment_tolerance_s=float(model.opt.timestep),
+                phase_aligned_speed_m_s=float((cycle_end[1][0]-start[1][0])/(cycle_end[0]-start[0])) if cycle_end else None,
+                phase_aligned_base_speed_m_s=float((cycle_end[2][0]-base_start[0])/(cycle_end[0]-start[0])) if cycle_end else None,
                 peak_joint_constraint_norm_Nm=impact,fallen=bool(fallen),environment=environment,disabled_motor=disabled_motor,
-                control='cartesian_ik' if use_ik else 'sinusoidal',sample_rate_hz=50)
+                control='cartesian_ik' if use_ik else ('cartesian_keyframes' if 'trajectory' in gait else ('front_paddle' if 'paddle' in gait else 'sinusoidal')),sample_rate_hz=50)
     if path:
         (path/'metrics.json').write_text(json.dumps(result,indent=2)+'\n');(path/'gait.json').write_text(json.dumps(gait,indent=2)+'\n')
         headers=['time_s','com_x_m','com_y_m','com_z_m']+[n+'_rad' for n in JOINTS]+[n+'_rad_s' for n in JOINTS]+[n+'_Nm' for n in JOINTS]

@@ -31,10 +31,22 @@ def validate_gait(gait):
         finite(spec.get('offset_rad'), name+' offset', -math.pi, math.pi)
         finite(spec.get('amplitude_rad'), name+' amplitude', 0, math.pi)
         finite(spec.get('phase_rad'), name+' phase', -100*math.pi, 100*math.pi)
+    if 'paddle' in gait:
+        from me193.sim.paddle import validate_paddle
+        validate_paddle(gait)
+    if 'trajectory' in gait:
+        from me193.trajectory import validate_trajectory
+        validate_trajectory(gait)
     return copy.deepcopy(gait)
 
 def sample_gait(gait, t, command='forward'):
     """Turns reverse the inside legs; exact turning calibration is robot-specific."""
+    if 'paddle' in gait:
+        from me193.sim.paddle import sample_paddle
+        return sample_paddle(gait,t,command)
+    if 'trajectory' in gait:
+        from me193.trajectory import sample_trajectory
+        return sample_trajectory(gait,t,command)
     result = {}
     for name, spec in gait['joints'].items():
         sign = -1 if command == 'backward' else 1

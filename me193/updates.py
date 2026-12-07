@@ -42,8 +42,13 @@ def download_gaits(repo, destination, model_id):
         if not assets.get(name, '').startswith(expected):
             raise ValueError(f'Missing or invalid release asset {name}')
     manifest = json.loads(_get(assets['manifest.json']))
-    data = _get(assets['gaits.json'])
-    if hashlib.sha256(data).hexdigest() != manifest.get('sha256',{}).get('gaits.json'):
+    filename=manifest.get('models',{}).get(model_id,'gaits.json')
+    if not isinstance(filename,str) or not re.fullmatch(r'[A-Za-z0-9_-]+\.json',filename):
+        raise ValueError('Invalid model bundle filename')
+    if not assets.get(filename,'').startswith(f'https://github.com/{repo}/releases/download/'):
+        raise ValueError('Missing model gait bundle')
+    data = _get(assets[filename])
+    if hashlib.sha256(data).hexdigest() != manifest.get('sha256',{}).get(filename):
         raise ValueError('Gait checksum mismatch')
     bundle = json.loads(data)
     if bundle.get('schema_version') != 1 or not isinstance(bundle.get('gaits'), list) or not 1 <= len(bundle['gaits']) <= 100:
@@ -70,7 +75,7 @@ def download_gaits(repo, destination, model_id):
         paths.append(target)
     return paths
 
-def build_bundle(paths, destination):
+def build_bundle(paths, destination, additional_paths=()):
     destination = Path(destination)
     destination.mkdir(parents=True, exist_ok=True)
     gaits = [validate_gait(json.loads(Path(p).read_text(encoding='utf-8'))) for p in paths]
@@ -78,10 +83,24 @@ def build_bundle(paths, destination):
         raise ValueError('Supply one or more uniquely named gaits')
     data = json.dumps({'schema_version':1,'gaits':gaits}, indent=2).encode()
     (destination/'gaits.json').write_bytes(data)
-    (destination/'manifest.json').write_text(json.dumps({'schema_version':1,'sha256':{'gaits.json':hashlib.sha256(data).hexdigest()}},indent=2))
+    manifest={'schema_version':1,'sha256':{'gaits.json':hashlib.sha256(data).hexdigest()},'models':{g['model_id']:'gaits.json' for g in gaits}}
+    groups={}
+    for p in additional_paths:
+        gait=validate_gait(json.loads(Path(p).read_text(encoding='utf-8')))
+        groups.setdefault(gait['model_id'],[]).append(gait)
+    for model_id,group in groups.items():
+        if model_id in manifest['models'] or len({g['id'] for g in group})!=len(group):
+            raise ValueError('Additional model bundles must be distinct with unique gait IDs')
+        filename=model_id+'-gaits.json'
+        payload=json.dumps({'schema_version':1,'gaits':group},indent=2).encode()
+        (destination/filename).write_bytes(payload)
+        manifest['models'][model_id]=filename
+        manifest['sha256'][filename]=hashlib.sha256(payload).hexdigest()
+    (destination/'manifest.json').write_text(json.dumps(manifest,indent=2))
 
 if __name__ == '__main__':
     import argparse
     p=argparse.ArgumentParser(description='Build a versioned data-only gait release')
     p.add_argument('gaits',nargs='+'); p.add_argument('--output',default='dist')
-    args=p.parse_args(); build_bundle(args.gaits,args.output)
+    p.add_argument('--additional',nargs='*',default=[])
+    args=p.parse_args(); build_bundle(args.gaits,args.output,args.additional)

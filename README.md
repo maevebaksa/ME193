@@ -2,7 +2,17 @@
 
 A modular platform for a four-legged robot with two LX16A bus servos per leg, a two-axis arm, and a soft pneumatic gripper. Includes a Raspberry Pi runtime, a Steam Deck mission controller, MuJoCo simulation, and reproducible gait optimization.
 
-**Current status:** runnable dry-run software and a measured provisional simulation. Physical hardware, final geometry, actuator calibration, and Steam Deck gamepad behavior still require commissioning. The robot starts disarmed. No command received over Wi-Fi executes arbitrary code.
+**Current status:** native Python controller, Pi runtime, and an actual STEP-derived URDF/MuJoCo model with measured simulation experiments. Estimated model mass is 2.719 kg. Physical actuator calibration, pad friction, and Steam Deck gamepad behavior still require commissioning. The robot starts disarmed. No command received over Wi-Fi executes arbitrary code.
+
+The final-CAD workspace is documented in [CAD model](docs/cad-model.md), [component mass sources](docs/component-mass-sources.md), [doggy paddle](docs/doggy-paddle.md), and [assignment evidence](docs/cad-assignment-evidence.md). The paddle drives only the front legs; rear joints hold a support pose. Gaits remain simulation candidates until hardware commissioning.
+
+To try the final robot profile without hardware, double-click `scripts/launch-cad-controller.cmd`, or run:
+
+```sh
+python -m me193.controller --demo --config configs/robot-cad.json --gaits gaits/cad --state-dir .local-cad-demo
+```
+
+Add `--setup` to practice motor identification and logical ID rewriting. This demo uses separate calibration files from the earlier provisional robot.
 
 ## Start here
 

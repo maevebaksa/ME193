@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "me193-robot"
-version = "0.2.0"
+version = "0.3.0"
 description = "ME193 robot, Steam Deck controller, MuJoCo and gait optimization"
 requires-python = ">=3.10"
 dependencies = []
@@ -13,6 +13,7 @@ dependencies = []
 controller = ["PySide6>=6.7,<7", "pygame>=2.5,<3"]
 robot = ["pyserial>=3.5", "bleak>=0.22", "gpiozero>=2.0", "lgpio>=0.2; platform_system == 'Linux'"]
 sim = ["mujoco>=3.2", "numpy>=1.26", "matplotlib>=3.8", "imageio>=2.34", "imageio-ffmpeg>=0.5"]
+cad = ["cadquery-ocp>=8.0", "trimesh>=4", "numpy>=1.26", "matplotlib>=3.8"]
 dev = ["pytest>=8"]
 
 [tool.setuptools.packages.find]

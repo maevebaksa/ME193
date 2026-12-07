@@ -362,7 +362,7 @@ class RobotRuntime:
             if command in ('grab', 'release'):
                 self.grip(command == 'grab')
             elif command == 'pose':
-                self.hardware.move(step['positions'])
+                self.hardware.move(step['positions'],duration_ms=round(step.get('duration_s',1.0)*1000))
                 self.step_command = 'wait'
                 self.step_remaining = step.get('duration_s', 1.0)
             elif command == 'disarm':
@@ -385,6 +385,12 @@ class RobotRuntime:
                     continue
                 center = gait['joints'][name]['offset_rad']
                 targets[name] = center + ((value-center)*abs(forward) + (turning[name]-center)*abs(turn))/denominator
+            if 'paddle' in gait or 'trajectory' in gait:
+                # Bound entry/reversal motion, including moving into the fixed rear support pose.
+                rate=finite(self.config.get('gait_slew_rad_s',1.0),.05,5.)
+                for name,value in targets.items():
+                    current=self.hardware.positions[name]
+                    targets[name]=current+max(-rate*dt,min(rate*dt,value-current))
             self.hardware.move(targets)
         arm_joints = self.config.get('arm_joints', [])
         targets = {}

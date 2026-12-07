@@ -50,7 +50,7 @@ class DryRunHardware:
     def arm(self):
         self.armed = True
 
-    def move(self, positions):
+    def move(self, positions, duration_ms=50):
         if not self.armed:
             raise ValueError('Actuators are disarmed')
         checked = {}
@@ -195,7 +195,7 @@ class LX16Hardware(DryRunHardware):
             servo.disable_torque()
         return {'id': servo_id, 'angle_deg': measured, 'target_deg': target, 'status': 'verified'}
 
-    def move(self, positions):
+    def move(self, positions, duration_ms=50):
         # Validate all physical targets before sending any actuator command.
         for name, value in positions.items():
             joint = self.config['joints'][name]
@@ -206,7 +206,7 @@ class LX16Hardware(DryRunHardware):
         for name, value in positions.items():
             joint = self.config['joints'][name]
             angle = joint['zero_deg'] + joint['direction'] * math.degrees(value)
-            self.servos[name].move(angle, time=50)
+            self.servos[name].move(angle, time=max(1,min(30000,int(duration_ms))))
 
     def output(self, name, enabled):
         super().output(name, enabled)
