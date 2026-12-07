@@ -11,7 +11,7 @@ pytest.importorskip('PySide6')
 ROOT=Path(__file__).resolve().parents[1]
 
 SMOKE = r'''
-import json, socket, sys
+import json, socket, sys, time
 from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QApplication
 from me193.controller import native
@@ -19,6 +19,7 @@ from me193.controller import __main__ as launcher
 
 initial_setup='--setup' in sys.argv
 state={'initial':False,'switched':False,'timeout':False,'errors':[]}
+endpoint={}
 children=[]
 real_popen=launcher.subprocess.Popen
 def tracked_popen(*args,**kwargs):
@@ -30,6 +31,7 @@ RealWindow=native.MissionControl
 class ObservedWindow(RealWindow):
     def __init__(self,*args,**kwargs):
         super().__init__(*args,**kwargs)
+        endpoint.update(port=self.backend.port,token=self.backend.token)
         self.backend.telemetry.connect(self.observed)
         self.backend.failed.connect(lambda kind,error:state['errors'].append((kind,error)))
         QTimer.singleShot(10000,self.expired)
@@ -57,8 +59,23 @@ assert exit_code==0 and len(children)==2 and state['all_children_reaped'],state
 # Check that the owned robot's UDP port was released after final teardown.
 arguments=children[-1].args
 port=int(arguments[arguments.index('--port')+1])
+for attempt in range(30):
+    try:
+        with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as check:
+            check.bind(('127.0.0.1',port))
+        break
+    except OSError:
+        if attempt==29:raise
+        time.sleep(.1)
 with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as check:
-    check.bind(('127.0.0.1',port))
+    check.connect(('127.0.0.1',port));check.settimeout(.2)
+    check.send(json.dumps({'version':1,'id':'post-cleanup','seq':time.time_ns(),
+        'type':'status','payload':{},'token':endpoint['token']}).encode())
+    try:
+        reply=check.recv(65535)
+    except (socket.timeout,ConnectionRefusedError,ConnectionResetError):
+        state['endpoint_stopped']=True
+    else:raise AssertionError('Owned simulator still responds after shutdown')
 print('LAUNCHER_SMOKE='+json.dumps(state))
 '''
 
@@ -72,6 +89,7 @@ def test_actual_native_launcher_connects_switches_and_cleans_owned_robot(tmp_pat
     output=next(line for line in result.stdout.splitlines() if line.startswith('LAUNCHER_SMOKE='))
     state=json.loads(output.split('=',1)[1])
     assert state['all_children_reaped'] and state['child_count']==2
+    assert state['endpoint_stopped']
     assert not state['errors']
     drive_count=state['switched_gait_count'] if setup else state['initial_gait_count']
     setup_count=state['initial_gait_count'] if setup else state['switched_gait_count']

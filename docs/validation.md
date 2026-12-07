@@ -1,10 +1,10 @@
 # Independent integration validation
 
-Validated December 7, 2026 by a dedicated test agent, separate from implementation. The agent wrote `tests/test_integration.py` and `tests/test_native_controller.py`, reviewed component contracts, and reported production fixes to the implementation agents.
+Validated December 7, 2026 by a dedicated test agent, separate from implementation. The agent wrote `tests/test_integration.py`, `tests/test_native_controller.py` and `tests/test_native_launcher.py`, reviewed component contracts, and reported production fixes to the implementation agents.
 
 ## Result
 
-**60 tests passed** with Python 3.12, MuJoCo 4.1.0 and PySide6 6.12.1 on Windows. This includes 14 native Qt tests, 12 independent integration/contract checks, and the existing simulation, runtime, transport and shared-data tests. Local HTTP and UDP tests needed permission to run outside the network sandbox; their initial sandbox timeouts were environmental, not accepted as passing tests.
+**62 tests passed** with Python 3.12, MuJoCo 4.1.0 and PySide6 6.12.1 on Windows. This includes 14 native Qt widget/backend tests, two native CLI subprocess tests, 12 independent integration/contract checks, and the existing simulation, runtime, transport and shared-data tests. Local HTTP and UDP tests needed permission to run outside the network sandbox; their initial sandbox timeouts were environmental, not accepted as passing tests.
 
 Reproduce from the repository root after installing the simulation/development dependencies:
 
@@ -25,9 +25,15 @@ The native application is tested directly with QtTest offscreen. It does not sta
 - Urgent E-stop cancels queued ordinary commands. Releasing the deadman cannot be swallowed by an in-flight nonzero movement command: the neutral request uses a separate urgent queue identity, bypasses the transport lock, and suppresses stale telemetry.
 - Gamepad intent tests verify left-stick movement/turning, right-stick arm positioning, LB deadman release, and A/X grip commands using synthetic controller input.
 - Focus loss clears motion input and stops heartbeat transmission. Closing the application disarms the active robot connection.
-- Gait selection waits for upload acknowledgement before selection. Demo mode switching disarms before invoking its mode handler and reconnects to the resulting runtime; the real child-process launch is a separate launcher check.
+- Gait selection waits for upload acknowledgement before selection. Demo mode switching disarms before invoking its mode handler and reconnects to the resulting runtime.
 
-Review found and corrected an empty-anchor Beacons painting error and horizontal clipping in the setup panel. The original 41-test suite remains covered; added physical-ID backend tests and native tests bring the current total to 60.
+Review found and corrected an empty-anchor Beacons painting error and horizontal clipping in the setup panel. The original 41-test suite remains covered; added physical-ID backend tests and native tests bring the current total to 62.
+
+## Native launcher and subprocess cleanup
+
+Two isolated offscreen tests execute the actual CLI `main()` with `--demo` and with `--demo --setup`. Each creates a real owned robot subprocess, waits for authenticated status telemetry, switches to the other mode through the actual restart handler, confirms telemetry and expected gait availability, then exits the Qt application using a timer.
+
+Both tests verify clean application exit and two reaped child processes. They also bind the released robot UDP port and confirm no authenticated status response after shutdown. Windows socket teardown is given a bounded three-second retry; checking only `Popen.poll()` is insufficient to establish endpoint cleanup. A separate elevated process inventory found no robot subprocess using the tests' temporary configurations after completion. No real desktop interaction or browser automation was used for these smoke tests.
 
 ## Interfaces exercised
 

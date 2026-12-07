@@ -16,7 +16,7 @@ Run either demo command, not both. `--demo` owns a separate local dry-run robot 
 
 For real hardware, run the Pi runtime separately and launch the controller without `--demo`. Enter the Pi hostname/IP, UDP port and shared token in System. `--robot`, `--robot-port`, `--config`, `--gaits`, `--state-dir` and `--fullscreen` are available. If `ME193_TOKEN` is already set, it connects to the configured endpoint at startup. Tokens are not saved to preferences.
 
-On Windows use `.venv\Scripts\pythonw.exe -m me193.controller --demo` for a GUI without a console. On the Steam Deck use `bash scripts/launch-controller.sh --fullscreen` and add that launcher as a non-Steam game, with Steam Input configured as a gamepad.
+On Windows double-click `scripts/launch-controller.cmd` to open the native demo, or use `.venv\Scripts\pythonw.exe -m me193.controller --demo` for a GUI without a console. On the Steam Deck use `bash scripts/launch-controller.sh --fullscreen` and add that launcher as a non-Steam game, with Steam Input configured as a gamepad.
 
 ## Main Drive screen
 
