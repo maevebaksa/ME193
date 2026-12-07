@@ -8,12 +8,12 @@ def rotation_y(angle):
     return np.array([[c,0,s],[0,1,0],[-s,0,c]])
 
 def fk(profile,leg,hip_rad=0.,knee_rad=0.):
-    """Return CAD foot centroid in robot base coordinates, meters."""
+    """Return profile endpoint in base meters: pin center for passive-foot models, centroid for legacy rigid feet."""
     item=profile['legs'][leg];origin=np.array(item['hip_origin_m']);upper=np.array(item['knee_vector_m']);lower=np.array(item['toe_vector_m'])
     return origin+rotation_y(hip_rad)@(upper+rotation_y(knee_rad)@lower)
 
 def ik(profile,leg,target_m,reference=(0.,0.),enforce_limits=True):
-    """Solve CAD foot centroid target; select branch nearest the given reference.
+    """Solve the profile endpoint target; select branch nearest the given reference.
 
     All hinge axes are parallel +Y, so lateral position cannot be controlled.
     Reachable geometry does not imply a collision-free or hardware-safe pose.

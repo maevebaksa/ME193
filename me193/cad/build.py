@@ -11,7 +11,7 @@ import trimesh
 
 R=np.array([[-1.,0,0],[0,0,1],[0,1,0]])
 def vec(x):return ' '.join(f'{float(v):.12g}' for v in x)
-def build(source='artifacts/cad_inspection/assembly.json',out='models/cad'):
+def build(source='artifacts/cad_inspection/assembly.json',out='models/cad_passive',passive_feet=True):
     src=Path(source);out=Path(out);out.mkdir(parents=True,exist_ok=True);(out/'meshes').mkdir(exist_ok=True)
     a=json.loads(src.read_text());cs=a['components'];masses=json.loads(Path('configs/component_masses.json').read_text())
     links={'base':{'origin':np.zeros(3),'parent':None,'components':[]}}
@@ -54,6 +54,26 @@ def build(source='artifacts/cad_inspection/assembly.json',out='models/cad'):
                 knee_vector_m=(anchors[1]-anchors[0]).tolist(),toe_vector_m=(p-anchors[1]).tolist(),
                 foot_component=cs[foot]['id'],upper_length_m=float(np.linalg.norm(anchors[1]-anchors[0])),
                 lower_length_m=float(np.linalg.norm(p-anchors[1])),locomotion=name.startswith('f'))
+    if passive_feet:
+        profile['model_id']='me193-cad-passive-v2'
+        profile['passive_joints']={}
+        profile['ik_endpoint']='foot_pin_center'
+        profile['foot_centroid_sites']={leg:leg+'_foot_centroid' for leg in profile['legs']}
+        profile['assumptions'].append('User confirms free foot pins. Continuous hinge has no invented angular stops; damping0.001Nm s/rad is numerical, unmeasured. Foot-to-shank interference is not modeled.')
+        for leg,item in profile['legs'].items():
+            foot=next(c for c in cs if c['id']==item['foot_component'])
+            bore=next(c for c in foot['cylinders'] if abs(c['radius_mm']-4)<1e-5)
+            point=np.array(bore['origin_mm']);point[2]=foot['com_mm'][2]
+            anchor=R@point*.001;lower=leg+'_lower';name=leg+'_pad';joint=leg+'_foot_pin'
+            links[name]=dict(origin=anchor,parent=lower,joint=joint,passive=True,components=[])
+            owner[cs.index(foot)]=name
+            item['locomotion']=True
+            item['nominal_foot_centroid_vector_m']=item['toe_vector_m']
+            item['toe_vector_m']=(anchor-links[lower]['origin']).tolist()
+            item['pin_origin_robot_m']=anchor.tolist()
+            item['foot_centroid_from_pin_m']=(R@np.array(foot['com_mm'])*.001-anchor).tolist()
+            item['lower_length_m']=float(np.linalg.norm(anchor-links[lower]['origin']))
+            profile['passive_joints'][joint]=dict(axis=[0,1,0],limited=False,damping_Nm_s_rad=.001,stiffness=0.,frictionloss_Nm=0.,source_component=foot['id'],source_bore_radius_mm=4.,origin_robot_m=anchor.tolist())
     owner[85]=None
     categories={0:'pla',1:'pla',2:'diminus_dc6v_air_pump',3:'yynmos_4',4:'battery',5:'zk_jva_12kx',30:'buslinker_v2_2',31:'solenoid_0520f_6v',72:'pla'}
     allocated={}
@@ -111,8 +131,11 @@ def build(source='artifacts/cad_inspection/assembly.json',out='models/cad'):
         ul=ET.SubElement(urdf,'link',name=name)
         if parent is None:ET.SubElement(body,'freejoint',name='root')
         else:
-            joint=link['joint'];lim=profile['joints'][joint];ET.SubElement(body,'joint',name=joint,axis='0 1 0',range=vec([lim['min_rad'],lim['max_rad']]))
+            joint=link['joint'];lim=profile['joints'].get(joint,dict(min_rad=-math.pi,max_rad=math.pi));ET.SubElement(body,'joint',name=joint,axis='0 1 0',range=vec([lim['min_rad'],lim['max_rad']]))
             uj=ET.SubElement(urdf,'joint',name=joint,type='revolute');ET.SubElement(uj,'parent',link=parent);ET.SubElement(uj,'child',link=name);ET.SubElement(uj,'origin',xyz=vec(pos),rpy='0 0 0');ET.SubElement(uj,'axis',xyz='0 1 0');ET.SubElement(uj,'limit',lower=str(lim['min_rad']),upper=str(lim['max_rad']),effort='1.4709975',velocity='5.8177642');ET.SubElement(uj,'dynamics',damping='.06')
+        if link.get('passive'):
+            j=body.find('joint');j.attrib.pop('range',None);j.set('limited','false');j.set('damping','.001');j.set('armature','0');j.set('stiffness','0');j.set('frictionloss','0')
+            uj.set('type','continuous');uj.remove(uj.find('limit'));uj.find('dynamics').set('damping','.001')
         I=link['inertia'];ET.SubElement(body,'inertial',pos=vec(link['com']),mass=str(link['mass']),fullinertia=vec([I[0,0],I[1,1],I[2,2],I[0,1],I[0,2],I[1,2]]))
         ui=ET.SubElement(ul,'inertial');ET.SubElement(ui,'origin',xyz=vec(link['com']));ET.SubElement(ui,'mass',value=str(link['mass']));ET.SubElement(ui,'inertia',ixx=str(I[0,0]),iyy=str(I[1,1]),izz=str(I[2,2]),ixy=str(I[0,1]),ixz=str(I[0,2]),iyz=str(I[1,2]))
         for c in link['components']:
@@ -127,9 +150,11 @@ def build(source='artifacts/cad_inspection/assembly.json',out='models/cad'):
             child=links[name.replace('upper','lower')];v=child['origin']-link['origin'];collisions=[(name+'_collision','box',v/2,np.array([max(abs(v[0])/2,.01),.024,.009]),None)]
         elif name=='arm_lower':
             v=np.array([.14,0,.01]);collisions=[('arm_collision','box',v/2,np.array([.07,.04,.025]),None)]
-        else:
+        elif not passive_feet or name.endswith('_pad'):
             leg=name[:2];foot=next(c for c in link['components'] if c['name']=='foot');p=np.array(foot['com_robot_m'])-link['origin'];collisions=[(leg+'_foot','mesh',np.zeros(3),None,foot['id'])]
-            ET.SubElement(body,'site',name=leg+'_toe',pos=vec(p),size='.004',rgba='1 .2 .1 1')
+            ET.SubElement(body,'site',name=leg+('_foot_centroid' if passive_feet else '_toe'),pos=vec(p),size='.004',rgba='1 .2 .1 1')
+        if passive_feet and name.endswith('_lower') and name!='arm_lower':
+            leg=name[:2];ET.SubElement(body,'site',name=leg+'_toe',pos=vec(profile['legs'][leg]['toe_vector_m']),size='.004',rgba='1 .2 .1 1')
         for cname,kind,p,size,mesh in collisions:
             attr=dict(name=cname,type=kind,pos=vec(p),group='3',rgba='.3 .5 .9 .25')
             if mesh:attr['mesh']=mesh

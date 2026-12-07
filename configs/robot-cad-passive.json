@@ -1,0 +1,177 @@
+{
+  "model_id": "me193-cad-passive-v2",
+  "calibrated": false,
+  "serial_port": "/dev/ttyUSB0",
+  "joints": {
+    "fl_hip": {
+      "id": 11,
+      "zero_deg": 120,
+      "direction": 1,
+      "min_rad": -0.8,
+      "max_rad": 0.8
+    },
+    "fl_knee": {
+      "id": 12,
+      "zero_deg": 120,
+      "direction": 1,
+      "min_rad": -1.0,
+      "max_rad": 1.0
+    },
+    "fr_hip": {
+      "id": 21,
+      "zero_deg": 120,
+      "direction": 1,
+      "min_rad": -0.8,
+      "max_rad": 0.8
+    },
+    "fr_knee": {
+      "id": 22,
+      "zero_deg": 120,
+      "direction": 1,
+      "min_rad": -1.0,
+      "max_rad": 1.0
+    },
+    "rl_hip": {
+      "id": 31,
+      "zero_deg": 120,
+      "direction": 1,
+      "min_rad": -0.8,
+      "max_rad": 0.8
+    },
+    "rl_knee": {
+      "id": 32,
+      "zero_deg": 120,
+      "direction": 1,
+      "min_rad": -1.0,
+      "max_rad": 1.0
+    },
+    "rr_hip": {
+      "id": 41,
+      "zero_deg": 120,
+      "direction": 1,
+      "min_rad": -0.8,
+      "max_rad": 0.8
+    },
+    "rr_knee": {
+      "id": 42,
+      "zero_deg": 120,
+      "direction": 1,
+      "min_rad": -1.0,
+      "max_rad": 1.0
+    },
+    "arm_l": {
+      "id": 51,
+      "zero_deg": 120,
+      "direction": 1,
+      "min_rad": -0.7,
+      "max_rad": 0.7
+    },
+    "arm_r": {
+      "id": 52,
+      "zero_deg": 120,
+      "direction": 1,
+      "min_rad": -0.7,
+      "max_rad": 0.7
+    }
+  },
+  "legs": [
+    {
+      "name": "fl",
+      "hip": "fl_hip",
+      "knee": "fl_knee",
+      "side": "left"
+    },
+    {
+      "name": "fr",
+      "hip": "fr_hip",
+      "knee": "fr_knee",
+      "side": "right"
+    },
+    {
+      "name": "rl",
+      "hip": "rl_hip",
+      "knee": "rl_knee",
+      "side": "left"
+    },
+    {
+      "name": "rr",
+      "hip": "rr_hip",
+      "knee": "rr_knee",
+      "side": "right"
+    }
+  ],
+  "gpio": {
+    "pump": 17,
+    "valve": 27
+  },
+  "watchdog_s": 0.75,
+  "scripts": {
+    "startup": [
+      {
+        "command": "pose",
+        "positions": {
+          "fl_hip": -0.006557023371755122,
+          "fl_knee": 0.4262456592450423,
+          "rl_hip": -0.07430048185159688,
+          "rl_knee": -0.5022955454371294,
+          "rr_hip": -0.417002854550105,
+          "rr_knee": -0.6945349267705776,
+          "fr_hip": 0.069681854293699,
+          "fr_knee": 0.730934808436082,
+          "arm_l": 0.0,
+          "arm_r": 0.0
+        },
+        "duration_s": 3.0
+      }
+    ],
+    "home": [
+      {
+        "command": "pose",
+        "positions": {
+          "fl_hip": -0.006557023371755122,
+          "fl_knee": 0.4262456592450423,
+          "rl_hip": -0.07430048185159688,
+          "rl_knee": -0.5022955454371294,
+          "rr_hip": -0.417002854550105,
+          "rr_knee": -0.6945349267705776,
+          "fr_hip": 0.069681854293699,
+          "fr_knee": 0.730934808436082,
+          "arm_l": 0.0,
+          "arm_r": 0.0
+        },
+        "duration_s": 3.0
+      }
+    ],
+    "shutdown": [
+      {
+        "command": "disarm"
+      }
+    ]
+  },
+  "arm_joints": [
+    "arm_l",
+    "arm_r"
+  ],
+  "gripper": {
+    "type": "pneumatic"
+  },
+  "home": {
+    "fl_hip": -0.006557023371755122,
+    "fl_knee": 0.4262456592450423,
+    "rl_hip": -0.07430048185159688,
+    "rl_knee": -0.5022955454371294,
+    "rr_hip": -0.417002854550105,
+    "rr_knee": -0.6945349267705776,
+    "fr_hip": 0.069681854293699,
+    "fr_knee": 0.730934808436082,
+    "arm_l": 0.0,
+    "arm_r": 0.0
+  },
+  "pump_max_on_s": 3,
+  "valve_max_on_s": 3,
+  "servo_bus_voltage_v": 6,
+  "gait_slew_rad_s": 1.0,
+  "calibration_note": "CAD q=0 is assembly pose, not confirmed electrical servo zero. Set IDs, directions and zero degrees with the assignment wizard before enabling hardware. Gait direction in CAD profile is not bus direction. Feet have four passive pins, not servo IDs. This profile uses the corrected passive-foot model; do not import old rigid-foot gait programming.",
+  "default_gait": "passive-four-leg-fast",
+  "pad_setup": "Grippy pads on all four feet, including edges. Not for slippery rear pads."
+}

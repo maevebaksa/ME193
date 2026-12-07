@@ -4,16 +4,16 @@ import json
 import xml.etree.ElementTree as ET
 import numpy as np
 
-def export(out='artifacts/cad_inspection/slide_assets'):
+def export(out='artifacts/cad_passive_inspection/slide_assets',model_dir='models/cad_passive'):
     import mujoco
     import imageio.v2 as imageio
     out=Path(out);out.mkdir(parents=True,exist_ok=True)
-    m=mujoco.MjModel.from_xml_path('models/cad/robot.xml');d=mujoco.MjData(m);mujoco.mj_forward(m,d)
+    m=mujoco.MjModel.from_xml_path(str(Path(model_dir)/'robot.xml'));d=mujoco.MjData(m);mujoco.mj_forward(m,d)
     r=mujoco.Renderer(m,height=800,width=1280);cam=mujoco.MjvCamera();cam.azimuth=135;cam.elevation=-23;cam.distance=1.1;cam.lookat[:]=[.1,0,.21];opt=mujoco.MjvOption();opt.geomgroup[3]=0
     basecolors=m.geom_rgba.copy();index=[]
     try:
         r.update_scene(d,camera=cam,scene_option=opt);imageio.imwrite(out/'complete_robot.png',r.render())
-        root=ET.parse('models/cad/robot.urdf').getroot()
+        root=ET.parse(Path(model_dir)/'robot.urdf').getroot()
         for item in root:
             if item.tag not in ('link','joint'):continue
             name=item.get('name');target=name if item.tag=='link' else item.find('child').get('link');bid=mujoco.mj_name2id(m,mujoco.mjtObj.mjOBJ_BODY,target)

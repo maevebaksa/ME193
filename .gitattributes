@@ -1,5 +1,14 @@
 * text=auto
 *.py text eol=lf
+artifacts/cad_quadruped_passive/generator_at_study.py -text
+"Milestone 9/**" -text
+"Milestone 10/**" -text
+artifacts/cad_quadruped_passive/** -text
+artifacts/cad_passive_inspection/** -text
+artifacts/cad_passive_extras/** -text
+docs/cad-mass-report.md -text
+docs/component-mass-sources.md -text
+docs/passive-feet-model.md -text
 # Preserve byte-level provenance for CAD and experiment/configuration data.
 *.STEP -text
 *.stl -text

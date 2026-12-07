@@ -1,3 +1,5 @@
+> **Superseded rigid-foot study.** These results use the earlier fixed-foot model and do not predict the physical robot with freely pinned feet. Use [the corrected model](passive-feet-model.md), [Milestone 9](../Milestone%209/START_HERE.md), and [Milestone 10](../Milestone%2010/START_HERE.md) for current assignment evidence. Old data is retained only for reproducibility; do not present its speeds as corrected-model results.
+
 # CAD multiobjective comparison
 
 Two actual MuJoCo hill-climbing runs used the same seed 4, twelve evaluations, parameter bounds, initial posture, rear-sliding contact assumptions and 5-second training horizon. Front legs paddle; rear and arm commands remain fixed. Hill-climber trajectories can diverge after an objective changes an accepted candidate. This is a small single-seed experiment, not evidence of statistical superiority.

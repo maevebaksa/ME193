@@ -1,5 +1,7 @@
 # Independent CAD and compatibility validation
 
+**Superseded physics model:** after these checks, the user clarified that the four feet rotate freely on pins. The results below document the earlier rigid-foot model and must not be presented as performance certification for the corrected robot. Software transport tests remain useful, but gait speeds, support/contact analyses and dynamic qualification require rerunning with passive foot hinges. See `four-leg-validation.md` for the correction audit.
+
 Validated on 7 December 2026 with MuJoCo and the supplied STEP-derived model. The independent testing agent owns `tests/test_cad_model.py`; production model and control changes are reviewed separately.
 
 ## Geometry, mass and kinematics

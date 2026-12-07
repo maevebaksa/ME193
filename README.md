@@ -4,19 +4,15 @@ A modular platform for a four-legged robot with two LX16A bus servos per leg, a 
 
 **Current status:** native Python controller, Pi runtime, and an actual STEP-derived URDF/MuJoCo model with measured simulation experiments. Estimated model mass is 2.719 kg. Physical actuator calibration, pad friction, and Steam Deck gamepad behavior still require commissioning. The robot starts disarmed. No command received over Wi-Fi executes arbitrary code.
 
-The final-CAD workspace is documented in [CAD model](docs/cad-model.md), [component mass sources](docs/component-mass-sources.md), [doggy paddle](docs/doggy-paddle.md), and [assignment evidence](docs/cad-assignment-evidence.md). The paddle drives only the front legs; rear joints hold a support pose. Gaits remain simulation candidates until hardware commissioning.
+The current CAD model is **me193-cad-passive-v2**, with four freely pinned feet, eight leg motors and two arm motors. See [passive feet](docs/passive-feet-model.md), [CAD model](docs/cad-model.md), and [component mass sources](docs/component-mass-sources.md). The former rigid-foot gait speeds, including the 1.951 cm/s result, are superseded and are not predictions for this robot.
 
-**Best tested qualifying gait:** 0.01951 m/s (**1.951 cm/s**) centroid speed in a 60-second simulation, with no falls or active joint-stop constraints. See the [final report](artifacts/cad_cartesian_refinement/FINAL_REPORT.md), [annotated movie](artifacts/cad_cartesian_refinement/finalist_30s/gait.mp4), and [friction sensitivity](artifacts/cad_robustness_finalist_098/summary.json). Nominal front/rear friction is 0.8/0.1; these are estimates. The pads must cover the contact edges, as confirmed for this build.
+For PowerPoint ingredients, open **[Milestone 9](Milestone%209/START_HERE.md)** and **[Milestone 10](Milestone%2010/START_HERE.md)**. Each contains current-model evidence, captions, speed calculations, full URDF and a rubric guide. Old evidence is explicitly quarantined under `historical_rigid_feet`. You prepare the decks and supply personal details, physical photos and posting links.
 
-To try the final robot profile without hardware, double-click `scripts/launch-cad-controller.cmd`, or run:
+Corrected four-leg experiments are under `artifacts/cad_quadruped_passive`; [the gait guide](docs/four-leg-gaits.md) describes their assumptions. These are simulated candidates, not hardware measurements. Grippy rear pads and slippery rear pads are separate physical configurations; selecting a gait cannot change the pads.
 
-```sh
-python -m me193.controller --demo --config configs/robot-cad.json --gaits gaits/cad --state-dir .local-cad-demo
-```
+**Fastest verified corrected-model gait:** **0.02510 m/s = 2.510 cm/s**, measured over 54.998 seconds after settling in a 60-second trial. All eight leg motors cycle; four foot hinges rotate with zero actuator torque. No falls or joint-stop support occurred. This requires grippy pads on **all four feet** (assumed friction 0.8); the same gait fails directional checks with slippery rear pads. Watch the [30-second movie](artifacts/cad_quadruped_passive/finalist_video/gait.mp4) and see the [full result](artifacts/cad_quadruped_passive/FINAL_REPORT.md). This is the fastest verified candidate tested, not a global optimum.
 
-Add `--setup` to practice motor identification and logical ID rewriting. This demo uses separate calibration files from the earlier provisional robot.
-
-The default is **Doggy paddle (fast)**; **Doggy paddle (lower drift)** is the slightly slower neighboring variant. Startup/Home moves into the selected default support pose over three seconds. Older failed/curved experiments are archived under `gaits/cad/experimental` and excluded from the normal Drive menu and release bundle. An already-open controller must be relaunched to load a changed configuration; practice motor assignments remain in its separate state directory.
+The CAD dry-run launcher is `scripts/launch-cad-controller.cmd`. The corrected profile uses `configs/robot-cad-passive.json` and `gaits/cad-passive`, with separate practice calibration. No real robot is connected by the demo. Add `--setup` to practice motor identification and ID rewriting. The legacy `configs/robot-cad.json` / `gaits/cad` pair remains historical and must not be used as validated corrected-physics programming.
 
 ## Start here
 
@@ -60,7 +56,7 @@ The earlier browser controller remains available only through `python -m me193.c
 | MuJoCo | URDF/MJCF generation, mass/inertia/contact/limits, FK/IK, footage and telemetry | [Simulation and optimization](docs/simulation.md) |
 | Optimization | Random search, hill climber, cross-entropy, repeated seeds, learning curves, data-only gait export | [Simulation and optimization](docs/simulation.md) |
 | Distribution | GitHub gait releases, checksum/model validation, Deck download and UDP upload, idle software updates | [Updates and recovery](docs/updates.md) |
-| CAD handoff | Empty `cad/` directory, component/axis/mass requirements, replacement workflow | [CAD handoff](docs/cad-handoff.md) |
+| CAD handoff | Supplied STEP, component/axis/mass requirements, replacement workflow | [CAD handoff](docs/cad-handoff.md) |
 | Verification | Independent system compatibility tests and limitations | [Validation](docs/validation.md) |
 
 The native UI reuses the exact colors, stylesheet, card/button geometry, touch controls, and inline panels from [your ME134 Qt app](https://github.com/maevebaksa/ME134-Code/blob/main/tools/deck_native.py). ME193-specific controls replace fish-specific functions; pump/valve controls are directly on Drive. Existing `lx16a.py` and `servo-control.py` are preserved; the latter is a legacy Windows-only script, not the new runtime entry point.
@@ -83,11 +79,9 @@ python -m me193.sim run --gait artifacts/optimization/best_gait.json --out artif
 python -m me193.sim.evidence
 ```
 
-The final robot's evidence is under `artifacts/cad_*`: CAD renders, full URDF and highlighted parts, videos, centroid and motor traces, seeded searches, and long-run heading checks. Start with [CAD assignment evidence](docs/cad-assignment-evidence.md) and the [suggested slide plan](docs/assignment-slide-plan.md). A positive short trial is not sufficient: final forward candidates must maintain positive centroid/body progress, remain upright, and satisfy heading/lateral limits in longer runs.
+Current assignment evidence is organized in the two Milestone folders above. The corrected source model is `models/cad_passive/robot.xml` with `robot.urdf` alongside it. Use pin-center IK, because two leg motors cannot control a passive foot's angle. Final candidates require positive centroid/body progress, no falls, and heading/lateral and joint-limit checks in 30- and 60-second trials.
 
-The older files directly under `artifacts/` describe a **different provisional model**. Its approximately 25 cm/s result is historical demonstration evidence, not the final CAD robot's performance. Keep those results separate from the CAD assignment figures and hardware gait selection.
-
-You prepare the assignment decks. No discussion-board or portfolio posting has been performed. Add your CAD to `cad/` when ready; the placeholder robot must then be replaced and optimization rerun.
+Files under `models/cad` and earlier `artifacts/cad_*` studies represent the superseded rigid-foot model unless explicitly marked passive-v2. Files directly under `artifacts/` may represent the original provisional robot. Keep all three model generations separate. No discussion-board or portfolio posting has been performed.
 
 ## Development
 

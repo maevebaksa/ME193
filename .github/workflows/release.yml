@@ -12,7 +12,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m me193.updates gaits/*.json --additional gaits/cad/*.json --output dist
+      - run: python -m me193.updates gaits/*.json --additional gaits/cad-passive/*.json --output dist
       - run: python scripts/build_assignment_bundle.py
       - name: Create release with checked gait bundle
         env:

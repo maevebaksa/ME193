@@ -1,0 +1,1 @@
+Four-leg propulsion is being investigated separately. The main evidence here is verified front-only locomotion. Do not relabel it as four-leg propulsion. A verified addendum will be included only when actual trials and source artifacts are ready.

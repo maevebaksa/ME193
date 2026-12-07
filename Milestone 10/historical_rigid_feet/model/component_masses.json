@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "researched_on": "2026-12-07",
+  "units": {"mass": "kg", "density": "kg/m^3", "dimensions": "mm", "torque": "N*m", "angular_speed": "rad/s"},
+  "counting_rule": "Apply each assembly mass once per physical occurrence. Do not additionally mass its imported PCB, connector, chip, housing or gear subparts. CAD occurrence count is authoritative, not a count of STEP product definitions.",
+  "ranges_rule": "sensitivity_range_kg entries are engineering sensitivity scenarios, not measured confidence intervals or manufacturer tolerances.",
+  "components": {
+    "lx16a": {
+      "cad_name_hint": "Lewansoul LX-16A",
+      "mass_kg": 0.054,
+      "mass_status": "manufacturer_specification_variant_unconfirmed",
+      "scope": "one complete servo; external mounts and separately installed horns/fasteners must not be silently omitted or double counted",
+      "expected_count_from_user": 10,
+      "user_confirmed_bus_voltage_v": 6,
+      "sensitivity_range_kg": [0.052, 0.054],
+      "sources": ["https://www.hiwonder.com/products/lx-16a", "https://images-na.ssl-images-amazon.com/images/I/91DLnW8nTnL.pdf"],
+      "published_variants": [
+        {"source": "current Hiwonder product specifications table", "mass_kg": 0.054, "voltage_v": 7.4, "stall_torque_kgf_cm": 20, "stall_torque_nm": 1.96133, "seconds_per_60_degrees": 0.14, "no_load_speed_rad_s": 7.4799825},
+        {"source": "current Hiwonder product specifications table", "voltage_v": 6, "stall_torque_kgf_cm": 17, "stall_torque_nm": 1.6671305},
+        {"source": "older LewanSoul manual page 2", "mass_kg": 0.052, "voltage_v": 7.4, "torque_kgf_cm": 17, "torque_nm": 1.6671305, "seconds_per_60_degrees": 0.16, "no_load_speed_rad_s": 6.5449847},
+        {"source": "older LewanSoul manual page 2", "mass_kg": 0.052, "voltage_v": 6, "torque_kgf_cm": 15, "torque_nm": 1.4709975, "seconds_per_60_degrees": 0.18, "no_load_speed_rad_s": 5.8177642}
+      ],
+      "simulation_actuator_assumption": {"reference_voltage_v": 6, "torque_limit_nm": 1.4709975, "speed_limit_rad_s": 5.8177642, "status": "conservative_older_manual_reference_not_continuous_rating", "note": "Torque limit and no-load speed cannot occur simultaneously. Do not model unlimited full torque at this speed. Confirm revision/supply and identify torque-speed/thermal behavior before transfer."}
+    },
+    "raspberry_pi_4_model_b": {
+      "cad_name_hint": "Raspberry Pi 4 Model B",
+      "mass_kg": 0.046,
+      "mass_status": "official_publication_specification",
+      "scope": "complete populated board once; exclude case, added heatsinks/fan, cables and separate mounts",
+      "sources": ["https://magazine.raspberrypi.com/articles/raspberry-pi-4-specs-benchmarks"]
+    },
+    "adafruit_lsm6dsox_lis3mdl_4517": {
+      "cad_name_hint": "Adafruit LIS3MDL LSM6DSOX 9DOF breakout",
+      "mass_kg": 0.0017,
+      "mass_status": "matching_distributor_specification",
+      "scope": "one complete small breakout board, not FeatherWing 4565; added cables and headers need separate accounting",
+      "dimensions_mm": [25.6, 17.8, 4.6],
+      "sources": ["https://www.gotronic.fr/art-module-9-dof-lsm6dsox-lis3mdl-ada4517-31752.htm", "https://www.adafruit.com/product/4517"],
+      "note": "Gotronic gives 1.7g. Adafruit identifies the product but its accessible page did not state mass. Do not use packaging/gross weights or 6g FeatherWing data."
+    },
+    "yynmos_4": {
+      "cad_name_hint": "YYNMOS-4",
+      "mass_kg": 0.027,
+      "mass_status": "matching_retailer_specification",
+      "scope": "one complete four-channel module including fitted terminals; no additional chip/PCB mass",
+      "dimensions_mm": [56, 50, 10],
+      "sources": ["https://evalm.com/products/8500107"],
+      "note": "Manufacturer datasheet not found; listing variants exist. Mass evidence does not validate wiring polarity or GPIO electrical compatibility."
+    },
+    "zk_jva_12kx": {
+      "cad_name_hint": "Yeeco ZK-JVA-12KX",
+      "mass_kg": 0.080,
+      "mass_status": "matching_model_distributor_specification_brand_variant_unconfirmed",
+      "scope": "complete display-equipped converter module; compare included heatsink/enclosure to CAD; exclude external wires",
+      "dimensions_mm": [82, 52, 32],
+      "sources": ["https://shop.cpu.com.tw/product/57382/info/"],
+      "note": "Distributor explicitly lists ZK-JVA-12KX and 80g; exact Yeeco packaging/configuration not established."
+    },
+    "buslinker_v2_2": {
+      "cad_name_hint": "BusLinker V2.2",
+      "mass_kg": 0.010,
+      "mass_status": "estimate_from_different_revision",
+      "scope": "one complete V2.2 board; no cables",
+      "sensitivity_range_kg": [0.005, 0.020],
+      "sources": ["https://engineering.purdue.edu/477grp4/Files/refs/motors_manual.pdf", "https://wiki.hiwonder.com/projects/BusLinker/en/latest/docs/1_BusLinker_V3.0_Servo_Debugging_Board_User_Manual.html"],
+      "note": "V2.2 manual drawing gives 25x40mm but no verified mass found. 10g is a proxy from the V3.0 manufacturer specification, not a V2.2 measurement. Weigh actual board."
+    },
+    "diminus_dc6v_air_pump": {
+      "cad_name_hint": "DIMINUS DC6V mini airpump v1",
+      "mass_kg": 0.060,
+      "mass_status": "brand_voltage_retailer_specification_exact_variant_unconfirmed",
+      "scope": "one pump; the referenced four-pack total 240g is not a single pump mass",
+      "sensitivity_range_kg": [0.040, 0.100],
+      "sources": ["https://www.retailmarket.net/products/diminus-dc-6v-mini-air-pump-motor-diy-and-replacement-accessories-best-for-aquarium-tank-oxygen-circulate-4-pack/", "https://www.desertcart.com.eg/products/41578500-diminus-dc-6v-mini-air-pump-motor-diy-and-replacement"],
+      "note": "Retailer explicitly says single weight60g; DS002A appears on matching four-pack listing. STEP v1 is not a confirmed manufacturer revision."
+    },
+    "solenoid_0520f_6v": {
+      "cad_name_hint": "6V solenoid valve; user identifies 0520F",
+      "mass_kg": 0.01802,
+      "mass_status": "matching_model_retailer_specification_voltage_variant_unconfirmed",
+      "scope": "one 0520F valve; exclude tubing and added fittings",
+      "sensitivity_range_kg": [0.012, 0.030],
+      "sources": ["https://www.buy360.com.tw/product.asp?Gid=6420594"],
+      "note": "Retailer gives product mass18.02g and 0520F variants6/12/24V, but does not separate their masses. 0520F denotes a valve, not the pump. This replaces an unmatched generic-valve assumption."
+    },
+    "battery": {
+      "cad_name_hint": "battery",
+      "mass_kg": 0.362873896,
+      "mass_status": "user_supplied_weight_converted",
+      "scope": "one battery as described by user; confirm included leads/connectors before adding their mass separately",
+      "input_lb": 0.8,
+      "kg_per_lb": 0.45359237,
+      "sources": [],
+      "note": "Conversion is exact for the stated nominal0.8lb; decimal digits do not imply measurement precision."
+    }
+  },
+  "printed_materials": {
+    "pla": {
+      "solid_density_kg_m3": 1240,
+      "density_status": "generic_PLA_assumption_pending_actual_filament",
+      "density_sensitivity_kg_m3": [1170, 1240],
+      "infill_fraction": 0.4,
+      "wall_count": 4,
+      "top_layers": 5,
+      "bottom_layers": 5,
+      "layer_height_mm": 0.2,
+      "extrusion_width_mm": 0.4,
+      "extrusion_width_status": "assumed_Voron_recommended_width_not_user_nozzle_measurement",
+      "approximate_side_shell_mm": 1.6,
+      "approximate_top_bottom_shell_mm_each": 1.0,
+      "mass_method": "rho*(V_shell+0.4*V_core), where V_shell+V_core equals actual solid CAD material volume excluding modeled holes/cavities. Prefer slicer extrusion volume for the chosen print orientation.",
+      "sources": ["https://docs.vorondesign.com/sourcing.html", "https://polymaker.com/wp-content/tech-docs/PolyLite_PLA_PIS_EN_V1.1.pdf"],
+      "note": "User confirmed Voron-style process settings. Voron's structural-printer recommendation is ABS/ASA, not PLA; these robot parts use PLA by user instruction."
+    },
+    "soft_gripper_tpe": {
+      "solid_density_kg_m3": 1240,
+      "density_status": "user_directed_equal_to_assumed_PLA_not_TPE_datasheet",
+      "infill_fraction": 1.0,
+      "mass_method": "1240*actual_TPE_solid_volume_m3; preserve designed pneumatic voids",
+      "sources": [],
+      "note": "User confirmed TPE100% infill and instructed equal density to PLA. Do not treat as silicone or fill pneumatic chambers. Equal density does not mean equal stiffness or a validated deformable-body model."
+    }
+  },
+  "unmodeled_mass_checklist": ["fasteners", "servo horns if not included in servo mass", "wire harness and connectors", "pneumatic tubing", "fittings", "adhesive", "added cooling parts"],
+  "exclude_from_robot_mass_unless_carried": ["golf ball and other task objects", "ground plane", "CAD reference or construction geometry"]
+}

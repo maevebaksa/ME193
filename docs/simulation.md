@@ -1,5 +1,7 @@
 # MuJoCo gait laboratory
 
+For the actual STEP-derived robot, use [the corrected passive-foot model](passive-feet-model.md) and [four-leg study](four-leg-gaits.md). Current PowerPoint assets are in [Milestone 9](../Milestone%209/START_HERE.md) and [Milestone 10](../Milestone%2010/START_HERE.md). The generic CLI examples below describe the original provisional model; they do not rebuild the final robot. `python -m me193.cad.build` now builds the corrected CAD model by default, and `python scripts/run_quadruped_study.py` runs its four-leg study.
+
 This page documents the original provisional demonstration. For the supplied final STEP robot, use [CAD model](cad-model.md), [CAD assignment evidence](cad-assignment-evidence.md), and [doggy paddle](doggy-paddle.md). Do not use the old model's speeds as predictions for the CAD robot.
 
 This is a **provisional**, dimensioned quadruped, not a CAD-derived claim about your robot. Four legs have two revolute joints each; two additional revolute joints position an arm carrying a soft pneumatic gripper. The gripper is represented as a rigid payload; air flow, soft deformation, grasping contact, wire compliance and servo electronics are not modeled. Internal `rl`/`rr` joint names mean back-left/back-right (BL/BR). `arm_l`/`arm_r` are legacy identifiers for shoulder/elbow, not two gripper motors.

@@ -1,0 +1,9 @@
+<joint name="fr_hip" type="revolute">
+    <parent link="base" />
+    <child link="fr_upper" />
+    <origin xyz="0.085046875 -0.0894649153166 0.0175" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-0.8" upper="0.8" effort="1.4709975" velocity="5.8177642" />
+    <dynamics damping=".06" />
+  </joint>
+  

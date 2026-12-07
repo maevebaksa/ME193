@@ -2,6 +2,14 @@
 
 The GitHub repository is the source backup. Software and gait data use separate update paths. No UDP command executes source code or Python received from the Deck.
 
+## Corrected passive-foot release
+
+Version 0.4 uses `me193-cad-passive-v2`, `configs/robot-cad-passive.json` and `gaits/cad-passive`. The CAD launcher selects this profile and a separate dry-run calibration directory. The release includes a model-specific gait bundle; old `me193-cad-v1` rigid-foot gaits are excluded from the new release. Model mismatch rejection is intentional: do not relabel old trajectories to bypass it. The passive feet have no motor IDs; the existing ten logical servo IDs are unchanged.
+
+The fast four-leg gait explicitly requires grippy material on every foot, including rear contact edges. Its pad requirement appears in the Drive status. Downloading gait data cannot change the physical pads. Existing hardware calibration is not silently overwritten; commission the corrected profile before hardware use.
+
+The release also includes `ME193-Milestone-9.zip`, `ME193-Milestone-10.zip` and the combined `ME193-assignment-assets.zip`, containing corrected physics only. Historical rigid-foot evidence remains labeled in the repository for reproducibility.
+
 ## Gait release
 
 1. Run optimization and review its video, limits, model identity, and measurements.

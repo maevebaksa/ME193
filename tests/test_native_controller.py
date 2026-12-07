@@ -193,6 +193,23 @@ class FakeBackend(QObject):
     def download_gaits(self,*args):self.calls.append(('download',args))
     def shutdown(self):self.closed=True
 
+
+def test_passive_model_ui_displays_pad_requirement_and_only_ten_servo_assignments(app,tmp_path):
+    from me193.controller.native import MissionControl
+    from me193.shared import LOGICAL_SERVO_IDS
+    config=json.loads((ROOT/'configs/robot-cad-passive.json').read_text())
+    backend=FakeBackend();widget=MissionControl(backend,config,ROOT/'gaits/cad-passive',config_dir=tmp_path,preview=True)
+    try:
+        widget.timer.stop();widget.heartbeat.stop();widget.update_timer.stop()
+        widget.on_telemetry({'gait':'passive-four-leg-fast','armed':False,'outputs':{},'setup':{}})
+        text=widget.drive_status.text().lower()
+        assert 'grippy' in text and 'all four' in text and 'slippery rear' in text
+        widget.setup_dialog()
+        assignments={item[1] for item in widget.assignment_choice.items}
+        assert assignments==set(LOGICAL_SERVO_IDS)
+        assert not any('pin' in name for name in assignments)
+    finally:widget.close();widget.deleteLater();app.processEvents()
+
 @pytest.fixture
 def window(app,tmp_path):
     from me193.controller.native import MissionControl

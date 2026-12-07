@@ -1,3 +1,4 @@
+# HISTORICAL rigid-foot workflow. Current physics: run_quadruped_study.py, run_passive_extras.py and build_milestone_folders.py.
 """Refresh slide-ready CAD evidence after the study runs have finished."""
 import json
 from pathlib import Path

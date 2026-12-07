@@ -1,3 +1,5 @@
+> **Superseded rigid-foot study.** These results use the earlier fixed-foot model and do not predict the physical robot with freely pinned feet. Use [the corrected model](passive-feet-model.md), [Milestone 9](../Milestone%209/START_HERE.md), and [Milestone 10](../Milestone%2010/START_HERE.md) for current assignment evidence. Old data is retained only for reproducibility; do not present its speeds as corrected-model results.
+
 # CAD-derived assignment evidence
 
 This study uses the supplied STEP assembly converted to `models/cad/robot.xml` and `models/cad/robot.urdf`. It is separate from the earlier provisional-box robot. Physical masses, joint limits, friction and actuator behavior remain partly estimated; CAD-derived geometry is not hardware validation. The robot frame's positive X direction is the measured forward direction. The user is preparing the PowerPoint decks.

@@ -322,6 +322,9 @@ class MissionControl(QWidget):
     def on_connected(self,connected):self.connected=connected;self.connection.setText('Connected' if connected else 'Offline')
     def on_telemetry(self,telemetry):
         self.telemetry=telemetry;self.demo_mode_button.setText('Switch demo to Drive' if telemetry.get('setup',{}).get('enabled') else 'Switch demo to motor setup');self.connection.setText(('DEMO · ' if self.config.get('_demo') else '')+('SETUP · ' if telemetry.get('setup',{}).get('enabled') else '')+('Armed' if telemetry.get('armed') else 'Disarmed')+' · '+self.ip.text());self.state_label.setText('Motion '+str(telemetry.get('state','—')));outputs=telemetry.get('outputs',{});self.output_label.setText('Pump '+('on' if outputs.get('pump') else 'off')+' · Valve '+('on' if outputs.get('valve') else 'off'));self.drive_status.setText('Gait '+str(telemetry.get('gait') or 'none')+' · '+('E-STOP LATCHED' if telemetry.get('estop') else 'LB / hold button enables manual motion'))
+        active_gait=next((g for g in self.gaits if g['id']==telemetry.get('gait')),None)
+        pad_setup=(active_gait or {}).get('metadata',{}).get('pad_setup','')
+        if pad_setup:self.drive_status.setText(self.drive_status.text()+'\n'+pad_setup)
         ble=telemetry.get('ble',{});devices=ble.get('devices',[]);self.beacons=devices if isinstance(devices,list) else list(devices.values());self.ble_status.setText(str(ble.get('error') or ('BLE '+str(ble.get('mode','off')))));self.beacon_page=min(self.beacon_page,max(0,(len(self.beacons)-1)//6));self.render_beacons();self.render_setup(telemetry.get('setup',{}))
     def on_completed(self,kind,result):
         if kind=='gait_upload' and self.pending_gait:

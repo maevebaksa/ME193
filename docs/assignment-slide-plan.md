@@ -1,3 +1,5 @@
+> **Superseded rigid-foot study.** These results use the earlier fixed-foot model and do not predict the physical robot with freely pinned feet. Use [the corrected model](passive-feet-model.md), [Milestone 9](../Milestone%209/START_HERE.md), and [Milestone 10](../Milestone%2010/START_HERE.md) for current assignment evidence. Old data is retained only for reproducibility; do not present its speeds as corrected-model results.
+
 # Suggested PowerPoint assembly plan
 
 These are suggested slide numbers for the decks you are making, not a claim that a finished presentation or submission exists. Replace page references if you change the order. Use the final long-run comparison rather than the earlier short-trial winners: some short positive results became backward drift in longer tests.

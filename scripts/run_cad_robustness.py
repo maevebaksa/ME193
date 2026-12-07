@@ -1,3 +1,4 @@
+# HISTORICAL rigid-foot workflow. Current physics: run_quadruped_study.py, run_passive_extras.py and build_milestone_folders.py.
 """Hold a finalist gait fixed while sweeping nine unmeasured foot-friction cases."""
 import argparse
 import csv

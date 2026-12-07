@@ -1,3 +1,4 @@
+# HISTORICAL rigid-foot workflow. Current physics: run_quadruped_study.py, run_passive_extras.py and build_milestone_folders.py.
 """Matched single-seed speed-only versus energy/impact-weighted CAD searches."""
 from pathlib import Path
 import copy,json,sys,hashlib

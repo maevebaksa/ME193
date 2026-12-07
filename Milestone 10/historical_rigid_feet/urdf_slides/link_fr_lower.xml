@@ -1,0 +1,38 @@
+<link name="fr_lower">
+    <inertial>
+      <origin xyz="0.0266301207286 9.7535976339e-05 -0.0598285715292" />
+      <mass value="0.11578769561866847" />
+      <inertia ixx="0.00038005510537976206" iyy="0.00044825879563807516" izz="8.661782921388544e-05" ixy="-3.025837180298745e-07" ixz="0.0001591838648854963" iyz="6.824687995514937e-07" />
+    </inertial>
+    <visual name="part_067">
+      <geometry>
+        <mesh filename="meshes/part_067.stl" />
+      </geometry>
+      <material name="lx16a">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_070">
+      <geometry>
+        <mesh filename="meshes/part_070.stl" />
+      </geometry>
+      <material name="pla">
+        <color rgba=".12 .65 .7 1" />
+      </material>
+    </visual>
+    <visual name="part_071">
+      <geometry>
+        <mesh filename="meshes/part_071.stl" />
+      </geometry>
+      <material name="pla">
+        <color rgba=".12 .65 .7 1" />
+      </material>
+    </visual>
+    <collision name="fr_foot">
+      <origin xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/part_071.stl" />
+      </geometry>
+    </collision>
+  </link>
+  

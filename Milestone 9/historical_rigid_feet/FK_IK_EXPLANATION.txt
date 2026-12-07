@@ -1,0 +1,4 @@
+CAD planar kinematics: p = hip_origin + Ry(qhip) @ (knee_vector + Ry(qknee) @ toe_vector).
+IK solves the two-link planar target, selects the branch closest to the neutral pose, and enforces configured joint limits.
+The plot shows actual compiled target paths, not measured ground-contact tracks. Front Cartesian stance/recovery planning uses this IK; rear and arm targets remain fixed.
+Maximum FK->IK->FK numerical residual = 8.777083671441753e-17 m.

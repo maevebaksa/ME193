@@ -1,3 +1,5 @@
+> **Superseded rigid-foot study.** These results use the earlier fixed-foot model and do not predict the physical robot with freely pinned feet. Use [the corrected model](passive-feet-model.md), [Milestone 9](../Milestone%209/START_HERE.md), and [Milestone 10](../Milestone%2010/START_HERE.md) for current assignment evidence. Old data is retained only for reproducibility; do not present its speeds as corrected-model results.
+
 # Front-leg doggy paddle
 
 `me193.sim.paddle` creates a **front-leg-only** gait. Both rear hips and knees remain at a configurable support pose; both arm joints remain at a fixed pose. In the simulation those fixed targets are actively held by actuators, not assumed to be unpowered joints. A rear leg that slips or is back-driven can still move physically even when its target is constant. This module generates a candidate trajectory; it does not assert that it makes this robot move forward until the actual CAD model is simulated and measured.

@@ -3,29 +3,33 @@ from pathlib import Path
 from collections import defaultdict
 import json
 
-def report():
+def report(model_dir='models/cad_passive', out='artifacts/cad_passive_inspection', document='docs/cad-mass-report.md'):
     import numpy as np
     import mujoco
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
-    manifest=json.loads(Path('models/cad/manifest.json').read_text());values=defaultdict(float);counts=defaultdict(int)
+    model_dir=Path(model_dir);out=Path(out);out.mkdir(parents=True,exist_ok=True)
+    manifest=json.loads((model_dir/'manifest.json').read_text());values=defaultdict(float);counts=defaultdict(int)
     lower=upper=0.
     for c in manifest['components']:
         if not c['included_robot']:continue
         values[c['mass_category']]+=c['mass_kg'];counts[c['mass_category']]+=1
         if 'print_estimate' in c:lower+=c['print_estimate']['mass_range_kg'][0];upper+=c['print_estimate']['mass_range_kg'][1]
-    model=mujoco.MjModel.from_xml_path('models/cad/robot.xml');data=mujoco.MjData(model)
+    profile=json.loads((model_dir/'profile.json').read_text())
+    model=mujoco.MjModel.from_xml_path(str(model_dir/'robot.xml'));data=mujoco.MjData(model)
     for _ in range(1500):mujoco.mj_step(model,data)
     mujoco.mj_forward(model,data);base=mujoco.mj_name2id(model,mujoco.mjtObj.mjOBJ_BODY,'base');com=data.subtree_com[base].copy()
-    foot_positions={leg:data.site(leg+'_toe').xpos.copy() for leg in ('fl','fr','rl','rr')}
+    suffix='_foot_centroid' if profile.get('passive_joints') else '_toe'
+    foot_positions={leg:data.site(leg+suffix).xpos.copy() for leg in ('fl','fr','rl','rr')}
     front=np.mean([foot_positions[x][0] for x in ('fl','fr')]);rear=np.mean([foot_positions[x][0] for x in ('rl','rr')]);fraction=(com[0]-rear)/(front-rear)
     static=dict(settle_duration_s=3,whole_robot_com_world_m=com.tolist(),foot_centroid_positions_world_m={k:v.tolist() for k,v in foot_positions.items()},
                 front_support_x_m=float(front),rear_support_x_m=float(rear),estimated_front_load_fraction=float(fraction),
                 estimated_rear_load_fraction=float(1-fraction),method='2D static moment balance at average foot-centroid X; not measured ground reaction force')
     total=manifest['total_mass_kg'];nonpla=total-values['pla'];summary=dict(categories_kg=dict(values),total_mass_kg=total,total_mass_lb=total/.45359237,
         pla_sensitivity_kg=[lower,upper],total_with_only_pla_sensitivity_kg=[nonpla+lower,nonpla+upper],static_support=static)
-    out=Path('artifacts/cad_inspection');(out/'mass_summary.json').write_text(json.dumps(summary,indent=2)+'\n')
+    summary['model_id']=profile['model_id']
+    (out/'mass_summary.json').write_text(json.dumps(summary,indent=2)+'\n')
     labels=['PLA printed parts','10 complete servos','Battery','Electronics boards','Pump + valve','3 TPE fingers']
     weights=[values['pla'],values['lx16a'],values['battery'],sum(values[x] for x in ('yynmos_4','zk_jva_12kx','adafruit_lsm6dsox_lis3mdl_4517','raspberry_pi_4_model_b','buslinker_v2_2')),values['diminus_dc6v_air_pump']+values['solenoid_0520f_6v'],values['soft_gripper_tpe']]
     fig,ax=plt.subplots(figsize=(10,5));bars=ax.barh(labels[::-1],np.array(weights[::-1])*1000,color=['#f2ad4b','#6682a5','#6682a5','#3d8790','#3d8790','#36a1ad'])
@@ -55,8 +59,9 @@ def report():
       '## Counting and remaining measurements','',
       'The CAD contains ten physical servo assemblies, each with three geometry pieces; each receives 54 g **once**, distributed across those pieces by volume. Raspberry Pi and IMU subparts likewise share one complete-board mass. Neither duplicated STEP definitions nor imported chips/connectors create extra whole-board masses. The golfball is excluded unless explicitly modeled as a carried payload.','',
       'Weigh or obtain slicer extrusion volume for printed parts, then weigh the actual pump, valve, converter, BusLinker and battery. Add wiring, pneumatic tubing, fittings, screws, adhesives and other parts absent from CAD. Servo horn/coupler allocation assumes the complete 54 g mass covers the represented pieces; weigh accessories if the quoted servo weight excludes them.','',
-      'Detailed sources and confidence labels: [component mass sources](component-mass-sources.md). Assembly ownership, per-part calculations and full inertia tensors: `models/cad/manifest.json`. Machine-readable budget and support estimate: `artifacts/cad_inspection/mass_summary.json`.']
-    Path('docs/cad-mass-report.md').write_text('\n'.join(lines)+'\n',encoding='utf-8')
+      f'Detailed sources and confidence labels: [component mass sources](component-mass-sources.md). Assembly ownership, per-part calculations and full inertia tensors: `{model_dir.as_posix()}/manifest.json`. Machine-readable budget and support estimate: `{out.as_posix()}/mass_summary.json`.',
+      '', 'The current feet rotate freely on passive pins. Foot-centroid locations are observed after settling, not fixed offsets of the lower leg. The support estimate uses centroid positions rather than actual centers of pressure; it is not a gait performance result.']
+    Path(document).write_text('\n'.join(lines)+'\n',encoding='utf-8')
     print(json.dumps(summary,indent=2))
 
 if __name__=='__main__':report()
