@@ -1,0 +1,54 @@
+<link name="arm_lower">
+    <inertial>
+      <origin xyz="0.122666453134 0.000156345067336 0.00896089710982" />
+      <mass value="0.23042251683252096" />
+      <inertia ixx="0.00019449592540458674" iyy="0.0013458630375043823" izz="0.0013429923869956793" ixy="-1.5137815476021116e-06" ixz="-8.434344600543778e-05" iyz="-1.1085010368804658e-07" />
+    </inertial>
+    <visual name="part_078">
+      <geometry>
+        <mesh filename="meshes/part_078.stl" />
+      </geometry>
+      <material name="lx16a">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_081">
+      <geometry>
+        <mesh filename="meshes/part_081.stl" />
+      </geometry>
+      <material name="pla">
+        <color rgba=".12 .65 .7 1" />
+      </material>
+    </visual>
+    <visual name="part_082">
+      <geometry>
+        <mesh filename="meshes/part_082.stl" />
+      </geometry>
+      <material name="soft_gripper_tpe">
+        <color rgba=".95 .55 .16 1" />
+      </material>
+    </visual>
+    <visual name="part_083">
+      <geometry>
+        <mesh filename="meshes/part_083.stl" />
+      </geometry>
+      <material name="soft_gripper_tpe">
+        <color rgba=".95 .55 .16 1" />
+      </material>
+    </visual>
+    <visual name="part_084">
+      <geometry>
+        <mesh filename="meshes/part_084.stl" />
+      </geometry>
+      <material name="soft_gripper_tpe">
+        <color rgba=".95 .55 .16 1" />
+      </material>
+    </visual>
+    <collision name="arm_collision">
+      <origin xyz="0.07 0 0.005" />
+      <geometry>
+        <box size="0.14 0.08 0.05" />
+      </geometry>
+    </collision>
+  </link>
+  

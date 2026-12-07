@@ -1,0 +1,116 @@
+{
+  "model_id": "me193-cad-v1",
+  "hardware_validated": false,
+  "title_and_format": "User completes their own decks and submission details",
+  "mass_inertia_collision_limits": {
+    "urdf": "models/cad/robot.urdf",
+    "part_index": "urdf_index.json",
+    "physical_parameters": "estimated"
+  },
+  "cad_render": "robot_render.png",
+  "full_urdf": "complete_robot.urdf",
+  "urdf_globals": "urdf_globals.xml",
+  "trials": {
+    "baseline": {
+      "metrics": "artifacts\\cad_runs_sliding\\baseline\\metrics.json",
+      "speed_m_s": -0.0011735226253695367,
+      "speed_cm_s": -0.11735226253695367,
+      "fallen": false,
+      "video": null
+    },
+    "baseline_long": {
+      "metrics": "artifacts\\cad_runs_sliding\\baseline_long\\metrics.json",
+      "speed_m_s": -0.001144852962501597,
+      "speed_cm_s": -0.11448529625015967,
+      "fallen": false,
+      "video": "artifacts\\cad_runs_sliding\\baseline_long\\gait.mp4"
+    },
+    "baseline_matched_contact": {
+      "metrics": "artifacts\\cad_runs_sliding\\baseline_matched_contact\\metrics.json",
+      "speed_m_s": -0.006755718548338533,
+      "speed_cm_s": -0.6755718548338533,
+      "fallen": true,
+      "video": null
+    },
+    "best_long": {
+      "metrics": "artifacts\\cad_runs_sliding\\best_long\\metrics.json",
+      "speed_m_s": 0.0023412214808517973,
+      "speed_cm_s": 0.2341221480851797,
+      "fallen": false,
+      "video": "artifacts\\cad_runs_sliding\\best_long\\gait.mp4"
+    },
+    "damaged_front_knee": {
+      "metrics": "artifacts\\cad_runs_sliding\\damaged_front_knee\\metrics.json",
+      "speed_m_s": -0.00010796459791360986,
+      "speed_cm_s": -0.010796459791360985,
+      "fallen": true,
+      "video": null
+    },
+    "obstacles": {
+      "metrics": "artifacts\\cad_runs_sliding\\obstacles\\metrics.json",
+      "speed_m_s": 0.0023412214808517973,
+      "speed_cm_s": 0.2341221480851797,
+      "fallen": false,
+      "video": null
+    },
+    "sustained": {
+      "metrics": "artifacts\\cad_runs_sliding\\sustained\\metrics.json",
+      "speed_m_s": -0.001056490436394035,
+      "speed_cm_s": -0.10564904363940351,
+      "fallen": false,
+      "video": null
+    },
+    "wind": {
+      "metrics": "artifacts\\cad_runs_sliding\\wind\\metrics.json",
+      "speed_m_s": 0.001876155682485458,
+      "speed_cm_s": 0.1876155682485458,
+      "fallen": false,
+      "video": null
+    },
+    "screens\\alternating_equal_contact": {
+      "metrics": "artifacts\\cad_runs_sliding\\screens\\alternating_equal_contact\\metrics.json",
+      "speed_m_s": -0.001270084152908512,
+      "speed_cm_s": -0.1270084152908512,
+      "fallen": false,
+      "video": null
+    },
+    "screens\\alternating_rear_low_drag": {
+      "metrics": "artifacts\\cad_runs_sliding\\screens\\alternating_rear_low_drag\\metrics.json",
+      "speed_m_s": -0.01285987993878492,
+      "speed_cm_s": -1.285987993878492,
+      "fallen": true,
+      "video": null
+    },
+    "screens\\alternating_rear_sliding": {
+      "metrics": "artifacts\\cad_runs_sliding\\screens\\alternating_rear_sliding\\metrics.json",
+      "speed_m_s": -0.009354864615364467,
+      "speed_cm_s": -0.9354864615364468,
+      "fallen": true,
+      "video": null
+    },
+    "screens\\synchronized_equal_contact": {
+      "metrics": "artifacts\\cad_runs_sliding\\screens\\synchronized_equal_contact\\metrics.json",
+      "speed_m_s": -0.0024323460419744076,
+      "speed_cm_s": -0.24323460419744075,
+      "fallen": false,
+      "video": null
+    },
+    "screens\\synchronized_rear_low_drag": {
+      "metrics": "artifacts\\cad_runs_sliding\\screens\\synchronized_rear_low_drag\\metrics.json",
+      "speed_m_s": -0.0013271861043106824,
+      "speed_cm_s": -0.13271861043106825,
+      "fallen": false,
+      "video": null
+    },
+    "screens\\synchronized_rear_sliding": {
+      "metrics": "artifacts\\cad_runs_sliding\\screens\\synchronized_rear_sliding\\metrics.json",
+      "speed_m_s": -0.00013623942594354993,
+      "speed_cm_s": -0.013623942594354994,
+      "fallen": true,
+      "video": null
+    }
+  },
+  "discussion_board_and_portfolio": "Pending user posting; no links fabricated",
+  "physical_robot_photo": "Not supplied",
+  "rubric_page_numbers_and_points": "User maps evidence to final slide numbers"
+}

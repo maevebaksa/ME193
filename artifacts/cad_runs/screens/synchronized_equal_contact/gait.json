@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "id": "doggy-paddle-synchronized",
+  "name": "Front paddle \u00b7 synchronized",
+  "model_id": "me193-cad-v1",
+  "frequency_hz": 0.7,
+  "joints": {
+    "fl_hip": {
+      "offset_rad": 0.0,
+      "amplitude_rad": 0.175,
+      "phase_rad": 0.0
+    },
+    "fl_knee": {
+      "offset_rad": -0.15,
+      "amplitude_rad": 0.15,
+      "phase_rad": 0.0
+    },
+    "fr_hip": {
+      "offset_rad": 0.0,
+      "amplitude_rad": 0.175,
+      "phase_rad": 0.0
+    },
+    "fr_knee": {
+      "offset_rad": -0.15,
+      "amplitude_rad": 0.15,
+      "phase_rad": 0.0
+    },
+    "rl_hip": {
+      "offset_rad": 0.0,
+      "amplitude_rad": 0.0,
+      "phase_rad": 0.0
+    },
+    "rl_knee": {
+      "offset_rad": 0.0,
+      "amplitude_rad": 0.0,
+      "phase_rad": 0.0
+    },
+    "rr_hip": {
+      "offset_rad": 0.0,
+      "amplitude_rad": 0.0,
+      "phase_rad": 0.0
+    },
+    "rr_knee": {
+      "offset_rad": 0.0,
+      "amplitude_rad": 0.0,
+      "phase_rad": 0.0
+    },
+    "arm_l": {
+      "offset_rad": 0.0,
+      "amplitude_rad": 0.0,
+      "phase_rad": 0.0
+    },
+    "arm_r": {
+      "offset_rad": 0.0,
+      "amplitude_rad": 0.0,
+      "phase_rad": 0.0
+    }
+  },
+  "paddle": {
+    "version": 1,
+    "mode": "synchronized",
+    "duty_factor": 0.65,
+    "stroke_rad": 0.35,
+    "lift_rad": 0.3,
+    "legs": {
+      "fl": {
+        "hip": "fl_hip",
+        "knee": "fl_knee",
+        "phase_cycles": 0.0,
+        "hip_direction": -1,
+        "knee_direction": -1,
+        "hip_neutral_rad": 0.0,
+        "knee_contact_rad": 0.0
+      },
+      "fr": {
+        "hip": "fr_hip",
+        "knee": "fr_knee",
+        "phase_cycles": 0.0,
+        "hip_direction": -1,
+        "knee_direction": -1,
+        "hip_neutral_rad": 0.0,
+        "knee_contact_rad": 0.0
+      }
+    },
+    "joint_limits_rad": {
+      "fl_hip": [
+        -0.8,
+        0.8
+      ],
+      "fl_knee": [
+        -1.0,
+        1.0
+      ],
+      "fr_hip": [
+        -0.8,
+        0.8
+      ],
+      "fr_knee": [
+        -1.0,
+        1.0
+      ],
+      "rl_hip": [
+        -0.8,
+        0.8
+      ],
+      "rl_knee": [
+        -1.0,
+        1.0
+      ],
+      "rr_hip": [
+        -0.8,
+        0.8
+      ],
+      "rr_knee": [
+        -1.0,
+        1.0
+      ],
+      "arm_l": [
+        -0.7,
+        0.7
+      ],
+      "arm_r": [
+        -0.7,
+        0.7
+      ]
+    },
+    "fixed_joints": {
+      "rl_hip": 0.0,
+      "rl_knee": 0.0,
+      "rr_hip": 0.0,
+      "rr_knee": 0.0,
+      "arm_l": 0.0,
+      "arm_r": 0.0
+    }
+  }
+}

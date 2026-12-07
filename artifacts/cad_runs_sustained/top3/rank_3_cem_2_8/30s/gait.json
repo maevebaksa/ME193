@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "id": "doggy-paddle-synchronized",
+  "name": "Front paddle \u00b7 synchronized",
+  "model_id": "me193-cad-v1",
+  "frequency_hz": 0.6036460250164344,
+  "joints": {
+    "fl_hip": {
+      "offset_rad": 0.1883896662975091,
+      "amplitude_rad": 0.25985429229227214,
+      "phase_rad": 0.0
+    },
+    "fl_knee": {
+      "offset_rad": 0.05096897542327769,
+      "amplitude_rad": 0.15163697807414495,
+      "phase_rad": 0.0
+    },
+    "fr_hip": {
+      "offset_rad": 0.1883896662975091,
+      "amplitude_rad": 0.25985429229227214,
+      "phase_rad": 0.0
+    },
+    "fr_knee": {
+      "offset_rad": 0.05096897542327769,
+      "amplitude_rad": 0.15163697807414495,
+      "phase_rad": 0.0
+    },
+    "rl_hip": {
+      "offset_rad": -0.0473945169057958,
+      "amplitude_rad": 0.0,
+      "phase_rad": 0.0
+    },
+    "rl_knee": {
+      "offset_rad": 0.15301528815226306,
+      "amplitude_rad": 0.0,
+      "phase_rad": 0.0
+    },
+    "rr_hip": {
+      "offset_rad": -0.0473945169057958,
+      "amplitude_rad": 0.0,
+      "phase_rad": 0.0
+    },
+    "rr_knee": {
+      "offset_rad": 0.15301528815226306,
+      "amplitude_rad": 0.0,
+      "phase_rad": 0.0
+    },
+    "arm_l": {
+      "offset_rad": 0.0,
+      "amplitude_rad": 0.0,
+      "phase_rad": 0.0
+    },
+    "arm_r": {
+      "offset_rad": 0.0,
+      "amplitude_rad": 0.0,
+      "phase_rad": 0.0
+    }
+  },
+  "paddle": {
+    "version": 1,
+    "mode": "synchronized",
+    "duty_factor": 0.45790676695565213,
+    "stroke_rad": 0.5197085845845443,
+    "lift_rad": 0.3032739561482899,
+    "legs": {
+      "fl": {
+        "hip": "fl_hip",
+        "knee": "fl_knee",
+        "phase_cycles": 0.0,
+        "hip_direction": -1,
+        "knee_direction": -1,
+        "hip_neutral_rad": 0.1883896662975091,
+        "knee_contact_rad": 0.20260595349742264
+      },
+      "fr": {
+        "hip": "fr_hip",
+        "knee": "fr_knee",
+        "phase_cycles": 0.0,
+        "hip_direction": -1,
+        "knee_direction": -1,
+        "hip_neutral_rad": 0.1883896662975091,
+        "knee_contact_rad": 0.20260595349742264
+      }
+    },
+    "joint_limits_rad": {
+      "fl_hip": [
+        -0.8,
+        0.8
+      ],
+      "fl_knee": [
+        -1.0,
+        1.0
+      ],
+      "fr_hip": [
+        -0.8,
+        0.8
+      ],
+      "fr_knee": [
+        -1.0,
+        1.0
+      ],
+      "rl_hip": [
+        -0.8,
+        0.8
+      ],
+      "rl_knee": [
+        -1.0,
+        1.0
+      ],
+      "rr_hip": [
+        -0.8,
+        0.8
+      ],
+      "rr_knee": [
+        -1.0,
+        1.0
+      ],
+      "arm_l": [
+        -0.7,
+        0.7
+      ],
+      "arm_r": [
+        -0.7,
+        0.7
+      ]
+    },
+    "fixed_joints": {
+      "rl_hip": -0.0473945169057958,
+      "rl_knee": 0.15301528815226306,
+      "rr_hip": -0.0473945169057958,
+      "rr_knee": 0.15301528815226306,
+      "arm_l": 0.0,
+      "arm_r": 0.0
+    }
+  }
+}

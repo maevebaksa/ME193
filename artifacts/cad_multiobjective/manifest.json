@@ -1,0 +1,173 @@
+{
+  "model_id": "me193-cad-v1",
+  "model_sha256": "ccd8ecaa6be1ffb63d4bdeff7f08df1dab84de6ff6e10f22deadf0796ca5fdf4",
+  "posture_source": "artifacts\\cad_runs_sliding\\optimization\\hillclimb_0.json best.gait",
+  "posture_gait": {
+    "schema_version": 1,
+    "id": "doggy-paddle-synchronized",
+    "name": "Front paddle \u00b7 synchronized",
+    "model_id": "me193-cad-v1",
+    "frequency_hz": 0.6646849451088699,
+    "joints": {
+      "fl_hip": {
+        "offset_rad": -0.15,
+        "amplitude_rad": 0.20310514335551985,
+        "phase_rad": 0.0
+      },
+      "fl_knee": {
+        "offset_rad": -0.06440545543755177,
+        "amplitude_rad": 0.18005794610912026,
+        "phase_rad": 0.0
+      },
+      "fr_hip": {
+        "offset_rad": -0.15,
+        "amplitude_rad": 0.20310514335551985,
+        "phase_rad": 0.0
+      },
+      "fr_knee": {
+        "offset_rad": -0.06440545543755177,
+        "amplitude_rad": 0.18005794610912026,
+        "phase_rad": 0.0
+      },
+      "rl_hip": {
+        "offset_rad": -0.3,
+        "amplitude_rad": 0.0,
+        "phase_rad": 0.0
+      },
+      "rl_knee": {
+        "offset_rad": -0.0505717941782165,
+        "amplitude_rad": 0.0,
+        "phase_rad": 0.0
+      },
+      "rr_hip": {
+        "offset_rad": -0.3,
+        "amplitude_rad": 0.0,
+        "phase_rad": 0.0
+      },
+      "rr_knee": {
+        "offset_rad": -0.0505717941782165,
+        "amplitude_rad": 0.0,
+        "phase_rad": 0.0
+      },
+      "arm_l": {
+        "offset_rad": 0.0,
+        "amplitude_rad": 0.0,
+        "phase_rad": 0.0
+      },
+      "arm_r": {
+        "offset_rad": 0.0,
+        "amplitude_rad": 0.0,
+        "phase_rad": 0.0
+      }
+    },
+    "paddle": {
+      "version": 1,
+      "mode": "synchronized",
+      "duty_factor": 0.5124755510298804,
+      "stroke_rad": 0.4062102867110397,
+      "lift_rad": 0.36011589221824053,
+      "legs": {
+        "fl": {
+          "hip": "fl_hip",
+          "knee": "fl_knee",
+          "phase_cycles": 0.0,
+          "hip_direction": -1,
+          "knee_direction": -1,
+          "hip_neutral_rad": -0.15,
+          "knee_contact_rad": 0.11565249067156849
+        },
+        "fr": {
+          "hip": "fr_hip",
+          "knee": "fr_knee",
+          "phase_cycles": 0.0,
+          "hip_direction": -1,
+          "knee_direction": -1,
+          "hip_neutral_rad": -0.15,
+          "knee_contact_rad": 0.11565249067156849
+        }
+      },
+      "joint_limits_rad": {
+        "fl_hip": [
+          -0.8,
+          0.8
+        ],
+        "fl_knee": [
+          -1.0,
+          1.0
+        ],
+        "fr_hip": [
+          -0.8,
+          0.8
+        ],
+        "fr_knee": [
+          -1.0,
+          1.0
+        ],
+        "rl_hip": [
+          -0.8,
+          0.8
+        ],
+        "rl_knee": [
+          -1.0,
+          1.0
+        ],
+        "rr_hip": [
+          -0.8,
+          0.8
+        ],
+        "rr_knee": [
+          -1.0,
+          1.0
+        ],
+        "arm_l": [
+          -0.7,
+          0.7
+        ],
+        "arm_r": [
+          -0.7,
+          0.7
+        ]
+      },
+      "fixed_joints": {
+        "rl_hip": -0.3,
+        "rl_knee": -0.0505717941782165,
+        "rr_hip": -0.3,
+        "rr_knee": -0.0505717941782165,
+        "arm_l": 0.0,
+        "arm_r": 0.0
+      }
+    }
+  },
+  "method": "hillclimb",
+  "seed": 4,
+  "iterations": 12,
+  "training_duration_s": 5.0,
+  "verification_duration_s": 10.0,
+  "settle_s": 1.0,
+  "rear_joints_constant": true,
+  "pad_friction": {
+    "fl_foot": [
+      0.8,
+      0.005,
+      0.0001
+    ],
+    "fr_foot": [
+      0.8,
+      0.005,
+      0.0001
+    ],
+    "rl_foot": [
+      0.25,
+      0.005,
+      0.0001
+    ],
+    "rr_foot": [
+      0.25,
+      0.005,
+      0.0001
+    ]
+  },
+  "friction_measured": false,
+  "paddle_slew_rad_s": 1.0,
+  "hardware_validated": false
+}

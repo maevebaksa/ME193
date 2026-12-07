@@ -1,0 +1,541 @@
+{
+  "method": "random",
+  "seed": 2,
+  "iterations": 12,
+  "best": {
+    "gait": {
+      "schema_version": 1,
+      "id": "doggy-paddle-synchronized",
+      "name": "Front paddle \u00b7 synchronized",
+      "model_id": "me193-cad-v1",
+      "frequency_hz": 0.2119464493024529,
+      "joints": {
+        "fl_hip": {
+          "offset_rad": 0.04539942923358778,
+          "amplitude_rad": 0.28324924104710514,
+          "phase_rad": 0.0
+        },
+        "fl_knee": {
+          "offset_rad": 0.04234010965034514,
+          "amplitude_rad": 0.07982333537979223,
+          "phase_rad": 0.0
+        },
+        "fr_hip": {
+          "offset_rad": 0.04539942923358778,
+          "amplitude_rad": 0.28324924104710514,
+          "phase_rad": 0.0
+        },
+        "fr_knee": {
+          "offset_rad": 0.04234010965034514,
+          "amplitude_rad": 0.07982333537979223,
+          "phase_rad": 0.0
+        },
+        "rl_hip": {
+          "offset_rad": 0.0024086894409579562,
+          "amplitude_rad": 0.0,
+          "phase_rad": 0.0
+        },
+        "rl_knee": {
+          "offset_rad": 0.26240588623738087,
+          "amplitude_rad": 0.0,
+          "phase_rad": 0.0
+        },
+        "rr_hip": {
+          "offset_rad": 0.0024086894409579562,
+          "amplitude_rad": 0.0,
+          "phase_rad": 0.0
+        },
+        "rr_knee": {
+          "offset_rad": 0.26240588623738087,
+          "amplitude_rad": 0.0,
+          "phase_rad": 0.0
+        },
+        "arm_l": {
+          "offset_rad": 0.0,
+          "amplitude_rad": 0.0,
+          "phase_rad": 0.0
+        },
+        "arm_r": {
+          "offset_rad": 0.0,
+          "amplitude_rad": 0.0,
+          "phase_rad": 0.0
+        }
+      },
+      "paddle": {
+        "version": 1,
+        "mode": "synchronized",
+        "duty_factor": 0.5851753606655287,
+        "stroke_rad": 0.5664984820942103,
+        "lift_rad": 0.15964667075958447,
+        "legs": {
+          "fl": {
+            "hip": "fl_hip",
+            "knee": "fl_knee",
+            "phase_cycles": 0.0,
+            "hip_direction": -1,
+            "knee_direction": -1,
+            "hip_neutral_rad": 0.04539942923358778,
+            "knee_contact_rad": 0.12216344503013737
+          },
+          "fr": {
+            "hip": "fr_hip",
+            "knee": "fr_knee",
+            "phase_cycles": 0.0,
+            "hip_direction": -1,
+            "knee_direction": -1,
+            "hip_neutral_rad": 0.04539942923358778,
+            "knee_contact_rad": 0.12216344503013737
+          }
+        },
+        "joint_limits_rad": {
+          "fl_hip": [
+            -0.8,
+            0.8
+          ],
+          "fl_knee": [
+            -1.0,
+            1.0
+          ],
+          "fr_hip": [
+            -0.8,
+            0.8
+          ],
+          "fr_knee": [
+            -1.0,
+            1.0
+          ],
+          "rl_hip": [
+            -0.8,
+            0.8
+          ],
+          "rl_knee": [
+            -1.0,
+            1.0
+          ],
+          "rr_hip": [
+            -0.8,
+            0.8
+          ],
+          "rr_knee": [
+            -1.0,
+            1.0
+          ],
+          "arm_l": [
+            -0.7,
+            0.7
+          ],
+          "arm_r": [
+            -0.7,
+            0.7
+          ]
+        },
+        "fixed_joints": {
+          "rl_hip": 0.0024086894409579562,
+          "rl_knee": 0.26240588623738087,
+          "rr_hip": 0.0024086894409579562,
+          "rr_knee": 0.26240588623738087,
+          "arm_l": 0.0,
+          "arm_r": 0.0
+        }
+      }
+    },
+    "metrics": {
+      "model_id": "me193-cad-v1",
+      "provisional": false,
+      "hardware_validated": false,
+      "simulator": "MuJoCo",
+      "simulator_version": "4.1.0",
+      "asset_sha256": {
+        "meshes\\part_000.stl": "c6b3c5cf4766e63d0cee4a1c0076c6f221514d00cff36e2b689438832df6dd82",
+        "meshes\\part_001.stl": "9135400b58007e43a060e1f75771368a76309c26d98010ec606ee528735d2955",
+        "meshes\\part_002.stl": "a3a3047cafa254b5f4ca5ff8a3be67e22005e163490c99652172e2b443bdd462",
+        "meshes\\part_003.stl": "e4380345d4d10a996038ef42841f8892cfbe6b09713d79cef7187b25d787a170",
+        "meshes\\part_004.stl": "3232e1b0bfadc3fb288405df43b1b41c3c277defa404b2f7c7caa043bc7d7343",
+        "meshes\\part_005.stl": "cec097e2c0f6b94d63e85093bf327bc5de1448ac8b732f31a06ff6842a947030",
+        "meshes\\part_006.stl": "d91e4d3a2f5df9f1e4d8f9b9917827c1657c019d214a8cf4435b3d0aa9c66a11",
+        "meshes\\part_007.stl": "f728f0026758c8c93bf5a3026a7c8d3a24384955e80ac686ccc7399031f322ab",
+        "meshes\\part_008.stl": "c661eae2929be925f4228db85b8dc4f6948741b5ff5a906ec35629b10fc4e8b1",
+        "meshes\\part_009.stl": "9cfcf3c200382562506cb7df3e00096bfacf2b7d60ab7290aa358c92d2fb4a1e",
+        "meshes\\part_010.stl": "6aa25ac6ef767f28f26ce32a41721257a8e998e9cc61dde79baa4e9c1bb6b946",
+        "meshes\\part_011.stl": "ff890c58449b4e15174b820373ab8776fb93b1463494a8e5bf4afcb87c526cde",
+        "meshes\\part_012.stl": "0bcb20ea96e0b1c962c4373044a092fab09da35bf3be67b2187ec142628c4a03",
+        "meshes\\part_013.stl": "3060eca9302c9c08f1176d53c766a8013eafb95aec0485ec527fb047aef24d2d",
+        "meshes\\part_014.stl": "a2a67ff2e36846b2f2eedfe5f771de1603e650a77c74bf94d13ea4edf1e4ba4b",
+        "meshes\\part_015.stl": "b361deff83f638a594dfd7ac90534a0cdb8ef52c07bf66b23adbd351fcca6a6d",
+        "meshes\\part_016.stl": "8b3534f98514bcef0cf8adb3ee29cd3ac67b4946b7ff08c076a4a594f1d223ea",
+        "meshes\\part_017.stl": "36c4f1662902077eaffade1be187071a9658fa2f4ae3ff4137807e3908e807f0",
+        "meshes\\part_018.stl": "4b8e875379d683f3b0d1153b27f314dab70d336682c8f5bff828384e3ef81cf6",
+        "meshes\\part_019.stl": "f936759434105d0d19d4383646b6e089c37435d959e4f032f559f7181ae6587d",
+        "meshes\\part_020.stl": "4bbc8a0222bc169684a3cfe9f7692232cc98f51e6b8d7e35d6174e32b0351d64",
+        "meshes\\part_021.stl": "043582fc9ae5efb98cd36526d86864e8c20bffa6ec4ddc6dd2495429be2b4bac",
+        "meshes\\part_022.stl": "140dac21b5a1fc3b3aa9d5a8f818b756c8fece75175667fa6f42111dbe427078",
+        "meshes\\part_023.stl": "030f2300a97286627f27617e044ca00b30686b34f3c1a8064bad0ddba0b1e39e",
+        "meshes\\part_024.stl": "04b9b42d047133079ab9c6ca859d5352d1cba20d235033783ab3e266f7c8c99f",
+        "meshes\\part_025.stl": "6f32af5f147ce544e9073f6ce1dceb0da060f02bd7a66c8bc9ca146b5f376ef1",
+        "meshes\\part_026.stl": "bfbae023e765b02bca3905eeffe297e1d2ce6da5747700749c93be030aa36de9",
+        "meshes\\part_027.stl": "6d3004eb701ed41389d8db615925845bbf519289e46e84d46424313f989e76bc",
+        "meshes\\part_028.stl": "f64bda9d8bcf5cc16731741c4759bd112ed1b6722e44564720e01dfb093b50a1",
+        "meshes\\part_029.stl": "be30f3d6e0419927c7cf3fe018ddc317033739ab666e76e663445e5390d86596",
+        "meshes\\part_030.stl": "cd72927c89ea6c7df64e2aeccd650cfa9cd44089a57ee476878338885da95efe",
+        "meshes\\part_031.stl": "1a5619f39b12e65cc70b06605d43cedbe8a61cbf456eb482c79762ad5143d060",
+        "meshes\\part_034.stl": "546fc47c254080189d7e5811ffba1f8e2502f4b28bd6cc502ce916e2ad70dfb6",
+        "meshes\\part_039.stl": "cda47d747ffd7e776e4bb1b9928cf90cad49ca7c4f1e4b36221a006ea925d8d3",
+        "meshes\\part_044.stl": "4ba690d2a1448d7bfdc8af42b05777da838834c3d83d7aea2e40e6715ca7e74e",
+        "meshes\\part_049.stl": "15cd71c629b94e16586d72049ac900a2ca1c5dfd12a9341b2ae484919c659cd3",
+        "meshes\\part_054.stl": "3ea76b9dfdf385ade3cc50a75aef440d2c349fdf2a65213497978358fbdfc3d2",
+        "meshes\\part_059.stl": "ab302c69869811b57a03780f61f0db06c18bf1c2cedd477076fa9bba59db9032",
+        "meshes\\part_064.stl": "87dc65c197926175902d2d13d9279aa81c660b58a43054620c074e81270331ba",
+        "meshes\\part_069.stl": "fbc2378d5f9b7370304ac16c5144165d81fa11b6b337ab4a7ca7ccb81084a89b",
+        "meshes\\part_072.stl": "7ba4f8a4f6c237ec40ad83e97319b7fa9ad59989185d6d466cec6686c98e8ca5",
+        "meshes\\part_075.stl": "503265512056efcb0a033ef2a6d2237e87ae6b8514727c841700d85053bc3fbc",
+        "meshes\\part_080.stl": "3deb86e04aa1ebc88282c6ec16b9b321de0bc6747f271515bceed6520ad6aac5",
+        "meshes\\part_032.stl": "957fb2e6a5c65790fdc4d5a42e7c8e563d0221e969706ee34c5850c25a8fef5d",
+        "meshes\\part_033.stl": "c950971cf02c5c05f6ba1186c03a6f779441ea87994a513fbfacb0d3a9701f1e",
+        "meshes\\part_035.stl": "33c634b179c3d034007ccf3eea2cc0f6fc8e018c4f048360ea2cc5e8d3a28404",
+        "meshes\\part_036.stl": "a19dfd5314a42d77d26a8003c922f876ea315c6fa634f29daa162f920b71f189",
+        "meshes\\part_038.stl": "a73b70e014dfc4386f0eaa2d2751ae7aa4fd4cc46773587d7ca0684bcd65b8ef",
+        "meshes\\part_037.stl": "702e36a6b696fc62a033594d44865df65334b620d4ca3ff68ac7c05d10914b7b",
+        "meshes\\part_040.stl": "aa0c8579bdecd671d1aa33893c48697090b7e83cd94f81b11adea19bf24027dd",
+        "meshes\\part_041.stl": "26fe4437f1b8533520ed4b6fc9a45450f169bf6ebf77638555139ecec961eb95",
+        "meshes\\part_042.stl": "a247d9af3d74555d6ad52f5624bdb9f3c7525ad92b6771599cd089db86a4bf8f",
+        "meshes\\part_043.stl": "203e3b26595ebce08764cf0731080432d0d7cd2793b8632b567e90e033b0fce5",
+        "meshes\\part_045.stl": "421679bd73aaf84de5a098ff02da93de1578cfc72bd8c8bd8543a84383a17a6b",
+        "meshes\\part_046.stl": "7f00b15447aebd4e4e5ef5beb1a89f8c5e50bf517e030667faa960cbedd1b070",
+        "meshes\\part_048.stl": "1454b0d7f40aa936278ac950b20c59fe7d483260b3f83760818ffddec7d202e0",
+        "meshes\\part_047.stl": "01030342d1e9a9b78bb6765dff5b8f24e876c272db3ddf1825c7aee9c1ca8f9f",
+        "meshes\\part_050.stl": "a493882e25f9188e70f3034d28f9ae7154fd10fe8bacbf46a71440ab0e458acc",
+        "meshes\\part_051.stl": "a16f98777664630c0f1f4c34d138863f25bea945ad3e1301dc27115cd914877b",
+        "meshes\\part_052.stl": "6faddbb2117600393cea9be4309bfbadc73012c206b9d3a617f2379113160667",
+        "meshes\\part_053.stl": "b1f724376ab2d3e92ae8dc74972e598e63a30e1eaf4481904162ddfa070677fb",
+        "meshes\\part_055.stl": "d8ccace646c63a38d6f5dcd1b0d732a0a8a213c8f248ade039771768aad1285e",
+        "meshes\\part_056.stl": "5d1b8d7507e6c9d27f7e072c6474d6438a4d8f2685128429fd9814b6a30b0539",
+        "meshes\\part_058.stl": "1fae16d92943d8ac9f98e3300a392c6edb0f2094aadb307b931b82353b246614",
+        "meshes\\part_057.stl": "0160b0a781f228283412ca4ce1436a2082aaaa0f0f85af7a2ea17e0b00f225ec",
+        "meshes\\part_060.stl": "54bfa93098df00f1d29313278b0922d022e0c32c0c02cb9bd36cced9d3b94d3f",
+        "meshes\\part_061.stl": "e89508bd41346f4418b1a1dc138aa68d4a88dce54aa35889dccd8236f334d4e9",
+        "meshes\\part_062.stl": "eab572fd6868f3ce139e27818cc10648c507c3b6113be3f7057e15df446c3226",
+        "meshes\\part_063.stl": "bc57d1d609063bbbb10153bea19a193c017cdc284da9d0ae73441b7073851de4",
+        "meshes\\part_065.stl": "d44b8c727ce95b4c4aae28d82409372566458f3b83fa996aeeef84fbb5674e20",
+        "meshes\\part_066.stl": "5d69d9110209e3bf82cecd417cd72ad1366a5094d4014d272c1379173d5cc473",
+        "meshes\\part_068.stl": "fda5a0a430ec624a79070c55140534a3695661100e9b259a1ad239f52e24bb06",
+        "meshes\\part_067.stl": "f1fd6621a754d130cc5c64b3fe959fd6fa30afbbfaee2d9bde6ff80775d66bac",
+        "meshes\\part_070.stl": "a3518b23fe101545d968741969eead43fb057a2c32ba83048d30da238f9aa9de",
+        "meshes\\part_071.stl": "b9e99385a857081d78f9e5dbd569f88d7a7d64ed685879acaf2545bd4bb01012",
+        "meshes\\part_073.stl": "a2ce895795ba49971fa5e36c6f602dae02ec25579386387e3bf75bb18f1ed524",
+        "meshes\\part_074.stl": "201edc71ecc8d7d2973416eae33b0570d54e2d8a45298216cce91ff4b125031b",
+        "meshes\\part_076.stl": "a81294c5e69b7d9d831f274bf21d1423c850bf9a769afa325c0c47ad38806d55",
+        "meshes\\part_077.stl": "b1a50bc7e337675ee7978e97d26ec592e70f9354509375bcc76c08241093890b",
+        "meshes\\part_079.stl": "ed1d177a00462e851b25a9f9a903a808571277f45d39610039d6bb71f1b61742",
+        "meshes\\part_078.stl": "4a563fa0298ff3941b184c088bbfe5bfa53f10b6f378a7200224421a83931ce7",
+        "meshes\\part_081.stl": "0bed940e0845322c7357fca2a4e9e7fdad11880000f0e76f96e139f925b51d2e",
+        "meshes\\part_082.stl": "3b734dcc4e4ba4dedf0d4b57eaa6a1c213ed3bc2829c944cbb02d2f4ccddf2a3",
+        "meshes\\part_083.stl": "53430fb6df8db4176ca378160cec550b7f4473371c182357430c7c8837e78643",
+        "meshes\\part_084.stl": "8ec89d9b2062f541fa34633ae14d92d06b0968d0da1802fbfadebe754caf8cb3"
+      },
+      "pad_friction": {
+        "fl_foot": [
+          0.8,
+          0.005,
+          0.0001
+        ],
+        "fr_foot": [
+          0.8,
+          0.005,
+          0.0001
+        ],
+        "rl_foot": [
+          0.25,
+          0.005,
+          0.0001
+        ],
+        "rr_foot": [
+          0.25,
+          0.005,
+          0.0001
+        ]
+      },
+      "peak_ground_contact_force_N": 37.66899443299029,
+      "profile_sha256": "330d69474165a494c1da7ba7bc156485259815605ffa2e5cb2e935cbc02d60a5",
+      "runner_sha256": "daf82a2a7918274ee9dbe8830fbc2a3dd9fa22bb7d2f3ab1aacd960fd3750db4",
+      "paddle_slew_rad_s": 1.0,
+      "actuator_envelope": "symmetric_linear_estimate",
+      "model_sha256": "a78b1b5e1c5bae94855809f48617051e93fa675bfaf1bc7c94fcaaf1b01da4b5",
+      "duration_s": 18.0,
+      "settle_s": 3.0,
+      "measured_interval_s": 14.998000000001012,
+      "centroid_start_m": [
+        0.01863807119910755,
+        0.00616642924132854,
+        0.10996611230345865
+      ],
+      "centroid_end_m": [
+        0.01611460306544117,
+        0.008930231371607084,
+        0.10936030965769505
+      ],
+      "forward_displacement_m": -0.0025234681336663775,
+      "speed_m_s": -0.00016825364273011117,
+      "speed_cm_s": -0.01682536427301112,
+      "lateral_displacement_m": 0.002763802130278544,
+      "absolute_mechanical_work_J": 4.767094257687771,
+      "base_forward_displacement_m": -0.002551662552016519,
+      "completed_gait_cycles": 3,
+      "phase_aligned_speed_m_s": -0.00022071807524294697,
+      "phase_aligned_base_speed_m_s": -0.00022277471732202355,
+      "peak_joint_constraint_norm_Nm": 4.105159149496426,
+      "fallen": false,
+      "environment": "flat",
+      "disabled_motor": null,
+      "control": "front_paddle",
+      "sample_rate_hz": 50
+    },
+    "parameters": {
+      "frequency_hz": 0.2119464493024529,
+      "stroke_rad": 0.5664984820942103,
+      "lift_rad": 0.15964667075958447,
+      "duty_factor": 0.5851753606655287,
+      "front_hip_offset": 0.04539942923358778,
+      "front_knee_offset": 0.12216344503013737,
+      "rear_hip_pose": 0.0024086894409579562,
+      "rear_knee_pose": 0.26240588623738087
+    },
+    "score": -0.000499154930349878
+  },
+  "history": [
+    {
+      "iteration": 1,
+      "score": -0.004064497603498662,
+      "best_score": -0.004064497603498662,
+      "speed_m_s": -0.0033143458698979052,
+      "speed_metric": "phase_aligned_base_speed_m_s",
+      "best_speed_m_s": -0.0033143458698979052,
+      "fallen": false,
+      "parameters": {
+        "frequency_hz": 0.35696728054958987,
+        "stroke_rad": 0.2992455717070617,
+        "lift_rad": 0.5885354443565681,
+        "duty_factor": 0.4775747826405291,
+        "front_hip_offset": 0.09004021038626162,
+        "front_knee_offset": 0.18713631608707676,
+        "rear_hip_pose": -0.18725935598003793,
+        "rear_knee_pose": -0.2669120236001591
+      }
+    },
+    {
+      "iteration": 2,
+      "score": -0.0008792575333124676,
+      "best_score": -0.0008792575333124676,
+      "speed_m_s": -0.00046042634862191963,
+      "speed_metric": "phase_aligned_base_speed_m_s",
+      "best_speed_m_s": -0.00046042634862191963,
+      "fallen": false,
+      "parameters": {
+        "frequency_hz": 0.3649816207436229,
+        "stroke_rad": 0.47871650743779626,
+        "lift_rad": 0.4373593976682568,
+        "duty_factor": 0.49501867899160085,
+        "front_hip_offset": 0.023052316321914873,
+        "front_knee_offset": 0.15157837914471212,
+        "rear_hip_pose": -0.04632919603792329,
+        "rear_knee_pose": 0.07991063956446987
+      }
+    },
+    {
+      "iteration": 3,
+      "score": -1.0025648112452903,
+      "best_score": -0.0008792575333124676,
+      "speed_m_s": -0.0020711568219118504,
+      "speed_metric": "phase_aligned_base_speed_m_s",
+      "best_speed_m_s": -0.00046042634862191963,
+      "fallen": true,
+      "parameters": {
+        "frequency_hz": 0.780461571496206,
+        "stroke_rad": 0.4915324111548126,
+        "lift_rad": 0.33497489984801565,
+        "duty_factor": 0.5061757709160294,
+        "front_hip_offset": -0.011615733771306758,
+        "front_knee_offset": 0.056639584141746246,
+        "rear_hip_pose": 0.23472564570034743,
+        "rear_knee_pose": 0.16533836548361364
+      }
+    },
+    {
+      "iteration": 4,
+      "score": -0.0019523319421961816,
+      "best_score": -0.0008792575333124676,
+      "speed_m_s": -0.001246873554777643,
+      "speed_metric": "phase_aligned_base_speed_m_s",
+      "best_speed_m_s": -0.00046042634862191963,
+      "fallen": false,
+      "parameters": {
+        "frequency_hz": 0.3908879603692247,
+        "stroke_rad": 0.612108448253412,
+        "lift_rad": 0.38254593124945446,
+        "duty_factor": 0.658127652660669,
+        "front_hip_offset": -0.10711707661856476,
+        "front_knee_offset": -0.18727386494023512,
+        "rear_hip_pose": -0.1788555314823298,
+        "rear_knee_pose": 0.23066980421297606
+      }
+    },
+    {
+      "iteration": 5,
+      "score": -1.003049415888833,
+      "best_score": -0.0008792575333124676,
+      "speed_m_s": -0.0024211831143372223,
+      "speed_metric": "phase_aligned_base_speed_m_s",
+      "best_speed_m_s": -0.00046042634862191963,
+      "fallen": true,
+      "parameters": {
+        "frequency_hz": 0.6078868768907502,
+        "stroke_rad": 0.5746181618072173,
+        "lift_rad": 0.48666176152331053,
+        "duty_factor": 0.571962719302661,
+        "front_hip_offset": 0.0566312776499987,
+        "front_knee_offset": 0.10606611065354371,
+        "rear_hip_pose": 0.21727079094457685,
+        "rear_knee_pose": -0.037088300304525035
+      }
+    },
+    {
+      "iteration": 6,
+      "score": -0.0039243236102895,
+      "best_score": -0.0008792575333124676,
+      "speed_m_s": -0.0017367397466975844,
+      "speed_metric": "phase_aligned_base_speed_m_s",
+      "best_speed_m_s": -0.00046042634862191963,
+      "fallen": false,
+      "parameters": {
+        "frequency_hz": 0.7353440659799859,
+        "stroke_rad": 0.4568584692012936,
+        "lift_rad": 0.5976136754839488,
+        "duty_factor": 0.5994168164751744,
+        "front_hip_offset": 0.1270072527319894,
+        "front_knee_offset": -0.04658477521041399,
+        "rear_hip_pose": 0.013697102354258361,
+        "rear_knee_pose": -0.17026596538859132
+      }
+    },
+    {
+      "iteration": 7,
+      "score": -0.005005431693964621,
+      "best_score": -0.0008792575333124676,
+      "speed_m_s": -0.0038369023335560718,
+      "speed_metric": "phase_aligned_base_speed_m_s",
+      "best_speed_m_s": -0.00046042634862191963,
+      "fallen": false,
+      "parameters": {
+        "frequency_hz": 0.26042216121108613,
+        "stroke_rad": 0.16930206496048442,
+        "lift_rad": 0.5211696858315937,
+        "duty_factor": 0.5869291862644668,
+        "front_hip_offset": 0.20909365883727024,
+        "front_knee_offset": 0.2511099228153678,
+        "rear_hip_pose": -0.06894291931151006,
+        "rear_knee_pose": 0.28420726182313377
+      }
+    },
+    {
+      "iteration": 8,
+      "score": -0.001792247859555329,
+      "best_score": -0.0008792575333124676,
+      "speed_m_s": -0.0004981043139560302,
+      "speed_metric": "phase_aligned_base_speed_m_s",
+      "best_speed_m_s": -0.00046042634862191963,
+      "fallen": false,
+      "parameters": {
+        "frequency_hz": 0.5552372066470188,
+        "stroke_rad": 0.5329416571076491,
+        "lift_rad": 0.3443166150877641,
+        "duty_factor": 0.5088509735904816,
+        "front_hip_offset": -0.08128919396726618,
+        "front_knee_offset": -0.14127626426140794,
+        "rear_hip_pose": 0.06228331035746315,
+        "rear_knee_pose": -0.23242028693320904
+      }
+    },
+    {
+      "iteration": 9,
+      "score": -0.000499154930349878,
+      "best_score": -0.000499154930349878,
+      "speed_m_s": -0.00022277471732202355,
+      "speed_metric": "phase_aligned_base_speed_m_s",
+      "best_speed_m_s": -0.00022277471732202355,
+      "fallen": false,
+      "parameters": {
+        "frequency_hz": 0.2119464493024529,
+        "stroke_rad": 0.5664984820942103,
+        "lift_rad": 0.15964667075958447,
+        "duty_factor": 0.5851753606655287,
+        "front_hip_offset": 0.04539942923358778,
+        "front_knee_offset": 0.12216344503013737,
+        "rear_hip_pose": 0.0024086894409579562,
+        "rear_knee_pose": 0.26240588623738087
+      }
+    },
+    {
+      "iteration": 10,
+      "score": -0.003329343495828499,
+      "best_score": -0.000499154930349878,
+      "speed_m_s": -0.002394109880908334,
+      "speed_metric": "phase_aligned_base_speed_m_s",
+      "best_speed_m_s": -0.00022277471732202355,
+      "fallen": false,
+      "parameters": {
+        "frequency_hz": 0.6502379566179655,
+        "stroke_rad": 0.43723324894148285,
+        "lift_rad": 0.4703632820231699,
+        "duty_factor": 0.6019654474820941,
+        "front_hip_offset": 0.2359047235501419,
+        "front_knee_offset": -0.11402436198451799,
+        "rear_hip_pose": 0.11341628228914102,
+        "rear_knee_pose": 0.03305800733871911
+      }
+    },
+    {
+      "iteration": 11,
+      "score": -0.0019804947117767688,
+      "best_score": -0.000499154930349878,
+      "speed_m_s": -0.0013299455596189702,
+      "speed_metric": "phase_aligned_base_speed_m_s",
+      "best_speed_m_s": -0.00022277471732202355,
+      "fallen": false,
+      "parameters": {
+        "frequency_hz": 0.22520707344121166,
+        "stroke_rad": 0.2980749998918668,
+        "lift_rad": 0.6563001612409546,
+        "duty_factor": 0.6853694572289999,
+        "front_hip_offset": -0.1448675625878447,
+        "front_knee_offset": -0.07202420220235312,
+        "rear_hip_pose": -0.2941167905720617,
+        "rear_knee_pose": 0.19648016578684674
+      }
+    },
+    {
+      "iteration": 12,
+      "score": -0.0018693733629457012,
+      "best_score": -0.000499154930349878,
+      "speed_m_s": -0.0009066790198757982,
+      "speed_metric": "phase_aligned_base_speed_m_s",
+      "best_speed_m_s": -0.00022277471732202355,
+      "fallen": false,
+      "parameters": {
+        "frequency_hz": 0.2662205553854378,
+        "stroke_rad": 0.1787275893874097,
+        "lift_rad": 0.6891300059170591,
+        "duty_factor": 0.5837609638245642,
+        "front_hip_offset": -0.022642800374529592,
+        "front_knee_offset": -0.22059196626214475,
+        "rear_hip_pose": -0.06624282942070675,
+        "rear_knee_pose": -0.08037656564271703
+      }
+    }
+  ],
+  "objective": {
+    "speed_metric": "phase_aligned_base_speed_m_s",
+    "energy_weight": 0.0,
+    "impact_weight": 0.0,
+    "fall_penalty": 1.0,
+    "lateral_penalty": 0.1
+  }
+}
