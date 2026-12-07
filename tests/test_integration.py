@@ -108,6 +108,25 @@ class IntegratedSystemTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'Authentication'):wrong.command('arm')
         self.assertFalse(self.runtime.armed)
 
+    def test_urgent_estop_bypasses_controller_normal_command_lock(self):
+        self.post('arm')
+        self.client.wire_lock.acquire()
+        try:
+            response=self.post('estop')
+            self.assertTrue(response['telemetry']['estop'])
+            self.assertFalse(response['telemetry']['armed'])
+        finally:
+            self.client.wire_lock.release()
+
+    def test_malformed_http_command_is_rejected_without_disconnect(self):
+        for data in ([], {'type':42}, {'type':'manual','payload':[]}):
+            request=urllib.request.Request(self.base+'/api/command',data=json.dumps(data).encode(),
+                headers={'Content-Type':'application/json','X-ME193':'1'})
+            with self.assertRaises(urllib.error.HTTPError) as error:
+                urllib.request.urlopen(request,timeout=3)
+            self.assertEqual(error.exception.code,400)
+        self.assertTrue(self.post('status')['ok'])
+
     def test_watchdog_and_bounded_pump_through_transport(self):
         self.post('arm');self.post('grip',{'closed':True})
         self.assertTrue(self.runtime.hardware.outputs['pump'])
@@ -119,7 +138,7 @@ class IntegratedSystemTests(unittest.TestCase):
         self.post('heartbeat');self.assertFalse(self.runtime.armed)
 
     def test_release_bundle_download_upload_select_and_motion(self):
-        best=ROOT/'artifacts/optimization/best_gait.json'
+        best=ROOT/'gaits/optimized-provisional.json'
         source=best if best.exists() else ROOT/'gaits/demo-trot.json'
         release=self.directory/'release';build_bundle([source],release)
         assets={n:'https://github.com/maevebaksa/ME193/releases/download/v-test/'+n for n in ('gaits.json','manifest.json')}
@@ -175,7 +194,7 @@ class ContractTests(unittest.TestCase):
         self.assertTrue(data['provisional'])
 
     def test_simulator_and_robot_sample_identical_forward_angles(self):
-        source=ROOT/'artifacts/optimization/best_gait.json'
+        source=ROOT/'gaits/optimized-provisional.json'
         gait=json.loads((source if source.exists() else ROOT/'gaits/demo-trot.json').read_text())
         for t in (0,.03,.5,1.2,3.14):
             a,b=sample_gait(gait,t),simulation_sample(gait,t)

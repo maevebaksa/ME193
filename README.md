@@ -65,7 +65,7 @@ python -m me193.sim run --gait artifacts/optimization/best_gait.json --out artif
 python -m me193.sim.evidence
 ```
 
-`artifacts/` contains actual sample runs, videos, frames, centroid traces, motor plots, optimization history, and material for your assignment slides. The hand-coded demonstration measured about **0.2085 m/s**. The selected optimized gait measured about **29.05 cm/s** in training but **8.73 cm/s** in a longer verification. Read each run's metrics and interval before citing a number. These are provisional-model measurements, not final hardware performance or a global maximum.
+`artifacts/` contains actual sample runs, videos, frames, centroid traces, motor plots, optimization history, and material for your assignment slides. In the final matched 14-second measurement windows, the hand-coded baseline measured **0.2105 m/s** and the selected optimized gait measured **25.08 cm/s**, a **19.1%** improvement. The optimized run remained upright with about **2.7 cm** lateral drift. See [results and limitations](artifacts/RESULTS.md), [the recommended video](artifacts/best_long/gait.mp4), and [slide-ready assets](artifacts/slide_assets). These are provisional-model measurements, not final hardware performance or a global maximum.
 
 You prepare the assignment decks. No discussion-board or portfolio posting has been performed. Add your CAD to `cad/` when ready; the placeholder robot must then be replaced and optimization rerun.
 

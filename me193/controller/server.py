@@ -21,6 +21,7 @@ class RobotClient:
         self.wire_lock = threading.Lock()
         self.telemetry = {}
         self.last_reply = 0.
+        self.last_reply_sequence = -1
 
     def command(self, kind, payload=None):
         if not isinstance(kind, str) or not kind:
@@ -65,7 +66,12 @@ class RobotClient:
                     if not reply.get("ok"):
                         raise ValueError(reply.get("error", "Robot rejected command"))
                     with self.lock:
-                        self.telemetry = reply.get("telemetry", self.telemetry)
+                        if envelope['seq'] >= self.last_reply_sequence:
+                            self.telemetry = reply.get("telemetry", self.telemetry)
+                            self.last_reply_sequence = envelope['seq']
+                        else:
+                            # A delayed heartbeat ACK cannot overwrite a newer stop state.
+                            reply['telemetry'] = self.telemetry
                         self.last_reply = time.monotonic()
                     return reply
         raise TimeoutError("Robot did not acknowledge. Check Wi-Fi, address, token, and robot service.")

@@ -49,3 +49,14 @@ def test_ik_foot_path_is_reachable():
     for i in range(100):
         angles=ik_targets(i/100)
         assert all(math.isfinite(v) for v in angles.values())
+
+def test_best_speed_is_independent_of_penalized_score(monkeypatch):
+    import me193.sim.optimize as search
+    speeds=iter([.2,.4,.1]);energies=iter([1.,100.,.1])
+    def trial(*args,**kwargs):
+        return dict(speed_m_s=next(speeds),absolute_mechanical_work_J=next(energies),
+                    peak_joint_constraint_norm_Nm=0.,fallen=False,lateral_displacement_m=0.)
+    monkeypatch.setattr(search,'run_trial',trial)
+    result=search.optimize(iterations=3,energy_weight=.1)
+    assert [h['best_speed_m_s'] for h in result['history']]==[.2,.4,.4]
+    assert result['best']['metrics']['speed_m_s']==.2
