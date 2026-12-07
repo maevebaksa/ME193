@@ -1,0 +1,20 @@
+<link name="fr_lower">
+    <inertial>
+      <origin xyz="0 0 -0.06" />
+      <mass value="0.08" />
+      <inertia ixx="9.922666666666666e-05" iyy="9.922666666666666e-05" izz="6.453333333333332e-06" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 -0.06" />
+      <geometry>
+        <box size="0.022 0.022 0.12" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 -0.06" />
+      <geometry>
+        <box size="0.022 0.022 0.12" />
+      </geometry>
+    </collision>
+  </link>
+  

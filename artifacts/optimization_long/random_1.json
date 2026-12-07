@@ -1,0 +1,402 @@
+{
+  "method": "random",
+  "seed": 1,
+  "iterations": 36,
+  "best": {
+    "gait": {
+      "schema_version": 1,
+      "id": "sim-trot",
+      "name": "Provisional trot",
+      "model_id": "me193-provisional-v1",
+      "frequency_hz": 1.0440452855867726,
+      "joints": {
+        "fl_hip": {
+          "offset_rad": -0.39893417171949663,
+          "amplitude_rad": 0.3923549530625671,
+          "phase_rad": 0
+        },
+        "fl_knee": {
+          "offset_rad": 0.7231127419220637,
+          "amplitude_rad": 0.061918047006787554,
+          "phase_rad": -0.14397524459744515
+        },
+        "fr_hip": {
+          "offset_rad": -0.39893417171949663,
+          "amplitude_rad": 0.3923549530625671,
+          "phase_rad": 3.141592653589793
+        },
+        "fr_knee": {
+          "offset_rad": 0.7231127419220637,
+          "amplitude_rad": 0.061918047006787554,
+          "phase_rad": 2.997617408992348
+        },
+        "rl_hip": {
+          "offset_rad": -0.39893417171949663,
+          "amplitude_rad": 0.3923549530625671,
+          "phase_rad": 3.141592653589793
+        },
+        "rl_knee": {
+          "offset_rad": 0.7231127419220637,
+          "amplitude_rad": 0.061918047006787554,
+          "phase_rad": 2.997617408992348
+        },
+        "rr_hip": {
+          "offset_rad": -0.39893417171949663,
+          "amplitude_rad": 0.3923549530625671,
+          "phase_rad": 0
+        },
+        "rr_knee": {
+          "offset_rad": 0.7231127419220637,
+          "amplitude_rad": 0.061918047006787554,
+          "phase_rad": -0.14397524459744515
+        },
+        "arm_l": {
+          "offset_rad": 0,
+          "amplitude_rad": 0,
+          "phase_rad": 0
+        },
+        "arm_r": {
+          "offset_rad": 0,
+          "amplitude_rad": 0,
+          "phase_rad": 0
+        }
+      }
+    },
+    "metrics": {
+      "model_id": "me193-provisional-v1",
+      "provisional": true,
+      "simulator": "MuJoCo",
+      "simulator_version": "4.1.0",
+      "model_sha256": "1d715257d26fd94eaf17e766931d7509ecd2db03f86db2280a014e0e5ae8bbcf",
+      "duration_s": 12.0,
+      "settle_s": 1.0,
+      "measured_interval_s": 10.999999999999122,
+      "centroid_start_m": [
+        0.024744944606213473,
+        -3.6012432220391985e-05,
+        0.19718871592898607
+      ],
+      "centroid_end_m": [
+        2.1770520278482763,
+        -0.01465484467493074,
+        0.19334490902082027
+      ],
+      "forward_displacement_m": 2.152307083242063,
+      "speed_m_s": 0.1956642802947486,
+      "speed_cm_s": 19.56642802947486,
+      "lateral_displacement_m": -0.014618832242710348,
+      "absolute_mechanical_work_J": 50.718390443778894,
+      "peak_joint_constraint_norm_Nm": 4.845073535537559,
+      "fallen": false,
+      "environment": "flat",
+      "disabled_motor": null,
+      "control": "sinusoidal",
+      "sample_rate_hz": 50
+    },
+    "parameters": {
+      "frequency_hz": 1.0440452855867726,
+      "hip_amplitude": 0.3923549530625671,
+      "knee_amplitude": 0.061918047006787554,
+      "hip_offset": -0.39893417171949663,
+      "knee_offset": 0.7231127419220637,
+      "knee_phase": -0.14397524459744515
+    },
+    "score": 0.19420239707047757
+  },
+  "history": [
+    {
+      "iteration": 1,
+      "score": -1.0297781560132486,
+      "best_score": -1.0297781560132486,
+      "speed_m_s": 0.013099284748897716,
+      "best_speed_m_s": null,
+      "fallen": true
+    },
+    {
+      "iteration": 2,
+      "score": -1.087269692890128,
+      "best_score": -1.0297781560132486,
+      "speed_m_s": -0.07951594275938982,
+      "best_speed_m_s": null,
+      "fallen": true
+    },
+    {
+      "iteration": 3,
+      "score": -0.9709965518421297,
+      "best_score": -0.9709965518421297,
+      "speed_m_s": 0.0599448804986223,
+      "best_speed_m_s": null,
+      "fallen": true
+    },
+    {
+      "iteration": 4,
+      "score": -0.006871826192055607,
+      "best_score": -0.006871826192055607,
+      "speed_m_s": -0.0017266921535409063,
+      "best_speed_m_s": -0.0017266921535409063,
+      "fallen": false
+    },
+    {
+      "iteration": 5,
+      "score": -1.0537977948221517,
+      "best_score": -0.006871826192055607,
+      "speed_m_s": -0.00642063309200018,
+      "best_speed_m_s": -0.0017266921535409063,
+      "fallen": true
+    },
+    {
+      "iteration": 6,
+      "score": -1.0085202392755734,
+      "best_score": -0.006871826192055607,
+      "speed_m_s": 0.024963060029968766,
+      "best_speed_m_s": -0.0017266921535409063,
+      "fallen": true
+    },
+    {
+      "iteration": 7,
+      "score": -0.08110345254540283,
+      "best_score": -0.006871826192055607,
+      "speed_m_s": -0.07537741016100208,
+      "best_speed_m_s": -0.0017266921535409063,
+      "fallen": false
+    },
+    {
+      "iteration": 8,
+      "score": -1.0421678483836314,
+      "best_score": -0.006871826192055607,
+      "speed_m_s": 0.005109258153592817,
+      "best_speed_m_s": -0.0017266921535409063,
+      "fallen": true
+    },
+    {
+      "iteration": 9,
+      "score": -0.99284415740611,
+      "best_score": -0.006871826192055607,
+      "speed_m_s": 0.028779162219100304,
+      "best_speed_m_s": -0.0017266921535409063,
+      "fallen": true
+    },
+    {
+      "iteration": 10,
+      "score": -1.0737228177738227,
+      "best_score": -0.006871826192055607,
+      "speed_m_s": -0.020236918152821352,
+      "best_speed_m_s": -0.0017266921535409063,
+      "fallen": true
+    },
+    {
+      "iteration": 11,
+      "score": -1.0147884385409902,
+      "best_score": -0.006871826192055607,
+      "speed_m_s": 0.0034464308031414577,
+      "best_speed_m_s": -0.0017266921535409063,
+      "fallen": true
+    },
+    {
+      "iteration": 12,
+      "score": -1.0356542388853704,
+      "best_score": -0.006871826192055607,
+      "speed_m_s": 0.006983836879293691,
+      "best_speed_m_s": -0.0017266921535409063,
+      "fallen": true
+    },
+    {
+      "iteration": 13,
+      "score": -0.19213563652281931,
+      "best_score": -0.006871826192055607,
+      "speed_m_s": -0.17809957484575067,
+      "best_speed_m_s": -0.0017266921535409063,
+      "fallen": false
+    },
+    {
+      "iteration": 14,
+      "score": -1.0492228777854051,
+      "best_score": -0.006871826192055607,
+      "speed_m_s": 0.011434304124345469,
+      "best_speed_m_s": -0.0017266921535409063,
+      "fallen": true
+    },
+    {
+      "iteration": 15,
+      "score": -0.25774305074014603,
+      "best_score": -0.006871826192055607,
+      "speed_m_s": -0.21811436101103573,
+      "best_speed_m_s": -0.0017266921535409063,
+      "fallen": false
+    },
+    {
+      "iteration": 16,
+      "score": -0.049127773209245953,
+      "best_score": -0.006871826192055607,
+      "speed_m_s": -0.04297035359023781,
+      "best_speed_m_s": -0.0017266921535409063,
+      "fallen": false
+    },
+    {
+      "iteration": 17,
+      "score": -1.0306222539338832,
+      "best_score": -0.006871826192055607,
+      "speed_m_s": 0.011573264918444709,
+      "best_speed_m_s": -0.0017266921535409063,
+      "fallen": true
+    },
+    {
+      "iteration": 18,
+      "score": -0.9817700545093857,
+      "best_score": -0.006871826192055607,
+      "speed_m_s": 0.05400909053775005,
+      "best_speed_m_s": -0.0017266921535409063,
+      "fallen": true
+    },
+    {
+      "iteration": 19,
+      "score": -0.05454919092877217,
+      "best_score": -0.006871826192055607,
+      "speed_m_s": -0.05185230609023459,
+      "best_speed_m_s": -0.0017266921535409063,
+      "fallen": false
+    },
+    {
+      "iteration": 20,
+      "score": -1.0105704356986949,
+      "best_score": -0.006871826192055607,
+      "speed_m_s": 0.02519048287620804,
+      "best_speed_m_s": -0.0017266921535409063,
+      "fallen": true
+    },
+    {
+      "iteration": 21,
+      "score": -0.9928090385699622,
+      "best_score": -0.006871826192055607,
+      "speed_m_s": 0.052222119669256405,
+      "best_speed_m_s": -0.0017266921535409063,
+      "fallen": true
+    },
+    {
+      "iteration": 22,
+      "score": -0.14173241193566152,
+      "best_score": -0.006871826192055607,
+      "speed_m_s": -0.13994163886238378,
+      "best_speed_m_s": -0.0017266921535409063,
+      "fallen": false
+    },
+    {
+      "iteration": 23,
+      "score": -0.09761346477444158,
+      "best_score": -0.006871826192055607,
+      "speed_m_s": -0.06369199924529449,
+      "best_speed_m_s": -0.0017266921535409063,
+      "fallen": false
+    },
+    {
+      "iteration": 24,
+      "score": 0.14001302057122827,
+      "best_score": 0.14001302057122827,
+      "speed_m_s": 0.14365040196633258,
+      "best_speed_m_s": 0.14365040196633258,
+      "fallen": false
+    },
+    {
+      "iteration": 25,
+      "score": -0.9790359773605529,
+      "best_score": 0.14001302057122827,
+      "speed_m_s": 0.03931096329805772,
+      "best_speed_m_s": 0.14365040196633258,
+      "fallen": true
+    },
+    {
+      "iteration": 26,
+      "score": -0.4103934834279998,
+      "best_score": 0.14001302057122827,
+      "speed_m_s": -0.27810678527411176,
+      "best_speed_m_s": 0.14365040196633258,
+      "fallen": false
+    },
+    {
+      "iteration": 27,
+      "score": 0.03640274788753242,
+      "best_score": 0.14001302057122827,
+      "speed_m_s": 0.03706553080504525,
+      "best_speed_m_s": 0.14365040196633258,
+      "fallen": false
+    },
+    {
+      "iteration": 28,
+      "score": 0.037762201457281416,
+      "best_score": 0.14001302057122827,
+      "speed_m_s": 0.04547553991469225,
+      "best_speed_m_s": 0.14365040196633258,
+      "fallen": false
+    },
+    {
+      "iteration": 29,
+      "score": -1.039060229578015,
+      "best_score": 0.14001302057122827,
+      "speed_m_s": 0.008070913804658596,
+      "best_speed_m_s": 0.14365040196633258,
+      "fallen": true
+    },
+    {
+      "iteration": 30,
+      "score": -1.035086498212846,
+      "best_score": 0.14001302057122827,
+      "speed_m_s": -0.0033419094044868157,
+      "best_speed_m_s": 0.14365040196633258,
+      "fallen": true
+    },
+    {
+      "iteration": 31,
+      "score": -0.9654339551031722,
+      "best_score": 0.14001302057122827,
+      "speed_m_s": 0.03821233371407709,
+      "best_speed_m_s": 0.14365040196633258,
+      "fallen": true
+    },
+    {
+      "iteration": 32,
+      "score": -1.0077122579220528,
+      "best_score": 0.14001302057122827,
+      "speed_m_s": 0.021481394270491998,
+      "best_speed_m_s": 0.14365040196633258,
+      "fallen": true
+    },
+    {
+      "iteration": 33,
+      "score": 0.19420239707047757,
+      "best_score": 0.19420239707047757,
+      "speed_m_s": 0.1956642802947486,
+      "best_speed_m_s": 0.1956642802947486,
+      "fallen": false
+    },
+    {
+      "iteration": 34,
+      "score": -1.0087833969685445,
+      "best_score": 0.19420239707047757,
+      "speed_m_s": 0.02742741591503441,
+      "best_speed_m_s": 0.1956642802947486,
+      "fallen": true
+    },
+    {
+      "iteration": 35,
+      "score": -1.012784552993573,
+      "best_score": 0.19420239707047757,
+      "speed_m_s": 0.028269639996786288,
+      "best_speed_m_s": 0.1956642802947486,
+      "fallen": true
+    },
+    {
+      "iteration": 36,
+      "score": -1.0305555649247433,
+      "best_score": 0.19420239707047757,
+      "speed_m_s": 0.006279043967988205,
+      "best_speed_m_s": 0.1956642802947486,
+      "fallen": true
+    }
+  ],
+  "objective": {
+    "energy_weight": 0,
+    "impact_weight": 0,
+    "fall_penalty": 1.0,
+    "lateral_penalty": 0.1
+  }
+}

@@ -1,0 +1,20 @@
+<link name="arm_upper">
+    <inertial>
+      <origin xyz="0.04 0 0" />
+      <mass value="0.04" />
+      <inertia ixx="1.7066666666666667e-06" iyy="2.2186666666666665e-05" izz="2.2186666666666665e-05" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <origin xyz="0.04 0 0" />
+      <geometry>
+        <box size="0.08 0.016 0.016" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.04 0 0" />
+      <geometry>
+        <box size="0.08 0.016 0.016" />
+      </geometry>
+    </collision>
+  </link>
+  

@@ -1,0 +1,9 @@
+<joint name="rl_hip" type="revolute">
+    <parent link="base" />
+    <child link="rl_upper" />
+    <origin xyz="-0.12 0.092 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-1.2" upper="1.2" effort="1.8" velocity="4.2" />
+    <dynamics damping=".12" />
+  </joint>
+  

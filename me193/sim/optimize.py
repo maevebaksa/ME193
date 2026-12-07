@@ -1,0 +1,69 @@
+"""Seeded random search, hill climbing, and cross-entropy search on identical budgets."""
+from pathlib import Path
+import csv
+import json
+import numpy as np
+from .gaits import make_gait
+from .runner import run_trial
+
+PARAMETERS=('frequency_hz','hip_amplitude','knee_amplitude','hip_offset','knee_offset','knee_phase')
+LOW=np.array([.5,.05,.05,-.6,.5,-3.14]);HIGH=np.array([2.,.5,.5,-.15,1.1,3.14])
+
+def optimize(method='random',iterations=30,seed=0,model_path='models/robot.xml',duration=6.,
+             energy_weight=0.,impact_weight=0.,environment='flat',disabled_motor=None):
+    if method not in ('random','hillclimb','cem'):raise ValueError('Unknown optimization method')
+    if iterations<1:raise ValueError('iterations must be positive')
+    rng=np.random.default_rng(seed);best=None;history=[];best_score=-float('inf');best_speed=-float('inf')
+    center=(LOW+HIGH)/2;spread=(HIGH-LOW)*.25;population=[]
+    for i in range(iterations):
+        if method=='random':x=rng.uniform(LOW,HIGH)
+        elif method=='hillclimb':x=center if i==0 else np.clip(center+rng.normal(0,spread),LOW,HIGH)
+        else:x=np.clip(rng.normal(center,spread),LOW,HIGH)
+        gait=make_gait(dict(zip(PARAMETERS,map(float,x))))
+        metrics=run_trial(gait,model_path,duration=duration,environment=environment,disabled_motor=disabled_motor)
+        score=metrics['speed_m_s']-energy_weight*metrics['absolute_mechanical_work_J']/duration-impact_weight*metrics['peak_joint_constraint_norm_Nm']-(1. if metrics['fallen'] else 0.)-abs(metrics['lateral_displacement_m'])*.1
+        population.append((score,x.copy()))
+        if score>best_score:
+            best_score=score;best=dict(gait=gait,metrics=metrics,parameters=dict(zip(PARAMETERS,map(float,x))),score=float(score))
+            if method=='hillclimb':center=x.copy()
+        if not metrics['fallen']:best_speed=max(best_speed,metrics['speed_m_s'])
+        history.append(dict(iteration=i+1,score=float(score),best_score=float(best_score),speed_m_s=metrics['speed_m_s'],
+                            best_speed_m_s=None if best_speed==-float('inf') else float(best_speed),fallen=metrics['fallen']))
+        if method=='cem' and (i+1)%6==0:
+            elite=np.array([v for _,v in sorted(population,key=lambda p:p[0],reverse=True)[:2]])
+            center=elite.mean(axis=0);spread=np.maximum(elite.std(axis=0),(HIGH-LOW)*.05);population=[]
+    return dict(method=method,seed=seed,iterations=iterations,best=best,history=history,
+                objective=dict(energy_weight=energy_weight,impact_weight=impact_weight,fall_penalty=1.,lateral_penalty=.1))
+
+def run_study(out='artifacts/optimization',iterations=18,seeds=(0,1,2),**kwargs):
+    out=Path(out);out.mkdir(parents=True,exist_ok=True);results=[]
+    for method in ('random','hillclimb','cem'):
+        for seed in seeds:
+            print(f'{method}, seed {seed}, {iterations} trials',flush=True)
+            result=optimize(method,iterations,seed,**kwargs);results.append(result)
+            (out/f'{method}_{seed}.json').write_text(json.dumps(result,indent=2)+'\n')
+    winner=max(results,key=lambda r:r['best']['score'])
+    gait=winner['best']['gait'];gait['id']='optimized-provisional';gait['name']='Optimized provisional gait'
+    # A data artifact, deliberately not executable code and never hardware approved.
+    (out/'best_gait.json').write_text(json.dumps(gait,indent=2)+'\n')
+    report=dict(provisional=True,model_id=gait['model_id'],iterations_per_run=iterations,seeds=list(seeds),
+                winner_method=winner['method'],winner_seed=winner['seed'],winner=winner['best'],
+                selection_note='Best penalized training score; see separate long verification trial. Not validated on hardware.')
+    (out/'summary.json').write_text(json.dumps(report,indent=2)+'\n')
+    plot_study(results,out,iterations)
+    return report
+
+def plot_study(results,out,iterations):
+    out=Path(out)
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    fig,axes=plt.subplots(1,3,figsize=(15,4),sharey=True)
+    for ax,method in zip(axes,('random','hillclimb','cem')):
+        data=np.array([[np.nan if h['best_speed_m_s'] is None else h['best_speed_m_s']*100 for h in r['history']] for r in results if r['method']==method])
+        x=np.arange(1,iterations+1)
+        # A changing seed count can make a monotonic best-so-far mean decline.
+        # Show the aggregate only once ALL seeds have an upright candidate.
+        mean=np.mean(data,axis=0);std=np.std(data,axis=0)
+        ax.plot(x,mean);ax.fill_between(x,mean-std,mean+std,alpha=.2);ax.set(title=method,xlabel='Evaluation');ax.grid(alpha=.2)
+    axes[0].set_ylabel('Best upright forward speed (cm/s)\nMean ± SD across seeds');fig.tight_layout();fig.savefig(out/'learning_curves.png',dpi=170);plt.close(fig)

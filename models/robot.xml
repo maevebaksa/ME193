@@ -1,0 +1,82 @@
+<mujoco model="me193-provisional-v1">
+  <compiler angle="radian" inertiafromgeom="true" />
+  <option timestep="0.004" gravity="0 0 -9.81" integrator="implicitfast" />
+  <visual>
+    <global offwidth="960" offheight="640" />
+  </visual>
+  <default>
+    <joint damping="0.12" armature="0.005" limited="true" />
+    <geom friction="0.9 0.01 0.001" condim="3" rgba="0.15 0.65 0.72 1" />
+  </default>
+  <worldbody>
+    <light pos="0 -2 3" dir="0 0 -1" diffuse=".8 .8 .8" />
+    <geom name="ground" type="plane" size="0 0 .1" rgba=".16 .19 .25 1" />
+    <body name="base" pos="0 0 0.27999999999999997">
+      <freejoint name="root" />
+      <geom name="chassis" type="box" size="0.15 0.08 0.03" mass="1.0" />
+      <body name="fl_upper" pos="0.12 0.092 0">
+        <joint name="fl_hip" axis="0 1 0" range="-1.2 1.2" />
+        <geom name="fl_upper_geom" type="box" pos="0 0 -0.06" size="0.011 0.011 0.06" mass="0.08" />
+        <body name="fl_lower" pos="0 0 -0.12">
+          <joint name="fl_knee" axis="0 1 0" range="-0.1 2.2" />
+          <geom name="fl_lower_geom" type="box" pos="0 0 -0.06" size="0.011 0.011 0.06" mass="0.08" />
+          <geom name="fl_foot" type="sphere" pos="0 0 -0.12" size="0.018" mass=".015" rgba=".95 .65 .2 1" />
+          <site name="fl_toe" pos="0 0 -0.12" size=".004" />
+        </body>
+      </body>
+      <body name="fr_upper" pos="0.12 -0.092 0">
+        <joint name="fr_hip" axis="0 1 0" range="-1.2 1.2" />
+        <geom name="fr_upper_geom" type="box" pos="0 0 -0.06" size="0.011 0.011 0.06" mass="0.08" />
+        <body name="fr_lower" pos="0 0 -0.12">
+          <joint name="fr_knee" axis="0 1 0" range="-0.1 2.2" />
+          <geom name="fr_lower_geom" type="box" pos="0 0 -0.06" size="0.011 0.011 0.06" mass="0.08" />
+          <geom name="fr_foot" type="sphere" pos="0 0 -0.12" size="0.018" mass=".015" rgba=".95 .65 .2 1" />
+          <site name="fr_toe" pos="0 0 -0.12" size=".004" />
+        </body>
+      </body>
+      <body name="rl_upper" pos="-0.12 0.092 0">
+        <joint name="rl_hip" axis="0 1 0" range="-1.2 1.2" />
+        <geom name="rl_upper_geom" type="box" pos="0 0 -0.06" size="0.011 0.011 0.06" mass="0.08" />
+        <body name="rl_lower" pos="0 0 -0.12">
+          <joint name="rl_knee" axis="0 1 0" range="-0.1 2.2" />
+          <geom name="rl_lower_geom" type="box" pos="0 0 -0.06" size="0.011 0.011 0.06" mass="0.08" />
+          <geom name="rl_foot" type="sphere" pos="0 0 -0.12" size="0.018" mass=".015" rgba=".95 .65 .2 1" />
+          <site name="rl_toe" pos="0 0 -0.12" size=".004" />
+        </body>
+      </body>
+      <body name="rr_upper" pos="-0.12 -0.092 0">
+        <joint name="rr_hip" axis="0 1 0" range="-1.2 1.2" />
+        <geom name="rr_upper_geom" type="box" pos="0 0 -0.06" size="0.011 0.011 0.06" mass="0.08" />
+        <body name="rr_lower" pos="0 0 -0.12">
+          <joint name="rr_knee" axis="0 1 0" range="-0.1 2.2" />
+          <geom name="rr_lower_geom" type="box" pos="0 0 -0.06" size="0.011 0.011 0.06" mass="0.08" />
+          <geom name="rr_foot" type="sphere" pos="0 0 -0.12" size="0.018" mass=".015" rgba=".95 .65 .2 1" />
+          <site name="rr_toe" pos="0 0 -0.12" size=".004" />
+        </body>
+      </body>
+      <body name="arm_upper" pos="0.15 0 .04">
+        <joint name="arm_l" axis="0 1 0" range="-.7 .7" />
+        <geom type="box" pos=".04 0 0" size=".04 .008 .008" mass=".04" rgba=".85 .4 .4 1" />
+        <body name="arm_lower" pos=".08 0 0">
+          <joint name="arm_r" axis="0 1 0" range="-.7 .7" />
+          <geom type="box" pos=".04 0 0" size=".04 .008 .008" mass=".04" rgba=".85 .4 .4 1" />
+          <body name="soft_gripper" pos=".08 0 0">
+            <geom type="box" size=".02 .025 .025" mass=".025" rgba=".85 .7 .85 1" />
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <position name="fl_hip" joint="fl_hip" kp="28" kv="1.2" ctrlrange="-1.2 1.2" forcerange="-1.8 1.8" />
+    <position name="fl_knee" joint="fl_knee" kp="28" kv="1.2" ctrlrange="-.1 2.2" forcerange="-1.8 1.8" />
+    <position name="fr_hip" joint="fr_hip" kp="28" kv="1.2" ctrlrange="-1.2 1.2" forcerange="-1.8 1.8" />
+    <position name="fr_knee" joint="fr_knee" kp="28" kv="1.2" ctrlrange="-.1 2.2" forcerange="-1.8 1.8" />
+    <position name="rl_hip" joint="rl_hip" kp="28" kv="1.2" ctrlrange="-1.2 1.2" forcerange="-1.8 1.8" />
+    <position name="rl_knee" joint="rl_knee" kp="28" kv="1.2" ctrlrange="-.1 2.2" forcerange="-1.8 1.8" />
+    <position name="rr_hip" joint="rr_hip" kp="28" kv="1.2" ctrlrange="-1.2 1.2" forcerange="-1.8 1.8" />
+    <position name="rr_knee" joint="rr_knee" kp="28" kv="1.2" ctrlrange="-.1 2.2" forcerange="-1.8 1.8" />
+    <position name="arm_l" joint="arm_l" kp="28" kv="1.2" ctrlrange="-.7 .7" forcerange="-1.8 1.8" />
+    <position name="arm_r" joint="arm_r" kp="28" kv="1.2" ctrlrange="-.7 .7" forcerange="-1.8 1.8" />
+  </actuator>
+</mujoco>

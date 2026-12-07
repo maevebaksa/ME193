@@ -1,0 +1,20 @@
+<link name="soft_gripper">
+    <inertial>
+      <origin xyz="0 0 0" />
+      <mass value="0.025" />
+      <inertia ixx="1.041666666666667e-05" iyy="8.541666666666668e-06" izz="8.541666666666668e-06" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" />
+      <geometry>
+        <box size="0.04 0.05 0.05" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" />
+      <geometry>
+        <box size="0.04 0.05 0.05" />
+      </geometry>
+    </collision>
+  </link>
+  

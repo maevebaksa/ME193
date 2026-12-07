@@ -1,0 +1,7 @@
+[Unit]
+Description=ME193 source update while robot is stopped
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/ME193
+ExecStart=/bin/bash %h/ME193/scripts/update-software.sh

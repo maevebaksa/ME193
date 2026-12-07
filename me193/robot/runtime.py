@@ -1,0 +1,425 @@
+"""Authenticated UDP commands drive a single nonblocking motion loop."""
+import argparse
+import asyncio
+import hmac
+import json
+import math
+import os
+from pathlib import Path
+import time
+from collections import OrderedDict
+
+from me193.shared import sample_gait, validate_gait
+from .ble import BeaconScanner
+from .hardware import DryRunHardware, LX16Hardware
+
+
+def finite(value, low, high):
+    if isinstance(value, bool):
+        raise ValueError('Expected a number, not boolean')
+    value = float(value)
+    if not math.isfinite(value) or not low <= value <= high:
+        raise ValueError(f'Expected finite number between {low} and {high}')
+    return value
+
+
+class RobotRuntime:
+    def __init__(self, config, gaits, hardware=None, token='', clock=time.monotonic, gait_dir=None, setup=False, config_path=None):
+        self.config, self.token, self.clock = config, token, clock
+        self.hardware = hardware or DryRunHardware(config)
+        self.gaits = {g['id']: self.check_gait(g) for g in gaits}
+        self.gait_id = next(iter(self.gaits), None)
+        self.gait_dir = Path(gait_dir) if gait_dir else None
+        self.armed = False
+        self.estop = False
+        self.state = 'disarmed'
+        self.last_seen = clock()
+        self.last_tick = clock()
+        self.phase_time = 0.0
+        self.manual = dict(forward=0., turn=0., arm_x=0., arm_y=0.)
+        self.steps = []
+        self.step_remaining = 0.0
+        self.step_command = None
+        self.owner = None
+        self.sequence = {}
+        self.cache = OrderedDict()
+        self.ble = BeaconScanner()
+        self.setup = setup
+        self.config_path = Path(config_path) if config_path else None
+        self.detected = []
+        self.assigned = set()
+        self.output_started = {}
+
+    def check_gait(self, value):
+        gait = validate_gait(value)
+        if gait.get('model_id') != self.config.get('model_id'):
+            raise ValueError('Gait model_id does not match the configured robot')
+        if set(gait['joints']) - set(self.config['joints']):
+            raise ValueError('Gait references unknown joints')
+        for name, wave in gait['joints'].items():
+            joint = self.config['joints'][name]
+            amplitude = abs(wave['amplitude_rad'])
+            if wave['offset_rad'] - amplitude < joint['min_rad'] or wave['offset_rad'] + amplitude > joint['max_rad']:
+                raise ValueError(f'Gait exceeds limits for {name}')
+        return gait
+
+    def set_output(self, name, enabled):
+        if enabled and not self.hardware.outputs[name]:
+            self.output_started[name] = self.clock()
+        elif not enabled:
+            self.output_started.pop(name, None)
+        self.hardware.output(name, enabled)
+
+    def stop(self, state='disarmed'):
+        self.armed = False
+        self.state = state
+        self.steps.clear()
+        self.step_command = None
+        self.manual = dict.fromkeys(self.manual, 0.)
+        self.hardware.stop()
+        self.output_started.clear()
+
+    def telemetry(self):
+        return {'state': self.state, 'armed': self.armed, 'estop': self.estop,
+                'positions': dict(self.hardware.positions), 'outputs': dict(self.hardware.outputs),
+                'gait': self.gait_id, 'gaits': list(self.gaits),
+                'script': {'active': self.step_command, 'remaining': len(self.steps)},
+                'ble': {'mode': self.ble.mode, 'devices': self.ble.snapshot(), 'error': self.ble.error},
+                'setup': {'enabled': self.setup, 'detected': self.detected, 'assignments': self.config['joints'], 'assigned': sorted(self.assigned)}}
+
+    def receive(self, packet, client=('local', 0)):
+        client = client[0] if isinstance(client, tuple) else client
+        request_id = packet.get('id') if isinstance(packet, dict) else None
+        reply = {'version': 1, 'id': request_id, 'ok': False}
+        try:
+            if not isinstance(packet, dict) or packet.get('version') != 1:
+                raise ValueError('Unsupported protocol version')
+            if not isinstance(request_id, str) or not 1 <= len(request_id) <= 100:
+                raise ValueError('id must be a nonempty string of at most 100 characters')
+            if not hmac.compare_digest(str(packet.get('token', '')), self.token):
+                raise ValueError('Authentication failed')
+            seq = packet.get('seq')
+            if isinstance(seq, bool) or not isinstance(seq, int) or seq < 0:
+                raise ValueError('seq must be a nonnegative integer')
+            key = (client, request_id)
+            if key in self.cache:
+                return self.cache[key]
+            kind = packet.get('type')
+            if self.armed and self.owner != client and kind not in ('status', 'estop'):
+                raise ValueError('Another controller owns the armed session')
+            if seq <= self.sequence.get(client, -1):
+                raise ValueError('Stale sequence')
+            payload = packet.get('payload', {})
+            if not isinstance(payload, dict):
+                raise ValueError('payload must be an object')
+            self.dispatch(kind, payload)
+            self.sequence[client] = seq
+            if kind == 'arm':
+                self.owner = client
+            if client == self.owner and kind != 'status':
+                self.last_seen = self.clock()
+            reply['ok'] = True
+        except (ValueError, KeyError, TypeError) as exc:
+            reply['error'] = str(exc)
+        except Exception as exc:
+            self.stop('hardware_fault')
+            reply['error'] = f'Hardware fault: {exc}'
+        reply['telemetry'] = self.telemetry()
+        if reply['ok']:
+            self.cache[(client, request_id)] = reply
+            while len(self.cache) > 256:
+                self.cache.popitem(last=False)
+        return reply
+
+    def dispatch(self, kind, payload):
+        if isinstance(kind, str) and kind.startswith('setup_'):
+            if not self.setup or self.armed:
+                raise ValueError('Start service with --setup and keep it disarmed for setup commands')
+            if kind == 'setup_scan':
+                maximum = int(finite(payload.get('max_id', 32), 1, 253))
+                self.detected = self.hardware.scan(maximum)
+            elif kind == 'setup_identify':
+                servo_id = int(payload['id'])
+                if servo_id not in [d['id'] for d in self.detected]:
+                    raise ValueError('Scan and select a detected servo first')
+                if self.estop:
+                    raise ValueError('Reset emergency stop before identify')
+                self.hardware.identify(servo_id, finite(payload.get('delta_deg', 3), -3, 3))
+            elif kind == 'setup_assign':
+                name = payload['joint']
+                if name not in self.config['joints']:
+                    raise ValueError('Unknown joint')
+                servo_id = int(payload['id'])
+                if servo_id not in [d['id'] for d in self.detected]:
+                    raise ValueError('Servo must be detected before assignment')
+                joint = dict(self.config['joints'][name])
+                joint.update(id=servo_id, zero_deg=finite(payload['zero_deg'], 0, 240),
+                    direction=finite(payload['direction'], -1, 1),
+                    min_rad=finite(payload['min_rad'], -4.2, 4.2), max_rad=finite(payload['max_rad'], -4.2, 4.2))
+                if joint['direction'] not in (-1, 1) or joint['min_rad'] >= joint['max_rad']:
+                    raise ValueError('Direction must be +/-1 and min must be less than max')
+                for value in (joint['min_rad'], joint['max_rad']):
+                    finite(joint['zero_deg'] + joint['direction'] * math.degrees(value), 0, 240)
+                if any(other != name and other in self.assigned and j['id'] == servo_id for other, j in self.config['joints'].items()):
+                    raise ValueError('That motor has already been assigned to another joint')
+                self.config['joints'][name] = joint
+                self.assigned.add(name)
+                self.config['calibrated'] = False
+                self.save_config()
+            elif kind == 'setup_complete':
+                if payload.get('confirmed') is not True or self.assigned != set(self.config['joints']):
+                    raise ValueError('Assign every joint and explicitly confirm measured calibration')
+                ids = [j['id'] for j in self.config['joints'].values()]
+                if len(ids) != len(set(ids)):
+                    raise ValueError('Servo IDs must be unique')
+                self.config['calibrated'] = True
+                self.save_config()
+            else:
+                raise ValueError('Unknown setup command')
+            return
+        if kind in ('status', 'heartbeat'):
+            return
+        if kind == 'estop':
+            self.estop = True
+            self.stop('estopped')
+            return
+        if kind == 'reset_estop':
+            if self.armed:
+                raise ValueError('Disarm first')
+            self.estop = False
+            self.state = 'disarmed'
+            return
+        if kind == 'disarm':
+            self.stop()
+            return
+        if kind == 'arm':
+            if self.setup:
+                raise ValueError('Restart without --setup to arm the robot')
+            if self.estop:
+                raise ValueError('Reset the emergency stop before arming')
+            self.hardware.arm()
+            self.armed = True
+            self.state = 'armed'
+            self.last_seen = self.clock()
+            return
+        if kind == 'ble_mode':
+            if payload.get('mode') not in ('off', 'scan'):
+                raise ValueError('BLE mode must be off or scan')
+            self.ble.mode = payload['mode']
+            return
+        if kind in ('gait_upload', 'gait_select'):
+            if self.armed:
+                raise ValueError('Disarm before changing gait definitions')
+            if kind == 'gait_upload':
+                gait = self.check_gait(payload['gait'])
+                if self.gait_dir:
+                    # No externally supplied filenames or executable programming.
+                    import hashlib
+                    self.gait_dir.mkdir(parents=True, exist_ok=True)
+                    path = self.gait_dir / (hashlib.sha256(gait['id'].encode()).hexdigest() + '.json')
+                    temp = path.with_suffix('.tmp')
+                    temp.write_text(json.dumps(gait, indent=2), encoding='utf-8')
+                    temp.replace(path)
+                self.gaits[gait['id']] = gait
+            else:
+                if payload['id'] not in self.gaits:
+                    raise ValueError('Unknown gait')
+                self.gait_id = payload['id']
+            return
+        if not self.armed:
+            raise ValueError('Arm the robot first')
+        if kind == 'manual':
+            values = {key: finite(payload.get(key, 0), -1, 1) for key in self.manual}
+            self.steps.clear()
+            self.step_command = None
+            self.manual = values
+        elif kind == 'servo':
+            self.steps.clear()
+            self.step_command = None
+            self.manual = dict.fromkeys(self.manual, 0.)
+            self.hardware.move({payload['joint']: float(payload['position_rad'])})
+        elif kind == 'grip':
+            if not isinstance(payload.get('closed'), bool):
+                raise ValueError('closed must be boolean')
+            self.grip(payload['closed'])
+        elif kind in ('pump', 'valve'):
+            if not isinstance(payload.get('enabled'), bool):
+                raise ValueError('enabled must be boolean')
+            self.set_output(kind, payload['enabled'])
+        elif kind in ('script', 'home', 'startup', 'shutdown'):
+            steps = payload.get('steps') if kind == 'script' else self.config.get('scripts', {}).get(kind)
+            if steps is None:
+                if kind in ('home', 'startup'):
+                    steps = [{'command': 'pose', 'positions': self.config.get('home', {})}]
+                else:
+                    steps = [{'command': 'disarm'}]
+            checked = self.validate_steps(steps)
+            self.manual = dict.fromkeys(self.manual, 0.)
+            self.steps = checked
+            self.step_command = None
+            self.step_remaining = 0
+        else:
+            raise ValueError(f'Unknown command: {kind}')
+
+    def validate_steps(self, steps):
+        if not isinstance(steps, list) or len(steps) > 200:
+            raise ValueError('A script must be a list with at most 200 steps')
+        result = []
+        for step in steps:
+            command = step['command']
+            if command not in ('forward', 'backward', 'left', 'right', 'grab', 'release', 'wait', 'pose', 'disarm'):
+                raise ValueError(f'Invalid script command: {command}')
+            copy = dict(step)
+            copy['cycles'] = finite(step.get('cycles', 1), 0, 1000)
+            if command == 'pose':
+                copy['duration_s'] = finite(copy.get('duration_s', 1), 0.05, 60)
+                for name, value in copy['positions'].items():
+                    j = self.config['joints'][name]
+                    finite(value, j['min_rad'], j['max_rad'])
+            result.append(copy)
+        return result
+
+    def save_config(self):
+        if self.config_path:
+            temp = self.config_path.with_suffix('.tmp')
+            temp.write_text(json.dumps(self.config, indent=2), encoding='utf-8')
+            temp.replace(self.config_path)
+
+    def grip(self, closed):
+        poses = self.config.get('gripper', {})
+        if poses.get('type') == 'pneumatic':
+            if closed:
+                self.set_output('valve', False)
+                self.set_output('pump', True)
+            else:
+                self.set_output('pump', False)
+                self.set_output('valve', True)
+            return
+        positions = poses.get('closed' if closed else 'open', {})
+        if not positions:
+            raise ValueError('Configure gripper open/closed joint positions first')
+        self.hardware.move(positions)
+
+    def tick(self):
+        now = self.clock()
+        dt = min(max(now - self.last_tick, 0), 0.1)
+        self.last_tick = now
+        if not self.armed:
+            return
+        if now - self.last_seen > self.config.get('watchdog_s', 0.75):
+            self.stop('watchdog_timeout')
+            return
+        for name in ('pump', 'valve'):
+            limit = finite(self.config.get(f'{name}_max_on_s', 3.0), 0.05, 30)
+            if self.hardware.outputs[name] and now - self.output_started.get(name, now) >= limit:
+                self.set_output(name, False)
+        gait = self.gaits.get(self.gait_id)
+        forward, turn = self.manual['forward'], self.manual['turn']
+        if self.step_command:
+            self.step_remaining -= dt
+            if self.step_remaining <= 0:
+                self.step_command = None
+        # Instantaneous steps may be consumed together; bounded by script length.
+        while not self.step_command and self.steps:
+            step = self.steps.pop(0)
+            command = step['command']
+            if command in ('grab', 'release'):
+                self.grip(command == 'grab')
+            elif command == 'pose':
+                self.hardware.move(step['positions'])
+                self.step_command = 'wait'
+                self.step_remaining = step.get('duration_s', 1.0)
+            elif command == 'disarm':
+                self.stop()
+                return
+            else:
+                self.step_command = command
+                self.step_remaining = step['cycles'] / (gait['frequency_hz'] if command != 'wait' and gait else 1)
+        if self.step_command:
+            forward = {'forward': 1, 'backward': -1}.get(self.step_command, 0)
+            turn = {'left': -1, 'right': 1}.get(self.step_command, 0)
+        if gait and (forward or turn):
+            self.phase_time += dt
+            moving = sample_gait(gait, self.phase_time, command='forward' if forward >= 0 else 'backward')
+            turning = sample_gait(gait, self.phase_time, command='right' if turn >= 0 else 'left')
+            denominator = max(1., abs(forward) + abs(turn))
+            targets = {}
+            for name, value in moving.items():
+                if name in self.config.get('arm_joints', []):
+                    continue
+                center = gait['joints'][name]['offset_rad']
+                targets[name] = center + ((value-center)*abs(forward) + (turning[name]-center)*abs(turn))/denominator
+            self.hardware.move(targets)
+        arm_joints = self.config.get('arm_joints', [])
+        targets = {}
+        for name, axis in zip(arm_joints, ('arm_x', 'arm_y')):
+            joint = self.config['joints'][name]
+            value = self.hardware.positions[name] + self.manual[axis] * dt * self.config.get('arm_speed_rad_s', 0.5)
+            targets[name] = max(joint['min_rad'], min(joint['max_rad'], value))
+        if targets and any(self.manual[k] for k in ('arm_x', 'arm_y')):
+            self.hardware.move(targets)
+
+
+class UDPProtocol(asyncio.DatagramProtocol):
+    def __init__(self, runtime):
+        self.runtime = runtime
+
+    def connection_made(self, transport):
+        self.transport = transport
+
+    def datagram_received(self, data, addr):
+        if len(data) > 60000:
+            return
+        try:
+            packet = json.loads(data)
+            reply = self.runtime.receive(packet, addr)
+        except (ValueError, UnicodeDecodeError):
+            reply = {'version': 1, 'id': None, 'ok': False, 'error': 'Invalid JSON'}
+        self.transport.sendto(json.dumps(reply, allow_nan=False).encode(), addr)
+
+
+async def serve(args):
+    config = json.loads(Path(args.config).read_text(encoding='utf-8'))
+    # Calibration recovery must not depend on old gaits fitting newly measured limits.
+    gaits = [] if args.setup else [json.loads(p.read_text(encoding='utf-8')) for p in Path(args.gaits).glob('*.json')]
+    token = os.environ.get('ME193_TOKEN', '')
+    if not token:
+        raise SystemExit('Set ME193_TOKEN to a shared secret before starting the UDP service')
+    hardware = LX16Hardware(config, setup=args.setup) if args.hardware else DryRunHardware(config)
+    runtime = RobotRuntime(config, gaits, hardware, token=token, gait_dir=args.gaits, setup=args.setup, config_path=args.config)
+    loop = asyncio.get_running_loop()
+    transport, _ = await loop.create_datagram_endpoint(lambda: UDPProtocol(runtime), local_addr=(args.bind, args.port))
+    scanner_task = asyncio.create_task(runtime.ble.run())
+    print(f'ME193 {"HARDWARE" if args.hardware else "DRY RUN"} listening on {args.bind}:{args.port}', flush=True)
+    try:
+        while True:
+            try:
+                runtime.tick()
+            except Exception as exc:
+                runtime.stop('hardware_fault')
+                print(f'Runtime stopped: {exc}', flush=True)
+            await asyncio.sleep(0.02)
+    finally:
+        runtime.stop()
+        hardware.close()
+        scanner_task.cancel()
+        transport.close()
+
+
+def main():
+    parser = argparse.ArgumentParser(description='ME193 robot service (dry run by default)')
+    parser.add_argument('--config', default='configs/robot.json')
+    parser.add_argument('--gaits', default='gaits')
+    parser.add_argument('--bind', default='0.0.0.0')
+    parser.add_argument('--port', type=int, default=19300)
+    parser.add_argument('--hardware', action='store_true')
+    parser.add_argument('--setup', action='store_true', help='Disarmed motor discovery and calibration wizard mode')
+    args = parser.parse_args()
+    try:
+        asyncio.run(serve(args))
+    except KeyboardInterrupt:
+        pass
+
+
+if __name__ == '__main__':
+    main()

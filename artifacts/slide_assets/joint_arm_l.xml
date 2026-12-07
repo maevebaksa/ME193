@@ -1,0 +1,9 @@
+<joint name="arm_l" type="revolute">
+    <parent link="base" />
+    <child link="arm_upper" />
+    <origin xyz="0.15 0 0.04" />
+    <axis xyz="0 1 0" />
+    <limit lower="-0.7" upper="0.7" effort="1.8" velocity="4.2" />
+    <dynamics damping=".12" />
+  </joint>
+  

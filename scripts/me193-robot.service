@@ -1,0 +1,14 @@
+[Unit]
+Description=ME193 robot runtime (dry run until configured)
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h/ME193
+EnvironmentFile=%h/.config/me193/environment
+ExecStart=%h/ME193/.venv/bin/python -m me193.robot --config configs/robot.local.json
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=5
+
+[Install]
+WantedBy=default.target

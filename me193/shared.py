@@ -1,0 +1,39 @@
+"""Portable, data-only gait contract. All joint coordinates are radians."""
+import copy
+import math
+import re
+
+def finite(value, name, low, high):
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or not low <= value <= high:
+        raise ValueError(f"{name} must be finite and in [{low}, {high}]")
+    return float(value)
+
+def validate_gait(gait):
+    if not isinstance(gait, dict) or gait.get('schema_version') != 1:
+        raise ValueError('Expected gait schema_version 1')
+    for key in ('id', 'model_id'):
+        if not isinstance(gait.get(key), str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,80}', gait[key]):
+            raise ValueError(f'Invalid {key}')
+    if not isinstance(gait.get('name'), str) or not 1 <= len(gait['name']) <= 120:
+        raise ValueError('Invalid gait name')
+    finite(gait.get('frequency_hz'), 'frequency_hz', 0.05, 5)
+    joints = gait.get('joints')
+    if not isinstance(joints, dict) or not 1 <= len(joints) <= 64:
+        raise ValueError('Expected 1–64 joints')
+    for name, spec in joints.items():
+        if not re.fullmatch(r'[A-Za-z0-9_]{1,64}', name) or not isinstance(spec, dict):
+            raise ValueError('Invalid joint')
+        finite(spec.get('offset_rad'), name+' offset', -math.pi, math.pi)
+        finite(spec.get('amplitude_rad'), name+' amplitude', 0, math.pi)
+        finite(spec.get('phase_rad'), name+' phase', -100*math.pi, 100*math.pi)
+    return copy.deepcopy(gait)
+
+def sample_gait(gait, t, command='forward'):
+    """Turns reverse the inside legs; exact turning calibration is robot-specific."""
+    result = {}
+    for name, spec in gait['joints'].items():
+        sign = -1 if command == 'backward' else 1
+        if (command == 'left' and name.startswith(('fl_', 'rl_'))) or (command == 'right' and name.startswith(('fr_', 'rr_'))):
+            sign = -1
+        result[name] = spec['offset_rad'] + spec['amplitude_rad'] * math.sin(sign*2*math.pi*gait['frequency_hz']*t + spec['phase_rad'])
+    return result

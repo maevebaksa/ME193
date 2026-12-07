@@ -1,0 +1,19 @@
+name: Publish gait release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m me193.updates gaits/*.json --output dist
+      - name: Create release with checked gait bundle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/gaits.json dist/manifest.json --title "ME193 $GITHUB_REF_NAME" --generate-notes

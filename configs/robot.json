@@ -1,0 +1,172 @@
+{
+  "model_id": "me193-provisional-v1",
+  "calibrated": false,
+  "serial_port": "/dev/ttyUSB0",
+  "joints": {
+    "fl_hip": {
+      "id": 1,
+      "zero_deg": 120,
+      "direction": 1,
+      "min_rad": -1.2,
+      "max_rad": 1.2
+    },
+    "fl_knee": {
+      "id": 2,
+      "zero_deg": 100,
+      "direction": 1,
+      "min_rad": -0.1,
+      "max_rad": 2.2
+    },
+    "fr_hip": {
+      "id": 3,
+      "zero_deg": 120,
+      "direction": 1,
+      "min_rad": -1.2,
+      "max_rad": 1.2
+    },
+    "fr_knee": {
+      "id": 4,
+      "zero_deg": 100,
+      "direction": 1,
+      "min_rad": -0.1,
+      "max_rad": 2.2
+    },
+    "rl_hip": {
+      "id": 5,
+      "zero_deg": 120,
+      "direction": 1,
+      "min_rad": -1.2,
+      "max_rad": 1.2
+    },
+    "rl_knee": {
+      "id": 6,
+      "zero_deg": 100,
+      "direction": 1,
+      "min_rad": -0.1,
+      "max_rad": 2.2
+    },
+    "rr_hip": {
+      "id": 7,
+      "zero_deg": 120,
+      "direction": 1,
+      "min_rad": -1.2,
+      "max_rad": 1.2
+    },
+    "rr_knee": {
+      "id": 8,
+      "zero_deg": 100,
+      "direction": 1,
+      "min_rad": -0.1,
+      "max_rad": 2.2
+    },
+    "arm_l": {
+      "id": 9,
+      "zero_deg": 120,
+      "direction": 1,
+      "min_rad": -0.7,
+      "max_rad": 0.7
+    },
+    "arm_r": {
+      "id": 10,
+      "zero_deg": 120,
+      "direction": 1,
+      "min_rad": -0.7,
+      "max_rad": 0.7
+    }
+  },
+  "legs": [
+    {
+      "name": "fl",
+      "hip": "fl_hip",
+      "knee": "fl_knee",
+      "side": "left"
+    },
+    {
+      "name": "fr",
+      "hip": "fr_hip",
+      "knee": "fr_knee",
+      "side": "right"
+    },
+    {
+      "name": "rl",
+      "hip": "rl_hip",
+      "knee": "rl_knee",
+      "side": "left"
+    },
+    {
+      "name": "rr",
+      "hip": "rr_hip",
+      "knee": "rr_knee",
+      "side": "right"
+    }
+  ],
+  "gpio": {
+    "pump": 17,
+    "valve": 27
+  },
+  "watchdog_s": 0.75,
+  "scripts": {
+    "startup": [
+      {
+        "command": "pose",
+        "positions": {
+          "fl_hip": -0.3,
+          "fl_knee": 0.65,
+          "fr_hip": -0.3,
+          "fr_knee": 0.65,
+          "rl_hip": -0.3,
+          "rl_knee": 0.65,
+          "rr_hip": -0.3,
+          "rr_knee": 0.65,
+          "arm_l": 0,
+          "arm_r": 0
+        },
+        "duration_s": 1
+      }
+    ],
+    "home": [
+      {
+        "command": "pose",
+        "positions": {
+          "fl_hip": -0.3,
+          "fl_knee": 0.65,
+          "fr_hip": -0.3,
+          "fr_knee": 0.65,
+          "rl_hip": -0.3,
+          "rl_knee": 0.65,
+          "rr_hip": -0.3,
+          "rr_knee": 0.65,
+          "arm_l": 0,
+          "arm_r": 0
+        },
+        "duration_s": 1
+      }
+    ],
+    "shutdown": [
+      {
+        "command": "disarm"
+      }
+    ]
+  },
+  "arm_joints": [
+    "arm_l",
+    "arm_r"
+  ],
+  "gripper": {
+    "type": "pneumatic"
+  },
+  "home": {
+    "fl_hip": -0.3,
+    "fl_knee": 0.65,
+    "fr_hip": -0.3,
+    "fr_knee": 0.65,
+    "rl_hip": -0.3,
+    "rl_knee": 0.65,
+    "rr_hip": -0.3,
+    "rr_knee": 0.65,
+    "arm_l": 0,
+    "arm_r": 0
+  },
+  "pump_max_on_s": 3,
+  "valve_max_on_s": 3
+}

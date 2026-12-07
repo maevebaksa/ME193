@@ -1,0 +1,399 @@
+<robot name="me193-provisional-v1">
+  <link name="base">
+    <inertial>
+      <origin xyz="0 0 0" />
+      <mass value="1.0" />
+      <inertia ixx="0.0024333333333333334" iyy="0.0078000000000000005" izz="0.009633333333333332" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" />
+      <geometry>
+        <box size="0.3 0.16 0.06" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" />
+      <geometry>
+        <box size="0.3 0.16 0.06" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="fl_upper">
+    <inertial>
+      <origin xyz="0 0 -0.06" />
+      <mass value="0.08" />
+      <inertia ixx="9.922666666666666e-05" iyy="9.922666666666666e-05" izz="6.453333333333332e-06" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 -0.06" />
+      <geometry>
+        <box size="0.022 0.022 0.12" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 -0.06" />
+      <geometry>
+        <box size="0.022 0.022 0.12" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="fl_lower">
+    <inertial>
+      <origin xyz="0 0 -0.06" />
+      <mass value="0.08" />
+      <inertia ixx="9.922666666666666e-05" iyy="9.922666666666666e-05" izz="6.453333333333332e-06" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 -0.06" />
+      <geometry>
+        <box size="0.022 0.022 0.12" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 -0.06" />
+      <geometry>
+        <box size="0.022 0.022 0.12" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="fl_foot">
+    <inertial>
+      <mass value=".015" />
+      <inertia ixx="1.944e-06" iyy="1.944e-06" izz="1.944e-06" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <geometry>
+        <sphere radius="0.018" />
+      </geometry>
+    </visual>
+    <collision>
+      <geometry>
+        <sphere radius="0.018" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fl_foot_fixed" type="fixed">
+    <parent link="fl_lower" />
+    <child link="fl_foot" />
+    <origin xyz="0 0 -0.12" />
+  </joint>
+  <joint name="fl_hip" type="revolute">
+    <parent link="base" />
+    <child link="fl_upper" />
+    <origin xyz="0.12 0.092 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-1.2" upper="1.2" effort="1.8" velocity="4.2" />
+    <dynamics damping=".12" />
+  </joint>
+  <joint name="fl_knee" type="revolute">
+    <parent link="fl_upper" />
+    <child link="fl_lower" />
+    <origin xyz="0 0 -0.12" />
+    <axis xyz="0 1 0" />
+    <limit lower="-0.1" upper="2.2" effort="1.8" velocity="4.2" />
+    <dynamics damping=".12" />
+  </joint>
+  <link name="fr_upper">
+    <inertial>
+      <origin xyz="0 0 -0.06" />
+      <mass value="0.08" />
+      <inertia ixx="9.922666666666666e-05" iyy="9.922666666666666e-05" izz="6.453333333333332e-06" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 -0.06" />
+      <geometry>
+        <box size="0.022 0.022 0.12" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 -0.06" />
+      <geometry>
+        <box size="0.022 0.022 0.12" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="fr_lower">
+    <inertial>
+      <origin xyz="0 0 -0.06" />
+      <mass value="0.08" />
+      <inertia ixx="9.922666666666666e-05" iyy="9.922666666666666e-05" izz="6.453333333333332e-06" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 -0.06" />
+      <geometry>
+        <box size="0.022 0.022 0.12" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 -0.06" />
+      <geometry>
+        <box size="0.022 0.022 0.12" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="fr_foot">
+    <inertial>
+      <mass value=".015" />
+      <inertia ixx="1.944e-06" iyy="1.944e-06" izz="1.944e-06" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <geometry>
+        <sphere radius="0.018" />
+      </geometry>
+    </visual>
+    <collision>
+      <geometry>
+        <sphere radius="0.018" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fr_foot_fixed" type="fixed">
+    <parent link="fr_lower" />
+    <child link="fr_foot" />
+    <origin xyz="0 0 -0.12" />
+  </joint>
+  <joint name="fr_hip" type="revolute">
+    <parent link="base" />
+    <child link="fr_upper" />
+    <origin xyz="0.12 -0.092 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-1.2" upper="1.2" effort="1.8" velocity="4.2" />
+    <dynamics damping=".12" />
+  </joint>
+  <joint name="fr_knee" type="revolute">
+    <parent link="fr_upper" />
+    <child link="fr_lower" />
+    <origin xyz="0 0 -0.12" />
+    <axis xyz="0 1 0" />
+    <limit lower="-0.1" upper="2.2" effort="1.8" velocity="4.2" />
+    <dynamics damping=".12" />
+  </joint>
+  <link name="rl_upper">
+    <inertial>
+      <origin xyz="0 0 -0.06" />
+      <mass value="0.08" />
+      <inertia ixx="9.922666666666666e-05" iyy="9.922666666666666e-05" izz="6.453333333333332e-06" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 -0.06" />
+      <geometry>
+        <box size="0.022 0.022 0.12" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 -0.06" />
+      <geometry>
+        <box size="0.022 0.022 0.12" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="rl_lower">
+    <inertial>
+      <origin xyz="0 0 -0.06" />
+      <mass value="0.08" />
+      <inertia ixx="9.922666666666666e-05" iyy="9.922666666666666e-05" izz="6.453333333333332e-06" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 -0.06" />
+      <geometry>
+        <box size="0.022 0.022 0.12" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 -0.06" />
+      <geometry>
+        <box size="0.022 0.022 0.12" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="rl_foot">
+    <inertial>
+      <mass value=".015" />
+      <inertia ixx="1.944e-06" iyy="1.944e-06" izz="1.944e-06" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <geometry>
+        <sphere radius="0.018" />
+      </geometry>
+    </visual>
+    <collision>
+      <geometry>
+        <sphere radius="0.018" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="rl_foot_fixed" type="fixed">
+    <parent link="rl_lower" />
+    <child link="rl_foot" />
+    <origin xyz="0 0 -0.12" />
+  </joint>
+  <joint name="rl_hip" type="revolute">
+    <parent link="base" />
+    <child link="rl_upper" />
+    <origin xyz="-0.12 0.092 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-1.2" upper="1.2" effort="1.8" velocity="4.2" />
+    <dynamics damping=".12" />
+  </joint>
+  <joint name="rl_knee" type="revolute">
+    <parent link="rl_upper" />
+    <child link="rl_lower" />
+    <origin xyz="0 0 -0.12" />
+    <axis xyz="0 1 0" />
+    <limit lower="-0.1" upper="2.2" effort="1.8" velocity="4.2" />
+    <dynamics damping=".12" />
+  </joint>
+  <link name="rr_upper">
+    <inertial>
+      <origin xyz="0 0 -0.06" />
+      <mass value="0.08" />
+      <inertia ixx="9.922666666666666e-05" iyy="9.922666666666666e-05" izz="6.453333333333332e-06" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 -0.06" />
+      <geometry>
+        <box size="0.022 0.022 0.12" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 -0.06" />
+      <geometry>
+        <box size="0.022 0.022 0.12" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="rr_lower">
+    <inertial>
+      <origin xyz="0 0 -0.06" />
+      <mass value="0.08" />
+      <inertia ixx="9.922666666666666e-05" iyy="9.922666666666666e-05" izz="6.453333333333332e-06" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 -0.06" />
+      <geometry>
+        <box size="0.022 0.022 0.12" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 -0.06" />
+      <geometry>
+        <box size="0.022 0.022 0.12" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="rr_foot">
+    <inertial>
+      <mass value=".015" />
+      <inertia ixx="1.944e-06" iyy="1.944e-06" izz="1.944e-06" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <geometry>
+        <sphere radius="0.018" />
+      </geometry>
+    </visual>
+    <collision>
+      <geometry>
+        <sphere radius="0.018" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="rr_foot_fixed" type="fixed">
+    <parent link="rr_lower" />
+    <child link="rr_foot" />
+    <origin xyz="0 0 -0.12" />
+  </joint>
+  <joint name="rr_hip" type="revolute">
+    <parent link="base" />
+    <child link="rr_upper" />
+    <origin xyz="-0.12 -0.092 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-1.2" upper="1.2" effort="1.8" velocity="4.2" />
+    <dynamics damping=".12" />
+  </joint>
+  <joint name="rr_knee" type="revolute">
+    <parent link="rr_upper" />
+    <child link="rr_lower" />
+    <origin xyz="0 0 -0.12" />
+    <axis xyz="0 1 0" />
+    <limit lower="-0.1" upper="2.2" effort="1.8" velocity="4.2" />
+    <dynamics damping=".12" />
+  </joint>
+  <link name="arm_upper">
+    <inertial>
+      <origin xyz="0.04 0 0" />
+      <mass value="0.04" />
+      <inertia ixx="1.7066666666666667e-06" iyy="2.2186666666666665e-05" izz="2.2186666666666665e-05" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <origin xyz="0.04 0 0" />
+      <geometry>
+        <box size="0.08 0.016 0.016" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.04 0 0" />
+      <geometry>
+        <box size="0.08 0.016 0.016" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="arm_l" type="revolute">
+    <parent link="base" />
+    <child link="arm_upper" />
+    <origin xyz="0.15 0 0.04" />
+    <axis xyz="0 1 0" />
+    <limit lower="-0.7" upper="0.7" effort="1.8" velocity="4.2" />
+    <dynamics damping=".12" />
+  </joint>
+  <link name="arm_lower">
+    <inertial>
+      <origin xyz="0.04 0 0" />
+      <mass value="0.04" />
+      <inertia ixx="1.7066666666666667e-06" iyy="2.2186666666666665e-05" izz="2.2186666666666665e-05" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <origin xyz="0.04 0 0" />
+      <geometry>
+        <box size="0.08 0.016 0.016" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0.04 0 0" />
+      <geometry>
+        <box size="0.08 0.016 0.016" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="arm_r" type="revolute">
+    <parent link="arm_upper" />
+    <child link="arm_lower" />
+    <origin xyz="0.08 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-0.7" upper="0.7" effort="1.8" velocity="4.2" />
+    <dynamics damping=".12" />
+  </joint>
+  <link name="soft_gripper">
+    <inertial>
+      <origin xyz="0 0 0" />
+      <mass value="0.025" />
+      <inertia ixx="1.041666666666667e-05" iyy="8.541666666666668e-06" izz="8.541666666666668e-06" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" />
+      <geometry>
+        <box size="0.04 0.05 0.05" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" />
+      <geometry>
+        <box size="0.04 0.05 0.05" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="gripper_fixed" type="fixed">
+    <parent link="arm_lower" />
+    <child link="soft_gripper" />
+    <origin xyz=".08 0 0" />
+  </joint>
+</robot>
