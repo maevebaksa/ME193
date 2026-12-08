@@ -1,0 +1,355 @@
+{
+  "status": "scaffold_waiting_shared_observer_contract",
+  "model_id": "me193-cad-mass-v5",
+  "methods": [
+    "random",
+    "hillclimb"
+  ],
+  "seeds": [
+    19401,
+    19402
+  ],
+  "physics_evaluations_per_method_seed": 16,
+  "posture_screens_separate": 12,
+  "bounds": {
+    "frequency_hz": [
+      0.12,
+      0.7
+    ],
+    "stroke_m": [
+      0.008,
+      0.08
+    ],
+    "lift_m": [
+      0.008,
+      0.045
+    ],
+    "duty_factor": [
+      0.76,
+      0.9
+    ],
+    "front_x_m": [
+      0.1,
+      0.19
+    ],
+    "rear_x_m": [
+      -0.21,
+      -0.1
+    ],
+    "stance_z_m": [
+      -0.225,
+      -0.185
+    ],
+    "rear_stroke_scale": [
+      0.7,
+      1.25
+    ],
+    "weight_shift_x_m": [
+      0.0,
+      0.035
+    ],
+    "weight_shift_roll_rad": [
+      0.0,
+      0.055
+    ],
+    "weight_shift_lead_cycles": [
+      -0.02,
+      0.07
+    ],
+    "arm_angle": [
+      -0.6,
+      0.0
+    ],
+    "left_stroke_scale": [
+      0.94,
+      1.06
+    ]
+  },
+  "objective": "Fastest signed whole-body COM forward speed among strictly feasible candidates",
+  "preliminary_hard_gates": {
+    "raw_PD_to_speed_envelope_max": 0.8,
+    "per_joint_tracking_RMS_deg_max": 3.0,
+    "per_joint_tracking_peak_deg_max": 6.0,
+    "all_ten_actuators": true,
+    "all_postsettle_physics_samples": true,
+    "all_foot_lift": true,
+    "no_fall": true,
+    "no_inversion": true,
+    "no_nonfoot_ground_contact": true
+  },
+  "no_silent_relaxation": true,
+  "physics_started": false,
+  "plan": "Screen compact upright postures and crawl/trot; select common best feasibility seed, then equal-budget independent random and adaptive hill searches. Rejected IK proposals do not count as physics calls. Long qualified finalists require30/60s held-out replay.",
+  "pending": "Shared observer API, exact raw PD reference/target definition, reserve denominator handling and recorded result schema must be frozen before physics.",
+  "posture_checks": [
+    {
+      "index": 0,
+      "parameters": {
+        "frequency_hz": 0.25,
+        "stroke_m": 0.025,
+        "lift_m": 0.018,
+        "duty_factor": 0.85,
+        "pattern": "crawl",
+        "front_x_m": 0.12,
+        "rear_x_m": -0.14,
+        "stance_z_m": -0.21,
+        "rear_stroke_scale": 1.0,
+        "weight_shift_x_m": 0.015,
+        "weight_shift_roll_rad": 0.02,
+        "weight_shift_lead_cycles": 0.03,
+        "arm_angle": 0.0,
+        "left_stroke_scale": 1.0,
+        "stance_profile": "smoothstep"
+      },
+      "ik_valid": true,
+      "frame_count": 96
+    },
+    {
+      "index": 1,
+      "parameters": {
+        "frequency_hz": 0.25,
+        "stroke_m": 0.025,
+        "lift_m": 0.018,
+        "duty_factor": 0.85,
+        "pattern": "crawl",
+        "front_x_m": 0.12,
+        "rear_x_m": -0.14,
+        "stance_z_m": -0.21,
+        "rear_stroke_scale": 1.0,
+        "weight_shift_x_m": 0.015,
+        "weight_shift_roll_rad": 0.02,
+        "weight_shift_lead_cycles": 0.03,
+        "arm_angle": -0.6,
+        "left_stroke_scale": 1.0,
+        "stance_profile": "smoothstep"
+      },
+      "ik_valid": true,
+      "frame_count": 96
+    },
+    {
+      "index": 2,
+      "parameters": {
+        "frequency_hz": 0.25,
+        "stroke_m": 0.025,
+        "lift_m": 0.018,
+        "duty_factor": 0.85,
+        "pattern": "crawl",
+        "front_x_m": 0.14,
+        "rear_x_m": -0.16,
+        "stance_z_m": -0.22,
+        "rear_stroke_scale": 1.0,
+        "weight_shift_x_m": 0.015,
+        "weight_shift_roll_rad": 0.02,
+        "weight_shift_lead_cycles": 0.03,
+        "arm_angle": 0.0,
+        "left_stroke_scale": 1.0,
+        "stance_profile": "smoothstep"
+      },
+      "ik_valid": true,
+      "frame_count": 96
+    },
+    {
+      "index": 3,
+      "parameters": {
+        "frequency_hz": 0.25,
+        "stroke_m": 0.025,
+        "lift_m": 0.018,
+        "duty_factor": 0.85,
+        "pattern": "crawl",
+        "front_x_m": 0.14,
+        "rear_x_m": -0.16,
+        "stance_z_m": -0.22,
+        "rear_stroke_scale": 1.0,
+        "weight_shift_x_m": 0.015,
+        "weight_shift_roll_rad": 0.02,
+        "weight_shift_lead_cycles": 0.03,
+        "arm_angle": -0.6,
+        "left_stroke_scale": 1.0,
+        "stance_profile": "smoothstep"
+      },
+      "ik_valid": true,
+      "frame_count": 96
+    },
+    {
+      "index": 4,
+      "parameters": {
+        "frequency_hz": 0.25,
+        "stroke_m": 0.025,
+        "lift_m": 0.018,
+        "duty_factor": 0.85,
+        "pattern": "crawl",
+        "front_x_m": 0.16,
+        "rear_x_m": -0.18,
+        "stance_z_m": -0.21,
+        "rear_stroke_scale": 1.0,
+        "weight_shift_x_m": 0.015,
+        "weight_shift_roll_rad": 0.02,
+        "weight_shift_lead_cycles": 0.03,
+        "arm_angle": 0.0,
+        "left_stroke_scale": 1.0,
+        "stance_profile": "smoothstep"
+      },
+      "ik_valid": true,
+      "frame_count": 96
+    },
+    {
+      "index": 5,
+      "parameters": {
+        "frequency_hz": 0.25,
+        "stroke_m": 0.025,
+        "lift_m": 0.018,
+        "duty_factor": 0.85,
+        "pattern": "crawl",
+        "front_x_m": 0.16,
+        "rear_x_m": -0.18,
+        "stance_z_m": -0.21,
+        "rear_stroke_scale": 1.0,
+        "weight_shift_x_m": 0.015,
+        "weight_shift_roll_rad": 0.02,
+        "weight_shift_lead_cycles": 0.03,
+        "arm_angle": -0.6,
+        "left_stroke_scale": 1.0,
+        "stance_profile": "smoothstep"
+      },
+      "ik_valid": true,
+      "frame_count": 96
+    },
+    {
+      "index": 6,
+      "parameters": {
+        "frequency_hz": 0.25,
+        "stroke_m": 0.025,
+        "lift_m": 0.018,
+        "duty_factor": 0.7,
+        "pattern": "trot",
+        "front_x_m": 0.12,
+        "rear_x_m": -0.14,
+        "stance_z_m": -0.21,
+        "rear_stroke_scale": 1.0,
+        "weight_shift_x_m": 0.015,
+        "weight_shift_roll_rad": 0.02,
+        "weight_shift_lead_cycles": 0.03,
+        "arm_angle": 0.0,
+        "left_stroke_scale": 1.0,
+        "stance_profile": "smoothstep"
+      },
+      "ik_valid": true,
+      "frame_count": 96
+    },
+    {
+      "index": 7,
+      "parameters": {
+        "frequency_hz": 0.25,
+        "stroke_m": 0.025,
+        "lift_m": 0.018,
+        "duty_factor": 0.7,
+        "pattern": "trot",
+        "front_x_m": 0.12,
+        "rear_x_m": -0.14,
+        "stance_z_m": -0.21,
+        "rear_stroke_scale": 1.0,
+        "weight_shift_x_m": 0.015,
+        "weight_shift_roll_rad": 0.02,
+        "weight_shift_lead_cycles": 0.03,
+        "arm_angle": -0.6,
+        "left_stroke_scale": 1.0,
+        "stance_profile": "smoothstep"
+      },
+      "ik_valid": true,
+      "frame_count": 96
+    },
+    {
+      "index": 8,
+      "parameters": {
+        "frequency_hz": 0.25,
+        "stroke_m": 0.025,
+        "lift_m": 0.018,
+        "duty_factor": 0.7,
+        "pattern": "trot",
+        "front_x_m": 0.14,
+        "rear_x_m": -0.16,
+        "stance_z_m": -0.22,
+        "rear_stroke_scale": 1.0,
+        "weight_shift_x_m": 0.015,
+        "weight_shift_roll_rad": 0.02,
+        "weight_shift_lead_cycles": 0.03,
+        "arm_angle": 0.0,
+        "left_stroke_scale": 1.0,
+        "stance_profile": "smoothstep"
+      },
+      "ik_valid": true,
+      "frame_count": 96
+    },
+    {
+      "index": 9,
+      "parameters": {
+        "frequency_hz": 0.25,
+        "stroke_m": 0.025,
+        "lift_m": 0.018,
+        "duty_factor": 0.7,
+        "pattern": "trot",
+        "front_x_m": 0.14,
+        "rear_x_m": -0.16,
+        "stance_z_m": -0.22,
+        "rear_stroke_scale": 1.0,
+        "weight_shift_x_m": 0.015,
+        "weight_shift_roll_rad": 0.02,
+        "weight_shift_lead_cycles": 0.03,
+        "arm_angle": -0.6,
+        "left_stroke_scale": 1.0,
+        "stance_profile": "smoothstep"
+      },
+      "ik_valid": true,
+      "frame_count": 96
+    },
+    {
+      "index": 10,
+      "parameters": {
+        "frequency_hz": 0.25,
+        "stroke_m": 0.025,
+        "lift_m": 0.018,
+        "duty_factor": 0.7,
+        "pattern": "trot",
+        "front_x_m": 0.16,
+        "rear_x_m": -0.18,
+        "stance_z_m": -0.21,
+        "rear_stroke_scale": 1.0,
+        "weight_shift_x_m": 0.015,
+        "weight_shift_roll_rad": 0.02,
+        "weight_shift_lead_cycles": 0.03,
+        "arm_angle": 0.0,
+        "left_stroke_scale": 1.0,
+        "stance_profile": "smoothstep"
+      },
+      "ik_valid": true,
+      "frame_count": 96
+    },
+    {
+      "index": 11,
+      "parameters": {
+        "frequency_hz": 0.25,
+        "stroke_m": 0.025,
+        "lift_m": 0.018,
+        "duty_factor": 0.7,
+        "pattern": "trot",
+        "front_x_m": 0.16,
+        "rear_x_m": -0.18,
+        "stance_z_m": -0.21,
+        "rear_stroke_scale": 1.0,
+        "weight_shift_x_m": 0.015,
+        "weight_shift_roll_rad": 0.02,
+        "weight_shift_lead_cycles": 0.03,
+        "arm_angle": -0.6,
+        "left_stroke_scale": 1.0,
+        "stance_profile": "smoothstep"
+      },
+      "ik_valid": true,
+      "frame_count": 96
+    }
+  ],
+  "source_sha256": {
+    "scripts\\optimize_reserve_forward.py": "cdf5207b26228120d41d962849e16a280418cc75b04afb3f9feaedea2e9871c4",
+    "models\\cad_mass_v5\\profile.json": "a462128d49bc5d21c0bb8f4eb4607c5809c4e127a6feff065f80fa6774adbe7a",
+    "me193\\sim\\quadruped.py": "820dd56cfbea768c50e5611363bbbc249aff908d4582e48f0e1ef23a62140192"
+  }
+}

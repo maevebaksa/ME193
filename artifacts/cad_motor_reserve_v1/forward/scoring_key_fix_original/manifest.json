@@ -1,0 +1,100 @@
+{
+  "status": "frozen_observer_contract",
+  "model_id": "me193-cad-mass-v5",
+  "methods": [
+    "random",
+    "hillclimb"
+  ],
+  "seeds": [
+    19401,
+    19402
+  ],
+  "physics_evaluations_per_method_seed": 16,
+  "posture_screens_separate": 12,
+  "bounds": {
+    "frequency_hz": [
+      0.12,
+      0.7
+    ],
+    "stroke_m": [
+      0.008,
+      0.08
+    ],
+    "lift_m": [
+      0.008,
+      0.045
+    ],
+    "duty_factor": [
+      0.76,
+      0.9
+    ],
+    "front_x_m": [
+      0.1,
+      0.19
+    ],
+    "rear_x_m": [
+      -0.21,
+      -0.1
+    ],
+    "stance_z_m": [
+      -0.225,
+      -0.185
+    ],
+    "rear_stroke_scale": [
+      0.7,
+      1.25
+    ],
+    "weight_shift_x_m": [
+      0.0,
+      0.035
+    ],
+    "weight_shift_roll_rad": [
+      0.0,
+      0.055
+    ],
+    "weight_shift_lead_cycles": [
+      -0.02,
+      0.07
+    ],
+    "arm_angle": [
+      -0.6,
+      0.0
+    ],
+    "left_stroke_scale": [
+      0.94,
+      1.06
+    ]
+  },
+  "objective": "Fastest signed whole-body COM forward speed among strictly feasible candidates",
+  "preliminary_hard_gates": {
+    "raw_PD_to_speed_envelope_max": 0.8,
+    "per_joint_tracking_RMS_deg_max": 3.0,
+    "per_joint_tracking_peak_deg_max": 6.0,
+    "all_ten_actuators": true,
+    "all_postsettle_physics_samples": true,
+    "all_foot_lift": true,
+    "no_fall": true,
+    "no_inversion": true,
+    "no_nonfoot_ground_contact": true
+  },
+  "no_silent_relaxation": true,
+  "physics_started": true,
+  "plan": "Screen compact upright postures and crawl/trot; select common best feasibility seed, then equal-budget independent random and adaptive hill searches. Rejected IK proposals do not count as physics calls. Long qualified finalists require30/60s held-out replay.",
+  "pending": null,
+  "control_interval_s": 0.02,
+  "settle_s": 5.0,
+  "window": "5s settle + max(8s,4 nominal cycles) +0.02s",
+  "raw_PD_reference": "Held slew-limited position command; denominator minimum of achieved-speed and mean target-speed estimated6V envelope",
+  "source_hashes": {
+    "scripts/optimize_reserve_forward.py": "cdf5207b26228120d41d962849e16a280418cc75b04afb3f9feaedea2e9871c4",
+    "me193/sim/motor_reserve.py": "8d835f22c84123b720d5cd324978aafc131643a351f1e8c67e9f439478696ed6",
+    "me193/sim/stability.py": "1a885cacb959e45461d441832278836312bc3ec387f9ec00590d6ebf1f67f0db",
+    "me193/sim/runner.py": "db5ee1c28b1c9e4d7bfee0efc176a097e957faaaf6b8f723b35d2f94949eb12f",
+    "me193/sim/quadruped.py": "820dd56cfbea768c50e5611363bbbc249aff908d4582e48f0e1ef23a62140192",
+    "me193/cad/kinematics.py": "ad052d4718a8e699b3ca1968098cdac018728d34e69923cf823a3736e577188e",
+    "me193/shared.py": "3ccce628b1ac0ea58c7b0298d1930a3664af68b54cb45a3367383bc2e48632ac",
+    "me193/trajectory.py": "d5c7e824f4df48ba3022ff229efcc323ad7e2ace20cfed02ee7a0a23ceb2633e",
+    "models/cad_mass_v5/robot.xml": "eb80ca8ab5a7aec150a3f8eb5be278672497e1a55c0cae50b962ee983e48ed03",
+    "models/cad_mass_v5/profile.json": "a462128d49bc5d21c0bb8f4eb4607c5809c4e127a6feff065f80fa6774adbe7a"
+  }
+}

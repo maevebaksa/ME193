@@ -1,0 +1,30 @@
+{
+  "kind": "numerical timestep sensitivity only",
+  "nominal_timestep_s": 0.002,
+  "variant_timestep_s": 0.001,
+  "model_id": "me193-cad-mass-v5",
+  "interpretation": "Same physical model identity; distinct model XML hash identifies numerical variant. Not nominal optimization evidence.",
+  "changes": [
+    "option.timestep .002 to .001",
+    "compiler.meshdir redirected to unchanged canonical meshes"
+  ],
+  "exact_equal_compiled_fields": [
+    "body_mass",
+    "body_inertia",
+    "body_ipos",
+    "body_iquat",
+    "jnt_range",
+    "actuator_gainprm",
+    "actuator_biasprm",
+    "geom_friction",
+    "geom_size",
+    "geom_pos",
+    "geom_quat"
+  ],
+  "source_hashes": {
+    "models/cad_mass_v5/robot.xml": "eb80ca8ab5a7aec150a3f8eb5be278672497e1a55c0cae50b962ee983e48ed03",
+    "models/cad_mass_v5/profile.json": "a462128d49bc5d21c0bb8f4eb4607c5809c4e127a6feff065f80fa6774adbe7a"
+  },
+  "variant_sha256": "3212ffcc1bb22a0ac1f2a5d459d50dc8390ad7454bd99b983ff00ebebfa449b8",
+  "total_mass_kg": 2.5344654242249725
+}

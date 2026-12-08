@@ -1,0 +1,33 @@
+{
+  "scope": "Pure reference-semantics audit; no dynamics or production changes",
+  "head": "72319f43fb2b7dea2b90872e057b6d1cb5f59327",
+  "tracked_changes": [
+    ".gitattributes"
+  ],
+  "protected_paths": [
+    "me193/controller",
+    "me193/robot",
+    "me193/sim/runner.py",
+    "gaits",
+    "models",
+    "configs"
+  ],
+  "protected_tracked_paths_unchanged": true,
+  "timed_move": {
+    "interval_s": 0.02,
+    "constant_speed_rad_s": 5.0,
+    "endpoint_step_rad": 0.1,
+    "perfect_time_aligned_error_rad": 0,
+    "held_endpoint_rms_deg": 3.0587576068615623,
+    "held_endpoint_poststep_peak_deg": 5.15662015617741,
+    "prestep_horizon_deg": 5.729577951308233
+  },
+  "interpretation": "Held endpoint is20ms future target. Ideal timed linear motion can fail3degree held-reference RMS without trajectory lag. Linear firmware interpolation is a hypothesis, not measured. Current PD gate remains correct for its frozen simulated controller; it is not inverse-dynamics load safety factor. Preserve all previous results and do not silently change thresholds.",
+  "recommendations": [
+    "Report existing held-reference metrics unchanged alongside time-aligned reference sensitivity.",
+    "Measure real servo timed-move profile and command/encoder latency before choosing hardware tracking reference.",
+    "For required torque, formulate desired motion acceleration and contact-consistent inverse dynamics; include passive hinges and actuator limits, disclose contact-force allocation uncertainty.",
+    "Report actual-speed and requested-speed capacity separately; min-envelope is conservative controller-effort screening, not a physical motor operating point.",
+    "Any ramp-controller simulation is a new explicit model variant requiring matched replay and reoptimization, not relabeling old results."
+  ]
+}

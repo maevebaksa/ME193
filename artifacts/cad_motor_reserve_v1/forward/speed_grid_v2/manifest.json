@@ -1,0 +1,88 @@
+{
+  "method": "declared two-dimensional frequency/stride grid",
+  "proposals": [
+    [
+      0.475,
+      0.01555684257973378
+    ],
+    [
+      0.5,
+      0.01555684257973378
+    ],
+    [
+      0.4,
+      0.018
+    ],
+    [
+      0.4,
+      0.02
+    ],
+    [
+      0.35,
+      0.02
+    ],
+    [
+      0.35,
+      0.022
+    ],
+    [
+      0.375,
+      0.022
+    ],
+    [
+      0.4,
+      0.022
+    ],
+    [
+      0.425,
+      0.018
+    ],
+    [
+      0.425,
+      0.02
+    ],
+    [
+      0.475,
+      0.016
+    ],
+    [
+      0.5,
+      0.016
+    ]
+  ],
+  "maximum_new_physics": 12,
+  "fixed_parameters": {
+    "frequency_hz": 0.4625,
+    "stroke_m": 0.01555684257973378,
+    "lift_m": 0.018838285255353512,
+    "duty_factor": 0.6878660088740153,
+    "pattern": "trot",
+    "front_x_m": 0.17809842495760506,
+    "rear_x_m": -0.14317211338806565,
+    "stance_z_m": -0.22889480795123252,
+    "rear_stroke_scale": 1.0938459475817284,
+    "weight_shift_x_m": 0.0027976316869713605,
+    "weight_shift_roll_rad": 0.07186704223605654,
+    "weight_shift_lead_cycles": 0.00021780653030271588,
+    "arm_angle": -0.6,
+    "left_stroke_scale": 1.0200983405198516,
+    "stance_profile": "smoothstep",
+    "rear_phase_cycles": 0.005505817961602115
+  },
+  "source_hashes": {
+    "artifacts/cad_motor_reserve_v1/forward/speed_local_v1/proposal_08.json": "da303a09abc9b912662ef525a628fe096470e6ce446ec15525b9973f843fb824",
+    "scripts/grid_reserve_forward_speed.py": "be60528776da7e7810ffff3dea6e95416404d45ea20f18f84a9aaf2703cb3732",
+    "scripts/optimize_reserve_forward_v2.py": "f8489479213a66ef6f367d07960b0cffa3c4512873768b8f88220a4e76f96853",
+    "me193/sim/motor_reserve.py": "8d835f22c84123b720d5cd324978aafc131643a351f1e8c67e9f439478696ed6",
+    "me193/sim/runner.py": "db5ee1c28b1c9e4d7bfee0efc176a097e957faaaf6b8f723b35d2f94949eb12f",
+    "me193/sim/stability.py": "1a885cacb959e45461d441832278836312bc3ec387f9ec00590d6ebf1f67f0db",
+    "me193/sim/clearance.py": "d38a3b3caaa81011ebfe9bafaa7c06cdb3e141d8b8f54781d189e5b33716c58b",
+    "me193/sim/quadruped.py": "820dd56cfbea768c50e5611363bbbc249aff908d4582e48f0e1ef23a62140192",
+    "me193/cad/kinematics.py": "ad052d4718a8e699b3ca1968098cdac018728d34e69923cf823a3736e577188e",
+    "me193/shared.py": "3ccce628b1ac0ea58c7b0298d1930a3664af68b54cb45a3367383bc2e48632ac",
+    "me193/trajectory.py": "d5c7e824f4df48ba3022ff229efcc323ad7e2ace20cfed02ee7a0a23ceb2633e",
+    "models/cad_mass_v5/robot.xml": "eb80ca8ab5a7aec150a3f8eb5be278672497e1a55c0cae50b962ee983e48ed03",
+    "models/cad_mass_v5/profile.json": "a462128d49bc5d21c0bb8f4eb4607c5809c4e127a6feff065f80fa6774adbe7a"
+  },
+  "cache_policy": "Exact parameter and full generated-gait equality; preserve original source hash and do not count reused physics again"
+}

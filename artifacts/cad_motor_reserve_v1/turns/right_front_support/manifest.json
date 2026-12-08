@@ -1,0 +1,31 @@
+{
+  "direction": "right",
+  "model_id": "me193-cad-mass-v5",
+  "duration_s": 25,
+  "settle_s": 5,
+  "limits": {
+    "max_utilization": 0.8,
+    "rms_tracking_deg": 3.0,
+    "peak_tracking_deg": 6.0
+  },
+  "max_excursion_m": 0.06,
+  "control_interval_s": 0.02,
+  "target_slew_rad_s": 5,
+  "initial_sole_clearance_m": 0.003,
+  "hashes": {
+    "scripts/screen_reserve_turns.py": "8255f070b9998bfc9cbdd1255f1d63e71e16f949a0cd8a87a78dac0731500831",
+    "scripts/optimize_reserve_turns.py": "255713a771a99c333d4de5a9f8e86e7453a3e18c068fe5d37a677a7c7c0c687f",
+    "scripts/optimize_turning_v2.py": "fc28eff22c74e7dcc021e6581ddc3269fd3038271719352f0a0c35d8dca4947c",
+    "me193/sim/turning_v2.py": "8a95c6027a485bef04342d066c6bd9e8963076c1f7e658d909c6f9116b463958",
+    "me193/sim/runner.py": "db5ee1c28b1c9e4d7bfee0efc176a097e957faaaf6b8f723b35d2f94949eb12f",
+    "me193/sim/motor_reserve.py": "8d835f22c84123b720d5cd324978aafc131643a351f1e8c67e9f439478696ed6",
+    "me193/sim/stability.py": "1a885cacb959e45461d441832278836312bc3ec387f9ec00590d6ebf1f67f0db",
+    "me193/sim/clearance.py": "d38a3b3caaa81011ebfe9bafaa7c06cdb3e141d8b8f54781d189e5b33716c58b",
+    "me193/cad/kinematics.py": "ad052d4718a8e699b3ca1968098cdac018728d34e69923cf823a3736e577188e",
+    "me193/shared.py": "3ccce628b1ac0ea58c7b0298d1930a3664af68b54cb45a3367383bc2e48632ac",
+    "me193/trajectory.py": "d5c7e824f4df48ba3022ff229efcc323ad7e2ace20cfed02ee7a0a23ceb2633e",
+    "models/cad_mass_v5/robot.xml": "eb80ca8ab5a7aec150a3f8eb5be278672497e1a55c0cae50b962ee983e48ed03",
+    "models/cad_mass_v5/profile.json": "a462128d49bc5d21c0bb8f4eb4607c5809c4e127a6feff065f80fa6774adbe7a",
+    "artifacts/cad_motor_reserve_v1/turns/front_support_parameters.json": "071296dba860976fdd39d61c86e3384a47d92b8cc598dbfdd7fad3be11d3870e"
+  }
+}

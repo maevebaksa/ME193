@@ -1,0 +1,34 @@
+{
+  "method": "deterministic coordinate grid then local polling",
+  "budget": 10,
+  "warm_source": "artifacts/cad_motor_reserve_v1/forward/formal_v2/hillclimb_19502/proposal_0009.json",
+  "frequency_grid_hz": [
+    0.35,
+    0.4,
+    0.45
+  ],
+  "stroke_grid_m": [
+    0.018,
+    0.02,
+    0.022
+  ],
+  "frequency_refinement_hz": 0.0125,
+  "stroke_refinement_m": 0.001,
+  "selection": "Highest signed COM speed subject to all frozen v2 reserve/tracking/lift/stability/direction gates",
+  "fixed": "All parameters except frequency_hz and stroke_m, including lift/duty/phase/geometry/arms",
+  "source_hashes": {
+    "artifacts/cad_motor_reserve_v1/forward/formal_v2/hillclimb_19502/proposal_0009.json": "fa55e23b348a0abb1e3322537c4395e41fa310a50aedae7c31460aa14b85c22e",
+    "scripts/optimize_reserve_forward_speed.py": "232b6d8fb344aa81f3a6c9ba8922a041545e63f4b13f2d3fda4f853d59205b85",
+    "scripts/optimize_reserve_forward_v2.py": "f8489479213a66ef6f367d07960b0cffa3c4512873768b8f88220a4e76f96853",
+    "me193/sim/motor_reserve.py": "8d835f22c84123b720d5cd324978aafc131643a351f1e8c67e9f439478696ed6",
+    "me193/sim/runner.py": "db5ee1c28b1c9e4d7bfee0efc176a097e957faaaf6b8f723b35d2f94949eb12f",
+    "me193/sim/stability.py": "1a885cacb959e45461d441832278836312bc3ec387f9ec00590d6ebf1f67f0db",
+    "me193/sim/clearance.py": "d38a3b3caaa81011ebfe9bafaa7c06cdb3e141d8b8f54781d189e5b33716c58b",
+    "me193/sim/quadruped.py": "820dd56cfbea768c50e5611363bbbc249aff908d4582e48f0e1ef23a62140192",
+    "me193/cad/kinematics.py": "ad052d4718a8e699b3ca1968098cdac018728d34e69923cf823a3736e577188e",
+    "me193/shared.py": "3ccce628b1ac0ea58c7b0298d1930a3664af68b54cb45a3367383bc2e48632ac",
+    "me193/trajectory.py": "d5c7e824f4df48ba3022ff229efcc323ad7e2ace20cfed02ee7a0a23ceb2633e",
+    "models/cad_mass_v5/robot.xml": "eb80ca8ab5a7aec150a3f8eb5be278672497e1a55c0cae50b962ee983e48ed03",
+    "models/cad_mass_v5/profile.json": "a462128d49bc5d21c0bb8f4eb4607c5809c4e127a6feff065f80fa6774adbe7a"
+  }
+}

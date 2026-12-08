@@ -1,0 +1,63 @@
+{
+  "status": "read-only supplementary warm contender comparison; no algorithm/source mutation",
+  "candidate_source": "artifacts/cad_motor_reserve_v1/forward/diagnostic_unload/summary.json",
+  "candidate_source_sha256": "bbb4bf627d0bb20dc5a37945ed82487bb2be4d2a6a88d7b29b45b7c9a28aad5c",
+  "candidate_index": 1,
+  "candidate_parameters": {
+    "frequency_hz": 0.2,
+    "stroke_m": 0.02,
+    "lift_m": 0.012,
+    "duty_factor": 0.8,
+    "pattern": "crawl",
+    "front_x_m": 0.19,
+    "rear_x_m": -0.2,
+    "stance_z_m": -0.215,
+    "rear_stroke_scale": 1.0,
+    "weight_shift_x_m": 0.04,
+    "weight_shift_roll_rad": 0.06,
+    "weight_shift_lead_cycles": 0.03,
+    "arm_angle": -0.6,
+    "left_stroke_scale": 1.0,
+    "stance_profile": "smoothstep",
+    "phase_offsets": {
+      "fl": 0.0,
+      "rl": 0.25,
+      "fr": 0.5,
+      "rr": 0.75
+    }
+  },
+  "assessment": {
+    "valid": false,
+    "gates": {
+      "torque_reserve": true,
+      "tracking_rms": true,
+      "tracking_peak": true,
+      "speeds_below_no_load": true,
+      "no_enforced_saturation": true,
+      "no_fall": true,
+      "no_inversion": true,
+      "foot_lift": false,
+      "enough_cycles": true,
+      "no_nonfoot_contact": true,
+      "joint_margin": true,
+      "forward": true,
+      "heading": true,
+      "lateral": true
+    },
+    "score": -3.0,
+    "penalties": {
+      "reserve": 0.0,
+      "rms": 0,
+      "peak": 0,
+      "lift": 2.0,
+      "fall": 0,
+      "inversion": 0,
+      "contact": 0,
+      "margin": 0.0,
+      "direction": 0
+    }
+  },
+  "selected_anchor_score": -2.1629874901743067,
+  "would_replace_anchor": false,
+  "no_new_physics": true
+}

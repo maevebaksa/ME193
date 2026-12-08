@@ -1,0 +1,74 @@
+{
+  "method": "coordinate_pattern_search",
+  "coordinates": [
+    [
+      "frequency_hz",
+      0.025,
+      0.1,
+      0.4
+    ],
+    [
+      "front_x_m",
+      0.005,
+      0.18,
+      0.23
+    ],
+    [
+      "rear_x_m",
+      0.005,
+      -0.18,
+      -0.12
+    ],
+    [
+      "stance_z_m",
+      0.005,
+      -0.23,
+      -0.2
+    ],
+    [
+      "weight_shift_x_m",
+      0.01,
+      0.01,
+      0.06
+    ],
+    [
+      "weight_shift_roll_rad",
+      0.02,
+      0.02,
+      0.12
+    ],
+    [
+      "duty_factor",
+      0.025,
+      0.76,
+      0.9
+    ],
+    [
+      "lift_m",
+      0.005,
+      0.02,
+      0.05
+    ],
+    [
+      "stroke_m",
+      0.005,
+      0.01,
+      0.06
+    ]
+  ],
+  "budget": 20,
+  "warm_source": "artifacts/cad_motor_reserve_v1/support_refine_probe/probe.json",
+  "source_sha256": {
+    "artifacts\\cad_motor_reserve_v1\\support_refine_probe\\probe.json": "d1dc699bcabdc2a896a91c4264c71c2c3473babbd26b4cae0359a292e671ac01",
+    "scripts\\optimize_reserve_local.py": "39c38374390d77045873c37086f0f530287c1b5a8d021dfe4c9ce5573e125b2b",
+    "scripts\\optimize_reserve_forward_v2.py": "f8489479213a66ef6f367d07960b0cffa3c4512873768b8f88220a4e76f96853",
+    "me193\\sim\\motor_reserve.py": "8d835f22c84123b720d5cd324978aafc131643a351f1e8c67e9f439478696ed6",
+    "me193\\sim\\runner.py": "db5ee1c28b1c9e4d7bfee0efc176a097e957faaaf6b8f723b35d2f94949eb12f",
+    "me193\\sim\\quadruped.py": "820dd56cfbea768c50e5611363bbbc249aff908d4582e48f0e1ef23a62140192",
+    "models\\cad_mass_v5\\robot.xml": "eb80ca8ab5a7aec150a3f8eb5be278672497e1a55c0cae50b962ee983e48ed03",
+    "models\\cad_mass_v5\\profile.json": "a462128d49bc5d21c0bb8f4eb4607c5809c4e127a6feff065f80fa6774adbe7a"
+  },
+  "settle_s": 5,
+  "duration_s": 32,
+  "control_interval_s": 0.02
+}

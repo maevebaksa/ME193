@@ -1,0 +1,169 @@
+{
+  "direction": "right",
+  "model_id": "me193-cad-mass-v5",
+  "duration_s": 25.0,
+  "settle_s": 5.0,
+  "methods": [
+    "random",
+    "cem",
+    "hill"
+  ],
+  "seeds": [
+    19431,
+    19432
+  ],
+  "physics_per_method_seed": 8,
+  "bounds": {
+    "frequency_hz": [
+      0.15,
+      0.6
+    ],
+    "stroke_m": [
+      0.012,
+      0.06
+    ],
+    "lift_m": [
+      0.012,
+      0.045
+    ],
+    "duty_factor": [
+      0.65,
+      0.9
+    ],
+    "inner_ratio": [
+      -1.5,
+      -0.5
+    ],
+    "rear_stroke_scale": [
+      0.7,
+      1.2
+    ],
+    "inner_rear_scale": [
+      0.7,
+      1.3
+    ],
+    "front_x_m": [
+      0.12,
+      0.22
+    ],
+    "rear_x_m": [
+      -0.2,
+      -0.1
+    ],
+    "stance_z_m": [
+      -0.23,
+      -0.19
+    ],
+    "inside_height_offset_m": [
+      -0.004,
+      0.004
+    ],
+    "rear_phase_cycles": [
+      0.2,
+      0.8
+    ],
+    "weight_shift_x_m": [
+      0,
+      0.05
+    ],
+    "weight_shift_roll_rad": [
+      0,
+      0.11
+    ],
+    "weight_shift_lead_cycles": [
+      -0.02,
+      0.15
+    ],
+    "arm_angle": [
+      -0.6,
+      -0.3
+    ]
+  },
+  "gates": {
+    "max_utilization": 0.8,
+    "rms_tracking_deg": 3.0,
+    "peak_tracking_deg": 6.0
+  },
+  "max_excursion_m": 0.06,
+  "target_slew_rad_s": 5,
+  "control_interval_s": 0.02,
+  "initial_sole_clearance_m": 0.003,
+  "warm_physics_observations": 40,
+  "warm_ik_rejections": 18,
+  "warm_sources": {
+    "artifacts/cad_motor_reserve_v1/turns/right/screen/candidate_00.json": "80ee15947124c04c0be47b3b27a221ac1eb94609ddc652741ff309171a24f2a1",
+    "artifacts/cad_motor_reserve_v1/turns/right/screen/candidate_01.json": "3978a18519ceea7c445a3a618f1d9c053172cfd9488f3deef1b55366a5e039ac",
+    "artifacts/cad_motor_reserve_v1/turns/right/screen/candidate_02.json": "801e10f91dd5fed6d7c67b326290c8175ce94fa166c075b09cb8f95312a51fb9",
+    "artifacts/cad_motor_reserve_v1/turns/right/screen/candidate_03.json": "1d0d77cb70d59834c9ea9d354be767b67b5f50499d770b278bb2d5ac616e362f",
+    "artifacts/cad_motor_reserve_v1/turns/right/screen/candidate_04.json": "6c17f649d6cef74572ace3140e043116c1da8f41ee93e42ff97348ec95b67cb2",
+    "artifacts/cad_motor_reserve_v1/turns/right/screen/candidate_05.json": "fdd73d9aa2fecb47f150a0e87d1b69fd02a7654a56e9dd4fca9048fb5217d6ac",
+    "artifacts/cad_motor_reserve_v1/turns/right/screen/candidate_06.json": "c4985ca76e1e0915538f793dae685c9e91f100c1a0be7929749cd89736803077",
+    "artifacts/cad_motor_reserve_v1/turns/right/screen/candidate_07.json": "8e86cc95ca73b2e6ba7b1de6c7c4f65cbb649304112b3dd30a963d7b7d8b2939",
+    "artifacts/cad_motor_reserve_v1/turns/right_directed/candidate_00.json": "a010e57962e2d5f4d610fd9bc959f0aea5d934727c16a27589206a2410eabd78",
+    "artifacts/cad_motor_reserve_v1/turns/right_directed/candidate_01.json": "ac4417727ae0bce5e20249f027ebe22a3c9fb096654ad493ae29a4e5a371c3ad",
+    "artifacts/cad_motor_reserve_v1/turns/right_directed/candidate_02.json": "0f9f85c66e356f2d342146c48452a4674404aa946471823f57ca6f350fc12f36",
+    "artifacts/cad_motor_reserve_v1/turns/right_directed/candidate_03.json": "99e0b94a7d3dcfde27c615ba444e23716320aa2b36e0318c89d26ecb9efe61f2",
+    "artifacts/cad_motor_reserve_v1/turns/right_directed/candidate_04.json": "2807cb27a62d59a5b418f310f55da24c601e4e412081ee1bbdd92bb204d19e83",
+    "artifacts/cad_motor_reserve_v1/turns/right_directed/candidate_05.json": "2bd6107f00ecbb46f6ae9026581958c55781ff60a304702b0a1cad6f3f1ee182",
+    "artifacts/cad_motor_reserve_v1/turns/right_directed/candidate_06.json": "52259eb151d71581b901b1fd8b96e3c049d2dd4eafc1ede60cf0693475ca3f1a",
+    "artifacts/cad_motor_reserve_v1/turns/right_directed/candidate_07.json": "7ab26f0da25e8a25ecef4360854fdcb943ebf0c5c2e3655d7e0782cf7d58f25a",
+    "artifacts/cad_motor_reserve_v1/turns/right_formal/random_19431/proposal_0000.json": "b42bd4d2300abf6449547eb9d7ca90d6c3895aec88c00893dac5de71922c4315",
+    "artifacts/cad_motor_reserve_v1/turns/right_formal/random_19431/proposal_0001.json": "5a9857fbcbe99663426d76d97716ae90b7fd965b034f05a39742aa9c3f6d1b12",
+    "artifacts/cad_motor_reserve_v1/turns/right_formal/random_19431/proposal_0002.json": "a0202e9c4f2cdd67a268720676497be0145cefbc48cd03944c23d10d3260d51c",
+    "artifacts/cad_motor_reserve_v1/turns/right_formal/random_19431/proposal_0003.json": "04923e14d09da8d2bdb8de861890b50096242a2b9ac30979e207983259ddc3eb",
+    "artifacts/cad_motor_reserve_v1/turns/right_formal/random_19431/proposal_0004.json": "41bdf836fe33e1babc67bcf4cc84c73e09e7bf0bd9097afcc452081ac4e9e08b",
+    "artifacts/cad_motor_reserve_v1/turns/right_formal/random_19431/proposal_0005.json": "53bd7a196156521cac84d3a5eae7a2e1c1953cff043776b5e5db3dd0be88e08c",
+    "artifacts/cad_motor_reserve_v1/turns/right_formal/random_19431/proposal_0006.json": "5838886790140e62f63d720137ca8cdc83840546c9cea69b800eb2442e79dffd",
+    "artifacts/cad_motor_reserve_v1/turns/right_formal/random_19431/proposal_0007.json": "1f26a6f5ce9d7115670f07cae5c341171d6cd5fc91453d67b8a16ffb3113e554",
+    "artifacts/cad_motor_reserve_v1/turns/right_formal/random_19431/proposal_0008.json": "4aa675bc8655a0a3e7caf34e9da0037e8afcd27485edd303cc62a0c52407f196",
+    "artifacts/cad_motor_reserve_v1/turns/right_formal/random_19431/proposal_0009.json": "8e79d494f84dba5a74d6bbde7dbbe218a57574d5c9271088102c17ee319d3154",
+    "artifacts/cad_motor_reserve_v1/turns/right_formal/random_19431/proposal_0010.json": "65355ddaa905e2ddb931d8c20c6dae8cf473e817e299e9109f7ec531b85527ca",
+    "artifacts/cad_motor_reserve_v1/turns/right_formal/random_19431/proposal_0011.json": "ed5446ce6680584198933b902102446246808fe7aa7057a9956b043d8df708fb",
+    "artifacts/cad_motor_reserve_v1/turns/right_formal/random_19431/proposal_0012.json": "ea1f1a55647978e1c6fb0fbae4848f45547971c8d0d5b807ab321a9c4d46529a",
+    "artifacts/cad_motor_reserve_v1/turns/right_formal/random_19431/proposal_0013.json": "a5152ce3435dd20d31ff3a7997afe9b241a57c814dddac144b532502490a97ce",
+    "artifacts/cad_motor_reserve_v1/turns/right_formal/random_19431/proposal_0014.json": "2fd0c2fd4335dad36bbc88cf7091dd95073908f63f6dd4d3b4dad6420fe33da0",
+    "artifacts/cad_motor_reserve_v1/turns/right_formal/random_19431/proposal_0015.json": "83f897b6dae846d79e8870635dac4b0eba4d6a51b2091738134fb9cbb10d2e30",
+    "artifacts/cad_motor_reserve_v1/turns/right_formal/random_19431/proposal_0016.json": "aa2ab2fbbc05e6bdad8b848e43008f543861b71cc48e900c5e223fba544fc105",
+    "artifacts/cad_motor_reserve_v1/turns/right_formal/random_19432/proposal_0000.json": "4d07bb62155da5757cd1c4d38b3fe80f4aecf60b5dc795a917bb242a95eb2077",
+    "artifacts/cad_motor_reserve_v1/turns/right_formal/random_19432/proposal_0001.json": "313c136ce0186a9190e23708fbb605d8ce7c5c1753c7646cfea0e6db0aaa2266",
+    "artifacts/cad_motor_reserve_v1/turns/right_formal/random_19432/proposal_0002.json": "dc6213743403ff5095674bae0165dd921836e6f56b9394020750787530e85635",
+    "artifacts/cad_motor_reserve_v1/turns/right_formal/random_19432/proposal_0003.json": "a3b379ec7ad29805e5ba8922f7a9505b12c10702f63ee24b4c4fd69d5073dafa",
+    "artifacts/cad_motor_reserve_v1/turns/right_formal/random_19432/proposal_0004.json": "a1db28049d0dfd5e4d2447bf992f92bff18a08fd561fc5d02509cfb559d6d687",
+    "artifacts/cad_motor_reserve_v1/turns/right_formal/random_19432/proposal_0005.json": "149c6768e9e665f91e8dffd5e8ae8f401c76771d437bed75d0543c9cd3df2f62",
+    "artifacts/cad_motor_reserve_v1/turns/right_formal/random_19432/proposal_0006.json": "f141646704317c6586c4db6a1b29fa48366eab8d91948ab93574ab567d45dfbb",
+    "artifacts/cad_motor_reserve_v1/turns/right_formal/random_19432/proposal_0007.json": "eb0e2fc3ae777a27f3fb6b561b93c8a7b1c53c345504ecb25fee061b2a10f4ed",
+    "artifacts/cad_motor_reserve_v1/turns/right_formal/random_19432/proposal_0008.json": "ca0903e4fc519acf243f1af09e0b7cb9580f2087af3a9cfc8f9dcf5da610f85f",
+    "artifacts/cad_motor_reserve_v1/turns/right_formal/random_19432/proposal_0009.json": "17e6f0200f3c9a4552cd596bdaf4d383e53538a4c6429b2d4277f3db3453b393",
+    "artifacts/cad_motor_reserve_v1/turns/right_formal/random_19432/proposal_0010.json": "7fb4e65162b5adb0da62573bf29490910eb297f9db01704adddf91582cfe20c4",
+    "artifacts/cad_motor_reserve_v1/turns/right_formal/random_19432/proposal_0011.json": "fafa351d0bc289dac3da5ddcfefa778b9ad5d915ec7814c81750443f7c65aed3",
+    "artifacts/cad_motor_reserve_v1/turns/right_formal/random_19432/proposal_0012.json": "bae4b2c04c16d9b9224328ff01f5946703c199fe9ca6c689204f5b4cd7c54f98",
+    "artifacts/cad_motor_reserve_v1/turns/right_formal/random_19432/proposal_0013.json": "2757484594a0d4ae2d48144d6104cfd5f1140ca80c0dcb6c428155c0448629a7",
+    "artifacts/cad_motor_reserve_v1/turns/right_formal/random_19432/proposal_0014.json": "109c738cd81791c3a0e9bbc31ebeb4d7137f7e9c7645bec89590ac7f6e4d32bf",
+    "artifacts/cad_motor_reserve_v1/turns/right_formal/random_19432/proposal_0015.json": "35a7b49020cef22edcc2bee832ef4f0ba0349ebf8a972071befc99ff803e7ef4",
+    "artifacts/cad_motor_reserve_v1/turns/right_formal/random_19432/proposal_0016.json": "dcae350de3b6398ba531bbb991fbeee2d35b6bb637d2248be4eb93af27f9cb66",
+    "artifacts/cad_motor_reserve_v1/turns/right_front_support/candidate_00.json": "3db5b5831956a92243cc1d3714f93ba7804e797a10065df10df5d33141c9f10d",
+    "artifacts/cad_motor_reserve_v1/turns/right_front_support/candidate_01.json": "e37c0b94074e1a6a4d071a8b1522e5e05727012bccd374778356391e7534cca4",
+    "artifacts/cad_motor_reserve_v1/turns/right_front_support/candidate_02.json": "f5545079daa0346f9b75d55b635c7c8acfaca3be4c77351f33bb594d273b91c5",
+    "artifacts/cad_motor_reserve_v1/turns/right_front_support/candidate_03.json": "42fbca46f534e3a356981ff17ed276966c1d246522e86485f5996ba4e06b8c9d",
+    "artifacts/cad_motor_reserve_v1/turns/right_front_support/candidate_04.json": "6eecd055465ca5def21f55fb9ec1e07539d6cb76d0ec9c2778e36f880a70ab86",
+    "artifacts/cad_motor_reserve_v1/turns/right_front_support/candidate_05.json": "39ede29ff24cbd64f461e9ac79b9251698d14a5000e10033a800f2d839e096ed",
+    "artifacts/cad_motor_reserve_v1/turns/right_front_support/candidate_06.json": "fe262af3cc7bd4bcb8e2ed2f9aaa35d883110de943a78919d6509f3a12a86155",
+    "artifacts/cad_motor_reserve_v1/turns/right_front_support/candidate_07.json": "f80f1343a5aa56849799826a9354596d8e36e842903a6e92339d798bd77e7920"
+  },
+  "hashes": {
+    "scripts/optimize_reserve_turns_v3.py": "d904a546c73daa23ff3ee2cdb38b4817fd395799a2768038be0216a601617a60",
+    "scripts/optimize_reserve_turns.py": "255713a771a99c333d4de5a9f8e86e7453a3e18c068fe5d37a677a7c7c0c687f",
+    "scripts/optimize_turning_v2.py": "fc28eff22c74e7dcc021e6581ddc3269fd3038271719352f0a0c35d8dca4947c",
+    "me193/sim/turning_v2.py": "8a95c6027a485bef04342d066c6bd9e8963076c1f7e658d909c6f9116b463958",
+    "me193/sim/runner.py": "db5ee1c28b1c9e4d7bfee0efc176a097e957faaaf6b8f723b35d2f94949eb12f",
+    "me193/sim/motor_reserve.py": "8d835f22c84123b720d5cd324978aafc131643a351f1e8c67e9f439478696ed6",
+    "me193/sim/stability.py": "1a885cacb959e45461d441832278836312bc3ec387f9ec00590d6ebf1f67f0db",
+    "me193/sim/clearance.py": "d38a3b3caaa81011ebfe9bafaa7c06cdb3e141d8b8f54781d189e5b33716c58b",
+    "me193/cad/kinematics.py": "ad052d4718a8e699b3ca1968098cdac018728d34e69923cf823a3736e577188e",
+    "me193/shared.py": "3ccce628b1ac0ea58c7b0298d1930a3664af68b54cb45a3367383bc2e48632ac",
+    "me193/trajectory.py": "d5c7e824f4df48ba3022ff229efcc323ad7e2ace20cfed02ee7a0a23ceb2633e",
+    "models/cad_mass_v5/robot.xml": "eb80ca8ab5a7aec150a3f8eb5be278672497e1a55c0cae50b962ee983e48ed03",
+    "models/cad_mass_v5/profile.json": "a462128d49bc5d21c0bb8f4eb4607c5809c4e127a6feff065f80fa6774adbe7a"
+  },
+  "selection": "Common highest rescored feasibility observation. For invalid results only, add0.5mean clipped clearance deficit plus0.5mean unloaded-fraction deficit to5percent. All original hard lift/reserve/locomotion gates unchanged."
+}
