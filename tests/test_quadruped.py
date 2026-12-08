@@ -87,8 +87,21 @@ def test_new_default_options_preserve_published_numeric_trajectory():
     kwargs={k:v for k,v in meta.items() if k in allowed}
     kwargs.update(frequency_hz=published['frequency_hz'],frame_count=len(published['trajectory']['frames']))
     generated=make_quadruped_gait(profile,**kwargs)
-    assert generated['trajectory']==published['trajectory']
-    assert generated['joints']==published['joints']
+    # libm trigonometry can differ by a few ULPs on Windows and Linux.
+    # Retain exact structure and nonnumeric fields; tolerate only roundoff.
+    def assert_same(actual, expected):
+        if isinstance(expected, dict):
+            assert actual.keys()==expected.keys()
+            for key in expected:assert_same(actual[key],expected[key])
+        elif isinstance(expected, list):
+            assert len(actual)==len(expected)
+            for a,b in zip(actual,expected):assert_same(a,b)
+        elif isinstance(expected, float):
+            assert actual==pytest.approx(expected,rel=0,abs=1e-12)
+        else:
+            assert actual==expected
+    assert_same(generated['trajectory'],published['trajectory'])
+    assert_same(generated['joints'],published['joints'])
 
 
 def test_linear_stance_and_cubic_recovery_have_matching_endpoint_velocity(profile):
