@@ -1,0 +1,78 @@
+{
+  "direction": "right",
+  "seed": 19381,
+  "random_evaluations": 12,
+  "hill_evaluations": 12,
+  "warm_start_evaluations": 1,
+  "duration_s": 20.0,
+  "settle_s": 5.0,
+  "bounds": {
+    "frequency_hz": [
+      0.25,
+      0.95
+    ],
+    "stroke_m": [
+      0.035,
+      0.12
+    ],
+    "lift_m": [
+      0.025,
+      0.065
+    ],
+    "duty_factor": [
+      0.76,
+      0.9
+    ],
+    "inner_ratio": [
+      -1.0,
+      0.8
+    ],
+    "rear_stroke_scale": [
+      0.7,
+      1.25
+    ],
+    "weight_shift_x_m": [
+      0.0,
+      0.04
+    ],
+    "weight_shift_roll_rad": [
+      0.0,
+      0.06
+    ],
+    "stance_z_m": [
+      -0.215,
+      -0.185
+    ],
+    "arm_angle": [
+      -0.6,
+      0.0
+    ]
+  },
+  "baseline": {
+    "frequency_hz": 0.4,
+    "stroke_m": 0.06,
+    "lift_m": 0.04,
+    "duty_factor": 0.8,
+    "inner_ratio": 0.5,
+    "rear_stroke_scale": 1.0,
+    "weight_shift_x_m": 0.02,
+    "weight_shift_roll_rad": 0.01,
+    "stance_z_m": -0.2,
+    "arm_angle": 0.0
+  },
+  "objective": "signed unwrapped yaw deg/s minus 10 * net translation m/s; hard stability/lift/direction gates",
+  "hill_sigma_initial": 0.16,
+  "hill_sigma_min": 0.025,
+  "hill_sigma_max": 0.3,
+  "sources": {
+    "scripts/optimize_turning.py": "a0d7bb573f4977842b3adc5cd013a0c5fbcae43cb19649b54fb52e9908105cbb",
+    "me193/sim/runner.py": "36a1216d58303f233bf844faaa43e6e1df6e9af10495166b7b47afa7104eaf23",
+    "me193/sim/clearance.py": "d38a3b3caaa81011ebfe9bafaa7c06cdb3e141d8b8f54781d189e5b33716c58b",
+    "me193/sim/quadruped.py": "820dd56cfbea768c50e5611363bbbc249aff908d4582e48f0e1ef23a62140192",
+    "me193/cad/kinematics.py": "ad052d4718a8e699b3ca1968098cdac018728d34e69923cf823a3736e577188e",
+    "me193/shared.py": "3ccce628b1ac0ea58c7b0298d1930a3664af68b54cb45a3367383bc2e48632ac",
+    "me193/trajectory.py": "d5c7e824f4df48ba3022ff229efcc323ad7e2ace20cfed02ee7a0a23ceb2633e",
+    "models/cad_clearance/robot.xml": "df42ef54e868ea4437944e65d798ee1f63ea842b1b2eef753a1bff0af79add2c",
+    "models/cad_clearance/profile.json": "411070a6f01de6e96801b7db61e777b9ec36311d371ce087f3d254405fabf92d"
+  }
+}

@@ -165,7 +165,7 @@ Available points are reproduced below. Proposed claims apply only after the link
 | 10 | Learning curve error bars show from multiple runs | 9 | Ready | 10 |
 | 10 | plots of motor speed/position/torques | 7 | Ready | 10 |
 | 10 | Multi-objective optimizations (maximize energy efficiency, minimize impact) | 25 | Ready | 10 |
-| 10 | Other goals tried (e.g. jumping, turning) | Appendix T1 | Ready: turning experiments; not hardware-qualified | 10 |
+| 10 | Other goals tried (e.g. jumping, turning) | Appendices T1–T2 | Ready: attempted and optimized turns; research only | 10 |
 | 10 | Other environments tried (e.g. obstacles, wind) | 23 | Ready | 10 |
 | 10 | Other damage scenarios (e.g. motor disabled) | 24 | Ready | 10 |
 | 10 | post video of your optimized robot gait on your online portfolio (include screenshot and link) | Pending | Not posted | 0 |
@@ -178,3 +178,8 @@ Only newly run corrected-model extras can support the listed claims; historical 
 Use `turning/turning_comparison.png`, `turning/RESULTS.md` and `turning/RESEARCH.md`. These twelve fixed-command comparisons are separate from forward-gait optimizer curves and are not hardware-qualified turning programs. Report signed yaw, body tilt, foot lift and failures, rather than claiming a calibrated turn angle. This supports the "Other goals tried" rubric as an attempted turning goal; assign your final PowerPoint page number after arranging slides.
 
 The independent forward-gait audit is in `VALIDATION.md` and `validation/`.
+
+
+## Appendix T2: optimized left/right turning
+
+Use `turning/optimized/learning_curves.png`, `long_comparison.png` and `REPORT.md`. Then show each direction’s `validation/<direction>/video_30s/gait.mp4`, its frames and motor/centroid plots.96 optimizer evaluations plus4 baselines; two seeds, mean±populationSD. Long holdouts and friction trials are separate. Composite objective and yaw rate are different quantities. Report actual lift, drift/path, tilt, margin and failures. These are baked-forward research trajectories, not controller commands or hardware-qualified turns. Full exact-CAD audit status is explicit in REPORT.md. Supports “Other goals tried”; assign final slide page numbers after arranging the appendix.

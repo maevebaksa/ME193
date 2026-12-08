@@ -344,7 +344,7 @@ Available points are reproduced below. Proposed claims apply only after the link
 | 10 | Forward kinematics calculated | 8 | Ready | 10 |
 | 10 | Inverse kinematics used in motion planning | 8 | Ready | 10 |
 | 10 | Other locomotion patterns tried | 4,22 | Ready; corrected screening | 10 |
-| 10 | Other goals tried (e.g. jumping) | Appendix T1 | Ready: turning experiments; not hardware-qualified | 10 |
+| 10 | Other goals tried (e.g. jumping) | Appendices T1–T2 | Ready: attempted and optimized turns; research only | 10 |
 | 10 | Other environments tried (e.g. obstacles, wind) | 23 | Ready; tested, not guaranteed successful | 10 |
 | 10 | Post video of your simulated robot on your online portfolio (include screenshot and link) | Pending | Not posted | 0 |
 
@@ -356,3 +356,8 @@ Only newly run corrected-model extras can support the listed claims; historical 
 Use `turning/turning_comparison.png`, `turning/RESULTS.md` and `turning/RESEARCH.md`. These twelve fixed-command comparisons are separate from forward-gait optimizer curves and are not hardware-qualified turning programs. Report signed yaw, body tilt, foot lift and failures, rather than claiming a calibrated turn angle. This supports the "Other goals tried" rubric as an attempted turning goal; assign your final PowerPoint page number after arranging slides.
 
 The independent forward-gait audit is in `VALIDATION.md` and `validation/`.
+
+
+## Appendix T2: optimized left/right turning
+
+Use `turning/optimized/learning_curves.png`, `long_comparison.png` and `REPORT.md`. Then show each direction’s `validation/<direction>/video_30s/gait.mp4`, its frames and motor/centroid plots.96 optimizer evaluations plus4 baselines; two seeds, mean±populationSD. Long holdouts and friction trials are separate. Composite objective and yaw rate are different quantities. Report actual lift, drift/path, tilt, margin and failures. These are baked-forward research trajectories, not controller commands or hardware-qualified turns. Full exact-CAD audit status is explicit in REPORT.md. Supports “Other goals tried”; assign final slide page numbers after arranging the appendix.

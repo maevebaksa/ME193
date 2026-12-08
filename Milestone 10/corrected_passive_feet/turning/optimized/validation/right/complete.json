@@ -1,0 +1,60 @@
+{
+  "selected": {
+    "seed": 19381,
+    "source": "artifacts/cad_turn_optimization/right_seed19381/hill_009",
+    "trial": "artifacts/cad_turn_optimization/validation/right/seed19381_60s",
+    "short_trial": {
+      "stage": "hill",
+      "iteration": 9,
+      "parameters": {
+        "frequency_hz": 0.8094506367653026,
+        "stroke_m": 0.09315373439660357,
+        "lift_m": 0.02995528609918048,
+        "duty_factor": 0.8726875880078079,
+        "inner_ratio": -0.6710659794421117,
+        "rear_stroke_scale": 0.8699972530241569,
+        "weight_shift_x_m": 0.002506434714684594,
+        "weight_shift_roll_rad": 0.05749029539165185,
+        "stance_z_m": -0.18964888287566975,
+        "arm_angle": -0.36473775734489045
+      },
+      "trial": "hill_009",
+      "valid": true,
+      "gates": {
+        "no_fall": true,
+        "feet_upright": true,
+        "joint_clearance": true,
+        "body_tilt": true,
+        "foot_lift": true,
+        "correct_direction": true,
+        "enough_cycles": true
+      },
+      "score": 1.4973517890483707,
+      "requested_yaw_rate_deg_s": 1.6009806451593585,
+      "net_translation_rate_m_s": 0.01036288561109878
+    },
+    "valid": true,
+    "gates": {
+      "no_fall": true,
+      "feet_upright": true,
+      "joint_clearance": true,
+      "body_tilt": true,
+      "foot_lift": true,
+      "correct_direction": true,
+      "enough_cycles": true
+    },
+    "score": 1.5314416865341496,
+    "requested_yaw_rate_deg_s": 1.6391106868207947,
+    "net_translation_rate_m_s": 0.01076690002866451,
+    "path": {
+      "centroid_planar_path_length_m": 4.539612315750652,
+      "maximum_excursion_m": 0.5957647958007541,
+      "path_length_per_yaw_radian_m": 2.8852684009238225,
+      "note": "50 Hz centroid path includes gait oscillation; not a fitted turn radius or an in-place guarantee."
+    }
+  },
+  "validation_complete": true,
+  "hardware_qualified": false,
+  "controller_published": false,
+  "limitation": "Flat-ground numerical qualification only; entry transitions, full CAD sweep and physical feedback remain required."
+}

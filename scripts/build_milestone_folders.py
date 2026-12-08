@@ -32,6 +32,12 @@ def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 def text(path,value):path.parent.mkdir(parents=True,exist_ok=True);path.write_text(value,encoding='utf-8')
 
+def contained_path(path):
+    resolved=Path(path).resolve()
+    if resolved==ROOT.resolve() or not resolved.is_relative_to(ROOT.resolve()):
+        raise ValueError('Refusing recursive move outside the repository: '+str(resolved))
+    return resolved
+
 def slew_label(metrics):
     value=metrics.get('paddle_slew_rad_s')
     return 'not applied (pure joint-space sinusoid)' if value is None else f'{value:g} rad/s'
@@ -340,10 +346,12 @@ The baseline-to-final difference includes gait changes and any listed target-cap
         if archive.exists():raise ValueError('Exact prior bundle already archived; preserve it and resolve replacement explicitly')
         if not all(p.resolve().is_relative_to(ROOT.resolve()) for p in (destination,archive)):
             raise ValueError('Archive move must remain inside the repository')
+        contained_path(current);contained_path(destination);contained_path(archive)
         archive.parent.mkdir(parents=True,exist_ok=True);shutil.move(str(destination),str(archive))
         text(archive.parent/'ARCHIVE_STATUS.md','Archived package bytes and manifests are preserved unchanged. Historical rigid-foot, inverted-foot v2, and knee-interference v3 performance claims are superseded; do not combine them with the current model.\n')
     if not all(p.resolve().is_relative_to(ROOT.resolve()) for p in (current,destination)):
         raise ValueError('Package move must remain inside the repository')
+    contained_path(current);contained_path(destination)
     shutil.move(str(current),str(destination));current=destination
     text(out/'START_HERE.md',f'# Milestone {number}: corrected passive-foot evidence\n\nUse [corrected_passive_feet/START_HERE.md](corrected_passive_feet/START_HERE.md) and its slide guide. Model **{profile["model_id"]}**. Historical rigid-foot, inverted-foot and knee-interference results are superseded; keep their model/data pairs separate.\n')
     text(out/'SLIDE_BY_SLIDE.md','# Current slide guide\n\n[Open the corrected passive-foot slide guide](corrected_passive_feet/SLIDE_BY_SLIDE.md).\n\nHistorical rigid-foot speeds and gaits remain withdrawn.\n')

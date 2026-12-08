@@ -21,6 +21,8 @@ The controller defaults to the **straighter extended-arm trot (22.489 cm/s)**. T
 
 **Turning is disabled for the two fast choices:** their forward gait is stable in the tested model, but reversing inside-leg motion caused failed turn trials. Twelve separate left/right comparisons identify slow crawl arcs as promising, still uncommissioned candidates. See [turning research](docs/turning-research.md). The controller rejects restricted turn commands and displays the limitation on Drive; no turn-angle calibration is claimed.
 
+**Dedicated turns have now been optimized separately:** 96 random-search/hill-climbing evaluations across two seeds per direction, plus four baselines. The 60-second simulation winners reach about **1.537 degrees/s left** and **1.639 degrees/s right**. A tighter right alternative reaches **1.546 degrees/s** with less translation. Videos, learning curves and the speed-versus-drift comparison are in both milestone folders under `corrected_passive_feet/turning/optimized`. These are research trajectories, not installed controller turn commands. See [turning optimization and reproduction](docs/turning-optimization.md).
+
 The CAD dry-run launcher is `scripts/launch-cad-controller.cmd`. The corrected profile uses `configs/robot-cad-clearance.json` and `gaits/cad-clearance`, with separate practice calibration. No real robot is connected by the demo. Add `--setup` to practice motor identification and ID rewriting. Older CAD profiles and gaits remain historical.
 
 ## Start here

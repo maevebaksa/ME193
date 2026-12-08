@@ -18,6 +18,10 @@ These are research comparisons, not another optimizer learning curve or commissi
 
 All twelve trials are complete. The slower crawl's half-length inside-stride arcs turned left and right at approximately +0.439 and -0.351 degrees/s, passing the numeric stability and measured foot-lift checks. These are gentle, slow arcs, not verified in-place turns. Both fast trot variants failed the stability gates with both tested steering methods. See [the full results](../artifacts/cad_turning_research/RESULTS.md) and [comparison figure](../artifacts/cad_turning_research/turning_comparison.png). A dedicated slow turning gait is the appropriate next optimization target; simply mirroring a fast forward gait is not sufficient.
 
+## Follow-up optimization
+
+The dedicated-turn optimization proposed above is now complete as a separate study: 96 optimizer evaluations plus four baselines, with two seeds per direction. Its selected 60-second trials reached 1.537 degrees/s left and 1.639 degrees/s right; a tighter right alternative reached 1.546 degrees/s. See [the follow-up study](turning-optimization.md) for videos, drift comparisons, CAD scope and sensitivity checks. These results do not qualify the fast forward gaits for turning or install new controller turn commands.
+
 ## Forward gait tipping question
 
 The fastest forward candidate has maximum body tilt **3.1633 degrees** during the measured post-settling portion of its 60-second flat-ground trial, with no fall. Independent replay found maximum foot-sole tilt **34.7809 degrees**, no inverted feet and no passive actuator torque. The feet visibly rotate while the body stays comparatively level. This establishes observed behavior in that simulation, not a disturbance-recovery or physical tipping margin. Earlier wind/obstacle/damage experiments used the preceding 22.892 cm/s gait and must not be relabeled as robustness tests of the refined 24.451 cm/s winner.

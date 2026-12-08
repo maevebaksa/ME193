@@ -1,0 +1,120 @@
+{
+  "left": {
+    "cad_sample_count": 30,
+    "cad_unintended_intersections": 0,
+    "cad_sampling_complete": true,
+    "controller_rate_50hz": {
+      "valid": true,
+      "gates": {
+        "no_fall": true,
+        "feet_upright": true,
+        "joint_clearance": true,
+        "body_tilt": true,
+        "foot_lift": true,
+        "correct_direction": true,
+        "enough_cycles": true
+      },
+      "score": 1.4913841477749592,
+      "requested_yaw_rate_deg_s": 1.5048374957710096,
+      "net_translation_rate_m_s": 0.0013453347996050277,
+      "path": {
+        "centroid_planar_path_length_m": 5.096159805026604,
+        "maximum_excursion_m": 0.07417197660187139,
+        "path_length_per_yaw_radian_m": 3.5280048210649655,
+        "note": "50 Hz centroid path includes gait oscillation; not a fitted turn radius or an in-place guarantee."
+      }
+    },
+    "movie": {
+      "movie_sha256": "bece4c43b3d437b88483622bc6d1fa2170e7677cb034d207545b132679d5b93f",
+      "frames": 900,
+      "fps": 30.0,
+      "dimensions": [
+        960,
+        640
+      ],
+      "duration_s": 30.0,
+      "reference": "C:\\Users\\maeve\\Documents\\me193 code\\artifacts\\cad_turn_optimization\\validation\\left\\nominal_30s",
+      "physics_differences": {},
+      "speed_cm_s": 0.007389070429787887,
+      "all_feet_lift": true,
+      "sampled_times_s": {
+        "frame_sequence.png": [
+          5.0,
+          10.0,
+          15.0,
+          19.966666666666665,
+          24.966666666666665,
+          29.966666666666665
+        ],
+        "one_cycle_sequence.png": [
+          18.0,
+          18.366666666666667,
+          18.733333333333334,
+          19.1,
+          19.466666666666665,
+          19.833333333333332
+        ]
+      }
+    },
+    "limitations": "Sampled exact-solid checks; no continuous sweep or validated controller entry/exit transition. Research-only command mapping."
+  },
+  "right": {
+    "cad_sample_count": 26,
+    "cad_unintended_intersections": 0,
+    "cad_sampling_complete": true,
+    "controller_rate_50hz": {
+      "valid": true,
+      "gates": {
+        "no_fall": true,
+        "feet_upright": true,
+        "joint_clearance": true,
+        "body_tilt": true,
+        "foot_lift": true,
+        "correct_direction": true,
+        "enough_cycles": true
+      },
+      "score": 1.4619272282317226,
+      "requested_yaw_rate_deg_s": 1.5691697972835794,
+      "net_translation_rate_m_s": 0.010724256905185676,
+      "path": {
+        "centroid_planar_path_length_m": 4.543589361109021,
+        "maximum_excursion_m": 0.5921620773388846,
+        "path_length_per_yaw_radian_m": 3.016510693831766,
+        "note": "50 Hz centroid path includes gait oscillation; not a fitted turn radius or an in-place guarantee."
+      }
+    },
+    "movie": {
+      "movie_sha256": "8f457d10dd2212614ad9157db00fc83a9583d4a9e8ad8f30e9681c692231680c",
+      "frames": 900,
+      "fps": 30.0,
+      "dimensions": [
+        960,
+        640
+      ],
+      "duration_s": 30.0,
+      "reference": "C:\\Users\\maeve\\Documents\\me193 code\\artifacts\\cad_turn_optimization\\validation\\right\\nominal_30s",
+      "physics_differences": {},
+      "speed_cm_s": 1.0447993987321593,
+      "all_feet_lift": true,
+      "sampled_times_s": {
+        "frame_sequence.png": [
+          5.0,
+          10.0,
+          15.0,
+          19.966666666666665,
+          24.966666666666665,
+          29.966666666666665
+        ],
+        "one_cycle_sequence.png": [
+          18.0,
+          18.2,
+          18.4,
+          18.633333333333333,
+          18.833333333333332,
+          19.033333333333335
+        ]
+      }
+    },
+    "limitations": "Sampled exact-solid checks; no continuous sweep or validated controller entry/exit transition. Research-only command mapping."
+  }
+}

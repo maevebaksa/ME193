@@ -1,0 +1,59 @@
+{
+  "passed": true,
+  "total_physics_records": 100,
+  "optimizer_evaluations": 96,
+  "baseline_evaluations": 4,
+  "simulations_rerun": 0,
+  "studies": [
+    {
+      "study": "left_seed19381",
+      "passed": true,
+      "physics_records": 25,
+      "rejected_proposals": 6,
+      "final_hill_sigma": 0.07378035792516002,
+      "maximum_gait_joint_difference_rad": 0.0,
+      "selected_trial": "hill_008",
+      "independently_recomputed_score": 1.0790952937585627,
+      "source_manifest_sha256": "0b1d95bc73daf71e4d2e381f53007cbd9a8dd52efcbe57d4003d88e90cc3642f",
+      "history_sha256": "c8e827ac7096a1d380388dc9fef10c03ab7bf0ec8151dd610a9fcb5741668152"
+    },
+    {
+      "study": "left_seed19382",
+      "passed": true,
+      "physics_records": 25,
+      "rejected_proposals": 5,
+      "final_hill_sigma": 0.07378035792516002,
+      "maximum_gait_joint_difference_rad": 0.0,
+      "selected_trial": "hill_009",
+      "independently_recomputed_score": 1.576708262318399,
+      "source_manifest_sha256": "92b8a944110714077c03e2eabdef741d0af8e45392becffd0e275c73d41e8846",
+      "history_sha256": "dfd3cc57ec25ae53eaf427ef175281062ecd63bcbf9affab974a6148558eb3b4"
+    },
+    {
+      "study": "right_seed19381",
+      "passed": true,
+      "physics_records": 25,
+      "rejected_proposals": 3,
+      "final_hill_sigma": 0.12046237451360998,
+      "maximum_gait_joint_difference_rad": 0.0,
+      "selected_trial": "hill_009",
+      "independently_recomputed_score": 1.4973517890483707,
+      "source_manifest_sha256": "cef3a08aa53935cfa2354e29a31670bec0b20c715047cae69a3bc02092c8f230",
+      "history_sha256": "da17305a5e8769cac420e31b13e5b6ba60812ba9408cfe82d71c02589f4eefbe"
+    },
+    {
+      "study": "right_seed19382",
+      "passed": true,
+      "physics_records": 25,
+      "rejected_proposals": 5,
+      "final_hill_sigma": 0.09427490179326001,
+      "maximum_gait_joint_difference_rad": 0.0,
+      "selected_trial": "hill_011",
+      "independently_recomputed_score": 1.5408729533892904,
+      "source_manifest_sha256": "85a79cc35c3532746f27bec584589a2639ac575142b52a603d7ef362ad9c4874",
+      "history_sha256": "ad53cb44f7a0fa3eb4ef3059aa7c27f97ce566c90d59fb000caabba52de46482"
+    }
+  ],
+  "method": "Independently replay PCG64 proposal draws, rejection order, accepted parameters, score/gates, incumbent and adaptive sigma. Regenerate commands using archived generator code with hash-identical dependencies; exact equality required (stricter than1e-12). Raw source/profile hashes and normalized XML metric hashes verified.",
+  "limitations": "Audits optimizer accounting and reproducibility, not new physics, full CAD swept clearance or hardware deployment."
+}
