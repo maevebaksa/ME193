@@ -1,0 +1,112 @@
+{
+  "complete": true,
+  "formal_physics_evaluations": 72,
+  "formal_invalid_ik": 0,
+  "shared_screen_physics": 12,
+  "shared_screen_invalid_ik": 6,
+  "by_motion": {
+    "forward": {
+      "motion": "forward",
+      "planned_optimizer_physics": 24,
+      "completed_optimizer_physics": 24,
+      "optimizer_invalid_ik": 0,
+      "screen_physics": 4,
+      "screen_invalid_ik": 2,
+      "runs": {
+        "random_20131": {
+          "physics": 6,
+          "invalid_ik": 0,
+          "qualified_proposals": 0
+        },
+        "random_20132": {
+          "physics": 6,
+          "invalid_ik": 0,
+          "qualified_proposals": 0
+        },
+        "hill_20131": {
+          "physics": 6,
+          "invalid_ik": 0,
+          "qualified_proposals": 6
+        },
+        "hill_20132": {
+          "physics": 6,
+          "invalid_ik": 0,
+          "qualified_proposals": 6
+        }
+      },
+      "complete": true
+    },
+    "left": {
+      "motion": "left",
+      "planned_optimizer_physics": 24,
+      "completed_optimizer_physics": 24,
+      "optimizer_invalid_ik": 0,
+      "screen_physics": 4,
+      "screen_invalid_ik": 2,
+      "runs": {
+        "random_20131": {
+          "physics": 6,
+          "invalid_ik": 0,
+          "qualified_proposals": 0
+        },
+        "random_20132": {
+          "physics": 6,
+          "invalid_ik": 0,
+          "qualified_proposals": 0
+        },
+        "hill_20131": {
+          "physics": 6,
+          "invalid_ik": 0,
+          "qualified_proposals": 5
+        },
+        "hill_20132": {
+          "physics": 6,
+          "invalid_ik": 0,
+          "qualified_proposals": 5
+        }
+      },
+      "complete": true
+    },
+    "right": {
+      "motion": "right",
+      "planned_optimizer_physics": 24,
+      "completed_optimizer_physics": 24,
+      "optimizer_invalid_ik": 0,
+      "screen_physics": 4,
+      "screen_invalid_ik": 2,
+      "runs": {
+        "random_20131": {
+          "physics": 6,
+          "invalid_ik": 0,
+          "qualified_proposals": 0
+        },
+        "random_20132": {
+          "physics": 6,
+          "invalid_ik": 0,
+          "qualified_proposals": 0
+        },
+        "hill_20131": {
+          "physics": 6,
+          "invalid_ik": 0,
+          "qualified_proposals": 6
+        },
+        "hill_20132": {
+          "physics": 6,
+          "invalid_ik": 0,
+          "qualified_proposals": 6
+        }
+      },
+      "complete": true
+    }
+  },
+  "baseline_physics": 21,
+  "rescue_physics": 2,
+  "frequency_physics": 24,
+  "notes": [
+    "Complete refers to formal72-call study only; validation/media are counted separately.",
+    "Shared screens and fixed-command baselines are excluded from optimizer budgets.",
+    "Reused warm observations are not new physics."
+  ],
+  "unique_physics_excluding_validation_and_media": 133,
+  "paired_timestep_refinement_physics": 2
+}

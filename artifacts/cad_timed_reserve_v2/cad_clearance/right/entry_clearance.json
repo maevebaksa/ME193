@@ -1,0 +1,92 @@
+{
+  "model_id": "me193-cad-mass-v5",
+  "geometry_profile_model_id": "me193-cad-bracket-v3",
+  "source_gait": "artifacts\\cad_timed_reserve_v2\\holdouts\\right_frequency01_60s\\gait.json",
+  "source_sha256": "f53f32f609e2c03b86ad6c19f774f3cee552fc8a59b2fb1303f37905343b3ebe",
+  "trial_dir": "artifacts\\cad_timed_reserve_v2\\holdouts\\right_frequency01_60s",
+  "entry_max_step_rad": 0.05,
+  "phase_samples": 8,
+  "overlap_threshold_mm3": 0.01,
+  "excluded_pairs": {
+    "same_rigid_bodies": true,
+    "servo_mating_groups": [
+      [
+        "part_033",
+        "part_034",
+        "part_035"
+      ],
+      [
+        "part_036",
+        "part_037",
+        "part_038"
+      ],
+      [
+        "part_043",
+        "part_044",
+        "part_045"
+      ],
+      [
+        "part_046",
+        "part_047",
+        "part_048"
+      ],
+      [
+        "part_053",
+        "part_054",
+        "part_055"
+      ],
+      [
+        "part_056",
+        "part_057",
+        "part_058"
+      ],
+      [
+        "part_063",
+        "part_064",
+        "part_065"
+      ],
+      [
+        "part_066",
+        "part_067",
+        "part_068"
+      ],
+      [
+        "part_074",
+        "part_075",
+        "part_076"
+      ],
+      [
+        "part_077",
+        "part_078",
+        "part_079"
+      ]
+    ],
+    "other_pairs_excluded": "four adjacent upper/lower knee pairs; verified by separate bound scan"
+  },
+  "limitation": "Discrete exact-solid pose sampling, not continuous swept-volume or manufactured-tolerance certification",
+  "samples": [
+    {
+      "stage": "CAD_neutral",
+      "phase_or_fraction": 0.0,
+      "arm_pose": {
+        "arm_l": 0.0,
+        "arm_r": 0.0
+      },
+      "all_joint_positions": {
+        "arm_l": 0.0,
+        "arm_r": 0.0,
+        "fl_hip": 0.0,
+        "fl_knee": 0.0,
+        "fr_hip": 0.0,
+        "fr_knee": 0.0,
+        "rl_hip": 0.0,
+        "rl_knee": 0.0,
+        "rr_hip": 0.0,
+        "rr_knee": 0.0
+      },
+      "hits": [],
+      "new_interferences": [],
+      "checked_pairs": 55
+    }
+  ]
+}

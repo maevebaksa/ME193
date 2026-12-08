@@ -49,3 +49,47 @@ Twenty-one matched 25-second trials compare seven fixed gait choices under three
 | reserve_right | previous_reference | 0.2717 degrees/s | 0.7861 | True |
 
 All seven measured-angle/pure-PD reset comparisons fail one or more gates. In some cases requested speed reaches the estimated no-load limit, giving zero estimated available torque. The stored ratio then becomes extremely large because its denominator is floored numerically; this does not mean the physical motor produces trillions of N m. Comparison charts cap utilization bars at 10 and retain exact values in JSON.
+
+## Selected full-minute nominal results
+
+These are the selected completed long trials that pass both the nominal and 1 ms checks under the previous-reference hypothesis. The preferred right turn is a conservative fallback, not the fastest nominal-only candidate. Each uses 60 seconds with five seconds of settling; they are not a global optimum or a hardware measurement.
+
+| Motion | Speed | Peak capacity utilization | Aligned RMS / peak error | Maximum tilt |
+|---|---:|---:|---:|---:|
+| forward | 0.013905 m/s = 1.3905 cm/s | 0.797122 | 2.049 / 4.280 degrees | 1.151 degrees |
+| left | 0.684697 degrees/s | 0.798969 | 2.583 / 4.289 degrees | 1.128 degrees |
+| right, formal fallback | 0.336718 degrees/s | 0.786184 | 2.258 / 4.091 degrees | 1.218 degrees |
+
+The selected left/right maximum whole-body COM excursions are 0.93 cm and 6.91 cm respectively. The right fallback trades tighter pivoting for a passing reserve check at both numerical timesteps. Forward travel has 6.52 cm lateral displacement and 9.30 degrees final heading change; it is not a perfectly straight gait. All selected trials pass foot-lift, contact, inversion, joint-margin and tilt gates. Startup utilization is 0.710 forward, 0.936 left and 0.819 right; startup is excluded from steady-gait qualification and is not an approved hardware transition.
+
+## Numerical sensitivity and right-turn tradeoff
+
+All rows below are separate 60-second runs with five seconds settling. The 1 ms model changes only the numerical timestep and mesh path; geometry, mass, gains, motor envelope and exact candidate gait remain fixed. Turn rates are magnitudes in the requested direction. Forward drift means absolute lateral displacement; turning drift means maximum whole-body COM excursion from its post-settling start.
+
+| Selected motion | Nominal speed | 1 ms speed | Nominal / 1 ms drift (cm) | Nominal / 1 ms peak utilization | Both pass |
+|---|---:|---:|---:|---:|---|
+| forward | 1.390542 cm/s | 1.378726 cm/s | 6.521 / 6.040 | 0.797122 / 0.786546 | Yes |
+| left | 0.684697 degrees/s | 0.685932 degrees/s | 0.932 / 1.116 | 0.798969 / 0.799443 | Yes |
+| right, formal fallback | 0.336718 degrees/s | 0.338000 degrees/s | 6.905 / 6.719 | 0.786184 / 0.785666 | Yes |
+
+The left result remains very close to the 0.8 limit. Passing two timesteps is a numerical sensitivity result, not evidence of robustness to uncertain friction, voltage, controller behavior, payload, temperature, or manufacturing tolerances. Startup is excluded; for example the left 1 ms startup peak exceeds unity and must not be described as qualified.
+
+Two tighter right-turn candidates remain clearly labeled alternatives rather than preferred paired-pass results:
+
+| Right candidate | Nominal turn rate (degrees/s) | Nominal COM excursion (cm) | Nominal peak utilization | 1 ms peak utilization | 1 ms outcome |
+|---|---:|---:|---:|---:|---|
+| Frequency 0.950935 Hz | 0.350508 | 0.635 | 0.797632 | 0.801067 | Fails torque reserve |
+| Frequency 0.9 Hz | 0.352571 | 2.154 | 0.795022 | 0.808364 | Fails torque reserve |
+| Formal 0.701871 Hz fallback | 0.336718 | 6.905 | 0.786184 | 0.785666 | Passes all gates |
+
+The 0.9 Hz candidate passed its 25-second 1 ms probe but failed the full minute; it was not promoted on the strength of that short result. Neither failed long result is rounded down or accepted by relaxing the 0.8 threshold. The selected fallback is slower and less tightly centered, but has more modeled reserve margin in both completed long trials.
+
+Source paths beneath `artifacts/cad_timed_reserve_v2`: selected nominal trials are `holdouts/forward_frequency04_60s`, `holdouts/left_frequency07_60s`, and `holdouts/right_formal_best_60s`. Their sensitivity counterparts are `sensitivities/forward_timestep001_60s`, `sensitivities/left_timestep001_60s`, and `sensitivities/right_formal_best_timestep001_60s`. The rejected right sensitivities are preserved in `sensitivities/right_timestep001_60s` and `sensitivities/right_pair090_timestep001_60s`.
+
+## Completed optimization accounting
+
+The formal experiment contains **72 actual physics evaluations**: three motions, random search and hill climbing, two seeds per method, six evaluations per seed. The 12 common screening simulations and six IK-rejected screen proposals are separate. There are also 21 matched baseline simulations, two failed rescue trials of a larger-stride walking geometry, 24 scalar-frequency refinement trials, and two additional paired-frequency probes. That is **133 search/baseline physics calls**, excluding long validation, numerical sensitivity and video replays. The independent audit reproduces random proposals, hill-climber updates, generated trajectories, scores and source hashes.
+
+The fastest short forward frequency trials 07 and 06 fail the full-minute reserve gate and remain preserved. The next candidate 04 passes. Left frequency candidate 06 also fails the long reserve check; candidate 07 passes. No motor limit or tracking threshold was relaxed to accept them.
+
+For source reproduction, archived snapshots preserve the exact execution bytes. The original `quadruped.py` has a verified CRLF/LF-only difference between the Windows working file and Git normalization; both hashes are documented in the independent audit. Original production files were not rewritten merely to change line endings. Use a fresh output directory for a new run on another platform rather than overwriting the archived experiment.

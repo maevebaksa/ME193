@@ -1,0 +1,231 @@
+{
+  "passed": true,
+  "complete": true,
+  "formal_physics_evaluations": 72,
+  "formal_finished": true,
+  "motions": {
+    "forward": {
+      "formal_physics": 24,
+      "screen_physics": 4,
+      "invalid_ik": 0,
+      "complete": true,
+      "runs": {
+        "random_20131": {
+          "physics": 6,
+          "invalid_ik": 0,
+          "history_exact": true,
+          "rng_exact": true
+        },
+        "random_20132": {
+          "physics": 6,
+          "invalid_ik": 0,
+          "history_exact": true,
+          "rng_exact": true
+        },
+        "hill_20131": {
+          "physics": 6,
+          "invalid_ik": 0,
+          "history_exact": true,
+          "rng_exact": true
+        },
+        "hill_20132": {
+          "physics": 6,
+          "invalid_ik": 0,
+          "history_exact": true,
+          "rng_exact": true
+        }
+      },
+      "source_hashes_verified": 104
+    },
+    "left": {
+      "formal_physics": 24,
+      "screen_physics": 4,
+      "invalid_ik": 0,
+      "complete": true,
+      "runs": {
+        "random_20131": {
+          "physics": 6,
+          "invalid_ik": 0,
+          "history_exact": true,
+          "rng_exact": true
+        },
+        "random_20132": {
+          "physics": 6,
+          "invalid_ik": 0,
+          "history_exact": true,
+          "rng_exact": true
+        },
+        "hill_20131": {
+          "physics": 6,
+          "invalid_ik": 0,
+          "history_exact": true,
+          "rng_exact": true
+        },
+        "hill_20132": {
+          "physics": 6,
+          "invalid_ik": 0,
+          "history_exact": true,
+          "rng_exact": true
+        }
+      },
+      "source_hashes_verified": 104
+    },
+    "right": {
+      "formal_physics": 24,
+      "screen_physics": 4,
+      "invalid_ik": 0,
+      "complete": true,
+      "runs": {
+        "random_20131": {
+          "physics": 6,
+          "invalid_ik": 0,
+          "history_exact": true,
+          "rng_exact": true
+        },
+        "random_20132": {
+          "physics": 6,
+          "invalid_ik": 0,
+          "history_exact": true,
+          "rng_exact": true
+        },
+        "hill_20131": {
+          "physics": 6,
+          "invalid_ik": 0,
+          "history_exact": true,
+          "rng_exact": true
+        },
+        "hill_20132": {
+          "physics": 6,
+          "invalid_ik": 0,
+          "history_exact": true,
+          "rng_exact": true
+        }
+      },
+      "source_hashes_verified": 104
+    }
+  },
+  "note": "Nominal audit complete:72formal,12separate screen physics,6IKrejections and3selected60s holdouts. Separate refinements/baselines excluded from72. Remaining video/CAD/sensitivity work explicitly outside this audit scope.",
+  "formal_complete": true,
+  "holdouts_complete": true,
+  "screens_independently_verified": {
+    "forward": {
+      "physics": 4,
+      "invalid_ik": 2,
+      "excluded_from_formal_budget": true
+    },
+    "left": {
+      "physics": 4,
+      "invalid_ik": 2,
+      "excluded_from_formal_budget": true
+    },
+    "right": {
+      "physics": 4,
+      "invalid_ik": 2,
+      "excluded_from_formal_budget": true
+    }
+  },
+  "source_byte_normalization": {
+    "note": "Trials are bound to archived raw working bytes. Git canonical/index text can useLF while original Windows working files useCRLF; listed differences are verified newline-only. No source normalization was performed.",
+    "differences": [
+      {
+        "path": "me193/sim/quadruped.py",
+        "raw_sha256": "820dd56cfbea768c50e5611363bbbc249aff908d4582e48f0e1ef23a62140192",
+        "git_index_sha256": "b62e12f2aeda7db2ca599fd0d3bd17fa9e4d823794cc8f3f165fc6db5ffea468",
+        "only_crlf_lf_difference": true
+      }
+    ]
+  },
+  "audit_scope": "Formal72 deterministic records plus allthree selected60s nominal conditional motor/locomotion holdouts. Video/CAD/sensitivity certification not included.",
+  "pending_checks": [
+    "final packaged files/ZIP integrity"
+  ],
+  "selected_nominal_holdouts": {
+    "forward": {
+      "trial": "artifacts/cad_timed_reserve_v2/holdouts/forward_frequency04_60s",
+      "audit_sha256": "6e425a86e1b5757e5201c7ff5cceb4c92daa784205a950af70a22b8383c2e93b",
+      "metrics_sha256": "81c1913e5d586732835b4dd53fd257e8325e86748bb918ce53d8ed384e75bd81",
+      "gait_sha256": "c691b0e290089fae9d7e15639163f7c07b3dfa0966252a7d24a0dc125b4a6144",
+      "result": {
+        "passed": true,
+        "motion": "forward",
+        "source_hashes_verified": 103,
+        "samples": 27500,
+        "motors": 10,
+        "all_joint_diagnostics_and_endpoint_errors_recomputed": true,
+        "raw_pd_formula_verified": true,
+        "envelope_verified": true,
+        "speed_cm_s": 1.3905423574834674,
+        "peak_utilization": 0.7971224725483357,
+        "rms_deg": 2.0491474951489654,
+        "peak_deg": 4.2801788955749185,
+        "endpoint_rms_deg": 2.162198899668635,
+        "startup_peak_utilization": 0.7095318845393422,
+        "scope": "Read-only saved-trial audit; conditional timed-reference hypothesis, not measured hardware or startup qualification."
+      }
+    },
+    "left": {
+      "trial": "artifacts/cad_timed_reserve_v2/holdouts/left_frequency07_60s",
+      "audit_sha256": "6788146e253dadb9d274f2d88b10f6b1cf6b9d5f2dd1154e36cc035528c79e17",
+      "metrics_sha256": "0762d4c361fdcc0f9d585ff1091f9880d8f93e2e2d800e0913bc3edfc5bd6835",
+      "gait_sha256": "d23a93be06dc40bf9f0f62196f24f6a636bc72758afd236ca6db2422469d5251",
+      "result": {
+        "passed": true,
+        "motion": "left",
+        "source_hashes_verified": 103,
+        "samples": 27500,
+        "motors": 10,
+        "all_joint_diagnostics_and_endpoint_errors_recomputed": true,
+        "raw_pd_formula_verified": true,
+        "envelope_verified": true,
+        "yaw_rate_deg_s": 0.6846970550501585,
+        "max_com_excursion_m": 0.009318706824961446,
+        "peak_utilization": 0.7989692455001095,
+        "rms_deg": 2.583441573987898,
+        "peak_deg": 4.289142509001309,
+        "endpoint_rms_deg": 2.73259926334773,
+        "startup_peak_utilization": 0.9356661164373169,
+        "scope": "Read-only saved-trial audit; conditional timed-reference hypothesis, not measured hardware or startup qualification."
+      }
+    },
+    "right": {
+      "trial": "artifacts/cad_timed_reserve_v2/holdouts/right_formal_best_60s",
+      "audit_sha256": "c7d49ebbc6a0986cb3cab7f41982fa99d339dc027e924b9e45b445000922a28e",
+      "metrics_sha256": "89d513c80ca2d026f09477c05100f8e404e7f7da86222e212c7c5aebc5135c7f",
+      "gait_sha256": "3099ee459fdbe528e8e81db0283c83a18cf2c68e4537027e2074c98fbe51c938",
+      "result": {
+        "passed": true,
+        "motion": "right",
+        "samples": 27500,
+        "source_hashes_verified": 103,
+        "all_joint_diagnostics_and_endpoint_errors_recomputed": true,
+        "raw_pd_formula_verified": true,
+        "envelope_verified": true,
+        "yaw_rate_deg_s": -0.3367178377365294,
+        "max_com_excursion_m": 0.06905286995999113,
+        "peak_utilization": 0.7861841629897365,
+        "rms_deg": 2.2583831218875794,
+        "peak_deg": 4.091441335218645,
+        "startup_peak_utilization": 0.8191538492247947,
+        "scope": "timed_hypothesis_6v independent saved-data audit; conditional reference, not hardware or startup qualification."
+      }
+    }
+  },
+  "regression_verification": {
+    "passed": 406,
+    "duration_s": 149.8,
+    "reported_by": "coordinating agent final full-suite run",
+    "headless": true,
+    "local_loopback_permission": true,
+    "note": "Initial restricted-loopback attempt stalled in controller transport tests; rerun with required local socket permission passed without production fixes."
+  },
+  "cad_verification": {
+    "passed": true,
+    "complete": true,
+    "report_sha256": "8aacb187fb92239d7de5b710415f1b04106294503e5a3da2ef405db0723ae7d0",
+    "scope": "Allthree selectedgaits discreteCADpose checks boundtoexacttelemetry; documentedshaft/samebody exclusions and separatelyboundedkneepairs, notcontinuoussweep."
+  },
+  "video_verification": {
+    "passed": true,
+    "report_sha256": "7d1c68d62c522ee8c89c7bced5bb5eb72a5df08b73f72322fd46c8d8dbffb87a"
+  }
+}

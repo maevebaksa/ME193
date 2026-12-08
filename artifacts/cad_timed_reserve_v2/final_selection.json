@@ -1,0 +1,34 @@
+{
+  "finalized": true,
+  "model_id": "me193-cad-mass-v5",
+  "reference_mode": "previous_reference",
+  "scope": "Conditional timed-command simulation; not identified firmware or hardware qualification",
+  "original_system_commit": "72319f43fb2b7dea2b90872e057b6d1cb5f59327",
+  "winners": {
+    "forward": {
+      "trial": "artifacts/cad_timed_reserve_v2/holdouts/forward_frequency04_60s",
+      "video": "artifacts/cad_timed_reserve_v2/videos/forward_60s",
+      "cad_audit": "artifacts/cad_timed_reserve_v2/cad/forward/entry_clearance.json",
+      "sensitivity": "artifacts/cad_timed_reserve_v2/sensitivities/forward_timestep001_60s",
+      "metrics_sha256": "81c1913e5d586732835b4dd53fd257e8325e86748bb918ce53d8ed384e75bd81",
+      "gait_sha256": "c691b0e290089fae9d7e15639163f7c07b3dfa0966252a7d24a0dc125b4a6144"
+    },
+    "left": {
+      "trial": "artifacts/cad_timed_reserve_v2/holdouts/left_frequency07_60s",
+      "video": "artifacts/cad_timed_reserve_v2/videos/left_60s",
+      "cad_audit": "artifacts/cad_timed_reserve_v2/cad/left/entry_clearance.json",
+      "sensitivity": "artifacts/cad_timed_reserve_v2/sensitivities/left_timestep001_60s",
+      "metrics_sha256": "0762d4c361fdcc0f9d585ff1091f9880d8f93e2e2d800e0913bc3edfc5bd6835",
+      "gait_sha256": "d23a93be06dc40bf9f0f62196f24f6a636bc72758afd236ca6db2422469d5251"
+    },
+    "right": {
+      "trial": "artifacts/cad_timed_reserve_v2/holdouts/right_formal_best_60s",
+      "video": "artifacts/cad_timed_reserve_v2/videos/right_conservative_60s",
+      "cad_audit": "artifacts/cad_timed_reserve_v2/cad/right_formal_best/entry_clearance.json",
+      "sensitivity": "artifacts/cad_timed_reserve_v2/sensitivities/right_formal_best_timestep001_60s",
+      "metrics_sha256": "89d513c80ca2d026f09477c05100f8e404e7f7da86222e212c7c5aebc5135c7f",
+      "gait_sha256": "3099ee459fdbe528e8e81db0283c83a18cf2c68e4537027e2074c98fbe51c938"
+    }
+  },
+  "recorded_workspace_root": "C:\\Users\\maeve\\Documents\\me193 code"
+}

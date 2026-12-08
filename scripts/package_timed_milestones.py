@@ -1,12 +1,14 @@
 """Add an independently verified timed-command appendix; preserve old evidence."""
 import hashlib
 import json
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import shutil
 import sys
 import zipfile
+import xml.etree.ElementTree as ET
 
 ROOT=Path(__file__).resolve().parents[1]
+RECORDED_ROOT=str(ROOT)
 sys.path.insert(0,str(ROOT))
 from scripts.optimize_reserve_forward_v2 import assess as forward_assess
 from scripts.optimize_reserve_turns import assess as turn_assess
@@ -15,14 +17,58 @@ from scripts.optimize_reserve_turns import assess as turn_assess
 def read(p): return json.loads(p.read_text(encoding='utf-8'))
 def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
 def path(value):
-    p=(ROOT/value).resolve()
+    original=PureWindowsPath(str(value))
+    if original.drive:
+        try: value='/'.join(original.relative_to(PureWindowsPath(RECORDED_ROOT)).parts)
+        except ValueError: raise ValueError('Recorded absolute path is outside the source workspace')
+    p=(ROOT/str(value).replace('\\','/')).resolve()
     if not p.is_relative_to(ROOT): raise ValueError('Evidence must be in the repository')
     return p
 
 
+def validate_numerical_sensitivity(sm, sq, nominal):
+    """Require the recorded variant to change only the integration timestep."""
+    if sm.get('timed_command_hypothesis') != sq.get('reference_mode') or sq.get('reference_mode') != 'previous_reference':
+        raise ValueError('Sensitivity reference modes disagree')
+    protocol = dict(settle_s=5, target_control_interval_s=.02,
+                    paddle_slew_rad_s=5, initial_sole_clearance_m=.003)
+    if any(sm.get(k) != v or nominal.get(k) != v for k,v in protocol.items()):
+        raise ValueError('Sensitivity control protocol differs')
+    recorded = {path(k):v for k,v in sq['source_sha256'].items()}
+    models = [p for p in recorded if p.name == 'robot.xml']
+    if len(models) != 1:
+        raise ValueError('Sensitivity must bind exactly one model XML')
+    model = models[0]; profile = model.with_name('profile.json')
+    required = {model, profile, ROOT/'me193/sim/timed_runner.py', ROOT/'me193/sim/timed_reference.py', ROOT/'me193/sim/motor_reserve.py'}
+    if not required.issubset(recorded):
+        raise ValueError('Incomplete sensitivity source provenance')
+    if sm['model_sha256'] != hashlib.sha256(model.read_text().encode()).hexdigest():
+        raise ValueError('Sensitivity model hash does not match metrics')
+    if sm['profile_sha256'] != sha(profile) or sha(profile) != sha(ROOT/'models/cad_mass_v5/profile.json'):
+        raise ValueError('Sensitivity profile changed')
+    variant = ET.parse(model).getroot()
+    original = ET.parse(ROOT/'models/cad_mass_v5/robot.xml').getroot()
+    if float(variant.find('option').get('timestep')) != .001:
+        raise ValueError('Numerical sensitivity must use a 1 ms timestep')
+    for tree, directory in ((variant, model.parent), (original, ROOT/'models/cad_mass_v5')):
+        compiler = tree.find('compiler')
+        compiler.set('meshdir', str((directory/compiler.get('meshdir', '.')).resolve()))
+        tree.find('option').attrib.pop('timestep')
+    def structure(element):
+        return (element.tag, sorted(element.attrib.items()), (element.text or '').strip(), [structure(c) for c in element])
+    if structure(variant) != structure(original):
+        raise ValueError('Sensitivity changes physics beyond the timestep')
+    expected = {p.resolve():sha(p) for p in (ROOT/'models/cad_mass_v5/meshes').glob('*.stl')}
+    assets = {(model.parent/k.replace('\\','/')).resolve():v for k,v in sm['asset_sha256'].items()}
+    if not expected or assets != expected:
+        raise ValueError('Sensitivity mesh identities differ')
+
+
 def main():
+    global RECORDED_ROOT
     study=ROOT/'artifacts/cad_timed_reserve_v2'
     selection=read(study/'final_selection.json')
+    RECORDED_ROOT=selection.get('recorded_workspace_root',str(ROOT))
     if not selection.get('finalized') or set(selection['winners'])!={'forward','left','right'}:
         raise ValueError('Need three finalized conditional winners')
     for number in (9,10):
@@ -39,6 +85,9 @@ def main():
     for kind,w in selection['winners'].items():
         trial=path(w['trial']); movie=path(w['video'])
         m=read(trial/'metrics.json'); q=read(trial/'qualification.json')
+        reviewed=audit['selected_nominal_holdouts'][kind]
+        if not reviewed['result']['passed'] or path(reviewed['trial'])!=trial or reviewed['metrics_sha256']!=w['metrics_sha256'] or reviewed['gait_sha256']!=w['gait_sha256'] or reviewed['audit_sha256']!=sha(trial/'independent_motor_audit.json'):
+            raise ValueError('Independent review does not bind the selected trial')
         if sha(trial/'metrics.json')!=w['metrics_sha256'] or sha(trial/'gait.json')!=w['gait_sha256']:
             raise ValueError('Selection provenance changed')
         if not q['qualified'] or not q['nominal_qualified'] or q['scope']!='timed_hypothesis_6v' or m['duration_s']<60:
@@ -63,7 +112,7 @@ def main():
         if {str(Path(f)).replace('\\','/') for f in m['asset_sha256']}!=expected_assets or not expected_assets:
             raise ValueError('Incomplete model asset provenance')
         for filename,digest in m['asset_sha256'].items():
-            if sha(ROOT/'models/cad_mass_v5'/filename)!=digest: raise ValueError('Model mesh changed')
+            if sha(ROOT/'models/cad_mass_v5'/filename.replace('\\','/'))!=digest: raise ValueError('Model mesh changed')
         if m['timed_command_hypothesis']!='previous_reference':
             raise ValueError('Primary hypothesis must be explicit and consistent')
         a=forward_assess(m) if kind=='forward' else turn_assess(m,kind,.15)
@@ -97,6 +146,18 @@ def main():
         for stage in ('commanded_cycle','actual_cycle'):
             if sum(s.get('stage')==stage for s in cad['samples'])!=cad['phase_samples']:
                 raise ValueError('Incomplete CAD samples')
+        sensitivity=path(w['sensitivity'])
+        sm=read(sensitivity/'metrics.json'); sq=read(sensitivity/'qualification.json')
+        if not sq['qualified'] or sq['scope']!='sensitivity' or sm['duration_s']<60 or sq['reference_mode']!='previous_reference':
+            raise ValueError('Selected gait must pass the long numerical sensitivity check')
+        if read(sensitivity/'gait.json')!=read(trial/'gait.json'):
+            raise ValueError('Numerical check uses another gait')
+        sa=forward_assess(sm) if kind=='forward' else turn_assess(sm,kind,.15)
+        if not sa['valid'] or sm['maximum_body_tilt_deg']>10:
+            raise ValueError('Numerical sensitivity gate failed')
+        validate_numerical_sensitivity(sm, sq, m)
+        for filename,digest in sq['source_sha256'].items():
+            if sha(path(filename))!=digest: raise ValueError('Sensitivity input changed: '+filename)
         r=m['stability']['motor_reserve']
         speed=f"{m['speed_m_s']:.5f} m/s ({m['speed_cm_s']:.3f} cm/s)" if kind=='forward' else f"{abs(m['unwrapped_heading_change_deg'])/m['measured_interval_s']:.4f} deg/s"
         rows.append(f"| {kind.title()} | {speed} | {r['peak_utilization']:.3f} | {r['rms_tracking_deg']:.2f} / {r['peak_tracking_deg']:.2f} |")
@@ -121,7 +182,7 @@ def main():
                 "Simulated under the previous-reference timed-command hypothesis; not a hardware measurement.\n")
             (out/kind/'SPEED_CALCULATION.txt').write_text(calculation,encoding='utf-8')
             if w.get('sensitivity'): shutil.copytree(path(w['sensitivity']),out/kind/'sensitivity')
-        for folder in ('figures','baselines','grid06_baselines','formal'):
+        for folder in ('figures','baselines','grid06_baselines','formal','frequency','rescue','paired_refinement'):
             if (study/folder).exists():
                 # Preserve compact manifests/curves/data; do not duplicate all
                 # source snapshots and per-baseline telemetry into the slides.
@@ -129,7 +190,19 @@ def main():
                     if src.is_file() and src.suffix in ('.png','.json') and 'sources' not in src.parts:
                         target=out/folder/src.relative_to(study/folder)
                         target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(src,target)
-        for name in ('study_accounting.json','independent_audit.json'):
+        for rejected in (study/'holdouts').glob('*'):
+            proof=rejected/'qualification.json'
+            if proof.is_file() and not read(proof)['qualified']:
+                dest=out/'rejected_long_trials'/rejected.name;dest.mkdir(parents=True)
+                for name in ('metrics.json','gait.json','qualification.json'):
+                    shutil.copy2(rejected/name,dest/name)
+        selected_sensitivities={path(w['sensitivity']) for w in selection['winners'].values()}
+        for alternative in (study/'sensitivities').glob('*'):
+            if alternative.resolve() not in selected_sensitivities and (alternative/'qualification.json').is_file():
+                dest=out/'alternative_sensitivities'/alternative.name;dest.mkdir(parents=True)
+                for name in ('metrics.json','gait.json','qualification.json'):
+                    shutil.copy2(alternative/name,dest/name)
+        for name in ('study_accounting.json','independent_audit.json','independent_cad_audit.json','independent_sensitivity_audit.json','independent_video_audit.json','independent_export_audit.json','export_status.json','validation_accounting.json','environment.json'):
             if (study/name).exists(): shutil.copy2(study/name,out/name)
         for name in ('servo-command-timing-audit.md','timed-gait-deck-import.md','timed-command-study.md'):
             if (ROOT/'docs'/name).exists(): shutil.copy2(ROOT/'docs'/name,out/name)

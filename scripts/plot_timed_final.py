@@ -4,6 +4,7 @@ from pathlib import Path
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+import numpy as np
 
 ROOT=Path(__file__).resolve().parents[1]
 OLD={'forward':'artifacts/cad_motor_reserve_v1/holdouts/forward_grid06_60s',
@@ -31,6 +32,23 @@ def main():
     fig.suptitle('Sustained constrained results: 60 s trials, five seconds settling\nDifferent servo-reference assumptions; original speed-only system is preserved separately',fontsize=13)
     fig.savefig(study/'figures/long_trial_comparison.png',dpi=160);plt.close(fig)
     (study/'figures/long_trial_comparison.json').write_text(json.dumps(data,indent=2)+'\n')
+    fig,axes=plt.subplots(1,3,figsize=(13,4.8),layout='constrained')
+    for ax,kind in zip(axes,('forward','left','right')):
+        folder=ROOT/selected['winners'][kind]['trial']
+        m=json.loads((folder/'metrics.json').read_text())
+        trace=np.genfromtxt(folder/'telemetry.csv',delimiter=',',names=True)
+        trace=trace[trace['time_s']>=m['settle_s']]
+        scale=1 if kind=='forward' else 100
+        x=(trace['com_x_m']-m['centroid_start_m'][0])*scale
+        y=(trace['com_y_m']-m['centroid_start_m'][1])*scale
+        ax.plot(x,y,lw=1,color='#168aad')
+        ax.scatter([0],[0],c='green',s=35,label='Start')
+        ax.scatter([x[-1]],[y[-1]],c='#d04b36',s=35,label='End')
+        units='m' if kind=='forward' else 'cm'
+        ax.set(title=kind.title(),xlabel='Forward COM displacement ('+units+')',ylabel='Lateral COM displacement ('+units+')')
+        ax.set_aspect('equal',adjustable='datalim');ax.grid(alpha=.25);ax.legend(fontsize=8)
+    fig.suptitle('Whole-robot centroid paths after settling\n50 Hz plotted telemetry; qualification uses every 2 ms physics sample',fontsize=13)
+    fig.savefig(study/'figures/centroid_paths.png',dpi=160);plt.close(fig)
 
 
 if __name__=='__main__': main()

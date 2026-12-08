@@ -1,0 +1,179 @@
+{
+  "model_id": "me193-cad-mass-v5",
+  "calibrated": false,
+  "serial_port": "/dev/ttyUSB0",
+  "joints": {
+    "fl_hip": {
+      "id": 11,
+      "zero_deg": 120,
+      "direction": 1,
+      "min_rad": -0.8,
+      "max_rad": 0.8
+    },
+    "fl_knee": {
+      "id": 12,
+      "zero_deg": 120,
+      "direction": 1,
+      "min_rad": -1.0,
+      "max_rad": 0.7208618164062501
+    },
+    "fr_hip": {
+      "id": 21,
+      "zero_deg": 120,
+      "direction": 1,
+      "min_rad": -0.8,
+      "max_rad": 0.8
+    },
+    "fr_knee": {
+      "id": 22,
+      "zero_deg": 120,
+      "direction": 1,
+      "min_rad": -1.0,
+      "max_rad": 0.6939697265625001
+    },
+    "rl_hip": {
+      "id": 31,
+      "zero_deg": 120,
+      "direction": 1,
+      "min_rad": -0.8,
+      "max_rad": 0.8
+    },
+    "rl_knee": {
+      "id": 32,
+      "zero_deg": 120,
+      "direction": 1,
+      "min_rad": -0.45795898437500004,
+      "max_rad": 1.0
+    },
+    "rr_hip": {
+      "id": 41,
+      "zero_deg": 120,
+      "direction": 1,
+      "min_rad": -0.8,
+      "max_rad": 0.8
+    },
+    "rr_knee": {
+      "id": 42,
+      "zero_deg": 120,
+      "direction": 1,
+      "min_rad": -0.5055786132812499,
+      "max_rad": 1.0
+    },
+    "arm_l": {
+      "id": 51,
+      "zero_deg": 120,
+      "direction": 1,
+      "min_rad": -0.7,
+      "max_rad": 0.7
+    },
+    "arm_r": {
+      "id": 52,
+      "zero_deg": 120,
+      "direction": 1,
+      "min_rad": -0.7,
+      "max_rad": 0.7
+    }
+  },
+  "legs": [
+    {
+      "name": "fl",
+      "hip": "fl_hip",
+      "knee": "fl_knee",
+      "side": "left"
+    },
+    {
+      "name": "fr",
+      "hip": "fr_hip",
+      "knee": "fr_knee",
+      "side": "right"
+    },
+    {
+      "name": "rl",
+      "hip": "rl_hip",
+      "knee": "rl_knee",
+      "side": "left"
+    },
+    {
+      "name": "rr",
+      "hip": "rr_hip",
+      "knee": "rr_knee",
+      "side": "right"
+    }
+  ],
+  "gpio": {
+    "pump": 17,
+    "valve": 27
+  },
+  "watchdog_s": 0.75,
+  "scripts": {
+    "startup": [
+      {
+        "command": "pose",
+        "positions": {
+          "fl_hip": 0.45928644013003517,
+          "fl_knee": -0.18998817472471785,
+          "rl_hip": -0.439288435473407,
+          "rl_knee": 0.3419591652189018,
+          "rr_hip": -0.6595254265571446,
+          "rr_knee": -0.15353795037862294,
+          "fr_hip": 0.5937027189446344,
+          "fr_knee": 0.32355222657664884,
+          "arm_l": 0.0,
+          "arm_r": 0.0
+        },
+        "duration_s": 3.0,
+        "use_selected_gait": true
+      }
+    ],
+    "home": [
+      {
+        "command": "pose",
+        "positions": {
+          "fl_hip": 0.45928644013003517,
+          "fl_knee": -0.18998817472471785,
+          "rl_hip": -0.439288435473407,
+          "rl_knee": 0.3419591652189018,
+          "rr_hip": -0.6595254265571446,
+          "rr_knee": -0.15353795037862294,
+          "fr_hip": 0.5937027189446344,
+          "fr_knee": 0.32355222657664884,
+          "arm_l": 0.0,
+          "arm_r": 0.0
+        },
+        "duration_s": 3.0,
+        "use_selected_gait": true
+      }
+    ],
+    "shutdown": [
+      {
+        "command": "disarm"
+      }
+    ]
+  },
+  "arm_joints": [
+    "arm_l",
+    "arm_r"
+  ],
+  "gripper": {
+    "type": "pneumatic"
+  },
+  "home": {
+    "fl_hip": 0.45928644013003517,
+    "fl_knee": -0.18998817472471785,
+    "rl_hip": -0.439288435473407,
+    "rl_knee": 0.3419591652189018,
+    "rr_hip": -0.6595254265571446,
+    "rr_knee": -0.15353795037862294,
+    "fr_hip": 0.5937027189446344,
+    "fr_knee": 0.32355222657664884,
+    "arm_l": 0.0,
+    "arm_r": 0.0
+  },
+  "pump_max_on_s": 3,
+  "valve_max_on_s": 3,
+  "servo_bus_voltage_v": 6,
+  "gait_slew_rad_s": 5.0,
+  "calibration_note": "Separate research/demo profile. No measured calibration is included. Do not overwrite the existing robot.local.json. Timed servo behavior remains an unmeasured model assumption.",
+  "default_gait": "timed-6v-experiment-forward",
+  "pad_setup": "Grippy pads on all four feet, including edges. Not for slippery rear pads."
+}

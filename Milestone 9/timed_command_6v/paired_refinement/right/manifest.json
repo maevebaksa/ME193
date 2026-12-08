@@ -1,0 +1,22 @@
+{
+  "scope": "Targeted1msfrequencyprobes; must pass both nominal and1ms60s beforepreferredselection",
+  "frequencies": [
+    0.9,
+    0.925
+  ],
+  "duration_s": 25,
+  "settle_s": 5,
+  "reference_mode": "previous_reference",
+  "control_interval_s": 0.02,
+  "initial_sole_clearance_m": 0.003,
+  "target_slew_rad_s": 5,
+  "source_hashes": {
+    "scripts/probe_timed_right_pair.py": "589a11f1dc796914b59d25d47020b1f933ecadd9b5e324e5285eafff9f215beb",
+    "artifacts/cad_timed_reserve_v2/frequency/right/proposal_01.json": "9c769f952c6511af8bdde34ab36fb5ed6d13e884339a76c821cdabb068743a6a",
+    "artifacts/cad_timed_reserve_v2/sensitivity_models/timestep_001/robot.xml": "3212ffcc1bb22a0ac1f2a5d459d50dc8390ad7454bd99b983ff00ebebfa449b8",
+    "artifacts/cad_timed_reserve_v2/sensitivity_models/timestep_001/profile.json": "a462128d49bc5d21c0bb8f4eb4607c5809c4e127a6feff065f80fa6774adbe7a",
+    "me193/sim/timed_runner.py": "4669b01096235af3fc27463df2689c0ef858b842bf3f425e767bc163281adb65",
+    "me193/sim/timed_reference.py": "c7df6e00903d281d95e7c456e81dd08ace0c48997d9d38047d571d10fd12be6b",
+    "scripts/optimize_timed_gaits.py": "2ff54b47361af91fbe407cc9f2a4d63a5e781f8089bb7e04411d4b3e1b19e961"
+  }
+}

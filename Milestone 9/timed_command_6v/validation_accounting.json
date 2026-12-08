@@ -1,0 +1,174 @@
+{
+  "holdouts": {
+    "completed": 8,
+    "qualified": 5,
+    "rows": [
+      {
+        "path": "artifacts/cad_timed_reserve_v2/holdouts/forward_60s",
+        "kind": "forward",
+        "qualified": false,
+        "reference_mode": "previous_reference",
+        "duration_s": 60,
+        "failed_gates": [
+          "torque_reserve"
+        ]
+      },
+      {
+        "path": "artifacts/cad_timed_reserve_v2/holdouts/forward_frequency04_60s",
+        "kind": "forward",
+        "qualified": true,
+        "reference_mode": "previous_reference",
+        "duration_s": 60,
+        "failed_gates": []
+      },
+      {
+        "path": "artifacts/cad_timed_reserve_v2/holdouts/forward_frequency06_60s",
+        "kind": "forward",
+        "qualified": false,
+        "reference_mode": "previous_reference",
+        "duration_s": 60,
+        "failed_gates": [
+          "torque_reserve"
+        ]
+      },
+      {
+        "path": "artifacts/cad_timed_reserve_v2/holdouts/left_60s",
+        "kind": "left",
+        "qualified": false,
+        "reference_mode": "previous_reference",
+        "duration_s": 60,
+        "failed_gates": [
+          "torque_reserve"
+        ]
+      },
+      {
+        "path": "artifacts/cad_timed_reserve_v2/holdouts/left_frequency07_60s",
+        "kind": "left",
+        "qualified": true,
+        "reference_mode": "previous_reference",
+        "duration_s": 60,
+        "failed_gates": []
+      },
+      {
+        "path": "artifacts/cad_timed_reserve_v2/holdouts/right_formal_best_60s",
+        "kind": "right",
+        "qualified": true,
+        "reference_mode": "previous_reference",
+        "duration_s": 60,
+        "failed_gates": []
+      },
+      {
+        "path": "artifacts/cad_timed_reserve_v2/holdouts/right_frequency01_60s",
+        "kind": "right",
+        "qualified": true,
+        "reference_mode": "previous_reference",
+        "duration_s": 60,
+        "failed_gates": []
+      },
+      {
+        "path": "artifacts/cad_timed_reserve_v2/holdouts/right_pair090_60s",
+        "kind": "right",
+        "qualified": true,
+        "reference_mode": "previous_reference",
+        "duration_s": 60,
+        "failed_gates": []
+      }
+    ]
+  },
+  "videos": {
+    "completed": 5,
+    "qualified": 5,
+    "rows": [
+      {
+        "path": "artifacts/cad_timed_reserve_v2/videos/forward_60s",
+        "kind": "forward",
+        "qualified": true,
+        "reference_mode": "previous_reference",
+        "duration_s": 60,
+        "failed_gates": []
+      },
+      {
+        "path": "artifacts/cad_timed_reserve_v2/videos/left_60s",
+        "kind": "left",
+        "qualified": true,
+        "reference_mode": "previous_reference",
+        "duration_s": 60,
+        "failed_gates": []
+      },
+      {
+        "path": "artifacts/cad_timed_reserve_v2/videos/right_60s",
+        "kind": "right",
+        "qualified": true,
+        "reference_mode": "previous_reference",
+        "duration_s": 60,
+        "failed_gates": []
+      },
+      {
+        "path": "artifacts/cad_timed_reserve_v2/videos/right_conservative_60s",
+        "kind": "right",
+        "qualified": true,
+        "reference_mode": "previous_reference",
+        "duration_s": 60,
+        "failed_gates": []
+      },
+      {
+        "path": "artifacts/cad_timed_reserve_v2/videos/right_robust_60s",
+        "kind": "right",
+        "qualified": true,
+        "reference_mode": "previous_reference",
+        "duration_s": 60,
+        "failed_gates": []
+      }
+    ]
+  },
+  "sensitivities": {
+    "completed": 5,
+    "qualified": 3,
+    "rows": [
+      {
+        "path": "artifacts/cad_timed_reserve_v2/sensitivities/forward_timestep001_60s",
+        "kind": "forward",
+        "qualified": true,
+        "reference_mode": "previous_reference",
+        "duration_s": 60,
+        "failed_gates": []
+      },
+      {
+        "path": "artifacts/cad_timed_reserve_v2/sensitivities/left_timestep001_60s",
+        "kind": "left",
+        "qualified": true,
+        "reference_mode": "previous_reference",
+        "duration_s": 60,
+        "failed_gates": []
+      },
+      {
+        "path": "artifacts/cad_timed_reserve_v2/sensitivities/right_formal_best_timestep001_60s",
+        "kind": "right",
+        "qualified": true,
+        "reference_mode": "previous_reference",
+        "duration_s": 60,
+        "failed_gates": []
+      },
+      {
+        "path": "artifacts/cad_timed_reserve_v2/sensitivities/right_pair090_timestep001_60s",
+        "kind": "right",
+        "qualified": false,
+        "reference_mode": "previous_reference",
+        "duration_s": 60,
+        "failed_gates": [
+          "torque_reserve"
+        ]
+      },
+      {
+        "path": "artifacts/cad_timed_reserve_v2/sensitivities/right_timestep001_60s",
+        "kind": "right",
+        "qualified": false,
+        "reference_mode": "previous_reference",
+        "duration_s": 60,
+        "failed_gates": [
+          "torque_reserve"
+        ]
+      }
+    ]
+  }
+}

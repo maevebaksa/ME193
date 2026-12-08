@@ -1,0 +1,43 @@
+{
+  "passed": true,
+  "complete": true,
+  "motions": {
+    "forward": {
+      "passed": true,
+      "trial": "artifacts/cad_timed_reserve_v2/sensitivities/forward_timestep001_60s",
+      "source_hashes_verified": 18,
+      "samples": 55001,
+      "only_timestep_changes": true,
+      "metrics_sha256": "ecdaccea810fe096eee56eca96f97a178e8ca1fab0bf3935ba4b1440cc8c66e4",
+      "gait_sha256": "c691b0e290089fae9d7e15639163f7c07b3dfa0966252a7d24a0dc125b4a6144",
+      "utilization": 0.7865459110479257,
+      "rms_deg": 2.0595759998840237,
+      "peak_deg": 4.292023540440201
+    },
+    "left": {
+      "passed": true,
+      "trial": "artifacts/cad_timed_reserve_v2/sensitivities/left_timestep001_60s",
+      "source_hashes_verified": 18,
+      "samples": 55001,
+      "only_timestep_changes": true,
+      "metrics_sha256": "6d933d53a48ee20ac13c720415b756f7ca78324e3ac30e2d9d3ae1918cfc895c",
+      "gait_sha256": "d23a93be06dc40bf9f0f62196f24f6a636bc72758afd236ca6db2422469d5251",
+      "utilization": 0.7994433171004556,
+      "rms_deg": 2.5979571881194077,
+      "peak_deg": 4.34344037538206
+    },
+    "right": {
+      "passed": true,
+      "trial": "artifacts/cad_timed_reserve_v2/sensitivities/right_formal_best_timestep001_60s",
+      "source_hashes_verified": 18,
+      "samples": 55001,
+      "only_timestep_changes": true,
+      "metrics_sha256": "56b517ba5f9f472d368a200fd724c5cba5b469a662f405001bf0fc72dd26689b",
+      "gait_sha256": "3099ee459fdbe528e8e81db0283c83a18cf2c68e4537027e2074c98fbe51c938",
+      "utilization": 0.7856662301767425,
+      "rms_deg": 2.2768882600132985,
+      "peak_deg": 4.138459991383889
+    }
+  },
+  "scope": "One-millisecond numerical timestep check for exactselectedgaits underprevious-reference hypothesis; not firmware,thermal orhardwarevalidation."
+}
