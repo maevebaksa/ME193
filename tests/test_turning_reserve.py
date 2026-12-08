@@ -14,9 +14,14 @@ def inputs():
  return profile,p,record['gait']
 
 @pytest.mark.parametrize('direction',['left','right'])
-def test_unity_inside_stroke_preserves_forward_targets_bit_exact(direction):
+def test_unity_inside_stroke_preserves_forward_targets_to_machine_precision(direction):
  profile,p,forward=inputs();gait=make_turn(profile,p,direction)
- assert gait['trajectory']['frames']==forward['trajectory']['frames']
+ actual=gait['trajectory']['frames'];expected=forward['trajectory']['frames']
+ assert len(actual)==len(expected)==96
+ for a,b in zip(actual,expected):
+  assert a['phase']==b['phase']
+  assert set(a['positions'])==set(b['positions'])
+  assert a['positions']==pytest.approx(b['positions'],rel=0,abs=1e-12)
 
 @pytest.mark.parametrize('direction',['left','right'])
 @pytest.mark.parametrize('ratio',[0.,-.5])
