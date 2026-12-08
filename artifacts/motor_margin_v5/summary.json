@@ -1,0 +1,563 @@
+{
+  "note": "500 Hz post-step/post-forward diagnostic. Raw PD demand is not inverse-dynamics required torque. Actual force is clipped; its ratio to stall is not a validated safety factor. Enforced envelope uses preceding-step speed; current-speed envelope is reported separately. No thermal or hardware validation.",
+  "trials": {
+    "left": {
+      "source": "Milestone 10/mass_and_turns_v5/turns/left/nominal60",
+      "comparison": {
+        "speed_cm_s": {
+          "original": -0.02519010685299831,
+          "replay": -0.02519010685299831
+        },
+        "yaw_rate_deg_s": {
+          "original": null,
+          "replay": null
+        },
+        "fallen": {
+          "original": false,
+          "replay": false
+        },
+        "maximum_heading_error_deg": {
+          "original": 109.35004258378663,
+          "replay": 109.35004258378663
+        }
+      },
+      "diagnostics": {
+        "samples": 27500,
+        "joints": {
+          "fl_hip": {
+            "peak_applied_Nm": 1.3889961293847248,
+            "peak_raw_PD_Nm": 2.483272597994952,
+            "stall_over_peak_applied": 1.059036428453979,
+            "demand_exceeds_current_speed_envelope_pct": 2.9127272727272726,
+            "demand_exceeds_enforced_limit_pct": 2.9745454545454546,
+            "tracking_error_rms_deg": 2.1277307591868784,
+            "tracking_error_peak_deg": 8.884034138561315,
+            "peak_actual_speed_rad_s": 3.1744146585805666,
+            "near_stall_applied_pct": 0.3490909090909091
+          },
+          "fl_knee": {
+            "peak_applied_Nm": 1.468007214245595,
+            "peak_raw_PD_Nm": 2.1317221052853528,
+            "stall_over_peak_applied": 1.002036969386381,
+            "demand_exceeds_current_speed_envelope_pct": 17.087272727272726,
+            "demand_exceeds_enforced_limit_pct": 16.876363636363635,
+            "tracking_error_rms_deg": 4.325853271090356,
+            "tracking_error_peak_deg": 12.348301497929238,
+            "peak_actual_speed_rad_s": 4.2921400247511725,
+            "near_stall_applied_pct": 16.912727272727274
+          },
+          "rl_hip": {
+            "peak_applied_Nm": 1.4167330559194529,
+            "peak_raw_PD_Nm": 1.6889957059103418,
+            "stall_over_peak_applied": 1.0383025184976218,
+            "demand_exceeds_current_speed_envelope_pct": 2.847272727272727,
+            "demand_exceeds_enforced_limit_pct": 2.7418181818181817,
+            "tracking_error_rms_deg": 2.1790355791055123,
+            "tracking_error_peak_deg": 8.72210247664519,
+            "peak_actual_speed_rad_s": 3.052605556870568,
+            "near_stall_applied_pct": 2.832727272727273
+          },
+          "rl_knee": {
+            "peak_applied_Nm": 1.3080463803154352,
+            "peak_raw_PD_Nm": 2.3935217920285545,
+            "stall_over_peak_applied": 1.1245759493981162,
+            "demand_exceeds_current_speed_envelope_pct": 2.658181818181818,
+            "demand_exceeds_enforced_limit_pct": 2.563636363636364,
+            "tracking_error_rms_deg": 2.692565472692558,
+            "tracking_error_peak_deg": 12.899211340156782,
+            "peak_actual_speed_rad_s": 4.630440848226961,
+            "near_stall_applied_pct": 0.0
+          },
+          "rr_hip": {
+            "peak_applied_Nm": 1.213949782999701,
+            "peak_raw_PD_Nm": 1.2139497829997012,
+            "stall_over_peak_applied": 1.211744934263366,
+            "demand_exceeds_current_speed_envelope_pct": 0.0,
+            "demand_exceeds_enforced_limit_pct": 0.0,
+            "tracking_error_rms_deg": 1.9161003944322195,
+            "tracking_error_peak_deg": 7.529599895545478,
+            "peak_actual_speed_rad_s": 3.050047204326579,
+            "near_stall_applied_pct": 0.0
+          },
+          "rr_knee": {
+            "peak_applied_Nm": 1.4709300463408388,
+            "peak_raw_PD_Nm": 1.646144326151428,
+            "stall_over_peak_applied": 1.000045857829425,
+            "demand_exceeds_current_speed_envelope_pct": 4.0218181818181815,
+            "demand_exceeds_enforced_limit_pct": 3.8436363636363637,
+            "tracking_error_rms_deg": 3.5609285187904463,
+            "tracking_error_peak_deg": 13.129408903043506,
+            "peak_actual_speed_rad_s": 4.371997080131859,
+            "near_stall_applied_pct": 7.425454545454545
+          },
+          "fr_hip": {
+            "peak_applied_Nm": 1.4533852023937301,
+            "peak_raw_PD_Nm": 1.5302751480060253,
+            "stall_over_peak_applied": 1.0121181209064618,
+            "demand_exceeds_current_speed_envelope_pct": 0.5381818181818182,
+            "demand_exceeds_enforced_limit_pct": 0.3781818181818182,
+            "tracking_error_rms_deg": 2.629509057657359,
+            "tracking_error_peak_deg": 9.873881227124288,
+            "peak_actual_speed_rad_s": 3.267298686836111,
+            "near_stall_applied_pct": 0.12
+          },
+          "fr_knee": {
+            "peak_applied_Nm": 1.4708980195042745,
+            "peak_raw_PD_Nm": 2.47149726159345,
+            "stall_over_peak_applied": 1.0000676324900886,
+            "demand_exceeds_current_speed_envelope_pct": 3.018181818181818,
+            "demand_exceeds_enforced_limit_pct": 2.978181818181818,
+            "tracking_error_rms_deg": 2.369998519312638,
+            "tracking_error_peak_deg": 12.18199381038037,
+            "peak_actual_speed_rad_s": 4.5295405398156925,
+            "near_stall_applied_pct": 1.989090909090909
+          },
+          "arm_l": {
+            "peak_applied_Nm": 0.8506278469921238,
+            "peak_raw_PD_Nm": 0.8506278469921238,
+            "stall_over_peak_applied": 1.7293079520045624,
+            "demand_exceeds_current_speed_envelope_pct": 0.0,
+            "demand_exceeds_enforced_limit_pct": 0.0,
+            "tracking_error_rms_deg": 1.219191513449038,
+            "tracking_error_peak_deg": 1.9380475827917045,
+            "peak_actual_speed_rad_s": 0.5676493488586581,
+            "near_stall_applied_pct": 0.0
+          },
+          "arm_r": {
+            "peak_applied_Nm": 0.30148020281993304,
+            "peak_raw_PD_Nm": 0.3014802028199338,
+            "stall_over_peak_applied": 4.8792507310292335,
+            "demand_exceeds_current_speed_envelope_pct": 0.0,
+            "demand_exceeds_enforced_limit_pct": 0.0,
+            "tracking_error_rms_deg": 0.30631778785739383,
+            "tracking_error_peak_deg": 0.6287308650719079,
+            "peak_actual_speed_rad_s": 0.2510664815804973,
+            "near_stall_applied_pct": 0.0
+          }
+        }
+      }
+    },
+    "right": {
+      "source": "Milestone 10/mass_and_turns_v5/turns/right/nominal60",
+      "comparison": {
+        "speed_cm_s": {
+          "original": 0.0514257370551706,
+          "replay": 0.0514257370551706
+        },
+        "yaw_rate_deg_s": {
+          "original": null,
+          "replay": null
+        },
+        "fallen": {
+          "original": false,
+          "replay": false
+        },
+        "maximum_heading_error_deg": {
+          "original": 156.5805100570098,
+          "replay": 156.5805100570098
+        }
+      },
+      "diagnostics": {
+        "samples": 27500,
+        "joints": {
+          "fl_hip": {
+            "peak_applied_Nm": 1.455851887264062,
+            "peak_raw_PD_Nm": 1.8515386193854173,
+            "stall_over_peak_applied": 1.010403264829639,
+            "demand_exceeds_current_speed_envelope_pct": 4.574545454545455,
+            "demand_exceeds_enforced_limit_pct": 4.367272727272727,
+            "tracking_error_rms_deg": 3.180279184136377,
+            "tracking_error_peak_deg": 9.944791191076606,
+            "peak_actual_speed_rad_s": 3.3296080255550558,
+            "near_stall_applied_pct": 6.516363636363637
+          },
+          "fl_knee": {
+            "peak_applied_Nm": 1.4272691724749038,
+            "peak_raw_PD_Nm": 2.417779104744335,
+            "stall_over_peak_applied": 1.0306377580125763,
+            "demand_exceeds_current_speed_envelope_pct": 2.7418181818181817,
+            "demand_exceeds_enforced_limit_pct": 2.6654545454545455,
+            "tracking_error_rms_deg": 2.7748286948619354,
+            "tracking_error_peak_deg": 11.710035524439618,
+            "peak_actual_speed_rad_s": 4.402102548388596,
+            "near_stall_applied_pct": 1.3527272727272728
+          },
+          "rl_hip": {
+            "peak_applied_Nm": 1.2846158580803753,
+            "peak_raw_PD_Nm": 1.2846158580803757,
+            "stall_over_peak_applied": 1.1450874522116972,
+            "demand_exceeds_current_speed_envelope_pct": 0.20363636363636364,
+            "demand_exceeds_enforced_limit_pct": 0.02909090909090909,
+            "tracking_error_rms_deg": 2.6977544622761975,
+            "tracking_error_peak_deg": 10.24932951963103,
+            "peak_actual_speed_rad_s": 3.9541215085918044,
+            "near_stall_applied_pct": 0.0
+          },
+          "rl_knee": {
+            "peak_applied_Nm": 1.4709550447748858,
+            "peak_raw_PD_Nm": 2.6495383715455323,
+            "stall_over_peak_applied": 1.0000288623539277,
+            "demand_exceeds_current_speed_envelope_pct": 15.010909090909092,
+            "demand_exceeds_enforced_limit_pct": 14.843636363636364,
+            "tracking_error_rms_deg": 4.134225626056778,
+            "tracking_error_peak_deg": 13.097233618124255,
+            "peak_actual_speed_rad_s": 4.3928270999836405,
+            "near_stall_applied_pct": 13.378181818181817
+          },
+          "rr_hip": {
+            "peak_applied_Nm": 1.314509778170689,
+            "peak_raw_PD_Nm": 1.428675491404648,
+            "stall_over_peak_applied": 1.1190464494277739,
+            "demand_exceeds_current_speed_envelope_pct": 1.5563636363636362,
+            "demand_exceeds_enforced_limit_pct": 1.3927272727272728,
+            "tracking_error_rms_deg": 2.707919048500127,
+            "tracking_error_peak_deg": 10.95501611444921,
+            "peak_actual_speed_rad_s": 3.6212996647041127,
+            "near_stall_applied_pct": 0.0
+          },
+          "rr_knee": {
+            "peak_applied_Nm": 0.8706193199448582,
+            "peak_raw_PD_Nm": 1.1250750372259315,
+            "stall_over_peak_applied": 1.6895989628316168,
+            "demand_exceeds_current_speed_envelope_pct": 0.5490909090909091,
+            "demand_exceeds_enforced_limit_pct": 0.3418181818181818,
+            "tracking_error_rms_deg": 2.752960710214228,
+            "tracking_error_peak_deg": 12.01203857012653,
+            "peak_actual_speed_rad_s": 4.5068989343111605,
+            "near_stall_applied_pct": 0.0
+          },
+          "fr_hip": {
+            "peak_applied_Nm": 1.2250607552606105,
+            "peak_raw_PD_Nm": 1.2250607552606112,
+            "stall_over_peak_applied": 1.2007547329251198,
+            "demand_exceeds_current_speed_envelope_pct": 0.23272727272727273,
+            "demand_exceeds_enforced_limit_pct": 0.025454545454545455,
+            "tracking_error_rms_deg": 2.791844810598427,
+            "tracking_error_peak_deg": 10.165587977919289,
+            "peak_actual_speed_rad_s": 3.9384909104983383,
+            "near_stall_applied_pct": 0.0
+          },
+          "fr_knee": {
+            "peak_applied_Nm": 1.47091427653033,
+            "peak_raw_PD_Nm": 2.5142299020029997,
+            "stall_over_peak_applied": 1.0000565794152643,
+            "demand_exceeds_current_speed_envelope_pct": 15.014545454545456,
+            "demand_exceeds_enforced_limit_pct": 14.847272727272728,
+            "tracking_error_rms_deg": 4.37915821407967,
+            "tracking_error_peak_deg": 12.199916216962174,
+            "peak_actual_speed_rad_s": 4.221535362194789,
+            "near_stall_applied_pct": 15.247272727272726
+          },
+          "arm_l": {
+            "peak_applied_Nm": 1.2094145831240362,
+            "peak_raw_PD_Nm": 1.2094145831240362,
+            "stall_over_peak_applied": 1.2162888727538488,
+            "demand_exceeds_current_speed_envelope_pct": 0.0,
+            "demand_exceeds_enforced_limit_pct": 0.0,
+            "tracking_error_rms_deg": 2.0132366186498087,
+            "tracking_error_peak_deg": 2.833034275209836,
+            "peak_actual_speed_rad_s": 0.6484298206657094,
+            "near_stall_applied_pct": 0.0
+          },
+          "arm_r": {
+            "peak_applied_Nm": 0.5410101830378597,
+            "peak_raw_PD_Nm": 0.5410101830378597,
+            "stall_over_peak_applied": 2.718983017547121,
+            "demand_exceeds_current_speed_envelope_pct": 0.0,
+            "demand_exceeds_enforced_limit_pct": 0.0,
+            "tracking_error_rms_deg": 0.8792809609282176,
+            "tracking_error_peak_deg": 1.2734690218660976,
+            "peak_actual_speed_rad_s": 0.29151271019571345,
+            "near_stall_applied_pct": 0.0
+          }
+        }
+      }
+    },
+    "forward_fast": {
+      "source": "artifacts/cad_turn_v2/baselines/forward_fast_60s",
+      "comparison": {
+        "speed_cm_s": {
+          "original": 24.58215065077863,
+          "replay": 24.58215065077863
+        },
+        "yaw_rate_deg_s": {
+          "original": null,
+          "replay": null
+        },
+        "fallen": {
+          "original": false,
+          "replay": false
+        },
+        "maximum_heading_error_deg": {
+          "original": 14.061872974291477,
+          "replay": 14.061872974291477
+        }
+      },
+      "diagnostics": {
+        "samples": 27500,
+        "joints": {
+          "fl_hip": {
+            "peak_applied_Nm": 1.4694182056460032,
+            "peak_raw_PD_Nm": 1.5559545417693041,
+            "stall_over_peak_applied": 1.0010747752735938,
+            "demand_exceeds_current_speed_envelope_pct": 0.8072727272727274,
+            "demand_exceeds_enforced_limit_pct": 0.6472727272727272,
+            "tracking_error_rms_deg": 3.8148188084635004,
+            "tracking_error_peak_deg": 9.274506942487378,
+            "peak_actual_speed_rad_s": 3.2040030827876893,
+            "near_stall_applied_pct": 0.2581818181818182
+          },
+          "fl_knee": {
+            "peak_applied_Nm": 1.4707683502064988,
+            "peak_raw_PD_Nm": 4.233727796782238,
+            "stall_over_peak_applied": 1.0001558027771464,
+            "demand_exceeds_current_speed_envelope_pct": 11.672727272727272,
+            "demand_exceeds_enforced_limit_pct": 11.643636363636363,
+            "tracking_error_rms_deg": 4.558912705435671,
+            "tracking_error_peak_deg": 14.24306592927126,
+            "peak_actual_speed_rad_s": 4.726648183751508,
+            "near_stall_applied_pct": 1.6327272727272728
+          },
+          "rl_hip": {
+            "peak_applied_Nm": 1.2505806225663303,
+            "peak_raw_PD_Nm": 1.2505806225663305,
+            "stall_over_peak_applied": 1.176251633406369,
+            "demand_exceeds_current_speed_envelope_pct": 0.0,
+            "demand_exceeds_enforced_limit_pct": 0.0,
+            "tracking_error_rms_deg": 2.892235695089695,
+            "tracking_error_peak_deg": 7.817633822424263,
+            "peak_actual_speed_rad_s": 3.150306250020783,
+            "near_stall_applied_pct": 0.0
+          },
+          "rl_knee": {
+            "peak_applied_Nm": 1.4709411605675229,
+            "peak_raw_PD_Nm": 1.9492868560901528,
+            "stall_over_peak_applied": 1.0000383016221093,
+            "demand_exceeds_current_speed_envelope_pct": 22.061818181818182,
+            "demand_exceeds_enforced_limit_pct": 21.55636363636364,
+            "tracking_error_rms_deg": 6.119144158426095,
+            "tracking_error_peak_deg": 15.013533485375874,
+            "peak_actual_speed_rad_s": 4.587986096917376,
+            "near_stall_applied_pct": 7.4363636363636365
+          },
+          "rr_hip": {
+            "peak_applied_Nm": 1.4530829025280647,
+            "peak_raw_PD_Nm": 1.475898843187367,
+            "stall_over_peak_applied": 1.0123286823076423,
+            "demand_exceeds_current_speed_envelope_pct": 0.007272727272727273,
+            "demand_exceeds_enforced_limit_pct": 0.007272727272727273,
+            "tracking_error_rms_deg": 2.8528153600243162,
+            "tracking_error_peak_deg": 7.81263634802546,
+            "peak_actual_speed_rad_s": 3.162044707064651,
+            "near_stall_applied_pct": 0.03272727272727273
+          },
+          "rr_knee": {
+            "peak_applied_Nm": 1.4709721390630899,
+            "peak_raw_PD_Nm": 2.8114352929679174,
+            "stall_over_peak_applied": 1.0000172409362738,
+            "demand_exceeds_current_speed_envelope_pct": 29.58909090909091,
+            "demand_exceeds_enforced_limit_pct": 29.218181818181822,
+            "tracking_error_rms_deg": 6.601326251282828,
+            "tracking_error_peak_deg": 15.029914324299092,
+            "peak_actual_speed_rad_s": 4.5479134387355,
+            "near_stall_applied_pct": 10.585454545454546
+          },
+          "fr_hip": {
+            "peak_applied_Nm": 1.4296124699386323,
+            "peak_raw_PD_Nm": 1.4346492714937384,
+            "stall_over_peak_applied": 1.0289484254870442,
+            "demand_exceeds_current_speed_envelope_pct": 0.6618181818181819,
+            "demand_exceeds_enforced_limit_pct": 0.5090909090909091,
+            "tracking_error_rms_deg": 3.9019453103268624,
+            "tracking_error_peak_deg": 9.297906393121858,
+            "peak_actual_speed_rad_s": 3.23415739725635,
+            "near_stall_applied_pct": 2.112727272727273
+          },
+          "fr_knee": {
+            "peak_applied_Nm": 1.3847705246897393,
+            "peak_raw_PD_Nm": 2.173205773313789,
+            "stall_over_peak_applied": 1.0622680608612607,
+            "demand_exceeds_current_speed_envelope_pct": 7.203636363636363,
+            "demand_exceeds_enforced_limit_pct": 7.025454545454545,
+            "tracking_error_rms_deg": 4.428552887089535,
+            "tracking_error_peak_deg": 14.240478731569315,
+            "peak_actual_speed_rad_s": 4.725947851214287,
+            "near_stall_applied_pct": 0.04
+          },
+          "arm_l": {
+            "peak_applied_Nm": 0.9200831478704341,
+            "peak_raw_PD_Nm": 0.9200831478704343,
+            "stall_over_peak_applied": 1.5987658326366232,
+            "demand_exceeds_current_speed_envelope_pct": 0.0,
+            "demand_exceeds_enforced_limit_pct": 0.0,
+            "tracking_error_rms_deg": 1.2270899960583463,
+            "tracking_error_peak_deg": 1.9816910347131447,
+            "peak_actual_speed_rad_s": 0.692268417086807,
+            "near_stall_applied_pct": 0.0
+          },
+          "arm_r": {
+            "peak_applied_Nm": 0.3767111771332434,
+            "peak_raw_PD_Nm": 0.3767111771332441,
+            "stall_over_peak_applied": 3.904841664625484,
+            "demand_exceeds_current_speed_envelope_pct": 0.0,
+            "demand_exceeds_enforced_limit_pct": 0.0,
+            "tracking_error_rms_deg": 0.31794097685115913,
+            "tracking_error_peak_deg": 0.7139686374770388,
+            "peak_actual_speed_rad_s": 0.3448052559759068,
+            "near_stall_applied_pct": 0.0
+          }
+        }
+      }
+    },
+    "forward_straight": {
+      "source": "artifacts/cad_turn_v2/baselines/forward_straight_60s",
+      "comparison": {
+        "speed_cm_s": {
+          "original": 22.767370147791034,
+          "replay": 22.767370147791034
+        },
+        "yaw_rate_deg_s": {
+          "original": null,
+          "replay": null
+        },
+        "fallen": {
+          "original": false,
+          "replay": false
+        },
+        "maximum_heading_error_deg": {
+          "original": 8.698234545733198,
+          "replay": 8.698234545733198
+        }
+      },
+      "diagnostics": {
+        "samples": 27500,
+        "joints": {
+          "fl_hip": {
+            "peak_applied_Nm": 1.465723406546385,
+            "peak_raw_PD_Nm": 1.4961333613675416,
+            "stall_over_peak_applied": 1.0035982869824274,
+            "demand_exceeds_current_speed_envelope_pct": 1.52,
+            "demand_exceeds_enforced_limit_pct": 1.3054545454545454,
+            "tracking_error_rms_deg": 3.7822524227340817,
+            "tracking_error_peak_deg": 10.233192836954263,
+            "peak_actual_speed_rad_s": 3.501327263774856,
+            "near_stall_applied_pct": 0.20727272727272725
+          },
+          "fl_knee": {
+            "peak_applied_Nm": 1.4709334275605588,
+            "peak_raw_PD_Nm": 6.273365114203897,
+            "stall_over_peak_applied": 1.0000435590341756,
+            "demand_exceeds_current_speed_envelope_pct": 15.941818181818181,
+            "demand_exceeds_enforced_limit_pct": 15.683636363636364,
+            "tracking_error_rms_deg": 5.264478171471731,
+            "tracking_error_peak_deg": 17.03604509643333,
+            "peak_actual_speed_rad_s": 4.732873496637029,
+            "near_stall_applied_pct": 4.592727272727273
+          },
+          "rl_hip": {
+            "peak_applied_Nm": 1.0374166734256445,
+            "peak_raw_PD_Nm": 1.0374166734256445,
+            "stall_over_peak_applied": 1.4179427974129546,
+            "demand_exceeds_current_speed_envelope_pct": 0.0,
+            "demand_exceeds_enforced_limit_pct": 0.0,
+            "tracking_error_rms_deg": 3.0338969878999342,
+            "tracking_error_peak_deg": 8.655685463063,
+            "peak_actual_speed_rad_s": 3.500495470820007,
+            "near_stall_applied_pct": 0.0
+          },
+          "rl_knee": {
+            "peak_applied_Nm": 1.4582618140939938,
+            "peak_raw_PD_Nm": 2.6282365691565692,
+            "stall_over_peak_applied": 1.0087334700688975,
+            "demand_exceeds_current_speed_envelope_pct": 30.316363636363636,
+            "demand_exceeds_enforced_limit_pct": 30.0,
+            "tracking_error_rms_deg": 6.687148646476826,
+            "tracking_error_peak_deg": 15.516625874052341,
+            "peak_actual_speed_rad_s": 4.593066847064072,
+            "near_stall_applied_pct": 9.316363636363636
+          },
+          "rr_hip": {
+            "peak_applied_Nm": 0.8548350638339528,
+            "peak_raw_PD_Nm": 0.8548350638339525,
+            "stall_over_peak_applied": 1.7207968674126983,
+            "demand_exceeds_current_speed_envelope_pct": 0.0,
+            "demand_exceeds_enforced_limit_pct": 0.0,
+            "tracking_error_rms_deg": 3.104674614646231,
+            "tracking_error_peak_deg": 8.661048939072273,
+            "peak_actual_speed_rad_s": 3.492798370965697,
+            "near_stall_applied_pct": 0.0
+          },
+          "rr_knee": {
+            "peak_applied_Nm": 1.470975253834728,
+            "peak_raw_PD_Nm": 3.0201040042498217,
+            "stall_over_peak_applied": 1.0000151234123171,
+            "demand_exceeds_current_speed_envelope_pct": 37.418181818181814,
+            "demand_exceeds_enforced_limit_pct": 37.02909090909091,
+            "tracking_error_rms_deg": 7.299992615764396,
+            "tracking_error_peak_deg": 15.516392520163647,
+            "peak_actual_speed_rad_s": 4.581847192139336,
+            "near_stall_applied_pct": 12.447272727272727
+          },
+          "fr_hip": {
+            "peak_applied_Nm": 1.3129168187693345,
+            "peak_raw_PD_Nm": 1.312916818769335,
+            "stall_over_peak_applied": 1.1204041862902197,
+            "demand_exceeds_current_speed_envelope_pct": 1.3927272727272728,
+            "demand_exceeds_enforced_limit_pct": 1.1963636363636363,
+            "tracking_error_rms_deg": 3.8352532878937535,
+            "tracking_error_peak_deg": 10.356216995201645,
+            "peak_actual_speed_rad_s": 3.5289532364824865,
+            "near_stall_applied_pct": 0.0
+          },
+          "fr_knee": {
+            "peak_applied_Nm": 1.4708536914270216,
+            "peak_raw_PD_Nm": 5.958581375575025,
+            "stall_over_peak_applied": 1.0000977721807522,
+            "demand_exceeds_current_speed_envelope_pct": 11.200000000000001,
+            "demand_exceeds_enforced_limit_pct": 11.072727272727272,
+            "tracking_error_rms_deg": 4.6484113373320906,
+            "tracking_error_peak_deg": 17.122804215415425,
+            "peak_actual_speed_rad_s": 4.741965605423931,
+            "near_stall_applied_pct": 1.509090909090909
+          },
+          "arm_l": {
+            "peak_applied_Nm": 1.0391564965023004,
+            "peak_raw_PD_Nm": 1.0391564965023004,
+            "stall_over_peak_applied": 1.4155687857904313,
+            "demand_exceeds_current_speed_envelope_pct": 0.0,
+            "demand_exceeds_enforced_limit_pct": 0.0,
+            "tracking_error_rms_deg": 2.00950020580099,
+            "tracking_error_peak_deg": 2.5318312441790156,
+            "peak_actual_speed_rad_s": 0.5594045076201384,
+            "near_stall_applied_pct": 0.0
+          },
+          "arm_r": {
+            "peak_applied_Nm": 0.46849728838622007,
+            "peak_raw_PD_Nm": 0.46849728838622007,
+            "stall_over_peak_applied": 3.1398207342180777,
+            "demand_exceeds_current_speed_envelope_pct": 0.0,
+            "demand_exceeds_enforced_limit_pct": 0.0,
+            "tracking_error_rms_deg": 0.8787860065833853,
+            "tracking_error_peak_deg": 1.1349925567695232,
+            "peak_actual_speed_rad_s": 0.24368343911898344,
+            "near_stall_applied_pct": 0.0
+          }
+        }
+      }
+    }
+  },
+  "source_sha256": {
+    "scripts/audit_motor_margin.py": "a29197ee46b13d9ce9fd6774883032cb1c85ab23a45ceca2001632029a6fc39b",
+    "me193/sim/runner.py": "db5ee1c28b1c9e4d7bfee0efc176a097e957faaaf6b8f723b35d2f94949eb12f",
+    "models/cad_mass_v5/robot.xml": "eb80ca8ab5a7aec150a3f8eb5be278672497e1a55c0cae50b962ee983e48ed03",
+    "models/cad_mass_v5/profile.json": "a462128d49bc5d21c0bb8f4eb4607c5809c4e127a6feff065f80fa6774adbe7a",
+    "Milestone 10/mass_and_turns_v5/turns/left/nominal60/gait.json": "5ea74eae700c61fbf5f5003538e531a398d7aefc56b3ba39fdfc1275d09451cf",
+    "Milestone 10/mass_and_turns_v5/turns/left/nominal60/metrics.json": "215a638b93818314021ae88070cd4bb7bf5150b61eaa14686058eb08a9b6901b",
+    "Milestone 10/mass_and_turns_v5/turns/right/nominal60/gait.json": "91ba1bfc47c812ccde28459a24c6ae359c9b68e6eb565cd15dd2f3d556620c76",
+    "Milestone 10/mass_and_turns_v5/turns/right/nominal60/metrics.json": "399ba291df65debf2305bbe511a5a1a5c64d5b9d6ce0ae985aaf0bdc73b8fdff",
+    "artifacts/cad_turn_v2/baselines/forward_fast_60s/gait.json": "70623dd9ee811f4c78fbea8a7983c8b309d781d999c741b4d01beb6eda8c2ecd",
+    "artifacts/cad_turn_v2/baselines/forward_fast_60s/metrics.json": "3f97873921c15f030fc3fb0931a0dfb09d27c66c5984013f5621be38434dde27",
+    "artifacts/cad_turn_v2/baselines/forward_straight_60s/gait.json": "9c0a4794f3554ef8214344d15c5b0d6cdad726ca59bd588b2f43d61fdc561c54",
+    "artifacts/cad_turn_v2/baselines/forward_straight_60s/metrics.json": "07ab74758829e42b01565f92cca9346cd43d568d117ac970c3c7ec4644d84f17"
+  }
+}
