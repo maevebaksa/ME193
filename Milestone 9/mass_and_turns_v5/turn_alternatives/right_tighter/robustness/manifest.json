@@ -1,0 +1,281 @@
+{
+  "gait_sha256": "f06154a110648cb2928884cf7a651d444aaabedb2898036a1853e46e3b3d4098",
+  "direction": "right",
+  "duration_s": 30,
+  "settle_s": 5,
+  "control_interval_s": 0.02,
+  "max_excursion_m": 0.15,
+  "batches": [
+    {
+      "summary": "artifacts/cad_turn_v2/exploratory/right_midpoint/stress/summary.json",
+      "sha256": "5b1c42c8b8bf8f946e529e60a9621d9afa00d78e91dda8720b399cd42cf90aad",
+      "manifest": {
+        "gait_source": "artifacts/cad_turn_v2/exploratory/right_midpoint/gait.json",
+        "gait_sha256": "f06154a110648cb2928884cf7a651d444aaabedb2898036a1853e46e3b3d4098",
+        "direction": "right",
+        "duration_s": 30,
+        "settle_s": 5,
+        "control_interval_s": 0.02,
+        "max_excursion_m": 0.15,
+        "cases": [
+          {
+            "name": "nominal",
+            "model": "models/cad_mass_v5",
+            "model_sha256": "eb80ca8ab5a7aec150a3f8eb5be278672497e1a55c0cae50b962ee983e48ed03",
+            "pulses": null
+          },
+          {
+            "name": "combined_heavy",
+            "model": "artifacts/cad_turn_v2/variants/combined_heavy",
+            "model_sha256": "c2694292700028e89705f8dd9351fa7c7427982d7bd4cfa88710d486cd11f9a5",
+            "pulses": null
+          },
+          {
+            "name": "contact_solref_004_dt001",
+            "model": "artifacts/cad_turn_v2/variants/contact_solref_004_dt001",
+            "model_sha256": "612e030962603cc532a4272c174fef5a32a3351cf342cdeff4844c39e6d1be6c",
+            "pulses": null
+          },
+          {
+            "name": "supply_sag",
+            "model": "artifacts/cad_turn_v2/variants/supply_sag",
+            "model_sha256": "e5f6e186b2a682d3662e3ba2898ce2094d6a0a72f292ad0eae2145844efafadd",
+            "pulses": null
+          }
+        ],
+        "sources": {
+          "scripts/check_turn_robustness.py": "34f4d63156d49fad0f2335c316ac1d19fe82e6e920623872de4c14b7ba110c7a",
+          "me193/sim/runner.py": "db5ee1c28b1c9e4d7bfee0efc176a097e957faaaf6b8f723b35d2f94949eb12f",
+          "me193/sim/stability.py": "1a885cacb959e45461d441832278836312bc3ec387f9ec00590d6ebf1f67f0db",
+          "scripts/optimize_turning_v2.py": "fc28eff22c74e7dcc021e6581ddc3269fd3038271719352f0a0c35d8dca4947c"
+        },
+        "limitations": "Declared engineering scenarios, not measured tolerances or probability estimates. No re-optimization between cases."
+      }
+    },
+    {
+      "summary": "artifacts/cad_turn_v2/exploratory/right_midpoint/stress_remaining/summary.json",
+      "sha256": "c9d84f2101b7635c1ec45e1cba71a4bd4262771ba07640d03666138d4d029794",
+      "manifest": {
+        "gait_source": "artifacts/cad_turn_v2/exploratory/right_midpoint/gait.json",
+        "gait_sha256": "f06154a110648cb2928884cf7a651d444aaabedb2898036a1853e46e3b3d4098",
+        "direction": "right",
+        "duration_s": 30,
+        "settle_s": 5,
+        "control_interval_s": 0.02,
+        "max_excursion_m": 0.15,
+        "cases": [
+          {
+            "name": "canopy_300g",
+            "model": "artifacts/cad_turn_v2/variants/canopy_300g",
+            "model_sha256": "87b33f9f904688541e336ffc06703194563f38e452c080cce968e82c8b8e5c9d",
+            "pulses": null
+          },
+          {
+            "name": "canopy_500g",
+            "model": "artifacts/cad_turn_v2/variants/canopy_500g",
+            "model_sha256": "25b99e379741e3a9a29e6fe673c5d56cca0c33ca6a45b58bbb74d48f318e85b8",
+            "pulses": null
+          },
+          {
+            "name": "printed_orientation_heavy",
+            "model": "artifacts/cad_turn_v2/variants/printed_orientation_heavy",
+            "model_sha256": "592dcafde3922515ca85fbff81c09567cdd99269f5da35fc3730ecef6a25b81c",
+            "pulses": null
+          },
+          {
+            "name": "added_hardware_150g",
+            "model": "artifacts/cad_turn_v2/variants/added_hardware_150g",
+            "model_sha256": "ac4192a216fc67c610e9f408869b8c6385c11594fa751b90846b48163e913b61",
+            "pulses": null
+          },
+          {
+            "name": "foot_friction_05",
+            "model": "artifacts/cad_turn_v2/variants/foot_friction_05",
+            "model_sha256": "1535cedec460bd664ae322b7e8507ef77c66b27b23963e09e4133045ab85e728",
+            "pulses": null
+          },
+          {
+            "name": "foot_friction_11",
+            "model": "artifacts/cad_turn_v2/variants/foot_friction_11",
+            "model_sha256": "5c2c8e30dbe4608d08afda84109792009fb3e85b6f7a63049986a3f2b7208a95",
+            "pulses": null
+          },
+          {
+            "name": "contact_condim4",
+            "model": "artifacts/cad_turn_v2/variants/contact_condim4",
+            "model_sha256": "fdda591f10033faedd413221c5127a87d4c69130f471cba14b2e5482e53dd92e",
+            "pulses": null
+          },
+          {
+            "name": "contact_condim6",
+            "model": "artifacts/cad_turn_v2/variants/contact_condim6",
+            "model_sha256": "e191f5ef1646987a1e3b9fb89a5ef055346674f38c236850c656b7579f2e913a",
+            "pulses": null
+          },
+          {
+            "name": "timestep_001",
+            "model": "artifacts/cad_turn_v2/variants/timestep_001",
+            "model_sha256": "50f7c38605a5db6b57a75fbbdfe28d6d73de17475fa2d626f91c501dcb71973b",
+            "pulses": null
+          },
+          {
+            "name": "pin_damping_quarter",
+            "model": "artifacts/cad_turn_v2/variants/pin_damping_quarter",
+            "model_sha256": "7b1c5ecacc3aa1bf8a41e6b426ef94693adf084e07219801348bc0b22f559922",
+            "pulses": null
+          },
+          {
+            "name": "pin_damping_fourfold",
+            "model": "artifacts/cad_turn_v2/variants/pin_damping_fourfold",
+            "model_sha256": "f4a2ea7e0daf8adc38ff41b3e5fca20b481b0c0bdedffefe34a9b5fdd40dcda6",
+            "pulses": null
+          },
+          {
+            "name": "pin_friction_005",
+            "model": "artifacts/cad_turn_v2/variants/pin_friction_005",
+            "model_sha256": "45524f53ad40eeef2ae0dcaf31230e19e6bfd07b1fd0ac871f90f6e6497760d0",
+            "pulses": null
+          },
+          {
+            "name": "payload_46g",
+            "model": "artifacts/cad_turn_v2/variants/payload_46g",
+            "model_sha256": "d0e53ae9ffe08374d2e08be1c9847da02c6f2fe7f5bd6d997a3d06cf269ac26d",
+            "pulses": null
+          },
+          {
+            "name": "contact_solref_004_dt002",
+            "model": "artifacts/cad_turn_v2/variants/contact_solref_004_dt002",
+            "model_sha256": "2259106f825d4049669e93a825a1b936f290abc13e1e6c92fe2261dd12136ffe",
+            "pulses": null
+          },
+          {
+            "name": "push_x_-1",
+            "model": "models/cad_mass_v5",
+            "model_sha256": "eb80ca8ab5a7aec150a3f8eb5be278672497e1a55c0cae50b962ee983e48ed03",
+            "pulses": [
+              {
+                "start_s": 12.0,
+                "duration_s": 0.2,
+                "force_N": [
+                  -2.0,
+                  0.0,
+                  0.0
+                ],
+                "torque_Nm": [
+                  -0.0,
+                  -0.16,
+                  0.0
+                ]
+              }
+            ]
+          },
+          {
+            "name": "push_x_+1",
+            "model": "models/cad_mass_v5",
+            "model_sha256": "eb80ca8ab5a7aec150a3f8eb5be278672497e1a55c0cae50b962ee983e48ed03",
+            "pulses": [
+              {
+                "start_s": 12.0,
+                "duration_s": 0.2,
+                "force_N": [
+                  2.0,
+                  0.0,
+                  0.0
+                ],
+                "torque_Nm": [
+                  -0.0,
+                  0.16,
+                  0.0
+                ]
+              }
+            ]
+          },
+          {
+            "name": "push_y_-1",
+            "model": "models/cad_mass_v5",
+            "model_sha256": "eb80ca8ab5a7aec150a3f8eb5be278672497e1a55c0cae50b962ee983e48ed03",
+            "pulses": [
+              {
+                "start_s": 12.0,
+                "duration_s": 0.2,
+                "force_N": [
+                  0.0,
+                  -2.0,
+                  0.0
+                ],
+                "torque_Nm": [
+                  0.16,
+                  0.0,
+                  0.0
+                ]
+              }
+            ]
+          },
+          {
+            "name": "push_y_+1",
+            "model": "models/cad_mass_v5",
+            "model_sha256": "eb80ca8ab5a7aec150a3f8eb5be278672497e1a55c0cae50b962ee983e48ed03",
+            "pulses": [
+              {
+                "start_s": 12.0,
+                "duration_s": 0.2,
+                "force_N": [
+                  0.0,
+                  2.0,
+                  0.0
+                ],
+                "torque_Nm": [
+                  -0.16,
+                  0.0,
+                  0.0
+                ]
+              }
+            ]
+          }
+        ],
+        "sources": {
+          "scripts/check_turn_robustness.py": "34f4d63156d49fad0f2335c316ac1d19fe82e6e920623872de4c14b7ba110c7a",
+          "me193/sim/runner.py": "db5ee1c28b1c9e4d7bfee0efc176a097e957faaaf6b8f723b35d2f94949eb12f",
+          "me193/sim/stability.py": "1a885cacb959e45461d441832278836312bc3ec387f9ec00590d6ebf1f67f0db",
+          "scripts/optimize_turning_v2.py": "fc28eff22c74e7dcc021e6581ddc3269fd3038271719352f0a0c35d8dca4947c"
+        },
+        "limitations": "Declared engineering scenarios, not measured tolerances or probability estimates. No re-optimization between cases."
+      }
+    },
+    {
+      "summary": "artifacts/cad_turn_v2/exploratory/right_midpoint/stress_pd/summary.json",
+      "sha256": "b3ecb67f025099f3a7c40812f07550365fb5f4751c54e063a76bc6f6c20dc816",
+      "manifest": {
+        "gait_source": "artifacts/cad_turn_v2/exploratory/right_midpoint/gait.json",
+        "gait_sha256": "f06154a110648cb2928884cf7a651d444aaabedb2898036a1853e46e3b3d4098",
+        "direction": "right",
+        "duration_s": 30,
+        "settle_s": 5,
+        "control_interval_s": 0.02,
+        "max_excursion_m": 0.15,
+        "cases": [
+          {
+            "name": "servo_pd_half",
+            "model": "artifacts/cad_turn_v2/pd_variants/servo_pd_half",
+            "model_sha256": "e7c52556a4216108bb2ad459dbb6388bd55e0ca4eb329384ab995cc5a4d9041c",
+            "pulses": null
+          },
+          {
+            "name": "servo_pd_double",
+            "model": "artifacts/cad_turn_v2/pd_variants/servo_pd_double",
+            "model_sha256": "a06adb1e379bc21b08466b628b0b5fae54bb33c2ab84e0d85dfe1b781bb1a277",
+            "pulses": null
+          }
+        ],
+        "sources": {
+          "scripts/check_turn_robustness.py": "34f4d63156d49fad0f2335c316ac1d19fe82e6e920623872de4c14b7ba110c7a",
+          "me193/sim/runner.py": "db5ee1c28b1c9e4d7bfee0efc176a097e957faaaf6b8f723b35d2f94949eb12f",
+          "me193/sim/stability.py": "1a885cacb959e45461d441832278836312bc3ec387f9ec00590d6ebf1f67f0db",
+          "scripts/optimize_turning_v2.py": "fc28eff22c74e7dcc021e6581ddc3269fd3038271719352f0a0c35d8dca4947c"
+        },
+        "limitations": "Declared engineering scenarios, not measured tolerances or probability estimates. No re-optimization between cases."
+      }
+    }
+  ],
+  "combined_by": "d44f1da2ee5de0ae8832eff4e8a92da9df39407a7a9a78cf33b7e38317fec0e6"
+}

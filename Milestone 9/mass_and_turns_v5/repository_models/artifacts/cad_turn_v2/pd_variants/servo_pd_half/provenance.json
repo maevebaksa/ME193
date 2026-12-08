@@ -1,0 +1,25 @@
+{
+  "sources": {
+    "models/cad_mass_v5/robot.xml": "eb80ca8ab5a7aec150a3f8eb5be278672497e1a55c0cae50b962ee983e48ed03",
+    "models/cad_mass_v5/profile.json": "a462128d49bc5d21c0bb8f4eb4607c5809c4e127a6feff065f80fa6774adbe7a",
+    "models/cad_mass_v5/manifest.json": "14c6fa2f3ed9e027d27effa8e617b6437ab8c419eca3d4013ce5468f869e10af",
+    "scripts/build_turn_pd_variants.py": "6459c7608251108deea8a74cbde1fcc13c3aa8afdc0bb9b01f7c3d244ae4da88"
+  },
+  "outputs": {
+    "robot.xml": "e7c52556a4216108bb2ad459dbb6388bd55e0ca4eb329384ab995cc5a4d9041c",
+    "profile.json": "d3cfd9df61410e00258b94c85d772eb59ac3513c1fc00e88e26761bab838d26a",
+    "manifest.json": "2ce0f2e0ccf9cfa943bab59db515f01cea1898a58903240166868423eb96df6b"
+  },
+  "parameters": {
+    "kp": 9.0,
+    "kv": 0.35,
+    "gain_scale": 0.5,
+    "units": {
+      "kp": "N m/rad",
+      "kv": "N m s/rad"
+    },
+    "engineering_assumption_not_measurement": true
+  },
+  "compile_checks_passed": true,
+  "changed": "Only servo position/velocity gains and model identity; mass, torque-speed limits and geometry unchanged"
+}

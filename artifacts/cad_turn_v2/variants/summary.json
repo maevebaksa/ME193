@@ -1,0 +1,270 @@
+{
+  "complete": true,
+  "canonical_model_unchanged": true,
+  "cases": [
+    {
+      "name": "canopy_300g",
+      "model_id": "me193-cad-mass-v5-sensitivity-canopy-300g",
+      "mass_kg": 2.4844654242249726,
+      "profile": "artifacts\\cad_turn_v2\\variants\\canopy_300g\\profile.json",
+      "parameters": {
+        "canopy": 0.3
+      },
+      "outputs": {
+        "robot.xml": "87b33f9f904688541e336ffc06703194563f38e452c080cce968e82c8b8e5c9d",
+        "profile.json": "9bcf02c73664e8c056a0f714efd1a342e116fab67f85ddc91d2f194783b8e953",
+        "manifest.json": "d957d36a3f0367599a0245181bba2d9484e999ba831831107617ba4f31bf1fac"
+      }
+    },
+    {
+      "name": "canopy_500g",
+      "model_id": "me193-cad-mass-v5-sensitivity-canopy-500g",
+      "mass_kg": 2.6844654242249724,
+      "profile": "artifacts\\cad_turn_v2\\variants\\canopy_500g\\profile.json",
+      "parameters": {
+        "canopy": 0.5
+      },
+      "outputs": {
+        "robot.xml": "25b99e379741e3a9a29e6fe673c5d56cca0c33ca6a45b58bbb74d48f318e85b8",
+        "profile.json": "d31a8715a37651bd9590cba5ef53fe7e35844a4355cc09d89885023503ad5fcc",
+        "manifest.json": "960ff55374a8137e89f0af907fa53639c73589ef012c4de88348541a5820b5b7"
+      }
+    },
+    {
+      "name": "printed_orientation_heavy",
+      "model_id": "me193-cad-mass-v5-sensitivity-printed-orientation-heavy",
+      "mass_kg": 2.607958731852055,
+      "profile": "artifacts\\cad_turn_v2\\variants\\printed_orientation_heavy\\profile.json",
+      "parameters": {
+        "orientation_heavy": true
+      },
+      "outputs": {
+        "robot.xml": "592dcafde3922515ca85fbff81c09567cdd99269f5da35fc3730ecef6a25b81c",
+        "profile.json": "58a90c98f91888a5ac650dba26d04a4dae34182656cd183d047838178089a434",
+        "manifest.json": "1661bef2ef2cf949fa5b6f0da33c53b45ab8aee992a73491b07e70b2afdf5ec1"
+      }
+    },
+    {
+      "name": "added_hardware_150g",
+      "model_id": "me193-cad-mass-v5-sensitivity-added-hardware-150g",
+      "mass_kg": 2.6844654242249724,
+      "profile": "artifacts\\cad_turn_v2\\variants\\added_hardware_150g\\profile.json",
+      "parameters": {
+        "hardware": 0.15
+      },
+      "outputs": {
+        "robot.xml": "ac4192a216fc67c610e9f408869b8c6385c11594fa751b90846b48163e913b61",
+        "profile.json": "2757f17f5fdc42a8ee5c904efedd1446e69a32be73ba7fcfb1eb5530f03af528",
+        "manifest.json": "9eb5b14b143c406dec1c16f766be953aca11b6cb99b98607ee5ae2fe639cc4cf"
+      }
+    },
+    {
+      "name": "combined_heavy",
+      "model_id": "me193-cad-mass-v5-sensitivity-combined-heavy",
+      "mass_kg": 2.907958731852055,
+      "profile": "artifacts\\cad_turn_v2\\variants\\combined_heavy\\profile.json",
+      "parameters": {
+        "orientation_heavy": true,
+        "canopy": 0.5,
+        "hardware": 0.15
+      },
+      "outputs": {
+        "robot.xml": "c2694292700028e89705f8dd9351fa7c7427982d7bd4cfa88710d486cd11f9a5",
+        "profile.json": "70df1417f824ab01248710e4700b9bfe915f8cfe7cae75e78e57f9203d8788c5",
+        "manifest.json": "1f708443aee2a8e1235095621f4b9df46eb743f2752abaa4249e434c22f4f789"
+      }
+    },
+    {
+      "name": "supply_sag",
+      "model_id": "me193-cad-mass-v5-sensitivity-supply-sag",
+      "mass_kg": 2.5344654242249725,
+      "profile": "artifacts\\cad_turn_v2\\variants\\supply_sag\\profile.json",
+      "parameters": {
+        "torque_scale": 0.8,
+        "speed_scale": 0.85
+      },
+      "outputs": {
+        "robot.xml": "e5f6e186b2a682d3662e3ba2898ce2094d6a0a72f292ad0eae2145844efafadd",
+        "profile.json": "82ac3e0bf5d282d9278dc37ba607d9ad1ad743cb231afd782ac4f5c2a64dc21c",
+        "manifest.json": "bd0ba05da45d0fac1d530ad8c1901e42f2afbd62e45d6236062b61466c8efb47"
+      }
+    },
+    {
+      "name": "foot_friction_05",
+      "model_id": "me193-cad-mass-v5-sensitivity-foot-friction-05",
+      "mass_kg": 2.5344654242249725,
+      "profile": "artifacts\\cad_turn_v2\\variants\\foot_friction_05\\profile.json",
+      "parameters": {
+        "friction": 0.5
+      },
+      "outputs": {
+        "robot.xml": "1535cedec460bd664ae322b7e8507ef77c66b27b23963e09e4133045ab85e728",
+        "profile.json": "750a5811c1d8b06a646ba5315595a111ca4eb0c940f9db31331d6b826fca7654",
+        "manifest.json": "8d07f510ba65e56ff480d0785eb2bba427f027479e299304c82b82ff6ff1d445"
+      }
+    },
+    {
+      "name": "foot_friction_11",
+      "model_id": "me193-cad-mass-v5-sensitivity-foot-friction-11",
+      "mass_kg": 2.5344654242249725,
+      "profile": "artifacts\\cad_turn_v2\\variants\\foot_friction_11\\profile.json",
+      "parameters": {
+        "friction": 1.1
+      },
+      "outputs": {
+        "robot.xml": "5c2c8e30dbe4608d08afda84109792009fb3e85b6f7a63049986a3f2b7208a95",
+        "profile.json": "3a332326b95301a7ac2917b17f093dc27b56114232765b6d9d457983c622cdc8",
+        "manifest.json": "cb581477f064006c16a5ccf55955b73d3b2a70d25cd5c736f8951faf355cefbf"
+      }
+    },
+    {
+      "name": "contact_condim4",
+      "model_id": "me193-cad-mass-v5-sensitivity-contact-condim4",
+      "mass_kg": 2.5344654242249725,
+      "profile": "artifacts\\cad_turn_v2\\variants\\contact_condim4\\profile.json",
+      "parameters": {
+        "condim": 4
+      },
+      "outputs": {
+        "robot.xml": "fdda591f10033faedd413221c5127a87d4c69130f471cba14b2e5482e53dd92e",
+        "profile.json": "f66e3a7db4d50e6114a3ae75babad82fe63b4b313a52c35d20b94692aa0d87b1",
+        "manifest.json": "ba2d336a7ac855e0e1e1c715ba506d51ab078e3c26c1a45dba5aa9b3430a0cd7"
+      }
+    },
+    {
+      "name": "contact_condim6",
+      "model_id": "me193-cad-mass-v5-sensitivity-contact-condim6",
+      "mass_kg": 2.5344654242249725,
+      "profile": "artifacts\\cad_turn_v2\\variants\\contact_condim6\\profile.json",
+      "parameters": {
+        "condim": 6
+      },
+      "outputs": {
+        "robot.xml": "e191f5ef1646987a1e3b9fb89a5ef055346674f38c236850c656b7579f2e913a",
+        "profile.json": "56b525f10483c6a205878ad395a134bd8bdd3b41a89d8716f98d7d7aceb7799e",
+        "manifest.json": "e523addb499838f3f15ddd12b6557095b598748b436706b7199f10e285d29fbb"
+      }
+    },
+    {
+      "name": "timestep_001",
+      "model_id": "me193-cad-mass-v5-sensitivity-timestep-001",
+      "mass_kg": 2.5344654242249725,
+      "profile": "artifacts\\cad_turn_v2\\variants\\timestep_001\\profile.json",
+      "parameters": {
+        "timestep": 0.001
+      },
+      "outputs": {
+        "robot.xml": "50f7c38605a5db6b57a75fbbdfe28d6d73de17475fa2d626f91c501dcb71973b",
+        "profile.json": "d64947d7f2fa15a60af597b0723dab55aa2013bb9f2f4a0a37649f92e16c4e75",
+        "manifest.json": "b2b706fa2c59e379a0b085f23c0749231ea1719b6ab77df34fa2dfa0b2e0b91a"
+      }
+    },
+    {
+      "name": "pin_damping_quarter",
+      "model_id": "me193-cad-mass-v5-sensitivity-pin-damping-quarter",
+      "mass_kg": 2.5344654242249725,
+      "profile": "artifacts\\cad_turn_v2\\variants\\pin_damping_quarter\\profile.json",
+      "parameters": {
+        "pin_damping": 0.00025
+      },
+      "outputs": {
+        "robot.xml": "7b1c5ecacc3aa1bf8a41e6b426ef94693adf084e07219801348bc0b22f559922",
+        "profile.json": "15b3bbfeb0ee4cdba148620121e3ba33d43b5ff5623d5d484340dd04f92bce5f",
+        "manifest.json": "1917fdbf6ded0ae656ca4f51bab60fe17a9818be9c9e89109a165ddce157b23b"
+      }
+    },
+    {
+      "name": "pin_damping_fourfold",
+      "model_id": "me193-cad-mass-v5-sensitivity-pin-damping-fourfold",
+      "mass_kg": 2.5344654242249725,
+      "profile": "artifacts\\cad_turn_v2\\variants\\pin_damping_fourfold\\profile.json",
+      "parameters": {
+        "pin_damping": 0.004
+      },
+      "outputs": {
+        "robot.xml": "f4a2ea7e0daf8adc38ff41b3e5fca20b481b0c0bdedffefe34a9b5fdd40dcda6",
+        "profile.json": "1c265171cca15582530b4a0ca3866f87099cd24ceda853a739a1fa6dcebc3c18",
+        "manifest.json": "1f7b21378174d5696822ce119364142e9b7b0ba7f825096d5f696313c84aeb52"
+      }
+    },
+    {
+      "name": "pin_friction_005",
+      "model_id": "me193-cad-mass-v5-sensitivity-pin-friction-005",
+      "mass_kg": 2.5344654242249725,
+      "profile": "artifacts\\cad_turn_v2\\variants\\pin_friction_005\\profile.json",
+      "parameters": {
+        "pin_frictionloss": 0.005
+      },
+      "outputs": {
+        "robot.xml": "45524f53ad40eeef2ae0dcaf31230e19e6bfd07b1fd0ac871f90f6e6497760d0",
+        "profile.json": "e448567bf58113b4bbe993dd0e7f83fae34f95371b9be797dff838321e9a4daf",
+        "manifest.json": "e8e35d55c518da3bd7d5710960ca0248429a1ff63fdaa16f30f2f665bd734f96"
+      }
+    },
+    {
+      "name": "payload_46g",
+      "model_id": "me193-cad-mass-v5-sensitivity-payload-46g",
+      "mass_kg": 2.5804654242249727,
+      "profile": "artifacts\\cad_turn_v2\\variants\\payload_46g\\profile.json",
+      "parameters": {
+        "payload": 0.046,
+        "payload_owner": "arm_lower",
+        "payload_com_robot_m": [
+          0.4499909223860472,
+          -1.5074593107354078e-08,
+          0.03823991069929528
+        ],
+        "payload_radius_m": 0.021
+      },
+      "outputs": {
+        "robot.xml": "d0e53ae9ffe08374d2e08be1c9847da02c6f2fe7f5bd6d997a3d06cf269ac26d",
+        "profile.json": "860cd55fc262628a2d7e40c8a17ae6d166a53ce97be6b3dd5d43981d59cbbcfa",
+        "manifest.json": "9722c7ded8dca138b12e5b2305f4799e20dc777ffd432624793d77e8a3b7c407"
+      }
+    },
+    {
+      "name": "contact_solref_004_dt002",
+      "model_id": "me193-cad-mass-v5-sensitivity-contact-solref-004-dt002",
+      "mass_kg": 2.5344654242249725,
+      "profile": "artifacts\\cad_turn_v2\\variants\\contact_solref_004_dt002\\profile.json",
+      "parameters": {
+        "contact_solref": [
+          0.004,
+          1.0
+        ],
+        "timestep": 0.002
+      },
+      "outputs": {
+        "robot.xml": "2259106f825d4049669e93a825a1b936f290abc13e1e6c92fe2261dd12136ffe",
+        "profile.json": "694a39fae53e7096a128562180f50df5e271f1a63c8a5791e90e7ca9c15f96e5",
+        "manifest.json": "f2bb23105999271184fd150a041562acb622b36077563de71a7e5accaea03c60"
+      }
+    },
+    {
+      "name": "contact_solref_004_dt001",
+      "model_id": "me193-cad-mass-v5-sensitivity-contact-solref-004-dt001",
+      "mass_kg": 2.5344654242249725,
+      "profile": "artifacts\\cad_turn_v2\\variants\\contact_solref_004_dt001\\profile.json",
+      "parameters": {
+        "contact_solref": [
+          0.004,
+          1.0
+        ],
+        "timestep": 0.001
+      },
+      "outputs": {
+        "robot.xml": "612e030962603cc532a4272c174fef5a32a3351cf342cdeff4844c39e6d1be6c",
+        "profile.json": "9ddb8d890e05ec316fba02b65f849b92eb346e552342954f883781f38e30b6cf",
+        "manifest.json": "0598fa3f2b96f95a2b37cdcf77a30da527d479e7c64423b751f86f7adcaade5b"
+      }
+    }
+  ],
+  "source_hashes": {
+    "models\\cad_mass_v5\\robot.xml": "eb80ca8ab5a7aec150a3f8eb5be278672497e1a55c0cae50b962ee983e48ed03",
+    "models\\cad_mass_v5\\profile.json": "a462128d49bc5d21c0bb8f4eb4607c5809c4e127a6feff065f80fa6774adbe7a",
+    "models\\cad_mass_v5\\manifest.json": "14c6fa2f3ed9e027d27effa8e617b6437ab8c419eca3d4013ce5468f869e10af",
+    "artifacts\\mass_audit_2026_12_08\\printed_mass_estimate.json": "fd4ab0c634103ec32a60070127fdba680a854c7d9f34ba74729a31921f5e5a55",
+    "scripts\\build_turn_variants.py": "d78f6682136ba774cf48e892a182e99792616719db82f8c7a1c8c826dce0bf12",
+    "scripts\\build_mass_model.py": "56db085aa33b7c362196b92022585f52613316afdaff93048ced505f737d3173"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "sources": {
+    "models\\cad_mass_v5\\robot.xml": "eb80ca8ab5a7aec150a3f8eb5be278672497e1a55c0cae50b962ee983e48ed03",
+    "models\\cad_mass_v5\\profile.json": "a462128d49bc5d21c0bb8f4eb4607c5809c4e127a6feff065f80fa6774adbe7a",
+    "models\\cad_mass_v5\\manifest.json": "14c6fa2f3ed9e027d27effa8e617b6437ab8c419eca3d4013ce5468f869e10af",
+    "artifacts\\mass_audit_2026_12_08\\printed_mass_estimate.json": "fd4ab0c634103ec32a60070127fdba680a854c7d9f34ba74729a31921f5e5a55",
+    "scripts\\build_turn_variants.py": "d78f6682136ba774cf48e892a182e99792616719db82f8c7a1c8c826dce0bf12",
+    "scripts\\build_mass_model.py": "56db085aa33b7c362196b92022585f52613316afdaff93048ced505f737d3173"
+  },
+  "outputs": {
+    "robot.xml": "d0e53ae9ffe08374d2e08be1c9847da02c6f2fe7f5bd6d997a3d06cf269ac26d",
+    "profile.json": "860cd55fc262628a2d7e40c8a17ae6d166a53ce97be6b3dd5d43981d59cbbcfa",
+    "manifest.json": "9722c7ded8dca138b12e5b2305f4799e20dc777ffd432624793d77e8a3b7c407"
+  },
+  "scenario": {
+    "scenario": "payload_46g",
+    "parameters": {
+      "payload": 0.046,
+      "payload_owner": "arm_lower",
+      "payload_com_robot_m": [
+        0.4499909223860472,
+        -1.5074593107354078e-08,
+        0.03823991069929528
+      ],
+      "payload_radius_m": 0.021
+    },
+    "engineering_assumption_not_measurement": true,
+    "geometry_and_joint_limits_unchanged": true
+  },
+  "compiled_mass_kg": 2.5804654242249723,
+  "compile_and_tensor_check_passed": true
+}

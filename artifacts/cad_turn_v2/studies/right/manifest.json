@@ -1,0 +1,300 @@
+{
+  "model_id": "me193-cad-mass-v5",
+  "direction": "right",
+  "seeds": [
+    19391,
+    19392
+  ],
+  "sequence": "CEM32 then hill16 per seed; warm-start physics separate",
+  "cem_evaluations": 32,
+  "hill_evaluations": 16,
+  "bounds": {
+    "frequency_hz": [
+      0.25,
+      1.4
+    ],
+    "stroke_m": [
+      0.025,
+      0.14
+    ],
+    "lift_m": [
+      0.025,
+      0.065
+    ],
+    "duty_factor": [
+      0.55,
+      0.9
+    ],
+    "inner_ratio": [
+      -1.8,
+      0.2
+    ],
+    "rear_stroke_scale": [
+      0.6,
+      1.4
+    ],
+    "inner_rear_scale": [
+      0.6,
+      1.4
+    ],
+    "front_x_m": [
+      0.12,
+      0.2
+    ],
+    "rear_x_m": [
+      -0.22,
+      -0.1
+    ],
+    "stance_z_m": [
+      -0.225,
+      -0.18
+    ],
+    "inside_height_offset_m": [
+      -0.008,
+      0.008
+    ],
+    "rear_phase_cycles": [
+      0.2,
+      0.8
+    ],
+    "weight_shift_x_m": [
+      0.0,
+      0.04
+    ],
+    "weight_shift_roll_rad": [
+      0.0,
+      0.08
+    ],
+    "weight_shift_lead_cycles": [
+      -0.04,
+      0.08
+    ],
+    "arm_angle": [
+      -0.6,
+      0.0
+    ]
+  },
+  "duration_s": 20.0,
+  "settle_s": 5.0,
+  "max_com_excursion_m": 0.06,
+  "long_validation_excursion_m": 0.15,
+  "control_interval_s": 0.02,
+  "target_slew_rad_s": 5.0,
+  "initial_sole_clearance_m": 0.003,
+  "cem_population": 8,
+  "cem_elites": 3,
+  "cem_sigma_initial": 0.18,
+  "cem_sigma_floor": 0.03,
+  "hill_sigma_initial": 0.1,
+  "hill_sigma_min": 0.025,
+  "hill_sigma_max": 0.2,
+  "hill_sigma_success_multiplier": 1.1,
+  "hill_sigma_failure_multiplier": 0.9,
+  "objective": "100 + signed yaw deg/s -10*maximum COM excursion /time, only after all hard gates; graded negative feasibility score otherwise",
+  "hard_gates": {
+    "lift": true,
+    "max_body_tilt_deg": 10.0,
+    "minimum_actual_joint_margin_rad": 0.03,
+    "no_inversion": true,
+    "no_fall": true
+  },
+  "phase_origin_policy": "Common best warm-start phase origin retained; rear phase offset optimized continuously",
+  "warm_specs": [
+    {
+      "name": "new_reference",
+      "parameters": {
+        "frequency_hz": 0.6,
+        "stroke_m": 0.055,
+        "lift_m": 0.04,
+        "duty_factor": 0.82,
+        "inner_ratio": -1.0,
+        "rear_stroke_scale": 0.9,
+        "inner_rear_scale": 1.0,
+        "front_x_m": 0.16,
+        "rear_x_m": -0.18,
+        "stance_z_m": -0.21,
+        "inside_height_offset_m": 0.0,
+        "rear_phase_cycles": 0.25,
+        "phase_origin_cycles": 0.0,
+        "weight_shift_x_m": 0.015,
+        "weight_shift_roll_rad": 0.025,
+        "weight_shift_lead_cycles": 0.04,
+        "arm_angle": 0.0
+      }
+    },
+    {
+      "name": "retargeted_right_seed19381",
+      "parameters": {
+        "frequency_hz": 0.8094506367653026,
+        "stroke_m": 0.09315373439660357,
+        "lift_m": 0.02995528609918048,
+        "duty_factor": 0.8726875880078079,
+        "inner_ratio": -0.6710659794421117,
+        "rear_stroke_scale": 0.8699972530241569,
+        "inner_rear_scale": 1.0,
+        "front_x_m": 0.17,
+        "rear_x_m": -0.2,
+        "stance_z_m": -0.18964888287566975,
+        "inside_height_offset_m": 0.0,
+        "rear_phase_cycles": 0.25,
+        "phase_origin_cycles": 0.0,
+        "weight_shift_x_m": 0.002506434714684594,
+        "weight_shift_roll_rad": 0.05749029539165185,
+        "weight_shift_lead_cycles": 0.04,
+        "arm_angle": -0.36473775734489045
+      },
+      "source_path": "C:\\Users\\maeve\\Documents\\me193 code\\artifacts\\cad_turn_optimization\\right_seed19381\\hill_009\\gait.json",
+      "source_sha256": "14fbf13722e142ff9fa0fe7720ace7360418c5929e2903e3e411a10d6f8d6819"
+    },
+    {
+      "name": "retargeted_right_seed19382",
+      "parameters": {
+        "frequency_hz": 0.5611531925340247,
+        "stroke_m": 0.07821005232410552,
+        "lift_m": 0.03683041463075838,
+        "duty_factor": 0.8545738905555623,
+        "inner_ratio": -1.0,
+        "rear_stroke_scale": 0.8004741679499805,
+        "inner_rear_scale": 1.0,
+        "front_x_m": 0.17,
+        "rear_x_m": -0.2,
+        "stance_z_m": -0.19154590717877565,
+        "inside_height_offset_m": 0.0,
+        "rear_phase_cycles": 0.25,
+        "phase_origin_cycles": 0.0,
+        "weight_shift_x_m": 0.018160881505438226,
+        "weight_shift_roll_rad": 0.029132414328370503,
+        "weight_shift_lead_cycles": 0.04,
+        "arm_angle": -0.5231709411356814
+      },
+      "source_path": "C:\\Users\\maeve\\Documents\\me193 code\\artifacts\\cad_turn_optimization\\right_seed19382\\hill_011\\gait.json",
+      "source_sha256": "aa010ecf7c609eb52411bea33d5849413070ead1f7d1c65135853e7ad4cf50c9"
+    },
+    {
+      "name": "mirrored_left_seed19381",
+      "parameters": {
+        "frequency_hz": 0.6512156970221532,
+        "stroke_m": 0.055707342280482894,
+        "lift_m": 0.04109229527811512,
+        "duty_factor": 0.8919255469960169,
+        "inner_ratio": -0.8742958120232778,
+        "rear_stroke_scale": 0.7875542867538935,
+        "inner_rear_scale": 1.0,
+        "front_x_m": 0.17,
+        "rear_x_m": -0.2,
+        "stance_z_m": -0.19920554345637653,
+        "inside_height_offset_m": 0.0,
+        "rear_phase_cycles": 0.25,
+        "phase_origin_cycles": 0.5,
+        "weight_shift_x_m": 0.002671497888270497,
+        "weight_shift_roll_rad": 0.06,
+        "weight_shift_lead_cycles": 0.04,
+        "arm_angle": -0.4750173071036675
+      },
+      "source_path": "C:\\Users\\maeve\\Documents\\me193 code\\artifacts\\cad_turn_optimization\\left_seed19381\\hill_008\\gait.json",
+      "source_sha256": "89b12794caa421429147c3b9c11b71d422af56d73fb0436cf973ebc5268f121a"
+    },
+    {
+      "name": "mirrored_left_seed19382",
+      "parameters": {
+        "frequency_hz": 0.457361614042044,
+        "stroke_m": 0.08907052534233681,
+        "lift_m": 0.03003218040027633,
+        "duty_factor": 0.8705311468925316,
+        "inner_ratio": -1.0,
+        "rear_stroke_scale": 0.8147811942935193,
+        "inner_rear_scale": 1.0,
+        "front_x_m": 0.17,
+        "rear_x_m": -0.2,
+        "stance_z_m": -0.19381134406865508,
+        "inside_height_offset_m": 0.0,
+        "rear_phase_cycles": 0.25,
+        "phase_origin_cycles": 0.5,
+        "weight_shift_x_m": 0.016991421123186554,
+        "weight_shift_roll_rad": 0.04161484790675512,
+        "weight_shift_lead_cycles": 0.04,
+        "arm_angle": -0.5960617235519753
+      },
+      "source_path": "C:\\Users\\maeve\\Documents\\me193 code\\artifacts\\cad_turn_optimization\\left_seed19382\\hill_009\\gait.json",
+      "source_sha256": "0bd48be16df3dfd4efd82ed5cf6179e881dd879debd1d81589d10e5c8c6a3ada"
+    },
+    {
+      "name": "compact_crawl",
+      "parameters": {
+        "frequency_hz": 0.55,
+        "stroke_m": 0.04,
+        "lift_m": 0.04,
+        "duty_factor": 0.82,
+        "inner_ratio": -1.0,
+        "rear_stroke_scale": 0.9,
+        "inner_rear_scale": 1.0,
+        "front_x_m": 0.14,
+        "rear_x_m": -0.14,
+        "stance_z_m": -0.215,
+        "inside_height_offset_m": 0.0,
+        "rear_phase_cycles": 0.25,
+        "phase_origin_cycles": 0.0,
+        "weight_shift_x_m": 0.015,
+        "weight_shift_roll_rad": 0.025,
+        "weight_shift_lead_cycles": 0.04,
+        "arm_angle": 0.0
+      }
+    },
+    {
+      "name": "reverse_crawl",
+      "parameters": {
+        "frequency_hz": 0.55,
+        "stroke_m": 0.04,
+        "lift_m": 0.04,
+        "duty_factor": 0.82,
+        "inner_ratio": -1.0,
+        "rear_stroke_scale": 0.9,
+        "inner_rear_scale": 1.0,
+        "front_x_m": 0.14,
+        "rear_x_m": -0.14,
+        "stance_z_m": -0.215,
+        "inside_height_offset_m": 0.0,
+        "rear_phase_cycles": 0.75,
+        "phase_origin_cycles": 0.0,
+        "weight_shift_x_m": 0.015,
+        "weight_shift_roll_rad": 0.025,
+        "weight_shift_lead_cycles": 0.04,
+        "arm_angle": 0.0
+      }
+    },
+    {
+      "name": "compact_trot",
+      "parameters": {
+        "frequency_hz": 0.7,
+        "stroke_m": 0.04,
+        "lift_m": 0.04,
+        "duty_factor": 0.65,
+        "inner_ratio": -1.0,
+        "rear_stroke_scale": 0.9,
+        "inner_rear_scale": 1.0,
+        "front_x_m": 0.14,
+        "rear_x_m": -0.14,
+        "stance_z_m": -0.215,
+        "inside_height_offset_m": 0.0,
+        "rear_phase_cycles": 0.5,
+        "phase_origin_cycles": 0.0,
+        "weight_shift_x_m": 0.015,
+        "weight_shift_roll_rad": 0.025,
+        "weight_shift_lead_cycles": 0.04,
+        "arm_angle": 0.0
+      }
+    }
+  ],
+  "sources": {
+    "scripts\\optimize_turning_v2.py": "fb049089944ddb0ec6c95a4aaaf08662e93c38caec217bac0c0bde3215fc7cd6",
+    "me193\\sim\\turning_v2.py": "8a95c6027a485bef04342d066c6bd9e8963076c1f7e658d909c6f9116b463958",
+    "me193\\sim\\runner.py": "db5ee1c28b1c9e4d7bfee0efc176a097e957faaaf6b8f723b35d2f94949eb12f",
+    "me193\\sim\\stability.py": "1a885cacb959e45461d441832278836312bc3ec387f9ec00590d6ebf1f67f0db",
+    "me193\\sim\\clearance.py": "d38a3b3caaa81011ebfe9bafaa7c06cdb3e141d8b8f54781d189e5b33716c58b",
+    "me193\\cad\\kinematics.py": "ad052d4718a8e699b3ca1968098cdac018728d34e69923cf823a3736e577188e",
+    "me193\\shared.py": "3ccce628b1ac0ea58c7b0298d1930a3664af68b54cb45a3367383bc2e48632ac",
+    "me193\\trajectory.py": "d5c7e824f4df48ba3022ff229efcc323ad7e2ace20cfed02ee7a0a23ceb2633e",
+    "models\\cad_mass_v5\\robot.xml": "eb80ca8ab5a7aec150a3f8eb5be278672497e1a55c0cae50b962ee983e48ed03",
+    "models\\cad_mass_v5\\profile.json": "a462128d49bc5d21c0bb8f4eb4607c5809c4e127a6feff065f80fa6774adbe7a"
+  }
+}

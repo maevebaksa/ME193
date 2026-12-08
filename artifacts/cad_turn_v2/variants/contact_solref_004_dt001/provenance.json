@@ -1,0 +1,29 @@
+{
+  "sources": {
+    "models\\cad_mass_v5\\robot.xml": "eb80ca8ab5a7aec150a3f8eb5be278672497e1a55c0cae50b962ee983e48ed03",
+    "models\\cad_mass_v5\\profile.json": "a462128d49bc5d21c0bb8f4eb4607c5809c4e127a6feff065f80fa6774adbe7a",
+    "models\\cad_mass_v5\\manifest.json": "14c6fa2f3ed9e027d27effa8e617b6437ab8c419eca3d4013ce5468f869e10af",
+    "artifacts\\mass_audit_2026_12_08\\printed_mass_estimate.json": "fd4ab0c634103ec32a60070127fdba680a854c7d9f34ba74729a31921f5e5a55",
+    "scripts\\build_turn_variants.py": "d78f6682136ba774cf48e892a182e99792616719db82f8c7a1c8c826dce0bf12",
+    "scripts\\build_mass_model.py": "56db085aa33b7c362196b92022585f52613316afdaff93048ced505f737d3173"
+  },
+  "outputs": {
+    "robot.xml": "612e030962603cc532a4272c174fef5a32a3351cf342cdeff4844c39e6d1be6c",
+    "profile.json": "9ddb8d890e05ec316fba02b65f849b92eb346e552342954f883781f38e30b6cf",
+    "manifest.json": "0598fa3f2b96f95a2b37cdcf77a30da527d479e7c64423b751f86f7adcaade5b"
+  },
+  "scenario": {
+    "scenario": "contact_solref_004_dt001",
+    "parameters": {
+      "contact_solref": [
+        0.004,
+        1.0
+      ],
+      "timestep": 0.001
+    },
+    "engineering_assumption_not_measurement": true,
+    "geometry_and_joint_limits_unchanged": true
+  },
+  "compiled_mass_kg": 2.5344654242249725,
+  "compile_and_tensor_check_passed": true
+}

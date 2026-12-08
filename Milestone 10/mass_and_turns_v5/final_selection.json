@@ -1,0 +1,144 @@
+{
+  "finalized": true,
+  "model_id": "me193-cad-mass-v5",
+  "model_dir": "models/cad_mass_v5",
+  "mass_estimates": "artifacts/mass_audit_2026_12_08/printed_mass_estimate.json",
+  "studies": [
+    "artifacts/cad_turn_v2/studies/left_strict",
+    "artifacts/cad_turn_v2/studies/right_strict"
+  ],
+  "matched_baselines": {
+    "left": "artifacts/cad_turn_v2/baselines/left_60s",
+    "right_tight": "artifacts/cad_turn_v2/baselines/right_tight_60s",
+    "right_fast": "artifacts/cad_turn_v2/baselines/right_fast_60s",
+    "forward_fast": "artifacts/cad_turn_v2/baselines/forward_fast_60s",
+    "forward_straight": "artifacts/cad_turn_v2/baselines/forward_straight_60s"
+  },
+  "winners": {
+    "left": {
+      "direction": "left",
+      "gait": "artifacts/cad_turn_v2/studies/left_strict/additional_validation/proposal_0032_60s/gait.json",
+      "gait_sha256": "5ea74eae700c61fbf5f5003538e531a398d7aefc56b3ba39fdfc1275d09451cf",
+      "nominal60": "artifacts/cad_turn_v2/studies/left_strict/additional_validation/proposal_0032_60s",
+      "video": "artifacts/cad_turn_v2/videos/left_balanced30",
+      "cad_audit": "artifacts/cad_turn_v2/final_cad/left_balanced/entry_clearance.json",
+      "robustness": "artifacts/cad_turn_v2/final_robustness/left_alternative/summary.json",
+      "robustness_failed_cases": [
+        "contact_solref_004_dt002",
+        "contact_solref_004_dt001",
+        "servo_pd_half"
+      ],
+      "robustness_all_cases_pass": false,
+      "robustness_cases": 24,
+      "passed": true,
+      "improved": true,
+      "qualification": "Nominal simulation gates and matched 60 s improvement; scenario failures separately disclosed, not hardware qualification.",
+      "reference_baseline": "artifacts/cad_turn_v2/baselines/left_60s"
+    },
+    "right": {
+      "direction": "right",
+      "gait": "artifacts/cad_turn_v2/studies/right_strict/additional_validation/proposal_0040_60s/gait.json",
+      "gait_sha256": "91ba1bfc47c812ccde28459a24c6ae359c9b68e6eb565cd15dd2f3d556620c76",
+      "nominal60": "artifacts/cad_turn_v2/studies/right_strict/additional_validation/proposal_0040_60s",
+      "video": "artifacts/cad_turn_v2/videos/right_balanced30",
+      "cad_audit": "artifacts/cad_turn_v2/final_cad/right/entry_clearance.json",
+      "robustness": "artifacts/cad_turn_v2/final_robustness/right/summary.json",
+      "robustness_failed_cases": [],
+      "robustness_all_cases_pass": true,
+      "robustness_cases": 24,
+      "passed": true,
+      "improved": true,
+      "qualification": "Nominal simulation gates and matched 60 s improvement; scenario failures separately disclosed, not hardware qualification.",
+      "reference_baseline": "artifacts/cad_turn_v2/baselines/right_tight_60s"
+    }
+  },
+  "turn_alternatives": {
+    "left_tighter": {
+      "direction": "left",
+      "gait": "artifacts/cad_turn_v2/studies/left_strict/additional_validation/proposal_0023_60s/gait.json",
+      "gait_sha256": "d0a9a6d5a550b73bfc51332cf8b71d9d5677baa9034dd055fda2163d6def0429",
+      "nominal60": "artifacts/cad_turn_v2/studies/left_strict/additional_validation/proposal_0023_60s",
+      "video": "artifacts/cad_turn_v2/videos/left30",
+      "cad_audit": "artifacts/cad_turn_v2/final_cad/left/entry_clearance.json",
+      "robustness": "artifacts/cad_turn_v2/final_robustness/left/summary.json",
+      "robustness_failed_cases": [
+        "foot_friction_05",
+        "contact_condim4",
+        "contact_condim6",
+        "pin_damping_fourfold",
+        "contact_solref_004_dt001",
+        "servo_pd_half"
+      ],
+      "robustness_all_cases_pass": false,
+      "robustness_cases": 24,
+      "passed": true,
+      "improved": true,
+      "qualification": "Nominal simulation gates and matched 60 s improvement; scenario failures separately disclosed, not hardware qualification.",
+      "reference_baseline": "artifacts/cad_turn_v2/baselines/left_60s"
+    },
+    "right_tighter": {
+      "direction": "right",
+      "gait": "artifacts/cad_turn_v2/exploratory/right_midpoint/gait.json",
+      "gait_sha256": "f06154a110648cb2928884cf7a651d444aaabedb2898036a1853e46e3b3d4098",
+      "nominal60": "artifacts/cad_turn_v2/exploratory/right_midpoint/nominal60",
+      "video": "artifacts/cad_turn_v2/exploratory/right_midpoint/video30",
+      "cad_audit": "artifacts/cad_turn_v2/exploratory/right_midpoint/cad_audit/entry_clearance.json",
+      "robustness": "artifacts/cad_turn_v2/exploratory/right_midpoint/robustness/summary.json",
+      "robustness_failed_cases": [],
+      "robustness_all_cases_pass": true,
+      "robustness_cases": 24,
+      "passed": true,
+      "improved": true,
+      "qualification": "Nominal simulation gates and matched 60 s improvement; scenario failures separately disclosed, not hardware qualification.",
+      "reference_baseline": "artifacts/cad_turn_v2/baselines/right_tight_60s"
+    },
+    "right_faster": {
+      "direction": "right",
+      "gait": "artifacts/cad_turn_v2/exploratory/right_late/gait.json",
+      "gait_sha256": "8a4f6fb76c1adeab6ea8ac549c02cd65f231fcd76ea1b89ae5f56bf207f17717",
+      "nominal60": "artifacts/cad_turn_v2/exploratory/right_late/nominal_60s",
+      "video": "artifacts/cad_turn_v2/exploratory/right_late/video30",
+      "cad_audit": "artifacts/cad_turn_v2/exploratory/right_late/cad_audit/entry_clearance.json",
+      "robustness": "artifacts/cad_turn_v2/exploratory/right_late/robustness/summary.json",
+      "robustness_failed_cases": [
+        "added_hardware_150g",
+        "servo_pd_half"
+      ],
+      "robustness_all_cases_pass": false,
+      "robustness_cases": 24,
+      "passed": true,
+      "improved": true,
+      "qualification": "Nominal simulation gates and matched 60 s improvement; scenario failures separately disclosed, not hardware qualification.",
+      "reference_baseline": "artifacts/cad_turn_v2/baselines/right_tight_60s"
+    }
+  },
+  "forward_videos": {
+    "forward_fast": "artifacts/cad_turn_v2/videos/forward_fast60",
+    "forward_straight": "artifacts/cad_turn_v2/videos/forward_straight60"
+  },
+  "research_only": true,
+  "formal_optimizer_audit": "artifacts/cad_turn_v2/independent_optimizer_audit.json",
+  "formal_optimizer_physics_calls": 192,
+  "warm_observations_separate": 16,
+  "rejected_ik_proposals": 33,
+  "selection_basis": "Choose the balanced nominal speed/excursion tradeoff after independent long holds and sensitivity checks; retain tighter/faster alternatives and all failures. No claim of a global optimum.",
+  "limitations": [
+    "All speeds are simulated. The nominal canopy is the user\u2019s approximate 350 g recollection, not a scale measurement; unknown print orientation and small hardware remain uncertain.",
+    "Every included candidate improves nominal 60 s yaw and maximum excursion over its same-model reference. The passed flag describes nominal qualification, not all scenarios or physical hardware.",
+    "Read robustness_failed_cases for each candidate. Changed friction, pin/contact response or servo gains can cause lift or drift failures without a fall.",
+    "Dynamic COM sometimes leaves the actual loaded-foot hull. No-fall tests, small tilt and bounded pushes do not prove that the real robot cannot tip.",
+    "The estimated 6 V torque-speed envelope and servo gains are not measured identification. Recorded mechanical torque/work does not establish electrical consumption, temperature or continuous-duty capability.",
+    "Serial-skew checks estimate eight sequential UART commands, excluding measured USB/OS/firmware latency and internal servo interpolation.",
+    "CAD verification samples discrete arm entry and commanded/actual poses; it is not a continuous swept-volume or manufactured-tolerance guarantee.",
+    "Formal 192 optimizer calls exclude 16 warm observations, 33 rejected IK proposals, longer validation and scenario tests. Reused observations count once.",
+    "Existing forward commands were re-evaluated on v5; the resulting speed change is not a new forward-optimizer gain. Older v4 measurements remain explicitly separate.",
+    "Research turn trajectories are not automatically installed as calibrated physical turn-angle commands. Personal slide details, real photos and external video posts remain student-supplied."
+  ],
+  "source_reports": {
+    "docs/mass-audit-2026-12-08.md": "3db5fa98f004366753770819c6dfac62e2df816021d25153ca89b3dc253a768c",
+    "docs/turning-v2-study.md": "c989d0892f06680e88de9392de869cc347ceae830f48f9febc925a01f3b8e4ec",
+    "docs/turn-stability-audit.md": "40c5d48bd4573737fd93ea8a7a39615c7fb768cf81b31668dbb6d1918c758011",
+    "docs/component-mass-sources.md": "51df8690e7190d9abd01444dc23c2c3ccbf14427fad7619d4263e5ce5e576198"
+  },
+  "selection_script_sha256": "2454e480db5229131af6f7200cce69d66dec210e42fbfb862db239598c056bcb"
+}

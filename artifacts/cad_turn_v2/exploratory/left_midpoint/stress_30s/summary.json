@@ -1,0 +1,146 @@
+{
+  "complete": true,
+  "all_cases_pass": false,
+  "cases": [
+    {
+      "case": "nominal",
+      "trial": "artifacts/cad_turn_v2/exploratory/left_midpoint/stress_30s/nominal",
+      "mass_kg": 2.5344654242249725,
+      "body_tilt_deg": 6.37666796707753,
+      "joint_margin_rad": 0.10498637922401399,
+      "nonfoot_ground_contact_steps": 0,
+      "valid": true,
+      "gates": {
+        "no_fall": true,
+        "feet_upright": true,
+        "joint_clearance": true,
+        "body_tilt": true,
+        "foot_lift": true,
+        "correct_direction": true,
+        "enough_cycles": true,
+        "maximum_excursion": true,
+        "no_nonfoot_ground_contact": true
+      },
+      "score": 102.00705062075018,
+      "violation_terms": {
+        "fall": 0.0,
+        "inversion": 0.0,
+        "joint": 0.0,
+        "tilt": 0.0,
+        "excursion": 0.0,
+        "lift": 0.0,
+        "direction": 0.0,
+        "cycles": 0,
+        "nonfoot": 0.0
+      },
+      "signed_yaw_rate_deg_s": 2.031223365305218,
+      "max_com_excursion_m": 0.060427026838699445,
+      "net_com_translation_m": 0.05264896356482964
+    },
+    {
+      "case": "combined_heavy",
+      "trial": "artifacts/cad_turn_v2/exploratory/left_midpoint/stress_30s/combined_heavy",
+      "mass_kg": 2.907958731852055,
+      "body_tilt_deg": 6.502262624563873,
+      "joint_margin_rad": 0.10498553565917612,
+      "nonfoot_ground_contact_steps": 0,
+      "valid": true,
+      "gates": {
+        "no_fall": true,
+        "feet_upright": true,
+        "joint_clearance": true,
+        "body_tilt": true,
+        "foot_lift": true,
+        "correct_direction": true,
+        "enough_cycles": true,
+        "maximum_excursion": true,
+        "no_nonfoot_ground_contact": true
+      },
+      "score": 102.00109656435308,
+      "violation_terms": {
+        "fall": 0.0,
+        "inversion": 0.0,
+        "joint": 0.0,
+        "tilt": 0.0,
+        "excursion": 0.0,
+        "lift": 0.0,
+        "direction": 0.0,
+        "cycles": 0,
+        "nonfoot": 0.0
+      },
+      "signed_yaw_rate_deg_s": 2.041210015168802,
+      "max_com_excursion_m": 0.10027560434912022,
+      "net_com_translation_m": 0.0969816916108176
+    },
+    {
+      "case": "contact_solref_004_dt001",
+      "trial": "artifacts/cad_turn_v2/exploratory/left_midpoint/stress_30s/contact_solref_004_dt001",
+      "mass_kg": 2.5344654242249725,
+      "body_tilt_deg": 6.413623718081844,
+      "joint_margin_rad": 0.10492996914137331,
+      "nonfoot_ground_contact_steps": 0,
+      "valid": false,
+      "gates": {
+        "no_fall": true,
+        "feet_upright": true,
+        "joint_clearance": true,
+        "body_tilt": true,
+        "foot_lift": false,
+        "correct_direction": true,
+        "enough_cycles": true,
+        "maximum_excursion": true,
+        "no_nonfoot_ground_contact": true
+      },
+      "score": -1.1153846153846154,
+      "violation_terms": {
+        "fall": 0.0,
+        "inversion": 0.0,
+        "joint": 0.0,
+        "tilt": 0.0,
+        "excursion": 0.0,
+        "lift": 0.1153846153846154,
+        "direction": 0.0,
+        "cycles": 0,
+        "nonfoot": 0.0
+      },
+      "signed_yaw_rate_deg_s": 1.7150859873510265,
+      "max_com_excursion_m": 0.0709534305325802,
+      "net_com_translation_m": 0.04930295248506248
+    },
+    {
+      "case": "supply_sag",
+      "trial": "artifacts/cad_turn_v2/exploratory/left_midpoint/stress_30s/supply_sag",
+      "mass_kg": 2.5344654242249725,
+      "body_tilt_deg": 6.247107208100965,
+      "joint_margin_rad": 0.10498637922401399,
+      "nonfoot_ground_contact_steps": 0,
+      "valid": false,
+      "gates": {
+        "no_fall": true,
+        "feet_upright": true,
+        "joint_clearance": true,
+        "body_tilt": true,
+        "foot_lift": true,
+        "correct_direction": true,
+        "enough_cycles": true,
+        "maximum_excursion": false,
+        "no_nonfoot_ground_contact": true
+      },
+      "score": -1.7660150957622158,
+      "violation_terms": {
+        "fall": 0.0,
+        "inversion": 0.0,
+        "joint": 0.0,
+        "tilt": 0.0,
+        "excursion": 0.7660150957622158,
+        "lift": 0.0,
+        "direction": 0.0,
+        "cycles": 0,
+        "nonfoot": 0.0
+      },
+      "signed_yaw_rate_deg_s": 1.943594219015151,
+      "max_com_excursion_m": 0.1787255660910831,
+      "net_com_translation_m": 0.1787255660910831
+    }
+  ]
+}

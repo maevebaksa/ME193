@@ -17,7 +17,7 @@ jobs:
       - name: Create release with checked gait bundle
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/*.json dist/*.zip --title "ME193 $GITHUB_REF_NAME" --notes-file docs/release-0.6.1.md --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" dist/*.json dist/*.zip --title "ME193 $GITHUB_REF_NAME" --notes-file docs/release-0.7.0.md --generate-notes
       - name: Label superseded physics in earlier releases
         env:
           GH_TOKEN: ${{ github.token }}

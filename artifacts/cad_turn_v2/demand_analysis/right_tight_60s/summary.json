@@ -1,0 +1,131 @@
+{
+  "trial": "artifacts/cad_turn_v2/baselines/right_tight_60s",
+  "model_id": "me193-cad-mass-v5",
+  "settle_s": 5,
+  "samples": 2751,
+  "sample_interval_median_s": 0.020000000000024443,
+  "sampled_window_s": [
+    5.001999999999671,
+    60.00000000002736
+  ],
+  "stall_reference_Nm": 1.4709975,
+  "no_load_reference_rad_s": 5.8177642,
+  "joints": {
+    "fl_hip": {
+      "rms_torque_Nm": 0.6908355759691277,
+      "max_abs_torque_Nm": 1.4701617105571176,
+      "max_abs_speed_rad_s": 2.7926880017831284,
+      "fraction_samples_at_least_90pct_stall": 0.030534351145038167,
+      "mean_signed_mechanical_power_W": 0.01781211670631199,
+      "mean_absolute_mechanical_power_W": 0.16191764388030708,
+      "peak_absolute_mechanical_power_W": 2.3616493248825603,
+      "sampled_absolute_mechanical_work_J": 8.905146578133612
+    },
+    "fl_knee": {
+      "rms_torque_Nm": 0.4660685542648097,
+      "max_abs_torque_Nm": 1.3367718914527726,
+      "max_abs_speed_rad_s": 4.023443638052626,
+      "fraction_samples_at_least_90pct_stall": 0.0007270083605961468,
+      "mean_signed_mechanical_power_W": 0.0019423133564860605,
+      "mean_absolute_mechanical_power_W": 0.18210716289768522,
+      "peak_absolute_mechanical_power_W": 2.944524121796518,
+      "sampled_absolute_mechanical_work_J": 10.015529745051936
+    },
+    "fr_hip": {
+      "rms_torque_Nm": 0.4478594753452805,
+      "max_abs_torque_Nm": 1.3554371952691255,
+      "max_abs_speed_rad_s": 3.199131363003553,
+      "fraction_samples_at_least_90pct_stall": 0.002544529262086514,
+      "mean_signed_mechanical_power_W": 0.1516227745496068,
+      "mean_absolute_mechanical_power_W": 0.20536358090220497,
+      "peak_absolute_mechanical_power_W": 1.96686177440034,
+      "sampled_absolute_mechanical_work_J": 11.294586222465156
+    },
+    "fr_knee": {
+      "rms_torque_Nm": 1.0141875991075318,
+      "max_abs_torque_Nm": 1.4708565307427222,
+      "max_abs_speed_rad_s": 3.861007997848133,
+      "fraction_samples_at_least_90pct_stall": 0.21010541621228643,
+      "mean_signed_mechanical_power_W": 0.2352969286105525,
+      "mean_absolute_mechanical_power_W": 0.3757403680119249,
+      "peak_absolute_mechanical_power_W": 2.935224956635568,
+      "sampled_absolute_mechanical_work_J": 20.66496875993025
+    },
+    "rl_hip": {
+      "rms_torque_Nm": 0.2972040600850037,
+      "max_abs_torque_Nm": 0.9155402044125767,
+      "max_abs_speed_rad_s": 2.7012017903337404,
+      "fraction_samples_at_least_90pct_stall": 0.0,
+      "mean_signed_mechanical_power_W": 0.05715254300697856,
+      "mean_absolute_mechanical_power_W": 0.10906902779724674,
+      "peak_absolute_mechanical_power_W": 1.9715680590346907,
+      "sampled_absolute_mechanical_work_J": 5.998578390795997
+    },
+    "rl_knee": {
+      "rms_torque_Nm": 0.7672954413368033,
+      "max_abs_torque_Nm": 1.4704791656448426,
+      "max_abs_speed_rad_s": 4.158203204879166,
+      "fraction_samples_at_least_90pct_stall": 0.10178117048346055,
+      "mean_signed_mechanical_power_W": 0.10507174799380796,
+      "mean_absolute_mechanical_power_W": 0.39742104244910587,
+      "peak_absolute_mechanical_power_W": 3.0224701889659977,
+      "sampled_absolute_mechanical_work_J": 21.85736249262693
+    },
+    "rr_hip": {
+      "rms_torque_Nm": 0.5103588916646584,
+      "max_abs_torque_Nm": 1.3631565238823098,
+      "max_abs_speed_rad_s": 2.604097438533175,
+      "fraction_samples_at_least_90pct_stall": 0.007270083605961469,
+      "mean_signed_mechanical_power_W": -0.014120915076256142,
+      "mean_absolute_mechanical_power_W": 0.13873015393661633,
+      "peak_absolute_mechanical_power_W": 2.0249760398734913,
+      "sampled_absolute_mechanical_work_J": 7.629881006209867
+    },
+    "rr_knee": {
+      "rms_torque_Nm": 0.23221497247354084,
+      "max_abs_torque_Nm": 0.8845296093318035,
+      "max_abs_speed_rad_s": 4.0029928644501025,
+      "fraction_samples_at_least_90pct_stall": 0.0,
+      "mean_signed_mechanical_power_W": 0.05051683791865579,
+      "mean_absolute_mechanical_power_W": 0.12333771336866728,
+      "peak_absolute_mechanical_power_W": 2.9714430459507173,
+      "sampled_absolute_mechanical_work_J": 6.783327559853379
+    },
+    "arm_l": {
+      "rms_torque_Nm": 0.4503704222948627,
+      "max_abs_torque_Nm": 0.9081894012985927,
+      "max_abs_speed_rad_s": 0.48352165737135433,
+      "fraction_samples_at_least_90pct_stall": 0.0,
+      "mean_signed_mechanical_power_W": -0.011239187307642218,
+      "mean_absolute_mechanical_power_W": 0.03909232447522408,
+      "peak_absolute_mechanical_power_W": 0.43912924452299357,
+      "sampled_absolute_mechanical_work_J": 2.1499996614894568
+    },
+    "arm_r": {
+      "rms_torque_Nm": 0.14280896192368842,
+      "max_abs_torque_Nm": 0.34886485554914515,
+      "max_abs_speed_rad_s": 0.22879304867015132,
+      "fraction_samples_at_least_90pct_stall": 0.0,
+      "mean_signed_mechanical_power_W": -0.002604793842663184,
+      "mean_absolute_mechanical_power_W": 0.005740455205019017,
+      "peak_absolute_mechanical_power_W": 0.07981785387496088,
+      "sampled_absolute_mechanical_work_J": 0.3157135553657949
+    }
+  },
+  "sampled_total_absolute_work_J": 95.61509397192238,
+  "model_work_reference_J": 87.7713745359673,
+  "work_note": "Model work integrates actuator_force \u00d7 actuator_velocity at physics steps. CSV reconstruction multiplies saved generalized actuator torque \u00d7 joint qvel at approximately50Hz; MuJoCo post-step velocity staging and decimation differ. Both are post-settle, with small endpoint differences. Treat the physics-step model work as the reference; sampled work is not an exact energy audit.",
+  "limitations": [
+    "Approximately 50 Hz saved telemetry can miss sub-sample torque/speed peaks and saturation.",
+    "RMS torque is a mechanical demand descriptor, not a validated continuous servo rating.",
+    "Near-stall fraction is relative to catalog stall torque, not the speed-dependent envelope.",
+    "No current, efficiency, temperature, battery sag or thermal endurance is inferred.",
+    "Signed torque-times-speed includes braking; absolute work is not electrical energy."
+  ],
+  "sources": {
+    "artifacts/cad_turn_v2/baselines/right_tight_60s/metrics.json": "75800562357dbe0ee73811aa96f5be6bc4108db82a49820bf176c3910c0adb3a",
+    "artifacts/cad_turn_v2/baselines/right_tight_60s/telemetry.csv": "5880323e550fad3212acf1a80c7a81726f52ed45ba6e2340c824a8a6a9e54a70",
+    "models/cad_mass_v5/profile.json": "a462128d49bc5d21c0bb8f4eb4607c5809c4e127a6feff065f80fa6774adbe7a",
+    "scripts/analyze_actuator_demand.py": "b6e3d075300ee071cd24384acf962269f56b675cff5f7f34302a12892b04558a"
+  }
+}

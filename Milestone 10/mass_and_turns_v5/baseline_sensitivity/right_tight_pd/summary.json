@@ -1,0 +1,111 @@
+{
+  "complete": true,
+  "all_cases_pass": true,
+  "cases": [
+    {
+      "case": "nominal",
+      "trial": "artifacts/cad_turn_v2/baseline_robustness/right_tight_pd/nominal",
+      "mass_kg": 2.5344654242249725,
+      "body_tilt_deg": 4.436278783162632,
+      "joint_margin_rad": 0.11315197090876239,
+      "nonfoot_ground_contact_steps": 0,
+      "valid": true,
+      "gates": {
+        "no_fall": true,
+        "feet_upright": true,
+        "joint_clearance": true,
+        "body_tilt": true,
+        "foot_lift": true,
+        "correct_direction": true,
+        "enough_cycles": true,
+        "maximum_excursion": true,
+        "no_nonfoot_ground_contact": true
+      },
+      "score": 101.69025931557465,
+      "violation_terms": {
+        "fall": 0.0,
+        "inversion": 0.0,
+        "joint": 0.0,
+        "tilt": 0.0,
+        "excursion": 0.0,
+        "lift": 0.0,
+        "direction": 0.0,
+        "cycles": 0,
+        "nonfoot": 0.0
+      },
+      "signed_yaw_rate_deg_s": 1.718945954726535,
+      "max_com_excursion_m": 0.07171086055186957,
+      "net_com_translation_m": 0.044310023971479956
+    },
+    {
+      "case": "servo_pd_half",
+      "trial": "artifacts/cad_turn_v2/baseline_robustness/right_tight_pd/servo_pd_half",
+      "mass_kg": 2.5344654242249725,
+      "body_tilt_deg": 5.547829001670184,
+      "joint_margin_rad": 0.06034732325148051,
+      "nonfoot_ground_contact_steps": 0,
+      "valid": true,
+      "gates": {
+        "no_fall": true,
+        "feet_upright": true,
+        "joint_clearance": true,
+        "body_tilt": true,
+        "foot_lift": true,
+        "correct_direction": true,
+        "enough_cycles": true,
+        "maximum_excursion": true,
+        "no_nonfoot_ground_contact": true
+      },
+      "score": 101.21250410883553,
+      "violation_terms": {
+        "fall": 0.0,
+        "inversion": 0.0,
+        "joint": 0.0,
+        "tilt": 0.0,
+        "excursion": 0.0,
+        "lift": 0.0,
+        "direction": 0.0,
+        "cycles": 0,
+        "nonfoot": 0.0
+      },
+      "signed_yaw_rate_deg_s": 1.2506982156044528,
+      "max_com_excursion_m": 0.09547762810093531,
+      "net_com_translation_m": 0.05112587617155912
+    },
+    {
+      "case": "servo_pd_double",
+      "trial": "artifacts/cad_turn_v2/baseline_robustness/right_tight_pd/servo_pd_double",
+      "mass_kg": 2.5344654242249725,
+      "body_tilt_deg": 3.8477973160048817,
+      "joint_margin_rad": 0.11061710403562908,
+      "nonfoot_ground_contact_steps": 0,
+      "valid": true,
+      "gates": {
+        "no_fall": true,
+        "feet_upright": true,
+        "joint_clearance": true,
+        "body_tilt": true,
+        "foot_lift": true,
+        "correct_direction": true,
+        "enough_cycles": true,
+        "maximum_excursion": true,
+        "no_nonfoot_ground_contact": true
+      },
+      "score": 102.03256896184428,
+      "violation_terms": {
+        "fall": 0.0,
+        "inversion": 0.0,
+        "joint": 0.0,
+        "tilt": 0.0,
+        "excursion": 0.0,
+        "lift": 0.0,
+        "direction": 0.0,
+        "cycles": 0,
+        "nonfoot": 0.0
+      },
+      "signed_yaw_rate_deg_s": 2.0684736667692882,
+      "max_com_excursion_m": 0.08975458137152015,
+      "net_com_translation_m": 0.07454872946382181
+    }
+  ]
+}

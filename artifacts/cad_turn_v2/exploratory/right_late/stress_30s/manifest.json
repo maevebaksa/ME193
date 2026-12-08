@@ -1,0 +1,42 @@
+{
+  "gait_source": "artifacts/cad_turn_v2/exploratory/right_late/gait.json",
+  "gait_sha256": "8a4f6fb76c1adeab6ea8ac549c02cd65f231fcd76ea1b89ae5f56bf207f17717",
+  "direction": "right",
+  "duration_s": 30.0,
+  "settle_s": 5,
+  "control_interval_s": 0.02,
+  "max_excursion_m": 0.15,
+  "cases": [
+    {
+      "name": "nominal",
+      "model": "models/cad_mass_v5",
+      "model_sha256": "eb80ca8ab5a7aec150a3f8eb5be278672497e1a55c0cae50b962ee983e48ed03",
+      "pulses": null
+    },
+    {
+      "name": "combined_heavy",
+      "model": "artifacts/cad_turn_v2/variants/combined_heavy",
+      "model_sha256": "c2694292700028e89705f8dd9351fa7c7427982d7bd4cfa88710d486cd11f9a5",
+      "pulses": null
+    },
+    {
+      "name": "contact_solref_004_dt001",
+      "model": "artifacts/cad_turn_v2/variants/contact_solref_004_dt001",
+      "model_sha256": "612e030962603cc532a4272c174fef5a32a3351cf342cdeff4844c39e6d1be6c",
+      "pulses": null
+    },
+    {
+      "name": "supply_sag",
+      "model": "artifacts/cad_turn_v2/variants/supply_sag",
+      "model_sha256": "e5f6e186b2a682d3662e3ba2898ce2094d6a0a72f292ad0eae2145844efafadd",
+      "pulses": null
+    }
+  ],
+  "sources": {
+    "scripts/check_turn_robustness.py": "34f4d63156d49fad0f2335c316ac1d19fe82e6e920623872de4c14b7ba110c7a",
+    "me193/sim/runner.py": "db5ee1c28b1c9e4d7bfee0efc176a097e957faaaf6b8f723b35d2f94949eb12f",
+    "me193/sim/stability.py": "1a885cacb959e45461d441832278836312bc3ec387f9ec00590d6ebf1f67f0db",
+    "scripts/optimize_turning_v2.py": "fc28eff22c74e7dcc021e6581ddc3269fd3038271719352f0a0c35d8dca4947c"
+  },
+  "limitations": "Declared engineering scenarios, not measured tolerances or probability estimates. No re-optimization between cases."
+}

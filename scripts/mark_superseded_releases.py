@@ -12,7 +12,7 @@ def main():
         marker='> **Superseded simulation physics.**'
         body=release.get('body') or ''
         if body.startswith(marker):body=body.split('\n\n',1)[1] if '\n\n' in body else ''
-        note=f'{marker} {reason} Its gait speeds are historical simulation measurements, not current evidence for the physical robot. Use [v0.6.0 and the corrected Milestone downloads](https://github.com/{repo}/releases/tag/v0.6.0), which include passive-foot stops and CAD-derived active-knee restrictions.'
+        note=f'{marker} {reason} Its gait speeds are historical simulation measurements, not current evidence for the physical robot. Use [the latest corrected Milestone downloads](https://github.com/{repo}/releases/latest), which distinguish corrected passive-foot/knee geometry and revised mass-model evidence.'
         request=urllib.request.Request(f'https://api.github.com/repos/{repo}/releases/{release["id"]}',headers=headers,
             data=json.dumps({'body':note+'\n\n'+body}).encode(),method='PATCH')
         with urllib.request.urlopen(request,timeout=30) as response:response.read()

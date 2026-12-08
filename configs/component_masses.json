@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "researched_on": "2026-12-07",
+  "researched_on": "2026-12-08",
   "units": {"mass": "kg", "density": "kg/m^3", "dimensions": "mm", "torque": "N*m", "angular_speed": "rad/s"},
   "counting_rule": "Apply each assembly mass once per physical occurrence. Do not additionally mass its imported PCB, connector, chip, housing or gear subparts. CAD occurrence count is authoritative, not a count of STEP product definitions.",
   "ranges_rule": "sensitivity_range_kg entries are engineering sensitivity scenarios, not measured confidence intervals or manufacturer tolerances.",
@@ -97,15 +97,15 @@
   "printed_materials": {
     "pla": {
       "solid_density_kg_m3": 1240,
-      "density_status": "generic_PLA_assumption_pending_actual_filament",
-      "density_sensitivity_kg_m3": [1170, 1240],
+      "density_status": "user_confirmed_1.24_g_per_cm3_on_2026_12_08",
+      "density_sensitivity_kg_m3": [1240, 1240],
       "infill_fraction": 0.4,
       "wall_count": 4,
       "top_layers": 5,
       "bottom_layers": 5,
       "layer_height_mm": 0.2,
       "extrusion_width_mm": 0.4,
-      "extrusion_width_status": "assumed_Voron_recommended_width_not_user_nozzle_measurement",
+      "extrusion_width_status": "user_confirmed_fixed_0.4mm_line_width_on_2026_12_08",
       "approximate_side_shell_mm": 1.6,
       "approximate_top_bottom_shell_mm_each": 1.0,
       "mass_method": "rho*(V_shell+0.4*V_core), where V_shell+V_core equals actual solid CAD material volume excluding modeled holes/cavities. Prefer slicer extrusion volume for the chosen print orientation.",
@@ -121,6 +121,9 @@
       "note": "User confirmed TPE100% infill and instructed equal density to PLA. Do not treat as silicone or fill pneumatic chambers. Equal density does not mean equal stiffness or a validated deformable-body model."
     }
   },
-  "unmodeled_mass_checklist": ["fasteners", "servo horns if not included in servo mass", "wire harness and connectors", "pneumatic tubing", "fittings", "adhesive", "added cooling parts"],
+  "user_approximate_part_masses": {
+    "part_072": {"name": "canopy", "mass_kg": 0.350, "status": "user_believes_around_350g_not_exact_measurement", "engineering_range_kg": [0.300, 0.500], "range_note": "Includes both user recollection and higher CAD shell/core estimates; not a measured tolerance."}
+  },
+  "unmodeled_mass_checklist": ["fasteners", "servo horns if not included in servo mass", "wire harness and connectors", "pneumatic tubing", "fittings", "adhesive", "added cooling parts", "added grip pads"],
   "exclude_from_robot_mass_unless_carried": ["golf ball and other task objects", "ground plane", "CAD reference or construction geometry"]
 }

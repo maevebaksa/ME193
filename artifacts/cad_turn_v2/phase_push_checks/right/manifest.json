@@ -1,0 +1,108 @@
+{
+  "gait_source": "artifacts/cad_turn_v2/studies/right_strict/additional_validation/proposal_0040_60s/gait.json",
+  "gait_sha256": "91ba1bfc47c812ccde28459a24c6ae359c9b68e6eb565cd15dd2f3d556620c76",
+  "direction": "right",
+  "duration_s": 30,
+  "settle_s": 5,
+  "control_interval_s": 0.02,
+  "max_excursion_m": 0.15,
+  "cases": [
+    {
+      "name": "nominal",
+      "model": "models/cad_mass_v5",
+      "model_sha256": "eb80ca8ab5a7aec150a3f8eb5be278672497e1a55c0cae50b962ee983e48ed03",
+      "pulses": null
+    },
+    {
+      "name": "push_x_-1",
+      "model": "models/cad_mass_v5",
+      "model_sha256": "eb80ca8ab5a7aec150a3f8eb5be278672497e1a55c0cae50b962ee983e48ed03",
+      "pulses": [
+        {
+          "start_s": 13.362,
+          "duration_s": 0.2,
+          "force_N": [
+            -2.0,
+            0.0,
+            0.0
+          ],
+          "torque_Nm": [
+            -0.0,
+            -0.16,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "push_x_+1",
+      "model": "models/cad_mass_v5",
+      "model_sha256": "eb80ca8ab5a7aec150a3f8eb5be278672497e1a55c0cae50b962ee983e48ed03",
+      "pulses": [
+        {
+          "start_s": 13.362,
+          "duration_s": 0.2,
+          "force_N": [
+            2.0,
+            0.0,
+            0.0
+          ],
+          "torque_Nm": [
+            -0.0,
+            0.16,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "push_y_-1",
+      "model": "models/cad_mass_v5",
+      "model_sha256": "eb80ca8ab5a7aec150a3f8eb5be278672497e1a55c0cae50b962ee983e48ed03",
+      "pulses": [
+        {
+          "start_s": 13.362,
+          "duration_s": 0.2,
+          "force_N": [
+            0.0,
+            -2.0,
+            0.0
+          ],
+          "torque_Nm": [
+            0.16,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "push_y_+1",
+      "model": "models/cad_mass_v5",
+      "model_sha256": "eb80ca8ab5a7aec150a3f8eb5be278672497e1a55c0cae50b962ee983e48ed03",
+      "pulses": [
+        {
+          "start_s": 13.362,
+          "duration_s": 0.2,
+          "force_N": [
+            0.0,
+            2.0,
+            0.0
+          ],
+          "torque_Nm": [
+            -0.16,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    }
+  ],
+  "sources": {
+    "scripts/check_turn_robustness.py": "34f4d63156d49fad0f2335c316ac1d19fe82e6e920623872de4c14b7ba110c7a",
+    "me193/sim/runner.py": "db5ee1c28b1c9e4d7bfee0efc176a097e957faaaf6b8f723b35d2f94949eb12f",
+    "me193/sim/stability.py": "1a885cacb959e45461d441832278836312bc3ec387f9ec00590d6ebf1f67f0db",
+    "scripts/optimize_turning_v2.py": "fc28eff22c74e7dcc021e6581ddc3269fd3038271719352f0a0c35d8dca4947c"
+  },
+  "limitations": "Declared engineering scenarios, not measured tolerances or probability estimates. No re-optimization between cases."
+}

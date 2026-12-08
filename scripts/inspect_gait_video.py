@@ -30,7 +30,7 @@ def main():
         if differences:raise ValueError('Movie physics differs from reference: '+str(list(differences)))
     start=max(metrics['settle_s'],metrics['duration_s']*.6)
     period=1/gait['frequency_hz']
-    sets=[('frame_sequence.png',np.linspace(metrics['settle_s'],metrics['duration_s']-1/fps,6),'Progress through the 30-second trial'),
+    sets=[('frame_sequence.png',np.linspace(metrics['settle_s'],metrics['duration_s']-1/fps,6),f"Progress through the {metrics['duration_s']:g}-second trial"),
           ('one_cycle_sequence.png',start+np.arange(6)*period/6,'Six frames within one gait cycle')]
     sampled={}
     for filename,times,title in sets:

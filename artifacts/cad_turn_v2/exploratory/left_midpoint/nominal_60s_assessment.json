@@ -1,0 +1,63 @@
+{
+  "candidate": {
+    "valid": false,
+    "gates": {
+      "no_fall": true,
+      "feet_upright": true,
+      "joint_clearance": true,
+      "body_tilt": true,
+      "foot_lift": false,
+      "correct_direction": true,
+      "enough_cycles": true,
+      "maximum_excursion": false,
+      "no_nonfoot_ground_contact": true
+    },
+    "score": -1.5327258516517492,
+    "violation_terms": {
+      "fall": 0.0,
+      "inversion": 0.0,
+      "joint": 0.0,
+      "tilt": 0.0,
+      "excursion": 0.5089163278422253,
+      "lift": 0.023809523809523846,
+      "direction": 0.0,
+      "cycles": 0,
+      "nonfoot": 0.0
+    },
+    "signed_yaw_rate_deg_s": 2.084253090391675,
+    "max_com_excursion_m": 0.16908436229408344,
+    "net_com_translation_m": 0.1553535293024264
+  },
+  "baseline": {
+    "valid": true,
+    "gates": {
+      "no_fall": true,
+      "feet_upright": true,
+      "joint_clearance": true,
+      "body_tilt": true,
+      "foot_lift": true,
+      "correct_direction": true,
+      "enough_cycles": true,
+      "maximum_excursion": true,
+      "no_nonfoot_ground_contact": true
+    },
+    "score": 101.62948074329944,
+    "violation_terms": {
+      "fall": 0.0,
+      "inversion": 0.0,
+      "joint": 0.0,
+      "tilt": 0.0,
+      "excursion": 0.0,
+      "lift": 0.0,
+      "direction": 0.0,
+      "cycles": 0,
+      "nonfoot": 0.0
+    },
+    "signed_yaw_rate_deg_s": 1.6417090817735032,
+    "max_com_excursion_m": 0.06725341593967427,
+    "net_com_translation_m": 0.06712566103438404
+  },
+  "rear_right_lift_fraction": 0.8571428571428571,
+  "qualified": false,
+  "note": "Faster but failed long-run maximum-excursion and actual-lift gates; not promoted"
+}

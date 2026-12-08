@@ -1,0 +1,195 @@
+{
+  "finalized": false,
+  "model_id": "me193-cad-mass-v5",
+  "model_dir": "models/cad_mass_v5",
+  "mass_estimates": "artifacts/mass_audit_2026_12_08/printed_mass_estimate.json",
+  "studies": [
+    "artifacts/cad_turn_v2/studies/left_strict",
+    "artifacts/cad_turn_v2/studies/right_strict"
+  ],
+  "matched_baselines": {
+    "left": "artifacts/cad_turn_v2/baselines/left_60s",
+    "right_tight": "artifacts/cad_turn_v2/baselines/right_tight_60s",
+    "right_fast": "artifacts/cad_turn_v2/baselines/right_fast_60s",
+    "forward_fast": "artifacts/cad_turn_v2/baselines/forward_fast_60s",
+    "forward_straight": "artifacts/cad_turn_v2/baselines/forward_straight_60s"
+  },
+  "winners": {
+    "left": {
+      "direction": "left",
+      "gait": "artifacts/cad_turn_v2/studies/left_strict/additional_validation/proposal_0023_60s/gait.json",
+      "gait_sha256": "d0a9a6d5a550b73bfc51332cf8b71d9d5677baa9034dd055fda2163d6def0429",
+      "nominal60": "artifacts/cad_turn_v2/studies/left_strict/additional_validation/proposal_0023_60s",
+      "video": "artifacts/cad_turn_v2/videos/left30",
+      "cad_audit": "artifacts/cad_turn_v2/final_cad/left/entry_clearance.json",
+      "robustness": "artifacts/cad_turn_v2/final_robustness/left/summary.json",
+      "passed": false,
+      "improved": true,
+      "reference_baseline": "artifacts/cad_turn_v2/baselines/left_60s",
+      "selection_status": "provisional_pending_final_evidence_and_root_selection",
+      "nominal60_comparison": {
+        "faster": true,
+        "less_or_equal_excursion": true,
+        "signed_yaw_rate_deg_s": 1.9728376391618625,
+        "max_com_excursion_m": 0.03983657595351466
+      },
+      "proof_status": {
+        "cad_audit": {
+          "status": "present_incomplete",
+          "path": "artifacts/cad_turn_v2/final_cad/left/entry_clearance.json",
+          "sha256": "8d9e4ec05021190e9e3516cb7bf017ae6b9d78190043ea2fe65058705a1b13cb"
+        },
+        "robustness": {
+          "status": "pending",
+          "planned_path": "artifacts/cad_turn_v2/final_robustness/left/summary.json"
+        },
+        "video_validation": {
+          "status": "pending",
+          "planned_path": "artifacts/cad_turn_v2/videos/left30/video_validation.json"
+        }
+      }
+    },
+    "right": {
+      "direction": "right",
+      "gait": "artifacts/cad_turn_v2/studies/right_strict/additional_validation/proposal_0040_60s/gait.json",
+      "gait_sha256": "91ba1bfc47c812ccde28459a24c6ae359c9b68e6eb565cd15dd2f3d556620c76",
+      "nominal60": "artifacts/cad_turn_v2/studies/right_strict/additional_validation/proposal_0040_60s",
+      "video": "artifacts/cad_turn_v2/videos/right_balanced30",
+      "cad_audit": "artifacts/cad_turn_v2/final_cad/right/entry_clearance.json",
+      "robustness": "artifacts/cad_turn_v2/final_robustness/right/summary.json",
+      "passed": false,
+      "improved": true,
+      "reference_baseline": "artifacts/cad_turn_v2/baselines/right_tight_60s",
+      "selection_status": "provisional_pending_final_evidence_and_root_selection",
+      "nominal60_comparison": {
+        "faster": true,
+        "less_or_equal_excursion": true,
+        "signed_yaw_rate_deg_s": 2.847021892740299,
+        "max_com_excursion_m": 0.08018200256655802
+      },
+      "proof_status": {
+        "cad_audit": {
+          "status": "pending",
+          "planned_path": "artifacts/cad_turn_v2/final_cad/right/entry_clearance.json"
+        },
+        "robustness": {
+          "status": "pending",
+          "planned_path": "artifacts/cad_turn_v2/final_robustness/right/summary.json"
+        },
+        "video_validation": {
+          "status": "pending",
+          "planned_path": "artifacts/cad_turn_v2/videos/right_balanced30/video_validation.json"
+        }
+      }
+    }
+  },
+  "turn_alternatives": {
+    "right_tighter": {
+      "direction": "right",
+      "gait": "artifacts/cad_turn_v2/exploratory/right_midpoint/nominal60/gait.json",
+      "gait_sha256": "29fbf32b79feb82ef7859367c22024627089f0643677cc99495092e72185ea43",
+      "nominal60": "artifacts/cad_turn_v2/exploratory/right_midpoint/nominal60",
+      "video": "artifacts/cad_turn_v2/exploratory/right_midpoint/video30",
+      "cad_audit": "artifacts/cad_turn_v2/exploratory/right_midpoint/cad_audit/entry_clearance.json",
+      "robustness": "artifacts/cad_turn_v2/exploratory/right_midpoint/robustness/summary.json",
+      "passed": false,
+      "improved": true,
+      "reference_baseline": "artifacts/cad_turn_v2/baselines/right_tight_60s",
+      "selection_status": "provisional_pending_final_evidence_and_root_selection",
+      "nominal60_comparison": {
+        "faster": true,
+        "less_or_equal_excursion": true,
+        "signed_yaw_rate_deg_s": 2.6239685406721733,
+        "max_com_excursion_m": 0.06524787709619119
+      },
+      "proof_status": {
+        "cad_audit": {
+          "status": "present_complete",
+          "path": "artifacts/cad_turn_v2/exploratory/right_midpoint/cad_audit/entry_clearance.json",
+          "sha256": "cd554097141016ceff87d9827b37c6eb2832562d2eed8dd1e66fe1655b257621"
+        },
+        "robustness": {
+          "status": "present_complete",
+          "path": "artifacts/cad_turn_v2/exploratory/right_midpoint/robustness/summary.json",
+          "sha256": "fbe2083c53d2e8850070430ae06c946ccec1f827782751e3b3498067850689c5"
+        },
+        "video_validation": {
+          "status": "present_complete",
+          "path": "artifacts/cad_turn_v2/exploratory/right_midpoint/video30/video_validation.json",
+          "sha256": "280e73d6d2c012b5e8c13c391a85aaa3cfa493b6e03d768080be05f34a7840a7"
+        }
+      }
+    },
+    "right_faster": {
+      "direction": "right",
+      "gait": "artifacts/cad_turn_v2/exploratory/right_late/nominal_60s/gait.json",
+      "gait_sha256": "8a4f6fb76c1adeab6ea8ac549c02cd65f231fcd76ea1b89ae5f56bf207f17717",
+      "nominal60": "artifacts/cad_turn_v2/exploratory/right_late/nominal_60s",
+      "video": "artifacts/cad_turn_v2/exploratory/right_late/video30",
+      "cad_audit": "artifacts/cad_turn_v2/exploratory/right_late/cad_audit/entry_clearance.json",
+      "robustness": "artifacts/cad_turn_v2/exploratory/right_late/robustness/summary.json",
+      "passed": false,
+      "improved": true,
+      "reference_baseline": "artifacts/cad_turn_v2/baselines/right_tight_60s",
+      "selection_status": "provisional_pending_final_evidence_and_root_selection",
+      "nominal60_comparison": {
+        "faster": true,
+        "less_or_equal_excursion": true,
+        "signed_yaw_rate_deg_s": 2.981606455250718,
+        "max_com_excursion_m": 0.10534008276531814
+      },
+      "proof_status": {
+        "cad_audit": {
+          "status": "present_complete",
+          "path": "artifacts/cad_turn_v2/exploratory/right_late/cad_audit/entry_clearance.json",
+          "sha256": "d1ec0168a3b81089a2ae91ab4d63348057364adb14205534afd35ed7606e5d5a"
+        },
+        "robustness": {
+          "status": "present_complete",
+          "path": "artifacts/cad_turn_v2/exploratory/right_late/robustness/summary.json",
+          "sha256": "787bf705a40ffbb2b09a0560c5448bbee3a9f8f4c07f181344da1dcb77c0c546"
+        },
+        "video_validation": {
+          "status": "present_complete",
+          "path": "artifacts/cad_turn_v2/exploratory/right_late/video30/video_validation.json",
+          "sha256": "ae4c2ba94659391f2bcffc6a0b3ff77143f17d2fcc5fae24baa5c935d267fb7f"
+        }
+      }
+    }
+  },
+  "forward_videos": {
+    "forward_fast": "artifacts/cad_turn_v2/videos/forward_fast60",
+    "forward_straight": "artifacts/cad_turn_v2/videos/forward_straight60"
+  },
+  "research_only": true,
+  "formal_optimizer_audit": "artifacts/cad_turn_v2/independent_optimizer_audit.json",
+  "formal_optimizer_physics_calls": 192,
+  "warm_observations_separate": 16,
+  "rejected_ik_proposals": 33,
+  "limitations": [
+    "DRAFT ONLY: finalized is false and passed flags remain false pending final selection; no controller or Milestone publication authorized by this file.",
+    "Future final_robustness paths are explicit placeholders, not claims that combined suites exist. Root may replace them with actual consolidated evidence paths.",
+    "Nominal60 improvement does not imply all engineering scenarios pass. The tighter right fallback currently has a completed24-case passing suite; faster right has reported added-hardware and half-PD failures, with final combined evidence pending.",
+    "Model masses, contact friction, passive damping, servo PD, torque-speed envelope and missing hardware are estimates; no real-robot hardware qualification or calibrated turn-angle command is claimed.",
+    "Small tilt alone does not prove support stability. Contact-hull diagnostics are sampled; dynamic COM may temporarily leave the loaded-foot hull.",
+    "50Hz demand estimates do not establish servo current, heat, continuous torque or endurance. Estimated serial command skew omits unmeasured USB, OS and servo processing effects.",
+    "Geometry CAD audits sample commanded/actual poses and entry motion; they are not continuous swept-volume proof.",
+    "Old v4 performance uses a different mass distribution; only matched v5 records may be used for claimed improvement.",
+    "Formal192 optimizer physics trials exclude16 warm observations,33 IK rejections, long holdouts and scenario checks. Reused right observations count once."
+  ],
+  "source_reports": {
+    "docs/turning-v2-study.md": "097c3255d20bfa499694f17cd520366f48d6999125b786dc092bef49d75c3983",
+    "docs/turn-stability-audit.md": "40c5d48bd4573737fd93ea8a7a39615c7fb768cf81b31668dbb6d1918c758011",
+    "docs/mass-audit-2026-12-08.md": "3db5fa98f004366753770819c6dfac62e2df816021d25153ca89b3dc253a768c"
+  },
+  "forward_video_status": {
+    "forward_fast": {
+      "status": "present_validated",
+      "proof": "artifacts/cad_turn_v2/videos/forward_fast60/video_validation.json"
+    },
+    "forward_straight": {
+      "status": "pending",
+      "planned_path": "artifacts/cad_turn_v2/videos/forward_straight60/video_validation.json"
+    }
+  }
+}

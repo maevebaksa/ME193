@@ -1,0 +1,561 @@
+{
+  "model_id": "me193-cad-mass-v5-sensitivity-combined-heavy",
+  "cad_derived": true,
+  "provisional": false,
+  "physical_parameters_estimated": true,
+  "units": "SI",
+  "cad_to_robot_rotation": [
+    [
+      -1.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      0.0,
+      1.0,
+      0.0
+    ]
+  ],
+  "joints": {
+    "fl_hip": {
+      "neutral_rad": 0.0,
+      "direction": -1,
+      "min_rad": -0.8,
+      "max_rad": 0.8,
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "calibration_status": "assumed_conservative_about_CAD_pose_not_hardware_verified"
+    },
+    "fl_knee": {
+      "neutral_rad": 0.0,
+      "direction": -1,
+      "min_rad": -1.0,
+      "max_rad": 0.7208618164062501,
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "calibration_status": "CAD_interference_constrained_inside_assumed_servo_envelope_not_hardware_calibrated",
+      "limit_basis": "Clear-side exact BRep adjacent upper/lower interference; unblocked +/-1rad endpoints remain assumed",
+      "clearance_threshold_mm3": 0.01,
+      "clearance_bounds": [
+        {
+          "sign": -1,
+          "clear_rad": -1.0,
+          "blocked_rad": null,
+          "clear_overlap_mm3": 0.0,
+          "blocked_overlap_mm3": null
+        },
+        {
+          "sign": 1,
+          "clear_rad": 0.7208618164062501,
+          "blocked_rad": 0.7208740234375001,
+          "clear_overlap_mm3": 0.00999100334997479,
+          "blocked_overlap_mm3": 0.010268845911051476
+        }
+      ]
+    },
+    "rl_hip": {
+      "neutral_rad": 0.0,
+      "direction": -1,
+      "min_rad": -0.8,
+      "max_rad": 0.8,
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "calibration_status": "assumed_conservative_about_CAD_pose_not_hardware_verified"
+    },
+    "rl_knee": {
+      "neutral_rad": 0.0,
+      "direction": -1,
+      "min_rad": -0.45795898437500004,
+      "max_rad": 1.0,
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "calibration_status": "CAD_interference_constrained_inside_assumed_servo_envelope_not_hardware_calibrated",
+      "limit_basis": "Clear-side exact BRep adjacent upper/lower interference; unblocked +/-1rad endpoints remain assumed",
+      "clearance_threshold_mm3": 0.01,
+      "clearance_bounds": [
+        {
+          "sign": -1,
+          "clear_rad": -0.45795898437500004,
+          "blocked_rad": -0.45797119140625003,
+          "clear_overlap_mm3": 0.00972672519488811,
+          "blocked_overlap_mm3": 0.01000090464481925
+        },
+        {
+          "sign": 1,
+          "clear_rad": 1.0,
+          "blocked_rad": null,
+          "clear_overlap_mm3": 0.0,
+          "blocked_overlap_mm3": null
+        }
+      ]
+    },
+    "rr_hip": {
+      "neutral_rad": 0.0,
+      "direction": -1,
+      "min_rad": -0.8,
+      "max_rad": 0.8,
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "calibration_status": "assumed_conservative_about_CAD_pose_not_hardware_verified"
+    },
+    "rr_knee": {
+      "neutral_rad": 0.0,
+      "direction": -1,
+      "min_rad": -0.5055786132812499,
+      "max_rad": 1.0,
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "calibration_status": "CAD_interference_constrained_inside_assumed_servo_envelope_not_hardware_calibrated",
+      "limit_basis": "Clear-side exact BRep adjacent upper/lower interference; unblocked +/-1rad endpoints remain assumed",
+      "clearance_threshold_mm3": 0.01,
+      "clearance_bounds": [
+        {
+          "sign": -1,
+          "clear_rad": -0.5055786132812499,
+          "blocked_rad": -0.5055908203124999,
+          "clear_overlap_mm3": 0.009807478077607509,
+          "blocked_overlap_mm3": 0.010082782078080136
+        },
+        {
+          "sign": 1,
+          "clear_rad": 1.0,
+          "blocked_rad": null,
+          "clear_overlap_mm3": 0.0,
+          "blocked_overlap_mm3": null
+        }
+      ]
+    },
+    "fr_hip": {
+      "neutral_rad": 0.0,
+      "direction": -1,
+      "min_rad": -0.8,
+      "max_rad": 0.8,
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "calibration_status": "assumed_conservative_about_CAD_pose_not_hardware_verified"
+    },
+    "fr_knee": {
+      "neutral_rad": 0.0,
+      "direction": -1,
+      "min_rad": -1.0,
+      "max_rad": 0.6939697265625001,
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "calibration_status": "CAD_interference_constrained_inside_assumed_servo_envelope_not_hardware_calibrated",
+      "limit_basis": "Clear-side exact BRep adjacent upper/lower interference; unblocked +/-1rad endpoints remain assumed",
+      "clearance_threshold_mm3": 0.01,
+      "clearance_bounds": [
+        {
+          "sign": -1,
+          "clear_rad": -1.0,
+          "blocked_rad": null,
+          "clear_overlap_mm3": 0.0,
+          "blocked_overlap_mm3": null
+        },
+        {
+          "sign": 1,
+          "clear_rad": 0.6939697265625001,
+          "blocked_rad": 0.69398193359375,
+          "clear_overlap_mm3": 0.009757544752783126,
+          "blocked_overlap_mm3": 0.010032153941196128
+        }
+      ]
+    },
+    "arm_l": {
+      "neutral_rad": 0.0,
+      "direction": -1,
+      "min_rad": -0.7,
+      "max_rad": 0.7,
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "calibration_status": "assumed_conservative_about_CAD_pose_not_hardware_verified"
+    },
+    "arm_r": {
+      "neutral_rad": 0.0,
+      "direction": -1,
+      "min_rad": -0.7,
+      "max_rad": 0.7,
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "calibration_status": "assumed_conservative_about_CAD_pose_not_hardware_verified"
+    }
+  },
+  "legs": {
+    "fl": {
+      "hip_joint": "fl_hip",
+      "knee_joint": "fl_knee",
+      "hip_origin_m": [
+        0.0850468749999975,
+        0.08978508468344581,
+        0.0175000000000003
+      ],
+      "knee_vector_m": [
+        0.14095334041853488,
+        -8.326672684688674e-17,
+        -0.00653713811799801
+      ],
+      "toe_vector_m": [
+        0.07148426453202583,
+        0.00021491516104073238,
+        -0.14537537592148778
+      ],
+      "foot_component": "part_041",
+      "upper_length_m": 0.14110484878244672,
+      "lower_length_m": 0.16200014255711315,
+      "locomotion": true,
+      "nominal_foot_centroid_vector_m": [
+        0.07148426467048835,
+        0.00021491516104073238,
+        -0.15592250933565457
+      ],
+      "pin_origin_robot_m": [
+        0.2974844799505582,
+        0.08999999984448646,
+        -0.13441251403948548
+      ],
+      "foot_centroid_from_pin_m": [
+        1.384625192279998e-10,
+        0.0,
+        -0.010547133414166798
+      ],
+      "sole_normal_local": [
+        0,
+        0,
+        -1
+      ],
+      "sole_plane_offset_m": -0.0185
+    },
+    "rl": {
+      "hip_joint": "rl_hip",
+      "knee_joint": "rl_knee",
+      "hip_origin_m": [
+        -0.08504687500000001,
+        0.09021491531655426,
+        0.017500000000000224
+      ],
+      "knee_vector_m": [
+        -0.14093436109580043,
+        -1.0880185641326534e-14,
+        -0.006934279600438745
+      ],
+      "toe_vector_m": [
+        -0.030801048009440446,
+        -0.00021491516104099606,
+        -0.15904494793507687
+      ],
+      "foot_component": "part_051",
+      "upper_length_m": 0.1411048488573604,
+      "lower_length_m": 0.1620001426254854,
+      "locomotion": true,
+      "nominal_foot_centroid_vector_m": [
+        -0.030801048147902965,
+        -0.00021491516104099606,
+        -0.16959208134924367
+      ],
+      "pin_origin_robot_m": [
+        -0.2567822841052409,
+        0.09000000015550239,
+        -0.1484792275355154
+      ],
+      "foot_centroid_from_pin_m": [
+        -1.384625192279998e-10,
+        0.0,
+        -0.010547133414166798
+      ],
+      "sole_normal_local": [
+        0,
+        0,
+        -1
+      ],
+      "sole_plane_offset_m": -0.0185
+    },
+    "rr": {
+      "hip_joint": "rr_hip",
+      "knee_joint": "rr_knee",
+      "hip_origin_m": [
+        -0.085046875,
+        -0.09053508468344577,
+        0.017499999999999724
+      ],
+      "knee_vector_m": [
+        -0.14103223241497598,
+        8.354428260304303e-15,
+        -0.004526339529187191
+      ],
+      "toe_vector_m": [
+        -0.04101888227554776,
+        -0.0002149151610421618,
+        -0.1567209344418573
+      ],
+      "foot_component": "part_061",
+      "upper_length_m": 0.1411048487100471,
+      "lower_length_m": 0.16200014254311823,
+      "locomotion": true,
+      "nominal_foot_centroid_vector_m": [
+        -0.04101888241401033,
+        -0.0002149151610421618,
+        -0.1672680678560241
+      ],
+      "pin_origin_robot_m": [
+        -0.26709798969052373,
+        -0.09074999984447958,
+        -0.14374727397104478
+      ],
+      "foot_centroid_from_pin_m": [
+        -1.3846257473915102e-10,
+        0.0,
+        -0.010547133414166798
+      ],
+      "sole_normal_local": [
+        0,
+        0,
+        -1
+      ],
+      "sole_plane_offset_m": -0.0185
+    },
+    "fr": {
+      "hip_joint": "fr_hip",
+      "knee_joint": "fr_knee",
+      "hip_origin_m": [
+        0.08504687499999986,
+        -0.08946491531656854,
+        0.017499999999999766
+      ],
+      "knee_vector_m": [
+        0.14094047868816478,
+        -1.4882022031370568e-08,
+        -0.0068088043786899925
+      ],
+      "toe_vector_m": [
+        0.06726704192621491,
+        0.00021491516104077402,
+        -0.14737416690348507
+      ],
+      "foot_component": "part_071",
+      "upper_length_m": 0.14110484878244448,
+      "lower_length_m": 0.1620001425571159,
+      "locomotion": true,
+      "nominal_foot_centroid_vector_m": [
+        0.06726704206467743,
+        0.00021491516104077402,
+        -0.15792130031765192
+      ],
+      "pin_origin_robot_m": [
+        0.29325439561437955,
+        -0.0892500150375498,
+        -0.1366829712821753
+      ],
+      "foot_centroid_from_pin_m": [
+        1.384625192279998e-10,
+        0.0,
+        -0.010547133414166854
+      ],
+      "sole_normal_local": [
+        0,
+        0,
+        -1
+      ],
+      "sole_plane_offset_m": -0.0185
+    }
+  },
+  "home_pose": {
+    "fl_hip": 0.0,
+    "fl_knee": 0.0,
+    "rl_hip": 0.0,
+    "rl_knee": 0.0,
+    "rr_hip": 0.0,
+    "rr_knee": 0.0,
+    "fr_hip": 0.0,
+    "fr_knee": 0.0,
+    "arm_l": 0.0,
+    "arm_r": 0.0
+  },
+  "foot_geoms": {
+    "fl": "fl_foot",
+    "fr": "fr_foot",
+    "rl": "rl_foot",
+    "rr": "rr_foot"
+  },
+  "foot_sites": {
+    "fl": "fl_toe",
+    "fr": "fr_toe",
+    "rl": "rl_toe",
+    "rr": "rr_toe"
+  },
+  "assumptions": [
+    "Joint q=0 reproduces imported CAD assembly pose; not servo electrical zero.",
+    "Servo54g distributed over its three CAD pieces by solid volume; external accessories need weighing.",
+    "All hinge axes use common robot +Y even when CAD shaft face direction is reversed.",
+    "Passive angular stops derive from exact STEP foot-shank intersection, threshold0.01mm3. Numerical damping0.001Nm s/rad remains unmeasured. No orientation controller.",
+    "Knee motion is restricted to the clear-side CAD upper/lower-link interference interval within the original assumed +/-1rad envelope. Unblocked scan endpoints remain assumed limits, not CAD hard stops. No manufacturing clearance guard band is inferred.",
+    "MuJoCo joint-limit constraints approximate forbidden CAD interference numerically; this does not add detailed upper/lower collision meshes or validate other robot self-collisions. Joint stop force must be audited in candidate qualification.",
+    "PLA1240kg/m3,0.4mm extrusion,4walls,5top/bottom0.2mm layers,40%core; integrated layer shell/core COM and inertia.",
+    "Actual print orientations unknown: use minimum-height CAD-axis orientation and retain all three axis estimates.",
+    "Canopy approximate350g from user, not exact measurement;300\u2013500g is an engineering sensitivity range including the higher CAD-based estimate.",
+    "Known purchased assemblies retain separately sourced masses; no duplicate boards or servo assemblies."
+  ],
+  "passive_joints": {
+    "fl_foot_pin": {
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "limited": true,
+      "damping_Nm_s_rad": 0.001,
+      "stiffness": 0.0,
+      "frictionloss_Nm": 0.0,
+      "source_component": "part_041",
+      "source_bore_radius_mm": 4.0,
+      "origin_robot_m": [
+        0.2974844799505582,
+        0.08999999984448646,
+        -0.13441251403948548
+      ],
+      "min_rad": -2.027800096174674,
+      "max_rad": 1.113792557415119,
+      "limit_basis": "Exact CAD BRep intersection foot against adjacent lower-leg bracket; ideal geometry, not manufactured tolerance"
+    },
+    "rl_foot_pin": {
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "limited": true,
+      "damping_Nm_s_rad": 0.001,
+      "stiffness": 0.0,
+      "frictionloss_Nm": 0.0,
+      "source_component": "part_051",
+      "source_bore_radius_mm": 4.0,
+      "origin_robot_m": [
+        -0.2567822841052409,
+        0.09000000015550239,
+        -0.1484792275355154
+      ],
+      "min_rad": -1.3795014656945048,
+      "max_rad": 1.7620911878952883,
+      "limit_basis": "Exact CAD BRep intersection foot against adjacent lower-leg bracket; ideal geometry, not manufactured tolerance"
+    },
+    "rr_foot_pin": {
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "limited": true,
+      "damping_Nm_s_rad": 0.001,
+      "stiffness": 0.0,
+      "frictionloss_Nm": 0.0,
+      "source_component": "part_061",
+      "source_bore_radius_mm": 4.0,
+      "origin_robot_m": [
+        -0.26709798969052373,
+        -0.09074999984447958,
+        -0.14374727397104478
+      ],
+      "min_rad": -1.3148079564943,
+      "max_rad": 1.826784697095493,
+      "limit_basis": "Exact CAD BRep intersection foot against adjacent lower-leg bracket; ideal geometry, not manufactured tolerance"
+    },
+    "fr_foot_pin": {
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "limited": true,
+      "damping_Nm_s_rad": 0.001,
+      "stiffness": 0.0,
+      "frictionloss_Nm": 0.0,
+      "source_component": "part_071",
+      "source_bore_radius_mm": 4.0,
+      "origin_robot_m": [
+        0.29325439561437955,
+        -0.0892500150375498,
+        -0.1366829712821753
+      ],
+      "min_rad": -1.9989900195021968,
+      "max_rad": 1.1426026340875963,
+      "limit_basis": "Exact CAD BRep intersection foot against adjacent lower-leg bracket; ideal geometry, not manufactured tolerance"
+    }
+  },
+  "ik_endpoint": "foot_pin_center",
+  "foot_centroid_sites": {
+    "fl": "fl_foot_centroid",
+    "rl": "rl_foot_centroid",
+    "rr": "rr_foot_centroid",
+    "fr": "fr_foot_centroid"
+  },
+  "passive_foot_initialization": "sole_down",
+  "foot_stop_scan": "artifacts\\cad_foot_clearance\\clearance_scan.json",
+  "foot_stop_scan_sha256": "977aa9ab75fb100698dd4c1f2d3ce4a33d79676b311019aaaa5b6196ea9b40ec",
+  "contact_scenario": "all_grippy_estimated_mu_0.8",
+  "knee_clearance_scan": "artifacts\\cad_validation\\knee_clearance\\knee_clearance.json",
+  "knee_clearance_scan_sha256": "7750cab93868757f3a9b5d0fff30456d96819b75aedd77c93fa95355a006be96",
+  "spawn_height_m": 0.175,
+  "fall_height_m": 0.065,
+  "total_mass_kg": 2.907958731852055,
+  "servo_bus_voltage_v": 6,
+  "actuator": {
+    "reference_voltage_v": 6,
+    "torque_limit_nm": 1.4709975,
+    "speed_limit_rad_s": 5.8177642,
+    "status": "conservative_older_manual_reference_not_continuous_rating",
+    "note": "Torque limit and no-load speed cannot occur simultaneously. Do not model unlimited full torque at this speed. Confirm revision/supply and identify torque-speed/thermal behavior before transfer."
+  },
+  "rear_support_pose": {
+    "rl_hip": 0.0,
+    "rl_knee": 0.0,
+    "rr_hip": 0.0,
+    "rr_knee": 0.0
+  },
+  "mass_estimates_sha256": "fd4ab0c634103ec32a60070127fdba680a854c7d9f34ba74729a31921f5e5a55",
+  "unmodeled_hardware_mass_kg": 0.15,
+  "unmodeled_hardware_note": "Wires, tubing, fasteners, adhesives and added pads are not measured; separate0\u2013150g scenarios, not silently assumed included.",
+  "sensitivity": {
+    "scenario": "combined_heavy",
+    "parameters": {
+      "orientation_heavy": true,
+      "canopy": 0.5,
+      "hardware": 0.15
+    },
+    "engineering_assumption_not_measurement": true,
+    "geometry_and_joint_limits_unchanged": true
+  }
+}

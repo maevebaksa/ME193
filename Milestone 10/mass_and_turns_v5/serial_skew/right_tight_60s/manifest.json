@@ -1,0 +1,31 @@
+{
+  "source_gait": "C:\\Users\\maeve\\Documents\\me193 code\\artifacts\\cad_turn_v2\\baselines\\right_tight_60s\\gait.json",
+  "source_gait_sha256": "5f54855a0b8e349d57ea6d8a48037db42203b7186ac7d74fbf338181dd47c589",
+  "original_runner_sha256": "db5ee1c28b1c9e4d7bfee0efc176a097e957faaaf6b8f723b35d2f94949eb12f",
+  "derived_runner_sha256": "6b0bf87d33cdc14744be7b4832b93b873976dbc088421ddc6dd6395015efa854",
+  "packet_bytes": 10,
+  "baud": 115200,
+  "bits_per_byte": 10,
+  "leg_order": [
+    "fl_hip",
+    "fl_knee",
+    "rl_hip",
+    "rl_knee",
+    "rr_hip",
+    "rr_knee",
+    "fr_hip",
+    "fr_knee"
+  ],
+  "packet_complete_delay_s": {
+    "fl_hip": 0.0008680555555555555,
+    "fl_knee": 0.001736111111111111,
+    "rl_hip": 0.0026041666666666665,
+    "rl_knee": 0.003472222222222222,
+    "rr_hip": 0.004340277777777778,
+    "rr_knee": 0.005208333333333333,
+    "fr_hip": 0.006076388888888889,
+    "fr_knee": 0.006944444444444444
+  },
+  "assumption": "Eight immediate leg commands per gait tick; arm is held at its setup target. Packet arrival rounded upward to next physics step. No added force or inertia changes.",
+  "limitations": "Estimated serialization only, not measured USB/OS latency or servo firmware interpolation. First packet also incurs transmission time. Nominal scheduler and torque envelope retained."
+}

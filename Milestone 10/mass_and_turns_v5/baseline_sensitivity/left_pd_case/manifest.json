@@ -1,0 +1,24 @@
+{
+  "gait_source": "artifacts/cad_turn_v2/baselines/left_60s/gait.json",
+  "gait_sha256": "a4d4f433fc9d91ce26e14d9def6031bf0031dfe1032bfe7e8de1776ae755a11f",
+  "direction": "left",
+  "duration_s": 30,
+  "settle_s": 5,
+  "control_interval_s": 0.02,
+  "max_excursion_m": 0.15,
+  "cases": [
+    {
+      "name": "servo_pd_half",
+      "model": "artifacts/cad_turn_v2/pd_variants/servo_pd_half",
+      "model_sha256": "e7c52556a4216108bb2ad459dbb6388bd55e0ca4eb329384ab995cc5a4d9041c",
+      "pulses": null
+    }
+  ],
+  "sources": {
+    "scripts/check_turn_robustness.py": "34f4d63156d49fad0f2335c316ac1d19fe82e6e920623872de4c14b7ba110c7a",
+    "me193/sim/runner.py": "db5ee1c28b1c9e4d7bfee0efc176a097e957faaaf6b8f723b35d2f94949eb12f",
+    "me193/sim/stability.py": "1a885cacb959e45461d441832278836312bc3ec387f9ec00590d6ebf1f67f0db",
+    "scripts/optimize_turning_v2.py": "fc28eff22c74e7dcc021e6581ddc3269fd3038271719352f0a0c35d8dca4947c"
+  },
+  "limitations": "Declared engineering scenarios, not measured tolerances or probability estimates. No re-optimization between cases."
+}

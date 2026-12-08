@@ -1,0 +1,22 @@
+<link name="fl_pad">
+    <inertial>
+      <origin xyz="1.46622743840696e-06 -1.13704585297247e-06 -0.00945612233827589" />
+      <mass value="0.01566341792394824" />
+      <inertia ixx="2.361158711668728e-06" iyy="4.08430108725432e-06" izz="4.854970849278385e-06" ixy="2.5179411426124685e-10" ixz="-1.9683345784805868e-10" iyz="5.86734638208835e-11" />
+    </inertial>
+    <visual name="part_041">
+      <geometry>
+        <mesh filename="meshes/part_041.stl" />
+      </geometry>
+      <material name="pla">
+        <color rgba=".12 .65 .7 1" />
+      </material>
+    </visual>
+    <collision name="fl_foot">
+      <origin xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/part_041.stl" />
+      </geometry>
+    </collision>
+  </link>
+  

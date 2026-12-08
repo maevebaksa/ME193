@@ -1,0 +1,76 @@
+{
+  "complete": true,
+  "all_cases_pass": true,
+  "cases": [
+    {
+      "case": "servo_pd_half",
+      "trial": "artifacts/cad_turn_v2/exploratory/right_midpoint/stress_pd/servo_pd_half",
+      "mass_kg": 2.5344654242249725,
+      "body_tilt_deg": 4.576163879125283,
+      "joint_margin_rad": 0.0821393526080042,
+      "nonfoot_ground_contact_steps": 0,
+      "valid": true,
+      "gates": {
+        "no_fall": true,
+        "feet_upright": true,
+        "joint_clearance": true,
+        "body_tilt": true,
+        "foot_lift": true,
+        "correct_direction": true,
+        "enough_cycles": true,
+        "maximum_excursion": true,
+        "no_nonfoot_ground_contact": true
+      },
+      "score": 102.34571102422018,
+      "violation_terms": {
+        "fall": 0.0,
+        "inversion": 0.0,
+        "joint": 0.0,
+        "tilt": 0.0,
+        "excursion": 0.0,
+        "lift": 0.0,
+        "direction": 0.0,
+        "cycles": 0,
+        "nonfoot": 0.0
+      },
+      "signed_yaw_rate_deg_s": 2.3770557583144223,
+      "max_com_excursion_m": 0.07835556628878843,
+      "net_com_translation_m": 0.06355387023244945
+    },
+    {
+      "case": "servo_pd_double",
+      "trial": "artifacts/cad_turn_v2/exploratory/right_midpoint/stress_pd/servo_pd_double",
+      "mass_kg": 2.5344654242249725,
+      "body_tilt_deg": 4.518141672427858,
+      "joint_margin_rad": 0.1302010142399087,
+      "nonfoot_ground_contact_steps": 0,
+      "valid": true,
+      "gates": {
+        "no_fall": true,
+        "feet_upright": true,
+        "joint_clearance": true,
+        "body_tilt": true,
+        "foot_lift": true,
+        "correct_direction": true,
+        "enough_cycles": true,
+        "maximum_excursion": true,
+        "no_nonfoot_ground_contact": true
+      },
+      "score": 103.25553475614296,
+      "violation_terms": {
+        "fall": 0.0,
+        "inversion": 0.0,
+        "joint": 0.0,
+        "tilt": 0.0,
+        "excursion": 0.0,
+        "lift": 0.0,
+        "direction": 0.0,
+        "cycles": 0,
+        "nonfoot": 0.0
+      },
+      "signed_yaw_rate_deg_s": 3.28643983414473,
+      "max_com_excursion_m": 0.07725651398879935,
+      "net_com_translation_m": 0.06244106565588418
+    }
+  ]
+}

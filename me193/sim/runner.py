@@ -4,6 +4,7 @@ import csv
 import hashlib
 import json
 import math
+import os
 import xml.etree.ElementTree as ET
 import numpy as np
 from me193.shared import validate_gait
@@ -12,13 +13,30 @@ from .model import JOINTS
 
 def run_trial(gait, model_path='models/robot.xml', duration=8., settle=1., record_dir=None,
               environment='flat', disabled_motor=None, use_ik=False, video=False,
-              pad_friction=None,paddle_slew_rad_s=1.0,initial_sole_clearance_m=None):
+              pad_friction=None,paddle_slew_rad_s=1.0,initial_sole_clearance_m=None,
+              observer=None,control_interval_s=None,force_pulses=None):
     import mujoco
     gait=validate_gait(gait)
     if set(gait['joints'])!=set(JOINTS):raise ValueError('Gait must contain exactly the configured simulator joints')
     if duration<=settle or settle<0:raise ValueError('duration must exceed nonnegative settle time')
     if environment not in ('flat','obstacles','wind'):raise ValueError('Unknown environment')
     if disabled_motor is not None and disabled_motor not in JOINTS:raise ValueError('Unknown motor')
+    if control_interval_s is not None and (isinstance(control_interval_s,bool) or not isinstance(control_interval_s,(float,int)) or not math.isfinite(control_interval_s) or not .001<=control_interval_s<=.1):
+        raise ValueError('Control interval must be finite in .001..0.1 seconds')
+    if force_pulses is not None and not isinstance(force_pulses,(list,tuple)):raise ValueError('Force pulses must be a list')
+    pulses=[]
+    for pulse in force_pulses or []:
+        if not isinstance(pulse,dict) or set(pulse)-{'start_s','duration_s','force_N','torque_Nm'}:raise ValueError('Invalid force pulse fields')
+        start_time=pulse.get('start_s');length=pulse.get('duration_s')
+        if any(isinstance(x,bool) or not isinstance(x,(int,float)) or not math.isfinite(x) for x in (start_time,length)) or start_time<0 or length<=0:raise ValueError('Invalid pulse timing')
+        vectors=[]
+        for key in ('force_N','torque_Nm'):
+            vector=pulse.get(key,[0,0,0])
+            if not isinstance(vector,(list,tuple)) or len(vector)!=3 or any(isinstance(x,bool) or not isinstance(x,(int,float)) or not math.isfinite(x) for x in vector):
+                raise ValueError('Pulse force and torque need three finite components each')
+            vectors.extend(vector)
+        wrench=np.asarray(vectors,dtype=float)
+        pulses.append((start_time,length,wrench))
     model_path=Path(model_path).resolve()
     xml=model_path.read_text()
     profile_path=model_path.parent/'profile.json'
@@ -34,7 +52,9 @@ def run_trial(gait, model_path='models/robot.xml', duration=8., settle=1., recor
         for asset in root.findall('asset/'+kind):
             if asset.get('file'):
                 file=(model_path.parent/directory/asset.get('file')).resolve()
-                asset_hashes[str(file.relative_to(model_path.parent))]=hashlib.sha256(file.read_bytes()).hexdigest()
+                try:asset_key=str(file.relative_to(model_path.parent))
+                except ValueError:asset_key=os.path.relpath(file,model_path.parent)
+                asset_hashes[asset_key]=hashlib.sha256(file.read_bytes()).hexdigest()
                 asset.set('file',str(file))
     if compiler is not None:
         for attr in ('meshdir','texturedir','assetdir'):
@@ -151,7 +171,10 @@ def run_trial(gait, model_path='models/robot.xml', duration=8., settle=1., recor
         renderer=mujoco.Renderer(model,height=640,width=960)
         writer=imageio.get_writer(str(path/'gait.mp4'),fps=30,codec='libx264',quality=8)
         camera=mujoco.MjvCamera();camera.azimuth=135;camera.elevation=-23;camera.distance=1.0
-    next_frame=0.;next_log=0.
+    next_frame=0.;next_log=0.;next_control=0.
+    control_dt=model.opt.timestep if control_interval_s is None else control_interval_s
+    if control_dt+1e-12<model.opt.timestep:raise ValueError('Control interval cannot be smaller than physics timestep')
+    if not math.isclose(control_dt/model.opt.timestep,round(control_dt/model.opt.timestep),abs_tol=1e-9):raise ValueError('Control interval must be a whole number of physics steps')
     actuator_spec=profile.get('actuator',{})
     stall=actuator_spec.get('torque_limit_nm')
     no_load=actuator_spec.get('speed_limit_rad_s')
@@ -159,12 +182,14 @@ def run_trial(gait, model_path='models/robot.xml', duration=8., settle=1., recor
     try:
         for _ in range(int(math.ceil(duration/model.opt.timestep))):
             t=float(data.time)
-            targets=ik_sampler(max(0,t-settle)) if use_ik else sample(gait,max(0,t-settle))
-            if 'paddle' in gait or 'trajectory' in gait:
-                max_step=paddle_slew_rad_s*model.opt.timestep
-                targets={n:previous_targets[n]+max(-max_step,min(max_step,v-previous_targets[n])) for n,v in targets.items()}
-            previous_targets=dict(targets)
-            for name,aid in zip(JOINTS,aids):data.ctrl[aid]=targets[name]
+            if control_interval_s is None or t+1e-10>=next_control:
+                targets=ik_sampler(max(0,t-settle)) if use_ik else sample(gait,max(0,t-settle))
+                if 'paddle' in gait or 'trajectory' in gait:
+                    max_step=paddle_slew_rad_s*control_dt
+                    targets={n:previous_targets[n]+max(-max_step,min(max_step,v-previous_targets[n])) for n,v in targets.items()}
+                previous_targets=dict(targets)
+                for name,aid in zip(JOINTS,aids):data.ctrl[aid]=targets[name]
+                next_control+=control_dt
             if stall and no_load:
                 # Conservative symmetric linear torque-speed envelope; not a
                 # measured servo controller or continuous thermal rating.
@@ -174,7 +199,13 @@ def run_trial(gait, model_path='models/robot.xml', duration=8., settle=1., recor
             if disabled_motor:
                 ai=aids[JOINTS.index(disabled_motor)];model.actuator_gainprm[ai,:]=0;model.actuator_biasprm[ai,:]=0
             if environment=='wind':data.xfrc_applied[base,1]=.8*math.sin(2*t)
+            if pulses:
+                data.xfrc_applied[base,:]=0.
+                if environment=='wind':data.xfrc_applied[base,1]=.8*math.sin(2*t)
+                for start_time,length,wrench in pulses:
+                    if start_time<=t<start_time+length:data.xfrc_applied[base,:]+=wrench
             mujoco.mj_step(model,data);mujoco.mj_forward(model,data)
+            if observer is not None:observer.step(model,data)
             joint_min=np.minimum(joint_min,data.qpos[qids]);joint_max=np.maximum(joint_max,data.qpos[qids])
             foot_values=[]
             for leg,p in passive_feet.items():
@@ -285,6 +316,9 @@ def run_trial(gait, model_path='models/robot.xml', duration=8., settle=1., recor
                 phase_aligned_base_speed_m_s=float((cycle_end[2][0]-base_start[0])/(cycle_end[0]-start[0])) if cycle_end else None,
                 peak_joint_constraint_norm_Nm=impact,fallen=bool(fallen),environment=environment,disabled_motor=disabled_motor,
                 control='cartesian_ik' if use_ik else ('cartesian_keyframes' if 'trajectory' in gait else ('front_paddle' if 'paddle' in gait else 'sinusoidal')),sample_rate_hz=50)
+    if observer is not None:result['stability']=observer.finish()
+    if control_interval_s is not None:result['target_control_interval_s']=control_interval_s
+    if pulses:result['force_pulses']=force_pulses
     if path:
         (path/'metrics.json').write_text(json.dumps(result,indent=2)+'\n');(path/'gait.json').write_text(json.dumps(gait,indent=2)+'\n')
         headers=['time_s','com_x_m','com_y_m','com_z_m']+[n+'_rad' for n in JOINTS]+[n+'_rad_s' for n in JOINTS]+[n+'_Nm' for n in JOINTS]

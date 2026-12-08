@@ -1,0 +1,268 @@
+{
+  "model_id": "me193-cad-mass-v5",
+  "mass_kg": 2.5344654242249725,
+  "categories_kg": {
+    "pla": 1.3360582314427802,
+    "diminus_dc6v_air_pump": 0.06,
+    "yynmos_4": 0.027,
+    "battery": 0.362873896,
+    "zk_jva_12kx": 0.08,
+    "adafruit_lsm6dsox_lis3mdl_4517": 0.0017,
+    "raspberry_pi_4_model_b": 0.04600000000000003,
+    "buslinker_v2_2": 0.01,
+    "solenoid_0520f_6v": 0.01802,
+    "lx16a": 0.54,
+    "soft_gripper_tpe": 0.052813296782192154
+  },
+  "scenarios": [
+    [
+      "Nominal v5",
+      2.5344654242249725
+    ],
+    [
+      "canopy 300g",
+      2.4844654242249726
+    ],
+    [
+      "canopy 500g",
+      2.6844654242249724
+    ],
+    [
+      "printed orientation heavy",
+      2.607958731852055
+    ],
+    [
+      "added hardware 150g",
+      2.6844654242249724
+    ],
+    [
+      "combined heavy",
+      2.907958731852055
+    ],
+    [
+      "payload 46g",
+      2.5804654242249727
+    ]
+  ],
+  "canopy_anchor_kg": 0.35,
+  "canopy_engineering_range_kg": [
+    0.3,
+    0.5
+  ],
+  "highlights_note": "Highlights reuse v4 geometry only: mesh vertices, link ownership and joint axes are unchanged. All XML excerpts are freshly extracted from the v5 URDF, including new mass/COM/inertias.",
+  "snippets": [
+    {
+      "name": "base",
+      "kind": "link",
+      "xml": "urdf_slides/link_base.xml",
+      "highlight_source": "artifacts/cad_clearance_inspection/slide_assets/link_base.png",
+      "highlight_source_sha256": "5f5da7627492ada77d85c0c22c186f1460c970cc6d378b2f2409e7f6c55eed56"
+    },
+    {
+      "name": "fl_upper",
+      "kind": "link",
+      "xml": "urdf_slides/link_fl_upper.xml",
+      "highlight_source": "artifacts/cad_clearance_inspection/slide_assets/link_fl_upper.png",
+      "highlight_source_sha256": "bf41776ae0dc25e0c736b3cd518db82ff3f10e33a471c0e28dbe3c1d9469c910"
+    },
+    {
+      "name": "fl_lower",
+      "kind": "link",
+      "xml": "urdf_slides/link_fl_lower.xml",
+      "highlight_source": "artifacts/cad_clearance_inspection/slide_assets/link_fl_lower.png",
+      "highlight_source_sha256": "c2fae60e1270dce4fbf86a1f7408db9fc97fe0a209ca747d3e5517b331395537"
+    },
+    {
+      "name": "rl_upper",
+      "kind": "link",
+      "xml": "urdf_slides/link_rl_upper.xml",
+      "highlight_source": "artifacts/cad_clearance_inspection/slide_assets/link_rl_upper.png",
+      "highlight_source_sha256": "f83beb20040012880570c51012068d4d9fc151b2a80467cb27336bcc8d561255"
+    },
+    {
+      "name": "rl_lower",
+      "kind": "link",
+      "xml": "urdf_slides/link_rl_lower.xml",
+      "highlight_source": "artifacts/cad_clearance_inspection/slide_assets/link_rl_lower.png",
+      "highlight_source_sha256": "26335e31259f8e6e60d1fdb40f863c670f8a62df58c89685271ae8e0d43551d1"
+    },
+    {
+      "name": "rr_upper",
+      "kind": "link",
+      "xml": "urdf_slides/link_rr_upper.xml",
+      "highlight_source": "artifacts/cad_clearance_inspection/slide_assets/link_rr_upper.png",
+      "highlight_source_sha256": "844fecaf5d0735740555942da8f48d507913afc4a7966e89f812b1c644a0ce0d"
+    },
+    {
+      "name": "rr_lower",
+      "kind": "link",
+      "xml": "urdf_slides/link_rr_lower.xml",
+      "highlight_source": "artifacts/cad_clearance_inspection/slide_assets/link_rr_lower.png",
+      "highlight_source_sha256": "198a3f5fffa220babe240961762b8e3bd5e7bc5a8a38703723ec7c12e9e810e9"
+    },
+    {
+      "name": "fr_upper",
+      "kind": "link",
+      "xml": "urdf_slides/link_fr_upper.xml",
+      "highlight_source": "artifacts/cad_clearance_inspection/slide_assets/link_fr_upper.png",
+      "highlight_source_sha256": "dac0599beee1b1778bd1eed6f8e82147995ee78905276991b9b164b553decc87"
+    },
+    {
+      "name": "fr_lower",
+      "kind": "link",
+      "xml": "urdf_slides/link_fr_lower.xml",
+      "highlight_source": "artifacts/cad_clearance_inspection/slide_assets/link_fr_lower.png",
+      "highlight_source_sha256": "204f8672aecb3077e85c66129f73706ef766ce243e8656b3705d6e631db7aafa"
+    },
+    {
+      "name": "arm_upper",
+      "kind": "link",
+      "xml": "urdf_slides/link_arm_upper.xml",
+      "highlight_source": "artifacts/cad_clearance_inspection/slide_assets/link_arm_upper.png",
+      "highlight_source_sha256": "65aeb1adc8806f2cd17ec8a4a1864ecf0c9027d9da0f81f7a2293f6c00d57f94"
+    },
+    {
+      "name": "arm_lower",
+      "kind": "link",
+      "xml": "urdf_slides/link_arm_lower.xml",
+      "highlight_source": "artifacts/cad_clearance_inspection/slide_assets/link_arm_lower.png",
+      "highlight_source_sha256": "a93c73bea532fbe9dc219e3afd3019290172b2de642ef7e51c1e63e24005c917"
+    },
+    {
+      "name": "fl_pad",
+      "kind": "link",
+      "xml": "urdf_slides/link_fl_pad.xml",
+      "highlight_source": "artifacts/cad_clearance_inspection/slide_assets/link_fl_pad.png",
+      "highlight_source_sha256": "19123c931c5b8522b8e79005ed459540776a94ce5ce379f70582fd308c4c89b7"
+    },
+    {
+      "name": "rl_pad",
+      "kind": "link",
+      "xml": "urdf_slides/link_rl_pad.xml",
+      "highlight_source": "artifacts/cad_clearance_inspection/slide_assets/link_rl_pad.png",
+      "highlight_source_sha256": "415ae3c7c2083bb4a5b8de24e40e1974a8dd38bb3c5e9c15450e017b225b7d40"
+    },
+    {
+      "name": "rr_pad",
+      "kind": "link",
+      "xml": "urdf_slides/link_rr_pad.xml",
+      "highlight_source": "artifacts/cad_clearance_inspection/slide_assets/link_rr_pad.png",
+      "highlight_source_sha256": "8492f12a9836a01eab58d7144159ee9c9a6b448c9f619b615de8455593f83407"
+    },
+    {
+      "name": "fr_pad",
+      "kind": "link",
+      "xml": "urdf_slides/link_fr_pad.xml",
+      "highlight_source": "artifacts/cad_clearance_inspection/slide_assets/link_fr_pad.png",
+      "highlight_source_sha256": "b45f102075cf80a886dced0ff2d46288b909d0db0e672cb69163facaf80aab66"
+    },
+    {
+      "name": "fl_hip",
+      "kind": "joint",
+      "xml": "urdf_slides/joint_fl_hip.xml",
+      "highlight_source": "artifacts/cad_clearance_inspection/slide_assets/joint_fl_hip.png",
+      "highlight_source_sha256": "da5939d220dffe3c9a8b52b4aaf3ab1721269bb2e4195d9ea55c0f5a42af09a6"
+    },
+    {
+      "name": "fl_knee",
+      "kind": "joint",
+      "xml": "urdf_slides/joint_fl_knee.xml",
+      "highlight_source": "artifacts/cad_clearance_inspection/slide_assets/joint_fl_knee.png",
+      "highlight_source_sha256": "c2fae60e1270dce4fbf86a1f7408db9fc97fe0a209ca747d3e5517b331395537"
+    },
+    {
+      "name": "rl_hip",
+      "kind": "joint",
+      "xml": "urdf_slides/joint_rl_hip.xml",
+      "highlight_source": "artifacts/cad_clearance_inspection/slide_assets/joint_rl_hip.png",
+      "highlight_source_sha256": "c4b49be0f7f7c5ec456d3915668fd83c77dbf6d7a1b8599d8d474160caacdbf5"
+    },
+    {
+      "name": "rl_knee",
+      "kind": "joint",
+      "xml": "urdf_slides/joint_rl_knee.xml",
+      "highlight_source": "artifacts/cad_clearance_inspection/slide_assets/joint_rl_knee.png",
+      "highlight_source_sha256": "26335e31259f8e6e60d1fdb40f863c670f8a62df58c89685271ae8e0d43551d1"
+    },
+    {
+      "name": "rr_hip",
+      "kind": "joint",
+      "xml": "urdf_slides/joint_rr_hip.xml",
+      "highlight_source": "artifacts/cad_clearance_inspection/slide_assets/joint_rr_hip.png",
+      "highlight_source_sha256": "8ae87e1462aaba432e7936c2a11c6611617c3acca5d4f34fd091638c84e5cb7d"
+    },
+    {
+      "name": "rr_knee",
+      "kind": "joint",
+      "xml": "urdf_slides/joint_rr_knee.xml",
+      "highlight_source": "artifacts/cad_clearance_inspection/slide_assets/joint_rr_knee.png",
+      "highlight_source_sha256": "198a3f5fffa220babe240961762b8e3bd5e7bc5a8a38703723ec7c12e9e810e9"
+    },
+    {
+      "name": "fr_hip",
+      "kind": "joint",
+      "xml": "urdf_slides/joint_fr_hip.xml",
+      "highlight_source": "artifacts/cad_clearance_inspection/slide_assets/joint_fr_hip.png",
+      "highlight_source_sha256": "6945d8c02a11f632416efbd79a1a8ae050f24386bc1dda3061459d8719dbc32a"
+    },
+    {
+      "name": "fr_knee",
+      "kind": "joint",
+      "xml": "urdf_slides/joint_fr_knee.xml",
+      "highlight_source": "artifacts/cad_clearance_inspection/slide_assets/joint_fr_knee.png",
+      "highlight_source_sha256": "204f8672aecb3077e85c66129f73706ef766ce243e8656b3705d6e631db7aafa"
+    },
+    {
+      "name": "arm_l",
+      "kind": "joint",
+      "xml": "urdf_slides/joint_arm_l.xml",
+      "highlight_source": "artifacts/cad_clearance_inspection/slide_assets/joint_arm_l.png",
+      "highlight_source_sha256": "874658f7e4ed3ae5a7d0bf320f808bf536144c701da5934457237ea06cb883c5"
+    },
+    {
+      "name": "arm_r",
+      "kind": "joint",
+      "xml": "urdf_slides/joint_arm_r.xml",
+      "highlight_source": "artifacts/cad_clearance_inspection/slide_assets/joint_arm_r.png",
+      "highlight_source_sha256": "a93c73bea532fbe9dc219e3afd3019290172b2de642ef7e51c1e63e24005c917"
+    },
+    {
+      "name": "fl_foot_pin",
+      "kind": "joint",
+      "xml": "urdf_slides/joint_fl_foot_pin.xml",
+      "highlight_source": "artifacts/cad_clearance_inspection/slide_assets/joint_fl_foot_pin.png",
+      "highlight_source_sha256": "e2ce8eec9167f87bbf7392afad3b07b273a3ae825b07c8f3b23845eaca4760bf"
+    },
+    {
+      "name": "rl_foot_pin",
+      "kind": "joint",
+      "xml": "urdf_slides/joint_rl_foot_pin.xml",
+      "highlight_source": "artifacts/cad_clearance_inspection/slide_assets/joint_rl_foot_pin.png",
+      "highlight_source_sha256": "8d5014c6a8d3583d8a9ce3b553ad682679e3c80d56d6b07bbc2848966d7a57b9"
+    },
+    {
+      "name": "rr_foot_pin",
+      "kind": "joint",
+      "xml": "urdf_slides/joint_rr_foot_pin.xml",
+      "highlight_source": "artifacts/cad_clearance_inspection/slide_assets/joint_rr_foot_pin.png",
+      "highlight_source_sha256": "d71ff0ff03cd313c1470d946082e021ecbcc7ae3b081d0e6f519380b091bdc6c"
+    },
+    {
+      "name": "fr_foot_pin",
+      "kind": "joint",
+      "xml": "urdf_slides/joint_fr_foot_pin.xml",
+      "highlight_source": "artifacts/cad_clearance_inspection/slide_assets/joint_fr_foot_pin.png",
+      "highlight_source_sha256": "ccd1d37803c56b36af2038a6136ca78dd69f10fe04be3ec3e8d0d3d5ba4347bb"
+    }
+  ],
+  "sources": {
+    "models/cad_mass_v5/robot.xml": "eb80ca8ab5a7aec150a3f8eb5be278672497e1a55c0cae50b962ee983e48ed03",
+    "models/cad_mass_v5/robot.urdf": "cc8d4cc0b7f726f201165385ccfc924d95ceeccb99bee02cf06a35d83c039517",
+    "models/cad_mass_v5/profile.json": "a462128d49bc5d21c0bb8f4eb4607c5809c4e127a6feff065f80fa6774adbe7a",
+    "models/cad_mass_v5/manifest.json": "14c6fa2f3ed9e027d27effa8e617b6437ab8c419eca3d4013ce5468f869e10af",
+    "models/cad_mass_v5/provenance.json": "573ff149c574c1627f68927bc916d11e52a5cf8de298dd17bcc6a77a7d3406d5",
+    "artifacts/mass_audit_2026_12_08/printed_mass_estimate.json": "fd4ab0c634103ec32a60070127fdba680a854c7d9f34ba74729a31921f5e5a55",
+    "artifacts/cad_turn_v2/variants/summary.json": "8a095877c507484fecdb69c6cf968d7f5373f76224d86641d807404c2b7f2acf",
+    "scripts/package_mass_turn_v5.py": "df6564062211fc15e60e56820e74b3851de279bb9a5d16e8e1cdb8760acdc71f"
+  }
+}

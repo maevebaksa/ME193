@@ -1,0 +1,54 @@
+<link name="fl_upper">
+    <inertial>
+      <origin xyz="0.0704765854240516 -0.00030731197616754 -0.00326856022919623" />
+      <mass value="0.053655720383628466" />
+      <inertia ixx="1.2319351027074899e-05" iyy="0.00011732795592472312" izz="0.0001254312572777144" ixy="8.403718332441727e-11" ixz="5.273444955161487e-06" iyz="-3.608138540972242e-12" />
+    </inertial>
+    <visual name="part_032">
+      <geometry>
+        <mesh filename="meshes/part_032.stl" />
+      </geometry>
+      <material name="pla">
+        <color rgba=".12 .65 .7 1" />
+      </material>
+    </visual>
+    <visual name="part_033">
+      <geometry>
+        <mesh filename="meshes/part_033.stl" />
+      </geometry>
+      <material name="lx16a">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_035">
+      <geometry>
+        <mesh filename="meshes/part_035.stl" />
+      </geometry>
+      <material name="lx16a">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_036">
+      <geometry>
+        <mesh filename="meshes/part_036.stl" />
+      </geometry>
+      <material name="lx16a">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_038">
+      <geometry>
+        <mesh filename="meshes/part_038.stl" />
+      </geometry>
+      <material name="lx16a">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <collision name="fl_upper_collision">
+      <origin xyz="0.0704766702093 -4.16333634234e-17 -0.003268569059" />
+      <geometry>
+        <box size="0.140953340419 0.048 0.018" />
+      </geometry>
+    </collision>
+  </link>
+  

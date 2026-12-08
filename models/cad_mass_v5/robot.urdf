@@ -1,0 +1,965 @@
+<robot name="me193-cad-mass-v5">
+  <link name="base">
+    <inertial>
+      <origin xyz="0.00411429987213996 0.0070242891134001 0.0428234729971807" />
+      <mass value="1.5822120526430867" />
+      <inertia ixx="0.01097864573002521" iyy="0.005494570467799799" izz="0.01273633212561618" ixy="0.00013501934029843887" ixz="0.00018286053935832587" iyz="-1.7253471431294195e-05" />
+    </inertial>
+    <visual name="part_000">
+      <geometry>
+        <mesh filename="meshes/part_000.stl" />
+      </geometry>
+      <material name="pla">
+        <color rgba=".12 .65 .7 1" />
+      </material>
+    </visual>
+    <visual name="part_001">
+      <geometry>
+        <mesh filename="meshes/part_001.stl" />
+      </geometry>
+      <material name="pla">
+        <color rgba=".12 .65 .7 1" />
+      </material>
+    </visual>
+    <visual name="part_002">
+      <geometry>
+        <mesh filename="meshes/part_002.stl" />
+      </geometry>
+      <material name="diminus_dc6v_air_pump">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_003">
+      <geometry>
+        <mesh filename="meshes/part_003.stl" />
+      </geometry>
+      <material name="yynmos_4">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_004">
+      <geometry>
+        <mesh filename="meshes/part_004.stl" />
+      </geometry>
+      <material name="battery">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_005">
+      <geometry>
+        <mesh filename="meshes/part_005.stl" />
+      </geometry>
+      <material name="zk_jva_12kx">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_006">
+      <geometry>
+        <mesh filename="meshes/part_006.stl" />
+      </geometry>
+      <material name="adafruit_lsm6dsox_lis3mdl_4517">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_007">
+      <geometry>
+        <mesh filename="meshes/part_007.stl" />
+      </geometry>
+      <material name="adafruit_lsm6dsox_lis3mdl_4517">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_008">
+      <geometry>
+        <mesh filename="meshes/part_008.stl" />
+      </geometry>
+      <material name="adafruit_lsm6dsox_lis3mdl_4517">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_009">
+      <geometry>
+        <mesh filename="meshes/part_009.stl" />
+      </geometry>
+      <material name="adafruit_lsm6dsox_lis3mdl_4517">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_010">
+      <geometry>
+        <mesh filename="meshes/part_010.stl" />
+      </geometry>
+      <material name="adafruit_lsm6dsox_lis3mdl_4517">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_011">
+      <geometry>
+        <mesh filename="meshes/part_011.stl" />
+      </geometry>
+      <material name="raspberry_pi_4_model_b">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_012">
+      <geometry>
+        <mesh filename="meshes/part_012.stl" />
+      </geometry>
+      <material name="raspberry_pi_4_model_b">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_013">
+      <geometry>
+        <mesh filename="meshes/part_013.stl" />
+      </geometry>
+      <material name="raspberry_pi_4_model_b">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_014">
+      <geometry>
+        <mesh filename="meshes/part_014.stl" />
+      </geometry>
+      <material name="raspberry_pi_4_model_b">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_015">
+      <geometry>
+        <mesh filename="meshes/part_015.stl" />
+      </geometry>
+      <material name="raspberry_pi_4_model_b">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_016">
+      <geometry>
+        <mesh filename="meshes/part_016.stl" />
+      </geometry>
+      <material name="raspberry_pi_4_model_b">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_017">
+      <geometry>
+        <mesh filename="meshes/part_017.stl" />
+      </geometry>
+      <material name="raspberry_pi_4_model_b">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_018">
+      <geometry>
+        <mesh filename="meshes/part_018.stl" />
+      </geometry>
+      <material name="raspberry_pi_4_model_b">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_019">
+      <geometry>
+        <mesh filename="meshes/part_019.stl" />
+      </geometry>
+      <material name="raspberry_pi_4_model_b">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_020">
+      <geometry>
+        <mesh filename="meshes/part_020.stl" />
+      </geometry>
+      <material name="raspberry_pi_4_model_b">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_021">
+      <geometry>
+        <mesh filename="meshes/part_021.stl" />
+      </geometry>
+      <material name="raspberry_pi_4_model_b">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_022">
+      <geometry>
+        <mesh filename="meshes/part_022.stl" />
+      </geometry>
+      <material name="raspberry_pi_4_model_b">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_023">
+      <geometry>
+        <mesh filename="meshes/part_023.stl" />
+      </geometry>
+      <material name="raspberry_pi_4_model_b">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_024">
+      <geometry>
+        <mesh filename="meshes/part_024.stl" />
+      </geometry>
+      <material name="raspberry_pi_4_model_b">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_025">
+      <geometry>
+        <mesh filename="meshes/part_025.stl" />
+      </geometry>
+      <material name="raspberry_pi_4_model_b">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_026">
+      <geometry>
+        <mesh filename="meshes/part_026.stl" />
+      </geometry>
+      <material name="raspberry_pi_4_model_b">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_027">
+      <geometry>
+        <mesh filename="meshes/part_027.stl" />
+      </geometry>
+      <material name="raspberry_pi_4_model_b">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_028">
+      <geometry>
+        <mesh filename="meshes/part_028.stl" />
+      </geometry>
+      <material name="raspberry_pi_4_model_b">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_029">
+      <geometry>
+        <mesh filename="meshes/part_029.stl" />
+      </geometry>
+      <material name="raspberry_pi_4_model_b">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_030">
+      <geometry>
+        <mesh filename="meshes/part_030.stl" />
+      </geometry>
+      <material name="buslinker_v2_2">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_031">
+      <geometry>
+        <mesh filename="meshes/part_031.stl" />
+      </geometry>
+      <material name="solenoid_0520f_6v">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_034">
+      <geometry>
+        <mesh filename="meshes/part_034.stl" />
+      </geometry>
+      <material name="lx16a">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_039">
+      <geometry>
+        <mesh filename="meshes/part_039.stl" />
+      </geometry>
+      <material name="pla">
+        <color rgba=".12 .65 .7 1" />
+      </material>
+    </visual>
+    <visual name="part_044">
+      <geometry>
+        <mesh filename="meshes/part_044.stl" />
+      </geometry>
+      <material name="lx16a">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_049">
+      <geometry>
+        <mesh filename="meshes/part_049.stl" />
+      </geometry>
+      <material name="pla">
+        <color rgba=".12 .65 .7 1" />
+      </material>
+    </visual>
+    <visual name="part_054">
+      <geometry>
+        <mesh filename="meshes/part_054.stl" />
+      </geometry>
+      <material name="lx16a">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_059">
+      <geometry>
+        <mesh filename="meshes/part_059.stl" />
+      </geometry>
+      <material name="pla">
+        <color rgba=".12 .65 .7 1" />
+      </material>
+    </visual>
+    <visual name="part_064">
+      <geometry>
+        <mesh filename="meshes/part_064.stl" />
+      </geometry>
+      <material name="lx16a">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_069">
+      <geometry>
+        <mesh filename="meshes/part_069.stl" />
+      </geometry>
+      <material name="pla">
+        <color rgba=".12 .65 .7 1" />
+      </material>
+    </visual>
+    <visual name="part_072">
+      <geometry>
+        <mesh filename="meshes/part_072.stl" />
+      </geometry>
+      <material name="pla">
+        <color rgba=".12 .65 .7 1" />
+      </material>
+    </visual>
+    <visual name="part_075">
+      <geometry>
+        <mesh filename="meshes/part_075.stl" />
+      </geometry>
+      <material name="lx16a">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_080">
+      <geometry>
+        <mesh filename="meshes/part_080.stl" />
+      </geometry>
+      <material name="pla">
+        <color rgba=".12 .65 .7 1" />
+      </material>
+    </visual>
+    <collision name="base_collision">
+      <origin xyz="0 0 0.07" />
+      <geometry>
+        <box size="0.168 0.256 0.14" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="fl_upper">
+    <inertial>
+      <origin xyz="0.0704765854240516 -0.00030731197616754 -0.00326856022919623" />
+      <mass value="0.053655720383628466" />
+      <inertia ixx="1.2319351027074899e-05" iyy="0.00011732795592472312" izz="0.0001254312572777144" ixy="8.403718332441727e-11" ixz="5.273444955161487e-06" iyz="-3.608138540972242e-12" />
+    </inertial>
+    <visual name="part_032">
+      <geometry>
+        <mesh filename="meshes/part_032.stl" />
+      </geometry>
+      <material name="pla">
+        <color rgba=".12 .65 .7 1" />
+      </material>
+    </visual>
+    <visual name="part_033">
+      <geometry>
+        <mesh filename="meshes/part_033.stl" />
+      </geometry>
+      <material name="lx16a">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_035">
+      <geometry>
+        <mesh filename="meshes/part_035.stl" />
+      </geometry>
+      <material name="lx16a">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_036">
+      <geometry>
+        <mesh filename="meshes/part_036.stl" />
+      </geometry>
+      <material name="lx16a">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_038">
+      <geometry>
+        <mesh filename="meshes/part_038.stl" />
+      </geometry>
+      <material name="lx16a">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <collision name="fl_upper_collision">
+      <origin xyz="0.0704766702093 -4.16333634234e-17 -0.003268569059" />
+      <geometry>
+        <box size="0.140953340419 0.048 0.018" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fl_hip" type="revolute">
+    <parent link="base" />
+    <child link="fl_upper" />
+    <origin xyz="0.085046875 0.0897850846834 0.0175" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-0.8" upper="0.8" effort="1.4709975" velocity="5.8177642" />
+    <dynamics damping=".06" />
+  </joint>
+  <link name="fl_lower">
+    <inertial>
+      <origin xyz="0.0207882882121247 6.11346592317291e-05 -0.0422757017103302" />
+      <mass value="0.09795712574481144" />
+      <inertia ixx="0.00019241576596552916" iyy="0.00023219998958146938" izz="5.6498772354380633e-05" ixy="-2.4317588621432765e-07" ixz="8.814422344317939e-05" iyz="4.939035207621601e-07" />
+    </inertial>
+    <visual name="part_037">
+      <geometry>
+        <mesh filename="meshes/part_037.stl" />
+      </geometry>
+      <material name="lx16a">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_040">
+      <geometry>
+        <mesh filename="meshes/part_040.stl" />
+      </geometry>
+      <material name="pla">
+        <color rgba=".12 .65 .7 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="fl_knee" type="revolute">
+    <parent link="fl_upper" />
+    <child link="fl_lower" />
+    <origin xyz="0.140953340419 -8.32667268469e-17 -0.006537138118" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-1.0" upper="0.7208618164062501" effort="1.4709975" velocity="5.8177642" />
+    <dynamics damping=".06" />
+  </joint>
+  <link name="rl_upper">
+    <inertial>
+      <origin xyz="-0.0704670655900193 0.000307158711920455 -0.00346713014804736" />
+      <mass value="0.0537391188004959" />
+      <inertia ixx="1.2366396467836908e-05" iyy="0.00011751615925904923" izz="0.0001255987158032193" ixy="7.577833388876313e-11" ixz="-5.558378653289486e-06" iyz="8.02087648100279e-12" />
+    </inertial>
+    <visual name="part_042">
+      <geometry>
+        <mesh filename="meshes/part_042.stl" />
+      </geometry>
+      <material name="pla">
+        <color rgba=".12 .65 .7 1" />
+      </material>
+    </visual>
+    <visual name="part_043">
+      <geometry>
+        <mesh filename="meshes/part_043.stl" />
+      </geometry>
+      <material name="lx16a">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_045">
+      <geometry>
+        <mesh filename="meshes/part_045.stl" />
+      </geometry>
+      <material name="lx16a">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_046">
+      <geometry>
+        <mesh filename="meshes/part_046.stl" />
+      </geometry>
+      <material name="lx16a">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_048">
+      <geometry>
+        <mesh filename="meshes/part_048.stl" />
+      </geometry>
+      <material name="lx16a">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <collision name="rl_upper_collision">
+      <origin xyz="-0.0704671805479 -5.44009282066e-15 -0.00346713980022" />
+      <geometry>
+        <box size="0.140934361096 0.048 0.018" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="rl_hip" type="revolute">
+    <parent link="base" />
+    <child link="rl_upper" />
+    <origin xyz="-0.085046875 0.0902149153166 0.0175" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-0.8" upper="0.8" effort="1.4709975" velocity="5.8177642" />
+    <dynamics damping=".06" />
+  </joint>
+  <link name="rl_lower">
+    <inertial>
+      <origin xyz="-0.00895744102041379 -6.11349373412645e-05 -0.0462509620245362" />
+      <mass value="0.09795711546146292" />
+      <inertia ixx="0.00022771112760749452" iyy="0.00023219992486900039" izz="2.1203345380777472e-05" ixy="-1.0494626767680766e-07" ixz="-4.1549830680398766e-05" iyz="-5.404273429327156e-07" />
+    </inertial>
+    <visual name="part_047">
+      <geometry>
+        <mesh filename="meshes/part_047.stl" />
+      </geometry>
+      <material name="lx16a">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_050">
+      <geometry>
+        <mesh filename="meshes/part_050.stl" />
+      </geometry>
+      <material name="pla">
+        <color rgba=".12 .65 .7 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="rl_knee" type="revolute">
+    <parent link="rl_upper" />
+    <child link="rl_lower" />
+    <origin xyz="-0.140934361096 -1.08801856413e-14 -0.00693427960044" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-0.45795898437500004" upper="1.0" effort="1.4709975" velocity="5.8177642" />
+    <dynamics damping=".06" />
+  </joint>
+  <link name="rr_upper">
+    <inertial>
+      <origin xyz="-0.070516034179515 0.00030758288817706 -0.00226316414913225" />
+      <mass value="0.053705440038155444" />
+      <inertia ixx="1.2207489026675483e-05" iyy="0.0001174931733831268" izz="0.0001257289679258193" ixy="9.606860527104139e-11" ixz="-3.659220081222743e-06" iyz="7.273805524513582e-13" />
+    </inertial>
+    <visual name="part_052">
+      <geometry>
+        <mesh filename="meshes/part_052.stl" />
+      </geometry>
+      <material name="pla">
+        <color rgba=".12 .65 .7 1" />
+      </material>
+    </visual>
+    <visual name="part_053">
+      <geometry>
+        <mesh filename="meshes/part_053.stl" />
+      </geometry>
+      <material name="lx16a">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_055">
+      <geometry>
+        <mesh filename="meshes/part_055.stl" />
+      </geometry>
+      <material name="lx16a">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_056">
+      <geometry>
+        <mesh filename="meshes/part_056.stl" />
+      </geometry>
+      <material name="lx16a">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_058">
+      <geometry>
+        <mesh filename="meshes/part_058.stl" />
+      </geometry>
+      <material name="lx16a">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <collision name="rr_upper_collision">
+      <origin xyz="-0.0705161162075 4.17721413015e-15 -0.00226316976459" />
+      <geometry>
+        <box size="0.141032232415 0.048 0.018" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="rr_hip" type="revolute">
+    <parent link="base" />
+    <child link="rr_upper" />
+    <origin xyz="-0.085046875 -0.0905350846834 0.0175" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-0.8" upper="0.8" effort="1.4709975" velocity="5.8177642" />
+    <dynamics damping=".06" />
+  </joint>
+  <link name="rr_lower">
+    <inertial>
+      <origin xyz="-0.011928832439568 -6.11340677684757e-05 -0.0455751112040523" />
+      <mass value="0.09795712301344105" />
+      <inertia ixx="0.00022148688749682734" iyy="0.00023219997616914914" izz="2.7427637658765115e-05" ixy="-1.396647658030955e-07" ixz="-5.452533269847192e-05" iyz="-5.325096609969444e-07" />
+    </inertial>
+    <visual name="part_057">
+      <geometry>
+        <mesh filename="meshes/part_057.stl" />
+      </geometry>
+      <material name="lx16a">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_060">
+      <geometry>
+        <mesh filename="meshes/part_060.stl" />
+      </geometry>
+      <material name="pla">
+        <color rgba=".12 .65 .7 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="rr_knee" type="revolute">
+    <parent link="rr_upper" />
+    <child link="rr_lower" />
+    <origin xyz="-0.141032232415 8.3544282603e-15 -0.00452633952919" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-0.5055786132812499" upper="1.0" effort="1.4709975" velocity="5.8177642" />
+    <dynamics damping=".06" />
+  </joint>
+  <link name="fr_upper">
+    <inertial>
+      <origin xyz="0.0704701522918282 -0.000307357605724437 -0.00340439353176663" />
+      <mass value="0.05370337786163208" />
+      <inertia ixx="1.234869862950483e-05" iyy="0.0001174217993531832" izz="0.00012550943888402216" ixy="3.961286778495114e-11" ixz="5.471681734249905e-06" iyz="-7.177872223609338e-12" />
+    </inertial>
+    <visual name="part_062">
+      <geometry>
+        <mesh filename="meshes/part_062.stl" />
+      </geometry>
+      <material name="pla">
+        <color rgba=".12 .65 .7 1" />
+      </material>
+    </visual>
+    <visual name="part_063">
+      <geometry>
+        <mesh filename="meshes/part_063.stl" />
+      </geometry>
+      <material name="lx16a">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_065">
+      <geometry>
+        <mesh filename="meshes/part_065.stl" />
+      </geometry>
+      <material name="lx16a">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_066">
+      <geometry>
+        <mesh filename="meshes/part_066.stl" />
+      </geometry>
+      <material name="lx16a">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_068">
+      <geometry>
+        <mesh filename="meshes/part_068.stl" />
+      </geometry>
+      <material name="lx16a">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <collision name="fr_upper_collision">
+      <origin xyz="0.0704702393441 -7.44101101569e-09 -0.00340440218934" />
+      <geometry>
+        <box size="0.140940478688 0.048 0.018" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fr_hip" type="revolute">
+    <parent link="base" />
+    <child link="fr_upper" />
+    <origin xyz="0.085046875 -0.0894649153166 0.0175" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-0.8" upper="0.8" effort="1.4709975" velocity="5.8177642" />
+    <dynamics damping=".06" />
+  </joint>
+  <link name="fr_lower">
+    <inertial>
+      <origin xyz="0.0195619026493771 6.11340341941102e-05 -0.0428569680232611" />
+      <mass value="0.09795712696453711" />
+      <inertia ixx="0.000197378893394035" iyy="0.00023219997766816218" izz="5.153563479378785e-05" ixy="-2.2884682632824572e-07" ixz="8.408445773353699e-05" iyz="5.007007948960831e-07" />
+    </inertial>
+    <visual name="part_067">
+      <geometry>
+        <mesh filename="meshes/part_067.stl" />
+      </geometry>
+      <material name="lx16a">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_070">
+      <geometry>
+        <mesh filename="meshes/part_070.stl" />
+      </geometry>
+      <material name="pla">
+        <color rgba=".12 .65 .7 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="fr_knee" type="revolute">
+    <parent link="fr_upper" />
+    <child link="fr_lower" />
+    <origin xyz="0.140940478688 -1.48820220314e-08 -0.00680880437869" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-1.0" upper="0.6939697265625001" effort="1.4709975" velocity="5.8177642" />
+    <dynamics damping=".06" />
+  </joint>
+  <link name="arm_upper">
+    <inertial>
+      <origin xyz="0.0704758545204205 0.000815004519930579 0.00328441874064498" />
+      <mass value="0.05365891569655852" />
+      <inertia ixx="1.2344476493570841e-05" iyy="0.00011733070147722814" izz="0.00012545410166630655" ixy="1.169115519377279e-10" ixz="-5.298850475283339e-06" iyz="1.0162740381510276e-11" />
+    </inertial>
+    <visual name="part_073">
+      <geometry>
+        <mesh filename="meshes/part_073.stl" />
+      </geometry>
+      <material name="pla">
+        <color rgba=".12 .65 .7 1" />
+      </material>
+    </visual>
+    <visual name="part_074">
+      <geometry>
+        <mesh filename="meshes/part_074.stl" />
+      </geometry>
+      <material name="lx16a">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_076">
+      <geometry>
+        <mesh filename="meshes/part_076.stl" />
+      </geometry>
+      <material name="lx16a">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_077">
+      <geometry>
+        <mesh filename="meshes/part_077.stl" />
+      </geometry>
+      <material name="lx16a">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_079">
+      <geometry>
+        <mesh filename="meshes/part_079.stl" />
+      </geometry>
+      <material name="lx16a">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <collision name="arm_upper_collision">
+      <origin xyz="0.0704759332111 -7.53365442207e-09 0.00328442157132" />
+      <geometry>
+        <box size="0.140951866422 0.048 0.018" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="arm_l" type="revolute">
+    <parent link="base" />
+    <child link="arm_upper" />
+    <origin xyz="0.115046875002 -0.000214915316554 0.0175" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-0.7" upper="0.7" effort="1.4709975" velocity="5.8177642" />
+    <dynamics damping=".06" />
+  </joint>
+  <link name="arm_lower">
+    <inertial>
+      <origin xyz="0.122050021419274 0.000149193248412399 0.00889997039450813" />
+      <mass value="0.22921590192247931" />
+      <inertia ixx="0.00019846082438183888" iyy="0.0013594224710829742" izz="0.00135538874597043" ixy="-1.6797904377163268e-06" ixz="-8.478958739738594e-05" iyz="-1.2274605410433507e-07" />
+    </inertial>
+    <visual name="part_078">
+      <geometry>
+        <mesh filename="meshes/part_078.stl" />
+      </geometry>
+      <material name="lx16a">
+        <color rgba=".24 .27 .32 1" />
+      </material>
+    </visual>
+    <visual name="part_081">
+      <geometry>
+        <mesh filename="meshes/part_081.stl" />
+      </geometry>
+      <material name="pla">
+        <color rgba=".12 .65 .7 1" />
+      </material>
+    </visual>
+    <visual name="part_082">
+      <geometry>
+        <mesh filename="meshes/part_082.stl" />
+      </geometry>
+      <material name="soft_gripper_tpe">
+        <color rgba=".95 .55 .16 1" />
+      </material>
+    </visual>
+    <visual name="part_083">
+      <geometry>
+        <mesh filename="meshes/part_083.stl" />
+      </geometry>
+      <material name="soft_gripper_tpe">
+        <color rgba=".95 .55 .16 1" />
+      </material>
+    </visual>
+    <visual name="part_084">
+      <geometry>
+        <mesh filename="meshes/part_084.stl" />
+      </geometry>
+      <material name="soft_gripper_tpe">
+        <color rgba=".95 .55 .16 1" />
+      </material>
+    </visual>
+    <collision name="arm_collision">
+      <origin xyz="0.07 0 0.005" />
+      <geometry>
+        <box size="0.14 0.08 0.05" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="arm_r" type="revolute">
+    <parent link="arm_upper" />
+    <child link="arm_lower" />
+    <origin xyz="0.140951866422 -1.50673088441e-08 0.00656884314264" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-0.7" upper="0.7" effort="1.4709975" velocity="5.8177642" />
+    <dynamics damping=".06" />
+  </joint>
+  <link name="fl_pad">
+    <inertial>
+      <origin xyz="1.46622743840696e-06 -1.13704585297247e-06 -0.00945612233827589" />
+      <mass value="0.01566341792394824" />
+      <inertia ixx="2.361158711668728e-06" iyy="4.08430108725432e-06" izz="4.854970849278385e-06" ixy="2.5179411426124685e-10" ixz="-1.9683345784805868e-10" iyz="5.86734638208835e-11" />
+    </inertial>
+    <visual name="part_041">
+      <geometry>
+        <mesh filename="meshes/part_041.stl" />
+      </geometry>
+      <material name="pla">
+        <color rgba=".12 .65 .7 1" />
+      </material>
+    </visual>
+    <collision name="fl_foot">
+      <origin xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/part_041.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fl_foot_pin" type="revolute">
+    <parent link="fl_lower" />
+    <child link="fl_pad" />
+    <origin xyz="0.071484264532 0.000214915161041 -0.145375375921" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <dynamics damping=".001" />
+    <limit lower="-2.027800096174674" upper="1.113792557415119" effort="0" velocity="1000" />
+  </joint>
+  <link name="rl_pad">
+    <inertial>
+      <origin xyz="-1.40480205784721e-06 1.07428409783228e-06 -0.00946160712935221" />
+      <mass value="0.015756167273497754" />
+      <inertia ixx="2.3652470788651913e-06" iyy="4.111635467392968e-06" izz="4.884181288186876e-06" ixy="2.979158322240117e-10" ixz="2.039958539355023e-10" iyz="-4.9905472675868155e-11" />
+    </inertial>
+    <visual name="part_051">
+      <geometry>
+        <mesh filename="meshes/part_051.stl" />
+      </geometry>
+      <material name="pla">
+        <color rgba=".12 .65 .7 1" />
+      </material>
+    </visual>
+    <collision name="rl_foot">
+      <origin xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/part_051.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="rl_foot_pin" type="revolute">
+    <parent link="rl_lower" />
+    <child link="rl_pad" />
+    <origin xyz="-0.0308010480094 -0.000214915161041 -0.159044947935" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <dynamics damping=".001" />
+    <limit lower="-1.3795014656945048" upper="1.7620911878952883" effort="0" velocity="1000" />
+  </joint>
+  <link name="rr_pad">
+    <inertial>
+      <origin xyz="-1.46730999017741e-06 1.13171742813223e-06 -0.00945612449140706" />
+      <mass value="0.015663409812558687" />
+      <inertia ixx="2.3611566793842485e-06" iyy="4.0843005625316175e-06" izz="4.854969376573924e-06" ixy="2.518108865174499e-10" ixz="1.9671888478537823e-10" iyz="-5.826688792568265e-11" />
+    </inertial>
+    <visual name="part_061">
+      <geometry>
+        <mesh filename="meshes/part_061.stl" />
+      </geometry>
+      <material name="pla">
+        <color rgba=".12 .65 .7 1" />
+      </material>
+    </visual>
+    <collision name="rr_foot">
+      <origin xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/part_061.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="rr_foot_pin" type="revolute">
+    <parent link="rr_lower" />
+    <child link="rr_pad" />
+    <origin xyz="-0.0410188822755 -0.000214915161042 -0.156720934442" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <dynamics damping=".001" />
+    <limit lower="-1.3148079564943" upper="1.826784697095493" effort="0" velocity="1000" />
+  </joint>
+  <link name="fr_pad">
+    <inertial>
+      <origin xyz="1.46535005823845e-06 -1.13174746241285e-06 -0.00945612599335113" />
+      <mass value="0.01566341068467882" />
+      <inertia ixx="2.3611570305715314e-06" iyy="4.0842994171370016e-06" izz="4.854967901240987e-06" ixy="2.5179026985919233e-10" ixz="-1.967718929104799e-10" iyz="5.83134370249089e-11" />
+    </inertial>
+    <visual name="part_071">
+      <geometry>
+        <mesh filename="meshes/part_071.stl" />
+      </geometry>
+      <material name="pla">
+        <color rgba=".12 .65 .7 1" />
+      </material>
+    </visual>
+    <collision name="fr_foot">
+      <origin xyz="0 0 0" />
+      <geometry>
+        <mesh filename="meshes/part_071.stl" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fr_foot_pin" type="revolute">
+    <parent link="fr_lower" />
+    <child link="fr_pad" />
+    <origin xyz="0.0672670419262 0.000214915161041 -0.147374166903" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <dynamics damping=".001" />
+    <limit lower="-1.9989900195021968" upper="1.1426026340875963" effort="0" velocity="1000" />
+  </joint>
+</robot>

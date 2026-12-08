@@ -1,0 +1,98 @@
+{
+  "model_id": "me193-cad-mass-v5",
+  "model_dir": "model",
+  "repository_provenance": "final_selection.json",
+  "matched_baselines": {
+    "left": "matched_baselines/left",
+    "right_tight": "matched_baselines/right_tight",
+    "right_fast": "matched_baselines/right_fast",
+    "forward_fast": "matched_baselines/forward_fast",
+    "forward_straight": "matched_baselines/forward_straight"
+  },
+  "forward_videos": {
+    "forward_fast": "forward_videos/forward_fast",
+    "forward_straight": "forward_videos/forward_straight"
+  },
+  "scenario_models": {
+    "foot_friction_05": "repository_models/artifacts/cad_turn_v2/variants/foot_friction_05",
+    "contact_condim4": "repository_models/artifacts/cad_turn_v2/variants/contact_condim4",
+    "contact_condim6": "repository_models/artifacts/cad_turn_v2/variants/contact_condim6",
+    "nominal": "repository_models/models/cad_mass_v5",
+    "canopy_300g": "repository_models/artifacts/cad_turn_v2/variants/canopy_300g",
+    "canopy_500g": "repository_models/artifacts/cad_turn_v2/variants/canopy_500g",
+    "printed_orientation_heavy": "repository_models/artifacts/cad_turn_v2/variants/printed_orientation_heavy",
+    "added_hardware_150g": "repository_models/artifacts/cad_turn_v2/variants/added_hardware_150g",
+    "combined_heavy": "repository_models/artifacts/cad_turn_v2/variants/combined_heavy",
+    "supply_sag": "repository_models/artifacts/cad_turn_v2/variants/supply_sag",
+    "foot_friction_11": "repository_models/artifacts/cad_turn_v2/variants/foot_friction_11",
+    "pin_damping_quarter": "repository_models/artifacts/cad_turn_v2/variants/pin_damping_quarter",
+    "pin_damping_fourfold": "repository_models/artifacts/cad_turn_v2/variants/pin_damping_fourfold",
+    "timestep_001": "repository_models/artifacts/cad_turn_v2/variants/timestep_001",
+    "pin_friction_005": "repository_models/artifacts/cad_turn_v2/variants/pin_friction_005",
+    "payload_46g": "repository_models/artifacts/cad_turn_v2/variants/payload_46g",
+    "contact_solref_004_dt002": "repository_models/artifacts/cad_turn_v2/variants/contact_solref_004_dt002",
+    "contact_solref_004_dt001": "repository_models/artifacts/cad_turn_v2/variants/contact_solref_004_dt001",
+    "push_x_-1": "repository_models/models/cad_mass_v5",
+    "push_x_+1": "repository_models/models/cad_mass_v5",
+    "push_y_-1": "repository_models/models/cad_mass_v5",
+    "push_y_+1": "repository_models/models/cad_mass_v5",
+    "servo_pd_half": "repository_models/artifacts/cad_turn_v2/pd_variants/servo_pd_half",
+    "servo_pd_double": "repository_models/artifacts/cad_turn_v2/pd_variants/servo_pd_double"
+  },
+  "turns": {
+    "turns/left": {
+      "gait": "turns/left/gait.json",
+      "nominal60": "turns/left/nominal60",
+      "video": "turns/left/video",
+      "cad_audit": "turns/left/cad_audit.json",
+      "robustness": "turns/left/robustness/summary.json",
+      "robustness_failed_cases": [
+        "contact_solref_004_dt002",
+        "contact_solref_004_dt001",
+        "servo_pd_half"
+      ]
+    },
+    "turns/right": {
+      "gait": "turns/right/gait.json",
+      "nominal60": "turns/right/nominal60",
+      "video": "turns/right/video",
+      "cad_audit": "turns/right/cad_audit.json",
+      "robustness": "turns/right/robustness/summary.json",
+      "robustness_failed_cases": []
+    },
+    "turn_alternatives/left_tighter": {
+      "gait": "turn_alternatives/left_tighter/gait.json",
+      "nominal60": "turn_alternatives/left_tighter/nominal60",
+      "video": "turn_alternatives/left_tighter/video",
+      "cad_audit": "turn_alternatives/left_tighter/cad_audit.json",
+      "robustness": "turn_alternatives/left_tighter/robustness/summary.json",
+      "robustness_failed_cases": [
+        "foot_friction_05",
+        "contact_condim4",
+        "contact_condim6",
+        "pin_damping_fourfold",
+        "contact_solref_004_dt001",
+        "servo_pd_half"
+      ]
+    },
+    "turn_alternatives/right_tighter": {
+      "gait": "turn_alternatives/right_tighter/gait.json",
+      "nominal60": "turn_alternatives/right_tighter/nominal60",
+      "video": "turn_alternatives/right_tighter/video",
+      "cad_audit": "turn_alternatives/right_tighter/cad_audit.json",
+      "robustness": "turn_alternatives/right_tighter/robustness/summary.json",
+      "robustness_failed_cases": []
+    },
+    "turn_alternatives/right_faster": {
+      "gait": "turn_alternatives/right_faster/gait.json",
+      "nominal60": "turn_alternatives/right_faster/nominal60",
+      "video": "turn_alternatives/right_faster/video",
+      "cad_audit": "turn_alternatives/right_faster/cad_audit.json",
+      "robustness": "turn_alternatives/right_faster/robustness/summary.json",
+      "robustness_failed_cases": [
+        "added_hardware_150g",
+        "servo_pd_half"
+      ]
+    }
+  }
+}

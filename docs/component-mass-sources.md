@@ -16,6 +16,8 @@ Research date: December 7, 2026. Machine-readable inputs are in `configs/compone
 
 Sensitivity ranges above are engineering scenarios, not manufacturer tolerances or statistical confidence intervals. Fasteners, tubing, wires, added fittings, adhesive and cooling hardware require their own measured or explicitly estimated contributions. Avoid adding a servo horn twice if the vendor mass already includes it; the accessible source does not clearly resolve accessories.
 
+The completed CAD ownership audit confirms **10 servo assemblies; one each of the Pi, IMU, MOSFET module, DC converter, BusLinker, pump, valve and battery; 22 PLA components; and three TPE fingers**. Imported chips, connectors and servo subparts divide their complete assembly mass rather than adding another copy. The original golfball is excluded from the nominal empty-gripper model. Wiring, tubing, fasteners and added cooling are not silently included. The v5 estimate and source checks are documented in `mass-audit-2026-12-08.md`.
+
 ## LX-16A actuator evidence is revision dependent
 
 The current [Hiwonder product table](https://www.hiwonder.com/products/lx-16a) reports 17 kgf·cm at 6 V and 20 kgf·cm at 7.4 V, with 0.14 s per 60° at 7.4 V. The [older LewanSoul manual, page 2](https://images-na.ssl-images-amazon.com/images/I/91DLnW8nTnL.pdf) reports 15 kgf·cm at 6 V, 17 kgf·cm at 7.4 V, and 0.18/0.16 s per 60° respectively. These materially different figures must not be silently combined as though they describe one measured unit. The JSON preserves both source variants.
@@ -24,9 +26,9 @@ For an initial conservative older-model reference at 6 V, 15 kgf·cm converts to
 
 ## PLA: 40% infill is not 40% of total part mass
 
-The user confirmed 0.2 mm layers, four walls, five top and five bottom layers, and 40% infill. These match [Voron's published print settings](https://docs.vorondesign.com/sourcing.html). Assume the same source's forced 0.4 mm extrusion width until the actual slicer profile is supplied. This gives approximately 1.6 mm side walls and 1.0 mm top/bottom skins. The user's robot material is PLA; Voron's structural-printer material recommendation is ABS/ASA, so copying the process settings does not turn it into a Voron-endorsed PLA structural specification.
+The user confirmed 0.2 mm layers, four walls, five top and five bottom layers, 40% infill and fixed 0.4 mm extrusion width. These match [Voron's published print settings](https://docs.vorondesign.com/sourcing.html). This gives approximately 1.6 mm side walls and 1.0 mm top/bottom skins. The user's robot material is PLA; Voron's structural-printer material recommendation is ABS/ASA, so copying the process settings does not turn it into a Voron-endorsed PLA structural specification.
 
-Use solid PLA density **1240 kg/m³ as an explicit generic assumption**, then replace it with the actual filament datasheet or measured extrusion density. A [Polymaker PolyLite PLA material sheet](https://polymaker.com/wp-content/tech-docs/PolyLite_PLA_PIS_EN_V1.1.pdf) gives 1.17–1.24 g/cm³; that is evidence for density variability, not identification of this user's filament.
+The user confirmed solid PLA density **1240 kg/m³ (1.24 g/cm³)**. This is the current input, not an independently measured extrusion density. A [Polymaker PolyLite PLA material sheet](https://polymaker.com/wp-content/tech-docs/PolyLite_PLA_PIS_EN_V1.1.pdf) gives 1.17–1.24 g/cm³; that is evidence for density variability, not identification of this user's filament. The canopy is anchored to the user's approximate 350 g, with a 300–500 g engineering bracket; it has not been weighed.
 
 For a shell/core estimate, compute `mass = density × (V_shell + 0.40 × V_core)`. The volumes partition the actual printable CAD material, excluding modeled holes and pneumatic cavities. Narrow arms, thin plates and small ribs can be nearly solid because opposite shells meet. Multiplying the whole CAD volume by 0.40 loses that material and can substantially understate mass.
 
