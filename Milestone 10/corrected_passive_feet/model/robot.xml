@@ -1,4 +1,4 @@
-<mujoco model="me193-cad-bracket-v3">
+<mujoco model="me193-cad-clearance-v4">
   <compiler angle="radian" meshdir="meshes" inertiafromgeom="false" fusestatic="false" />
   <option timestep=".002" gravity="0 0 -9.81" integrator="implicitfast" iterations="80" />
   <visual>
@@ -156,7 +156,7 @@
         <geom name="part_038_visual" type="mesh" mesh="part_038" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
         <geom name="fl_upper_collision" type="box" pos="0.0704766702093 -4.16333634234e-17 -0.003268569059" group="3" rgba=".3 .5 .9 .25" size="0.0704766702093 0.024 0.009" />
         <body name="fl_lower" pos="0.140953340419 -8.32667268469e-17 -0.006537138118">
-          <joint name="fl_knee" axis="0 1 0" range="-1 1" />
+          <joint name="fl_knee" axis="0 1 0" range="-1 0.720861816406" />
           <inertial pos="0.0212183907662 7.82885818029e-05 -0.0431504035227" mass="0.09947599790637163" fullinertia="0.000190305494132 0.000230038423225 5.53324542627e-05 -2.25293357104e-07 8.75319838677e-05 4.57558473295e-07" />
           <geom name="part_037_visual" type="mesh" mesh="part_037" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
           <geom name="part_040_visual" type="mesh" mesh="part_040" contype="0" conaffinity="0" group="1" rgba=".12 .65 .7 1" />
@@ -180,7 +180,7 @@
         <geom name="part_048_visual" type="mesh" mesh="part_048" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
         <geom name="rl_upper_collision" type="box" pos="-0.0704671805479 -5.44009282066e-15 -0.00346713980022" group="3" rgba=".3 .5 .9 .25" size="0.0704671805479 0.024 0.009" />
         <body name="rl_lower" pos="-0.140934361096 -1.08801856413e-14 -0.00693427960044">
-          <joint name="rl_knee" axis="0 1 0" range="-1 1" />
+          <joint name="rl_knee" axis="0 1 0" range="-0.457958984375 1" />
           <inertial pos="-0.00914276107029 -7.8288581803e-05 -0.0472079162584" mass="0.09947599790637161" fullinertia="0.000225355750852 0.000230038423225 2.02821975423e-05 -9.72352865582e-08 -4.12612167284e-05 -5.00661714421e-07" />
           <geom name="part_047_visual" type="mesh" mesh="part_047" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
           <geom name="part_050_visual" type="mesh" mesh="part_050" contype="0" conaffinity="0" group="1" rgba=".12 .65 .7 1" />
@@ -204,7 +204,7 @@
         <geom name="part_058_visual" type="mesh" mesh="part_058" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
         <geom name="rr_upper_collision" type="box" pos="-0.0705161162075 4.17721413015e-15 -0.00226316976459" group="3" rgba=".3 .5 .9 .25" size="0.0705161162075 0.024 0.009" />
         <body name="rr_lower" pos="-0.141032232415 8.3544282603e-15 -0.00452633952919">
-          <joint name="rr_knee" axis="0 1 0" range="-1 1" />
+          <joint name="rr_knee" axis="0 1 0" range="-0.505578613281 1" />
           <inertial pos="-0.0121756305109 -7.8288581803e-05 -0.0465180766067" mass="0.09947599790637163" fullinertia="0.000219174696785 0.000230038423225 2.64632516099e-05 -1.29399694332e-07 -5.41465908194e-05 -4.9332805753e-07" />
           <geom name="part_057_visual" type="mesh" mesh="part_057" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
           <geom name="part_060_visual" type="mesh" mesh="part_060" contype="0" conaffinity="0" group="1" rgba=".12 .65 .7 1" />
@@ -228,7 +228,7 @@
         <geom name="part_068_visual" type="mesh" mesh="part_068" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
         <geom name="fr_upper_collision" type="box" pos="0.0704702393441 -7.44101101569e-09 -0.00340440218934" group="3" rgba=".3 .5 .9 .25" size="0.0704702393441 0.024 0.009" />
         <body name="fr_lower" pos="0.140940478688 -1.48820220314e-08 -0.00680880437869">
-          <joint name="fr_knee" axis="0 1 0" range="-1 1" />
+          <joint name="fr_knee" axis="0 1 0" range="-1 0.693969726563" />
           <inertial pos="0.019966632141 7.8288581803e-05 -0.0437436970525" mass="0.09947599790637163" fullinertia="0.000195234153828 0.000230038423225 5.04037945663e-05 -2.12019828963e-07 8.35004211469e-05 4.63858216879e-07" />
           <geom name="part_067_visual" type="mesh" mesh="part_067" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
           <geom name="part_070_visual" type="mesh" mesh="part_070" contype="0" conaffinity="0" group="1" rgba=".12 .65 .7 1" />
@@ -266,13 +266,13 @@
   </worldbody>
   <actuator>
     <position name="fl_hip" joint="fl_hip" kp="18" kv=".7" ctrlrange="-0.8 0.8" forcerange="-1.4709975 1.4709975" />
-    <position name="fl_knee" joint="fl_knee" kp="18" kv=".7" ctrlrange="-1 1" forcerange="-1.4709975 1.4709975" />
+    <position name="fl_knee" joint="fl_knee" kp="18" kv=".7" ctrlrange="-1 0.720861816406" forcerange="-1.4709975 1.4709975" />
     <position name="rl_hip" joint="rl_hip" kp="18" kv=".7" ctrlrange="-0.8 0.8" forcerange="-1.4709975 1.4709975" />
-    <position name="rl_knee" joint="rl_knee" kp="18" kv=".7" ctrlrange="-1 1" forcerange="-1.4709975 1.4709975" />
+    <position name="rl_knee" joint="rl_knee" kp="18" kv=".7" ctrlrange="-0.457958984375 1" forcerange="-1.4709975 1.4709975" />
     <position name="rr_hip" joint="rr_hip" kp="18" kv=".7" ctrlrange="-0.8 0.8" forcerange="-1.4709975 1.4709975" />
-    <position name="rr_knee" joint="rr_knee" kp="18" kv=".7" ctrlrange="-1 1" forcerange="-1.4709975 1.4709975" />
+    <position name="rr_knee" joint="rr_knee" kp="18" kv=".7" ctrlrange="-0.505578613281 1" forcerange="-1.4709975 1.4709975" />
     <position name="fr_hip" joint="fr_hip" kp="18" kv=".7" ctrlrange="-0.8 0.8" forcerange="-1.4709975 1.4709975" />
-    <position name="fr_knee" joint="fr_knee" kp="18" kv=".7" ctrlrange="-1 1" forcerange="-1.4709975 1.4709975" />
+    <position name="fr_knee" joint="fr_knee" kp="18" kv=".7" ctrlrange="-1 0.693969726563" forcerange="-1.4709975 1.4709975" />
     <position name="arm_l" joint="arm_l" kp="18" kv=".7" ctrlrange="-0.7 0.7" forcerange="-1.4709975 1.4709975" />
     <position name="arm_r" joint="arm_r" kp="18" kv=".7" ctrlrange="-0.7 0.7" forcerange="-1.4709975 1.4709975" />
   </actuator>

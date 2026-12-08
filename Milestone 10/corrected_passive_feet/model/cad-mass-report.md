@@ -37,6 +37,6 @@ The CAD contains ten physical servo assemblies, each with three geometry pieces;
 
 Weigh or obtain slicer extrusion volume for printed parts, then weigh the actual pump, valve, converter, BusLinker and battery. Add wiring, pneumatic tubing, fittings, screws, adhesives and other parts absent from CAD. Servo horn/coupler allocation assumes the complete 54 g mass covers the represented pieces; weigh accessories if the quoted servo weight excludes them.
 
-Detailed sources and confidence labels: [component mass sources](component-mass-sources.md). Assembly ownership, per-part calculations and full inertia tensors: `models/cad_bracket/manifest.json`. Machine-readable budget and support estimate: `artifacts/cad_bracket_inspection/mass_summary.json`.
+Detailed sources and confidence labels: [component mass sources](component-mass-sources.md). Assembly ownership, per-part calculations and full inertia tensors: `models/cad_clearance/manifest.json`. Machine-readable budget and support estimate: `artifacts/cad_clearance_inspection/mass_summary.json`.
 
 The current feet rotate freely on passive pins. Foot-centroid locations are observed after settling, not fixed offsets of the lower leg. The support estimate uses centroid positions rather than actual centers of pressure; it is not a gait performance result.

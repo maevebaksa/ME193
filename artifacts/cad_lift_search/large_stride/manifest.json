@@ -1,0 +1,48 @@
+{
+  "sources": {
+    "me193/sim/runner.py": "7bd0ba77b63cc27c4e3fd37205c74f350df81c2ad50a97f649b4a7616ce8b00f",
+    "me193/sim/clearance.py": "d38a3b3caaa81011ebfe9bafaa7c06cdb3e141d8b8f54781d189e5b33716c58b",
+    "me193/sim/quadruped.py": "176764373941f951b3710d45abbdf383e1673dd313465b9124e76fadc94e79c4"
+  },
+  "initial_sole_clearance_m": 0.003,
+  "model_id": "me193-cad-bracket-v3",
+  "base_parameters": {
+    "frequency_hz": 0.37467199384527017,
+    "stroke_m": 0.030633891271558522,
+    "lift_m": 0.037393097838657255,
+    "duty_factor": 0.7781485822483291,
+    "front_x_m": 0.17424587699854677,
+    "rear_x_m": -0.12343989287495373,
+    "stance_z_m": -0.1784163214089987,
+    "arm_pose": {
+      "arm_l": 0.0,
+      "arm_r": 0.0
+    },
+    "pattern": "crawl",
+    "stance_profile": "linear",
+    "phase_offsets": {
+      "fl": 0.0,
+      "rl": 0.25,
+      "fr": 0.5,
+      "rr": 0.75
+    },
+    "weight_shift_x_m": 0.01911559290949359,
+    "weight_shift_roll_rad": 0.011982087179235594,
+    "weight_shift_lead_cycles": 0.011421888294058196
+  },
+  "nominal_motor_physics": "6V unchanged",
+  "seed_cap": 5.0,
+  "sweep_cap": 5.0,
+  "sweep_strokes_m": [
+    0.03,
+    0.06,
+    0.09,
+    0.12
+  ],
+  "sweep_frequencies_hz": [
+    0.375,
+    0.6,
+    0.9,
+    1.2
+  ]
+}

@@ -24,6 +24,8 @@ def validate_gait(gait):
     finite(gait.get('frequency_hz'), 'frequency_hz', 0.05, 5)
     metadata=gait.get('metadata',{})
     if not isinstance(metadata,dict):raise ValueError('Gait metadata must be an object')
+    if 'allow_turning' in metadata and not isinstance(metadata['allow_turning'],bool):
+        raise ValueError('allow_turning must be boolean')
     if 'target_slew_rad_s' in metadata:
         finite(metadata['target_slew_rad_s'],'target_slew_rad_s',.05,5.)
         if 'trajectory' not in gait and 'paddle' not in gait:

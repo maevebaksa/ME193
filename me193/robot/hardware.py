@@ -102,6 +102,8 @@ class DryRunHardware:
 class LX16Hardware(DryRunHardware):
     def __init__(self, config, setup=False):
         validate_config(config, allow_duplicate_ids=setup)
+        if not setup and config.get('model_id') in {'me193-cad-v1','me193-cad-passive-v2','me193-cad-bracket-v3'}:
+            raise ValueError('This historical CAD profile omits verified mechanical constraints. Commission the current knee-clearance profile before hardware operation; setup mode remains available.')
         if not setup and not config.get('calibrated', False):
             raise ValueError('Hardware requires calibrated=true after measuring every servo limit and direction')
         super().__init__(config)

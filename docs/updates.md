@@ -4,13 +4,17 @@ The GitHub repository is the source backup. Software and gait data use separate 
 
 ## Corrected passive-foot release
 
-**Current release 0.5:** use `me193-cad-bracket-v3`, `configs/robot-cad-bracket.json` and `gaits/cad-bracket`. The actual foot-to-bracket CAD interference limits are included. Version 0.4's unrestricted hinges allowed inverted rear feet and its speed evidence is superseded. The CAD launcher now selects v3 with separate practice calibration.
+**Release 0.6:** use `me193-cad-clearance-v4`, `configs/robot-cad-clearance.json` and `gaits/cad-clearance`. This model includes CAD-derived foot and knee restrictions. Version 0.5 corrected the feet but allowed upper/lower leg interference; its gait speeds are historical. The CAD launcher uses a separate v4 practice-calibration directory.
 
-Each optimized trajectory may declare `metadata.target_slew_rad_s`. The robot uses that exact rate within its local `gait_slew_rad_s` ceiling, and rejects a gait requiring a higher ceiling. The final v3 gait and profile both use 3 rad/s; the physical 6 V servo model is unchanged. Updating data does not silently raise the robot's permitted target rate. This field is not accepted on unslewed sinusoidal definitions.
+Each optimized trajectory may declare `metadata.target_slew_rad_s`. The robot uses that exact rate within its local `gait_slew_rad_s` ceiling, and rejects a gait requiring a higher ceiling. The v4 study uses a 5 rad/s ceiling while retaining the same nominal 6 V torque-speed model. Updating gait data does not silently raise an existing robot's ceiling. This field is not accepted on unslewed sinusoidal definitions.
 
-Historical version 0.4 used `me193-cad-passive-v2`, `configs/robot-cad-passive.json` and `gaits/cad-passive`. Current releases exclude both old v1/v2 gait bundles. Model mismatch rejection is intentional: do not relabel old trajectories to bypass it. The passive feet have no motor IDs; the existing ten logical servo IDs are unchanged.
+Current releases exclude old v1/v2/v3 CAD gait bundles. Model mismatch rejection is intentional: do not relabel old trajectories to bypass it. The passive feet have no motor IDs; the existing ten logical servo IDs are unchanged. Preserve measured hardware calibration separately when commissioning the v4 profile; a gait download does not migrate calibration or rewrite joint limits.
+
+Hardware startup rejects the known superseded CAD profiles, even if their old calibration flag is set. Their dry-run simulations remain available for historical reproduction. Setup mode remains available for commissioning and recovery; this does not rewrite calibration automatically.
 
 The fast four-leg gait explicitly requires grippy material on every foot, including rear contact edges. Its pad requirement appears in the Drive status. Downloading gait data cannot change the physical pads. Existing hardware calibration is not silently overwritten; commission the corrected profile before hardware use.
+
+Update both Pi and controller software to 0.6 when installing this gait channel. The fast choices declare `metadata.allow_turning=false` because their tested turn commands failed stability checks. Version 0.6 enforces this flag for manual and scripted turns, and the native Drive page shows it. A gait download alone cannot add enforcement to older runtime code. The slow baseline's turning results remain experimental, without a calibrated turn angle.
 
 The release also includes `ME193-Milestone-9.zip`, `ME193-Milestone-10.zip` and the combined `ME193-assignment-assets.zip`, containing corrected physics only. Historical rigid-foot evidence remains labeled in the repository for reproducibility.
 
@@ -21,7 +25,7 @@ The release also includes `ME193-Milestone-9.zip`, `ME193-Milestone-10.zip` and 
 3. Run `python -m me193.updates gaits/*.json --output dist` (on Windows explicitly name the JSON paths).
 4. Publish `dist/gaits.json` and `dist/manifest.json` as assets of a GitHub release. The bundled release workflow does this when a `v*` tag is pushed.
 5. In the Deck Updates tab, check/download the latest release. The updater validates schema, finite values, path-safe names, SHA-256, and model ID before writing files.
-6. With the robot disarmed, upload/select a gait. Its joint limits are checked again by the robot. Downloading alone never starts motion.
+6. With the robot disarmed, upload/select a gait. Its joint limits are checked again by the robot. Downloading alone never starts motion. The current CAD profile's Home/Startup commands apply the selected gait's initial leg and arm pose over three seconds when explicitly requested. Selection itself does not move a motor. Manual arm control remains available, and changing its pose can change walking performance.
 
 The checksum detects corruption; it is not an independent signature. Trust depends on GitHub HTTPS and repository/release access. Never grant release write access to untrusted users. Public repository updates work without credentials. Private release downloads are not yet supported end-to-end (the API token can read metadata, but browser asset URLs still need access).
 
@@ -47,6 +51,6 @@ Keep physical calibration in `configs/robot.local.json` and use that configurati
 Git retains earlier source/gait versions. Stop the robot, inspect `git log`, then check out a known good commit. Roll back a gait by downloading its old release or restoring its JSON from Git, then upload/select while disarmed. Do not silently mix a gait with a different robot model ID.
 # CAD gait channel
 
-Release manifests now map model IDs to separate bundles. The original `gaits.json` remains compatible with the provisional demonstration; `me193-cad-v1-gaits.json` contains the current CAD controller choices. Checksums cover both. A CAD client downloads its matching bundle and the robot still validates the model ID, declared joint envelopes and full trajectory before accepting it.
+Release manifests map model IDs to separate bundles. The original `gaits.json` remains compatible with the provisional demonstration; `me193-cad-clearance-v4-gaits.json` contains the current CAD controller choices. Checksums cover both. A CAD client downloads its matching bundle and the robot still validates the model ID, declared joint envelopes and full trajectory before accepting it.
 
-`gaits/cad/forward.json` has stable ID `cad-forward-best`; the neighboring lower-drift variant is `cad-forward-balanced`. Failed experiments are kept in nested directories and are not included by the release workflow's `gaits/cad/*.json` selection. Gait updates contain data only. Physical calibration is never replaced by a gait download.
+The release workflow selects only top-level `gaits/cad-clearance/*.json` for the current CAD channel. Failed and superseded experiments stay in the artifact/history directories. Gait updates contain data only. Physical calibration is never replaced by a gait download.

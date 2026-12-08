@@ -1,6 +1,6 @@
 # Independent four-leg gait validation
 
-**Current result: corrected v3 bracket model independently certified; 155 tests pass.** The final gait achieves 4.678833 cm/s centroid speed over the 60-second verification, with all soles within 2.911° of downward and no inversion. See the final section for publication, rate and movie checks. The earlier v2 free-hinge finalist below ran with inverted rear feet; those speed claims remain withdrawn. Historical sections document how the issue was found and corrected.
+**Current status: v3 physics certification is superseded for physical-transfer purposes by newly verified active-knee CAD interference.** The simulator omitted detailed adjacent upper/lower leg collisions. Exact-solid checks find overlap in both the previously published 4.68 cm/s crawl and the newer 7.1 cm/s lifting seed. Their replay speeds and lift measurements remain reproducible for that incomplete model, but are not evidence of collision-free robot motion. See `docs/knee-clearance-validation.md`. A corrected model and new gait qualification are required. Earlier sections below are historical validation records.
 
 This follow-up checks four-leg propulsion separately from the previously certified front-only paddle. Testing remains headless; no desktop window or focus is manipulated. Physical gait certification is pending selection and long-run evidence.
 
@@ -147,3 +147,44 @@ Evidence is in `artifacts/cad_validation/bracket_cap_3.0_30s_certification.json`
 **Final regression: 155 tests passed in 27.59 seconds**, entirely headless/offscreen. This includes the actual published-gait release/download/UDP roundtrip, startup/home, lower-ceiling rejection, Drive grippy-pad requirement, and exactly ten servo assignments with no passive pins offered as motors.
 
 The final 3 rad/s movie decodes as **900 frames, 30 fps, 960×640, 30 seconds**; its saved gait and metrics match the published behavior. The decoded final frame and both rear/side detail images were visually inspected: the flat soles face downward, the passive pin/bracket arrangement is visible, and rear feet are not inverted. `bracket_movie_certification.json` records the movie check. All four pads use friction 0.8 as a simulation assumption; hardware speed, pin friction and material compliance remain unmeasured.
+
+## Actual foot-lift audit
+
+The 4.678833 cm/s baseline remains a sliding-contact result. An independent 60-second replay with the new lift observer reproduced its prior dynamics metrics exactly. Every foot had zero qualifying airborne events; maximum whole-mesh clearance was only 0.077–0.462 mm. Evidence: `artifacts/cad_validation/lift_metrics_baseline_comparison.json`.
+
+The new lift gate requires every collision-mesh vertex above the ground plane by at least 2 mm, total foot contact normal force below 0.1 N, and at least 40 ms continuously satisfying both conditions. Each foot must qualify in at least 90% of complete cycles. Episodes receive one midpoint-cycle credit; a continuously held foot cannot receive repeated cycle credits. Trailing partial cycles do not inflate coverage. These are explicit simulation criteria, not measured hardware thresholds.
+
+`tests/test_airborne.py` independently checks compiled geometry against original STL vertices on flat and tilted ground, exact clearance/force/duration boundaries, cycle accounting, and rejection of missing or duplicate physics samples. Optional initial 3 mm clearance translates only the initial free-base position along the ground normal; it does not translate the robot again during stepping. Explicit `None` reproduces default behavior exactly. Comparisons using the optional initialization must apply it consistently to baseline and candidates.
+
+`tests/test_tucked_arm.py` checks original global CAD anchor rotations against MuJoCo link positions, orientations and component-weighted centers of mass at 0, −0.3 and −0.6 rad for both arm joints. Total modeled mass remains 2.718931 kg with ten actuators. The matched geometry comparison shows that −0.6/−0.6 moves the total COM about 10.0 mm backward and 16.7 mm upward; it does not lower the COM. The separate exact-solid clearance scan samples the entry path every 0.05 rad and finds no intersections above 0.01 mm³ at the baseline leg pose. This sampled result is not proof of continuous clearance, manufacturing tolerance, or clearance at a different final leg pose.
+
+The two new modules pass **19 tests in 5.23 seconds**. A replacement gait still requires matched 30/60-second speed, heading, orientation, joint-margin and actual-lift verification, plus runtime arm-pose setup and publication checks.
+
+Selected-gait setup is separately checked by `tests/test_selected_gait_pose.py` and the offscreen native UI arm-note test: **13 tests passed in 0.76 seconds**. An opt-in `use_selected_gait: true` home/startup pose sends all ten phase-zero positions, including both tucked arm targets, with the configured three-second servo duration. Selection while disarmed causes no motion; changing gait while armed remains rejected. Manual arm motion remains available during locomotion and is not silently reset by gait playback. Non-boolean markers and missing selected gaits fail validation; existing explicit poses retain their behavior. The Drive note follows the active gait and disappears when that gait is unavailable, without sending movement commands. These checks use a synthetic tucked variant; a newly published gait still needs its own exact config/setup correspondence check.
+
+The optional linear-stance, custom-phase and weight-transfer generator extensions pass **17 additional tests in 1.15 seconds**. Current defaults regenerate the published baseline's numeric trajectory and joint envelopes exactly. Independent CAD forward kinematics verifies the requested common longitudinal and differential-height offsets. Polynomial fits to the actual recovery targets confirm that cubic recovery endpoint velocities match the constant stance velocity; cycle-boundary samples remain continuous. Arms stay fixed and frames contain exactly ten servo targets, with no passive-foot targets. Invalid phase maps, phase fractions, stance profiles and nonfinite/out-of-bound weight-transfer options are rejected. Planned FK targets do not establish actual foot lifting; the per-step mesh-clearance/contact gate remains authoritative.
+
+## Certified lifting alternative
+
+The frozen `artifacts/cad_lift_search/finalist.json` matches the numeric behavior in `weight_transfer/candidate_0_30s` and `candidate_0_60s`. Independent simulation replays apply the same 3 rad/s target limit, unchanged 6 V motor envelope, five-second settling interval and initial 3 mm sole clearance. Both arm targets remain extended at zero; this candidate is not the tucked-arm experiment.
+
+The independent checker reads original STL vertices in each moving pad's frame and computes world clearance directly, independently of `FootLiftTracker`. It also reconstructs actual contact forces and continuous lift episodes from every physics step. All four feet pass the 2 mm / 0.1 N / 40 ms gate in **9 of 9 complete cycles over 30 seconds** and **20 of 20 over 60 seconds**. Peak whole-foot clearances are 13.52 mm FL, 19.19 mm FR, 21.19 mm RL and 24.74 mm RR. These peaks do not imply those clearances are maintained throughout recovery.
+
+| Independent measurement | 30 s | 60 s |
+|---|---:|---:|
+| Centroid speed | 0.543652 cm/s | 0.622315 cm/s |
+| Phase-aligned base speed | 0.540617 cm/s | 0.558504 cm/s |
+| Forward displacement after settling | 0.135902 m | 0.342261 m |
+| Lateral displacement | −0.002467 m | 0.013737 m |
+| Maximum heading excursion | 0.742379° | 1.553210° |
+| Minimum active-joint limit margin | 0.253103 rad | 0.253103 rad |
+
+Both replays have zero active/passive joint-stop constraint steps, zero passive-foot actuator torque, zero inverted-foot steps and no falls. All eight leg joints cycle; passive foot rotation ranges are approximately 0.284–0.440 rad. Maximum sole tilt including settling is **7.90201°**; smaller motion-only values must retain that qualifier. Contact loaded/unloaded counts, source metrics and all 85 mesh hashes match. Evidence: `artifacts/cad_validation/lift_candidate_0_30s_certification.json`, `lift_candidate_0_60s_certification.json`, and matching feet CSVs. This verifies a slower real-lifting alternative, not a speed improvement over the 4.68 cm/s sliding baseline. Hardware behavior remains unmeasured.
+
+## Larger-step lifting seed certification
+
+The subsequent 90 mm / 0.8 Hz seed uses the same nominal v3 model and motor envelope, a 5 rad/s target cap, extended arms, five-second settling and initial 3 mm clearance. The gait JSONs in `artifacts/cad_lift_search/large_stride/seed_30s` and `seed_60s` match exactly, including metadata. This seed is a verified fallback while the formal search proceeds, not a claim to have completed that search.
+
+Independent source-STL/contact replays produce **7.129001 cm/s over 30 seconds** and **7.095389 cm/s over 60 seconds**. Each foot qualifies in **20/20** and **44/44** complete cycles, respectively. Neither trial has a fall, inverted-foot step, active/passive joint-stop constraint step or passive-foot actuator torque. Minimum active margins are 0.124344 and 0.124221 rad. Maximum heading excursions are 4.394° and 12.066°; the 60-second displacement is 3.902322 m forward and 0.409420 m lateral. These satisfy the stated straightness gates but do not imply zero drift.
+
+The faster seed's maximum all-time sole tilt is **25.346°** at FR. Feet do not invert, but they are not nearly level throughout recovery. Evidence: `artifacts/cad_validation/lift_seed_30s_certification.json`, `lift_seed_60s_certification.json` and matching feet CSVs. No nominal joint limits, motor capability or model assets were widened to obtain this result.

@@ -12,12 +12,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m me193.updates gaits/*.json --additional gaits/cad-bracket/*.json --output dist
+      - run: python -m me193.updates gaits/*.json --additional gaits/cad-clearance/*.json --output dist
       - run: python scripts/build_assignment_bundle.py
       - name: Create release with checked gait bundle
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/*.json dist/*.zip --title "ME193 $GITHUB_REF_NAME" --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" dist/*.json dist/*.zip --title "ME193 $GITHUB_REF_NAME" --notes-file docs/release-0.6.md --generate-notes
       - name: Label superseded physics in earlier releases
         env:
           GH_TOKEN: ${{ github.token }}

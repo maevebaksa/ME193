@@ -14,9 +14,11 @@ python -m me193.controller --demo --setup
 
 Run either demo command, not both. `--demo` owns a separate local dry-run robot with a generated pairing token and an automatically chosen UDP port. It connects automatically. `--setup` starts it in assignment mode. The System page can switch demo modes; switching restarts only the app-owned simulator. No serial or GPIO hardware is opened. Drive uses the supplied `--config` template; motor setup keeps its own saved practice calibration. This separation means assigning deliberately narrow test limits cannot invalidate the demonstration gait on return to Drive.
 
-For the final CAD robot, double-click `scripts/launch-cad-controller.cmd` on Windows, or run `python -m me193.controller --demo --config configs/robot-cad.json --gaits gaits/cad --state-dir .local-cad-demo`. Add `--setup` to practice logical ID assignment. It uses a separate state directory from the original provisional demo.
+For the final CAD robot, double-click `scripts/launch-cad-controller.cmd` on Windows, or run `python -m me193.controller --demo --config configs/robot-cad-clearance.json --gaits gaits/cad-clearance --state-dir .local-cad-clearance-demo`. Add `--setup` to practice logical ID assignment. It uses a separate state directory from the original provisional demo and earlier CAD models.
 
 For real hardware, run the Pi runtime separately and launch the controller without `--demo`. Enter the Pi hostname/IP, UDP port and shared token in System. `--robot`, `--robot-port`, `--config`, `--gaits`, `--state-dir` and `--fullscreen` are available. If `ME193_TOKEN` is already set, it connects to the configured endpoint at startup. Tokens are not saved to preferences.
+
+For the CAD robot, retain `--config configs/robot-cad-clearance.json --gaits gaits/cad-clearance` on the controller command. The Pi uses its separately commissioned private configuration. The Drive default is the straighter extended-arm trot; the speed-priority tuck and slow baseline are alternatives. Home/Startup applies the selected initial arm/leg pose and resets the gait phase when executed. Selecting a gait does not move motors.
 
 On Windows double-click `scripts/launch-controller.cmd` to open the native demo, or use `.venv\Scripts\pythonw.exe -m me193.controller --demo` for a GUI without a console. On the Steam Deck use `bash scripts/launch-controller.sh --fullscreen` and add that launcher as a non-Steam game, with Steam Input configured as a gamepad.
 

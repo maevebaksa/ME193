@@ -12,7 +12,7 @@ from .model import JOINTS
 
 def run_trial(gait, model_path='models/robot.xml', duration=8., settle=1., record_dir=None,
               environment='flat', disabled_motor=None, use_ik=False, video=False,
-              pad_friction=None,paddle_slew_rad_s=1.0):
+              pad_friction=None,paddle_slew_rad_s=1.0,initial_sole_clearance_m=None):
     import mujoco
     gait=validate_gait(gait)
     if set(gait['joints'])!=set(JOINTS):raise ValueError('Gait must contain exactly the configured simulator joints')
@@ -105,6 +105,23 @@ def run_trial(gait, model_path='models/robot.xml', duration=8., settle=1., recor
             data.qpos[qid]=angle
         passive_feet[leg]=dict(jid=jid,bid=bid,qid=qid,vid=vid,normal=normal)
     mujoco.mj_forward(model,data)
+    period=1./((.5 if gait['model_id']!='me193-provisional-v1' else 1.) if use_ik else gait['frequency_hz'])
+    lift_tracker=None;lift_rows=[];base_initial_translation=np.zeros(3);initial_clearance_before=None
+    if passive_feet:
+        from .clearance import FootLiftTracker
+        lift_tracker=FootLiftTracker(model,data,profile,period,settle)
+    if initial_sole_clearance_m is not None:
+        if isinstance(initial_sole_clearance_m,bool) or not isinstance(initial_sole_clearance_m,(int,float)) or not math.isfinite(initial_sole_clearance_m) or not 0<=initial_sole_clearance_m<=.1:
+            raise ValueError('Initial sole clearance must be a finite distance in0..0.1m')
+        if lift_tracker is None:raise ValueError('Initial sole clearance needs actual foot meshes')
+        free_joint=int(model.body_jntadr[base])
+        if free_joint<0 or model.jnt_type[free_joint]!=mujoco.mjtJoint.mjJNT_FREE or model.body_parentid[base]!=0:
+            raise ValueError('Initial sole clearance requires a free base attached to world')
+        initial_clearance_before=min(lift_tracker.clearances().values())
+        normal=data.geom_xmat[lift_tracker.ground].reshape(3,3)[:,2]
+        base_initial_translation=normal*(initial_sole_clearance_m-initial_clearance_before)
+        address=int(model.jnt_qposadr[free_joint]);data.qpos[address:address+3]+=base_initial_translation
+        mujoco.mj_forward(model,data)
     foot_stats={}
     for leg,p in passive_feet.items():
         initial_normal=data.xmat[p['bid']].reshape(3,3)@p['normal']
@@ -126,7 +143,6 @@ def run_trial(gait, model_path='models/robot.xml', duration=8., settle=1., recor
     base_start=None;base_end=None;cycle_end=None;completed_cycles=0;heading_start=None;max_tilt=0.
     previous_heading=None;unwrapped_heading=0.;max_heading_error=0.
     limit_margins={name:float('inf') for name,jid in zip(JOINTS,ids) if model.jnt_limited[jid]}
-    period=1./((.5 if gait['model_id']!='me193-provisional-v1' else 1.) if use_ik else gait['frequency_hz'])
     path=Path(record_dir) if record_dir else None
     if path:path.mkdir(parents=True,exist_ok=True)
     if video and path:
@@ -139,6 +155,7 @@ def run_trial(gait, model_path='models/robot.xml', duration=8., settle=1., recor
     actuator_spec=profile.get('actuator',{})
     stall=actuator_spec.get('torque_limit_nm')
     no_load=actuator_spec.get('speed_limit_rad_s')
+    joint_min=data.qpos[qids].copy();joint_max=joint_min.copy()
     try:
         for _ in range(int(math.ceil(duration/model.opt.timestep))):
             t=float(data.time)
@@ -158,6 +175,7 @@ def run_trial(gait, model_path='models/robot.xml', duration=8., settle=1., recor
                 ai=aids[JOINTS.index(disabled_motor)];model.actuator_gainprm[ai,:]=0;model.actuator_biasprm[ai,:]=0
             if environment=='wind':data.xfrc_applied[base,1]=.8*math.sin(2*t)
             mujoco.mj_step(model,data);mujoco.mj_forward(model,data)
+            joint_min=np.minimum(joint_min,data.qpos[qids]);joint_max=np.maximum(joint_max,data.qpos[qids])
             foot_values=[]
             for leg,p in passive_feet.items():
                 normal=data.xmat[p['bid']].reshape(3,3)@p['normal']
@@ -209,12 +227,15 @@ def run_trial(gait, model_path='models/robot.xml', duration=8., settle=1., recor
                     stats['loaded_motion_steps']+=int(force>=stats['loaded_threshold_N'])
                     stats['unloaded_motion_steps']+=int(force<stats['loaded_threshold_N'])
                     stats['peak_normal_force_N']=max(stats['peak_normal_force_N'],force)
+                if lift_tracker:lift_tracker.update(float(data.time),foot_force)
                 contact_peak=max(contact_peak,ground_force)
                 fallen=fallen or data.xpos[base,2]<profile.get('fall_height_m',initial_height*.4) or data.xmat[base,8]<math.cos(math.radians(65))
             if data.time>=next_log:
                 rows.append([float(data.time),*com,*data.qpos[qids],*data.qvel[vids],*data.qfrc_actuator[vids]])
                 if passive_feet:foot_rows.append([float(data.time),*foot_values])
                 if passive_feet and data.time>=settle:foot_contact_rows.append([float(data.time),*foot_force.values()])
+                if lift_tracker and data.time>=settle:
+                    lift_rows.append([float(data.time)]+[value for leg in passive_feet for value in (lift_tracker.last[leg]['clearance_m'],lift_tracker.last[leg]['normal_force_N'],int(lift_tracker.last[leg]['airborne']))])
                 next_log+=.02
             if renderer and data.time>=next_frame:
                 camera.lookat[:]=data.xpos[base];renderer.update_scene(data,camera=camera)
@@ -236,8 +257,11 @@ def run_trial(gait, model_path='models/robot.xml', duration=8., settle=1., recor
     result=dict(model_id=gait['model_id'],provisional=gait['model_id']=='me193-provisional-v1',hardware_validated=False,simulator='MuJoCo',simulator_version=mujoco.__version__,
                 asset_sha256=asset_hashes,pad_friction=pad_friction or {},peak_ground_contact_force_N=contact_peak,
                 passive_foot_initialization=profile.get('passive_foot_initialization','cad_zero'),
+                initial_sole_clearance_m=initial_sole_clearance_m,initial_clearance_before_m=initial_clearance_before,
+                base_initial_translation_m=base_initial_translation.tolist(),
                 foot_orientation=foot_stats,feet_never_inverted=all(not s['initial_inverted'] and s['inverted_steps']==0 for s in foot_stats.values()) if foot_stats else None,
                 foot_contact=foot_contact,
+                foot_lift=lift_tracker.finish() if lift_tracker else None,
                 profile_sha256=hashlib.sha256(profile_path.read_bytes()).hexdigest() if profile_path.exists() else None,
                 runner_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
                 paddle_slew_rad_s=paddle_slew_rad_s if 'paddle' in gait or 'trajectory' in gait else None,
@@ -249,6 +273,7 @@ def run_trial(gait, model_path='models/robot.xml', duration=8., settle=1., recor
                 base_forward_displacement_m=float(base_end[0]-base_start[0]),
                 maximum_body_tilt_deg=math.degrees(max_tilt),
                 joint_limit_margins_rad=limit_margins,
+                joint_position_ranges_rad={n:[float(lo),float(hi)] for n,lo,hi in zip(JOINTS,joint_min,joint_max)},
                 minimum_joint_limit_margin_rad=min(limit_margins.values()) if limit_margins else None,
                 maximum_heading_error_deg=math.degrees(max_heading_error),
                 unwrapped_heading_change_deg=math.degrees(unwrapped_heading),
@@ -270,6 +295,9 @@ def run_trial(gait, model_path='models/robot.xml', duration=8., settle=1., recor
                 w=csv.writer(f);w.writerow(['time_s']+[leg+'_'+field for leg in passive_feet for field in ('pin_rad','sole_tilt_deg','sole_normal_x','sole_normal_y','sole_normal_z','actuator_Nm')]);w.writerows(foot_rows)
             with (path/'foot_contact.csv').open('w',newline='') as f:
                 w=csv.writer(f);w.writerow(['time_s']+[leg+'_normal_force_N' for leg in passive_feet]);w.writerows(foot_contact_rows)
+            if lift_tracker:
+                with (path/'foot_clearance.csv').open('w',newline='') as f:
+                    w=csv.writer(f);w.writerow(['time_s']+[leg+'_'+field for leg in passive_feet for field in ('clearance_m','normal_force_N','airborne')]);w.writerows(lift_rows)
         plot_trial(np.array(rows),path)
     return result
 

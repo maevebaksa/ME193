@@ -4,7 +4,7 @@ import json
 import xml.etree.ElementTree as ET
 import numpy as np
 
-def export(out='artifacts/cad_bracket_inspection/slide_assets',model_dir='models/cad_bracket'):
+def export(out='artifacts/cad_clearance_inspection/slide_assets',model_dir='models/cad_clearance'):
     import mujoco
     import imageio.v2 as imageio
     out=Path(out);out.mkdir(parents=True,exist_ok=True)

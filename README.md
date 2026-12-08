@@ -1,19 +1,27 @@
 # ME193 · Robot and gait laboratory
 
+**Model correction:** exact solid checks found upper/lower leg interference in the v3 gait paths, including the previously published 4.679 cm/s crawl. Those speeds remain historical simulations. The current v4 model adds CAD-derived knee restrictions while retaining the four passive, bracket-limited feet. See [model corrections](docs/clearance-model-v4.md).
+
 
 A modular platform for a four-legged robot with two LX16A bus servos per leg, a two-axis arm, and a soft pneumatic gripper. Includes a Raspberry Pi runtime, a Steam Deck mission controller, MuJoCo simulation, and reproducible gait optimization.
 
 **Current status:** native Python controller, Pi runtime, and an actual STEP-derived URDF/MuJoCo model with measured simulation experiments. Estimated model mass is 2.719 kg. Physical actuator calibration, pad friction, and Steam Deck gamepad behavior still require commissioning. The robot starts disarmed. No command received over Wi-Fi executes arbitrary code.
 
-The current CAD model is **me193-cad-bracket-v3**, with four passive feet constrained by CAD-derived bracket stops, eight leg motors and two arm motors. See [passive feet](docs/bracket-feet-model.md), [CAD model](docs/cad-model.md), and [component mass sources](docs/component-mass-sources.md). The former rigid-foot 1.951 cm/s and unrestricted-hinge 2.510 cm/s results are superseded. The latter let the rear feet flip onto their tops; it is not valid evidence for the physical robot.
+The current CAD model is **me193-cad-clearance-v4**, with four passive feet constrained by CAD-derived bracket stops, eight leg motors and two arm motors. See [passive feet](docs/bracket-feet-model.md), [CAD model](docs/cad-model.md), and [component mass sources](docs/component-mass-sources.md). Earlier rigid-foot, unrestricted-hinge and knee-unconstrained models are superseded. Hardware startup rejects those known old CAD profiles; their historical dry-run results remain reproducible.
 
 For PowerPoint ingredients, open **[Milestone 9](Milestone%209/START_HERE.md)** and **[Milestone 10](Milestone%2010/START_HERE.md)**. Each contains current-model evidence, captions, speed calculations, full URDF and a rubric guide. Old evidence is explicitly quarantined under `historical_rigid_feet` and `historical_inverted_feet`. You prepare the decks and supply personal details, physical photos and posting links.
 
-Corrected four-leg experiments are under `artifacts/cad_quadruped_bracket`; [the gait guide](docs/four-leg-gaits.md) describes their assumptions. These are simulated candidates, not hardware measurements. Grippy rear pads and slippery rear pads are separate physical configurations; selecting a gait cannot change the pads.
+Corrected four-leg experiments are under `artifacts/cad_lift_search/cad_filtered_optimizer`; [the gait guide](docs/four-leg-gaits.md) describes their assumptions. These are simulated candidates, not hardware measurements. Grippy rear pads and slippery rear pads are separate physical configurations; selecting a gait cannot change the pads.
 
-**Fastest verified corrected-model gait:** **0.04679 m/s = 4.679 cm/s**, measured after settling in a 60-second trial. All eight leg motors cycle; the four feet remain unactuated, gravity-stabilized and constrained by actual CAD bracket-interference limits. Soles face down throughout, with no active-servo stop support. This is a mostly contact-sliding crawl, not demonstrated lift-clear walking. All four feet use assumed grippy friction 0.8; the portable gait declares a 3 rad/s target slew, matched by the robot profile, while the 6 V torque-speed model remains unchanged. See the [movie](artifacts/cad_quadruped_bracket/finalist_video/gait.mp4), [full result](artifacts/cad_quadruped_bracket/FINAL_REPORT.md), and [assumption sensitivity](artifacts/cad_bracket_assumptions/README.md). This is the fastest verified candidate tested, not a global optimum.
+**Optimization evidence:** random search, hill climbing and CEM each completed 24 physics evaluations with three seeds: **216 formal evaluations**, plus 25 separately counted screening trials. The [study notes](artifacts/cad_lift_search/cad_filtered_optimizer/STUDY_NOTES.md) explain the common warm start, predeclared budget extension and qualification criteria. The [independent audit](docs/optimization-validation.md) reconstructs the random proposals and optimizer updates. Finalists receive separate 30- and 60-second trials and CAD checks. Each foot must actually clear the ground and unload during its swing; planned ankle-pin lift alone does not count. All four pads use assumed friction 0.8, the target slew ceiling is 5 rad/s, and the nominal 6 V torque-speed model remains unchanged.
 
-The CAD dry-run launcher is `scripts/launch-cad-controller.cmd`. The corrected profile uses `configs/robot-cad-bracket.json` and `gaits/cad-bracket`, with separate practice calibration. No real robot is connected by the demo. Add `--setup` to practice motor identification and ID rewriting. The legacy `configs/robot-cad.json` / `gaits/cad` pair remains historical and must not be used as validated corrected-physics programming.
+**Fastest selected simulated gait: 0.24451 m/s = 24.451 cm/s**, measured over the post-settling portion of a 60-second trial. A separate taller-stance trot comparison and twelve-evaluation CEM refinement improved on the formal study's crawl, followed by matched arm-pose trials and two eight-evaluation supplementary hill climbs. See the [movie](artifacts/cad_lift_search/cad_filtered_optimizer/finalist_video/gait.mp4) and [complete result](artifacts/cad_lift_search/cad_filtered_optimizer/FINAL_REPORT.md). This is the fastest qualified candidate tested, not a global optimum or a hardware measurement.
+
+The controller defaults to the **straighter extended-arm trot (22.489 cm/s)**. The faster tucked-arm alternative has more drift: about 9.84 degrees of final heading change and 1.30 m of lateral travel during its long test. Both choices and the slow hand-coded baseline are available. Select while disarmed, then explicitly use Home/Startup to apply that gait's initial leg and arm pose. The feet remain passive and sole-down without flipping; they can tilt during the gait and are not held parallel by hidden actuators.
+
+**Turning is disabled for the two fast choices:** their forward gait is stable in the tested model, but reversing inside-leg motion caused failed turn trials. Twelve separate left/right comparisons identify slow crawl arcs as promising, still uncommissioned candidates. See [turning research](docs/turning-research.md). The controller rejects restricted turn commands and displays the limitation on Drive; no turn-angle calibration is claimed.
+
+The CAD dry-run launcher is `scripts/launch-cad-controller.cmd`. The corrected profile uses `configs/robot-cad-clearance.json` and `gaits/cad-clearance`, with separate practice calibration. No real robot is connected by the demo. Add `--setup` to practice motor identification and ID rewriting. Older CAD profiles and gaits remain historical.
 
 ## Start here
 
@@ -44,7 +52,7 @@ python -m me193.controller --demo --setup
 
 Both launch a real Qt window, with no browser or HTTP server. The **System** page can switch the local demo between Drive and motor setup. The robot is dry-run only; closing the app stops its owned simulator. Practice calibration is stored separately in the app's state directory. Drive preview uses the original provisional configuration so narrowed practice limits cannot break it.
 
-For a real Pi, start `python -m me193.robot --hardware --config configs/robot.local.json` on the Pi with `ME193_TOKEN` set. Open `python -m me193.controller` on the Deck/PC and enter its address, port, and matching token in System. The app uses direct acknowledged UDP. Physical motors require completed calibration. Use `--fullscreen` on the Deck.
+For a real CAD robot, start `python -m me193.robot --hardware --config configs/robot.local.json --gaits gaits/cad-clearance` on the Pi with `ME193_TOKEN` set. Open `python -m me193.controller --config configs/robot-cad-clearance.json --gaits gaits/cad-clearance` on the Deck/PC and enter its address, port, and matching token in System. The app uses direct acknowledged UDP. Physical motors require completed calibration. Use `--fullscreen` on the Deck.
 
 The earlier browser controller remains available only through `python -m me193.controller --web`; it is no longer the default.
 
@@ -64,7 +72,7 @@ The native UI reuses the exact colors, stylesheet, card/button geometry, touch c
 
 ## Physical setup
 
-Copy `configs/robot.json` to `configs/robot.local.json`. Set the serial port. Start `python -m me193.robot --hardware --setup --config configs/robot.local.json`, then use the System motor wizard to scan IDs, identify one motor with a small nudge, and assign all FL/FR/BL/BR hips/knees and two arm axes. Use **Program servo ID** to write the suggested logical bus ID, then save the assignment. Target-ID conflicts are rejected and the write is verified. Measure limits, direction, and neutral positions. Completing the wizard saves calibration; restart without `--setup` for operation. Read the hardware guide before enabling physical outputs.
+Copy `configs/robot-cad-clearance.json` to `configs/robot.local.json`, preserving any previous measured calibration separately. Set the serial port. Start `python -m me193.robot --hardware --setup --config configs/robot.local.json --gaits gaits/cad-clearance`, then use the System motor wizard to scan IDs, identify one motor with a small nudge, and assign all FL/FR/BL/BR hips/knees and two arm axes. Use **Program servo ID** to write the suggested logical bus ID, then save the assignment. Target-ID conflicts are rejected and the write is verified. Measure limits, direction, and neutral positions. Completing the wizard saves calibration; restart without `--setup` for operation. Read the hardware guide before enabling physical outputs.
 
 GPIO 17 is pump control; GPIO 27 is valve control. The Pi uses **3.3 V GPIO**, so the 5 V active-low board needs a compatible level-shifting interface. The default pneumatic sequence assumes pump-on inflates and valve-on vents; verify your board and plumbing. A configurable pulse timeout bounds both outputs. Emergency stop disables torque, so support the mechanism during setup.
 
@@ -80,9 +88,9 @@ python -m me193.sim run --gait artifacts/optimization/best_gait.json --out artif
 python -m me193.sim.evidence
 ```
 
-Current assignment evidence is organized in the two Milestone folders above. The corrected source model is `models/cad_bracket/robot.xml` with `robot.urdf` alongside it. Use pin-center IK, because two leg motors cannot control a passive foot's angle. Final candidates require positive centroid/body progress, no falls, and heading/lateral and joint-limit checks in 30- and 60-second trials.
+Current assignment evidence is organized in the two Milestone folders above. The corrected source model is `models/cad_clearance/robot.xml` with `robot.urdf` alongside it. Use pin-center IK, because two leg motors cannot control a passive foot's angle. Final candidates require measured foot lift, positive centroid/body progress, no falls, and heading/lateral and joint-limit checks in 30- and 60-second trials.
 
-`models/cad` is the superseded rigid-foot model; `models/cad_passive` is the superseded unrestricted-hinge v2 model. Only bracket-v3 studies include the actual foot stops and corrected initialization. Files directly under `artifacts/` may represent the original provisional robot. Keep all model generations separate. No discussion-board or portfolio posting has been performed.
+`models/cad` is the superseded rigid-foot model; `models/cad_passive` is the superseded unrestricted-hinge v2 model. `models/cad_bracket` corrects the feet but omits the knee interference limits added in v4. Files directly under `artifacts/` may represent the original provisional robot. Keep all model generations separate. No discussion-board or portfolio posting has been performed.
 
 ## Development
 

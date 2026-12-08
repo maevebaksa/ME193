@@ -14,13 +14,13 @@ Power servos from their appropriately rated external supply and connect the bus 
 
 ## First run and wizard
 
-1. Install project dependencies on the Pi. Set `ME193_TOKEN` to the same secret on the Pi and controller. Set the serial port in `configs/robot.json`.
-2. Start `python -m me193.robot --hardware --setup`. This mode cannot arm or play gaits.
+1. Install project dependencies on the Pi. Set `ME193_TOKEN` to the same secret on the Pi and controller. Copy `configs/robot-cad-clearance.json` to private `configs/robot.local.json` and set the serial port there. Preserve any existing measured calibration separately before preparing a new model profile.
+2. Start `python -m me193.robot --hardware --setup --config configs/robot.local.json --gaits gaits/cad-clearance`. This mode cannot arm or play gaits.
 3. In the controller setup page, scan. This reads servo IDs without commanding positions. Default IDs 0–64; expand the range up to 253 if needed. Duplicate physical IDs cannot reliably be distinguished; connect only one of the duplicate-ID servos at a time before readdressing it.
 4. Select a detected ID and explicitly press Identify. It reads the current angle, moves at most 3 degrees over 200 ms, then disables torque. Ensure clearance even for this small move. Scan never identifies automatically.
 5. After identifying which motor moved, use **Readdress** to write its logical ID into the servo's own bus configuration, then assign that detected ID to the matching joint. These are distinct actions: assignment alone only changes the robot configuration. Use the suggested IDs below. Set the measured center, direction and safe minimum/maximum radians relative to center. The software rejects duplicate assignments and servo travel beyond 0–240 degrees.
 6. Confirm all ten assignments. Configuration is atomically saved locally with `calibrated=true`. Restart without `--setup`. Setup completion does not arm the robot.
-7. Test each axis at small offsets in diagnostics before using a gait. Configure the home pose, pneumatic behavior and startup/shutdown script for the physical assembly. The supplied final STEP now has a model in `models/cad`; use `configs/robot-cad.json` as the calibration template, then save a private `.local.json` copy. CAD joint zero is the imported assembly pose, not a verified electrical servo angle.
+7. Test each axis at small offsets in diagnostics before using a gait. Configure the home pose, pneumatic behavior and startup/shutdown script for the physical assembly. The current model is `models/cad_clearance`; older CAD models omit physical constraints. CAD joint zero is the imported assembly pose, not a verified electrical servo angle. Keep `--config configs/robot.local.json --gaits gaits/cad-clearance` when restarting for normal operation.
 
 `python -m me193.robot` uses a dry-run backend by default and never accesses GPIO or serial hardware. `--setup` also works without `--hardware` for practicing the wizard.
 

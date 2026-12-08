@@ -69,6 +69,66 @@ def test_invalid_or_unreachable_four_leg_paths_rejected(profile,kwargs):
     with pytest.raises(ValueError):make_quadruped_gait(profile,**kwargs)
 
 
+@pytest.mark.parametrize('kwargs',[
+    {'stance_profile':'triangle'}, {'phase_offsets':{'fl':0}}, {'phase_offsets':[]},
+    *[{'phase_offsets':dict(fl=value,fr=.25,rl=.5,rr=.75)} for value in (True,float('nan'),-1,1,'0')],
+    *[{key:value} for key,value in (('weight_shift_x_m',.061),('weight_shift_roll_rad',.151),
+        ('weight_shift_lead_cycles',.251),('weight_shift_x_m',True),
+        ('weight_shift_roll_rad',float('inf')),('weight_shift_lead_cycles',float('nan')))]] )
+def test_new_planning_options_reject_invalid_inputs(profile,kwargs):
+    with pytest.raises(ValueError):make_quadruped_gait(profile,**kwargs)
+
+
+def test_new_default_options_preserve_published_numeric_trajectory():
+    import inspect
+    profile=json.loads((ROOT/'models/cad_bracket/profile.json').read_text())
+    published=json.loads((ROOT/'gaits/cad-bracket/four-leg-fast.json').read_text())
+    meta=published['metadata'];allowed=set(inspect.signature(make_quadruped_gait).parameters)
+    kwargs={k:v for k,v in meta.items() if k in allowed}
+    kwargs.update(frequency_hz=published['frequency_hz'],frame_count=len(published['trajectory']['frames']))
+    generated=make_quadruped_gait(profile,**kwargs)
+    assert generated['trajectory']==published['trajectory']
+    assert generated['joints']==published['joints']
+
+
+def test_linear_stance_and_cubic_recovery_have_matching_endpoint_velocity(profile):
+    from me193.cad.kinematics import fk
+    gait=make_quadruped_gait(profile,stance_profile='linear',frame_count=100)
+    rows=gait['trajectory']['frames'];period=gait['trajectory']['period_s']
+    for leg in LEGS:
+        phase=gait['metadata']['leg_phase_cycles'][leg]
+        cycle=np.array([(f['phase']+phase)%1 for f in rows])
+        x=np.array([fk(profile,leg,f['positions'][leg+'_hip'],f['positions'][leg+'_knee'])[0] for f in rows])
+        stance=cycle<.8;line=np.polyfit(cycle[stance],x[stance],1)
+        np.testing.assert_allclose(np.polyval(line,cycle[stance]),x[stance],atol=1e-10)
+        assert line[0]==pytest.approx(-.035/.8,abs=1e-9)
+        recovery=~stance;u=(cycle[recovery]-.8)/.2
+        polynomial=np.polyfit(u,x[recovery],3);derivative=np.polyder(polynomial)
+        assert np.polyval(derivative,0)/.2==pytest.approx(line[0],abs=1e-8)
+        assert np.polyval(derivative,1)/.2==pytest.approx(line[0],abs=1e-8)
+    for name in gait['joints']:
+        assert abs(sample_gait(gait,period-1e-8)[name]-sample_gait(gait,1e-8)[name])<1e-6
+
+
+def test_weight_transfer_offsets_are_actual_fk_targets_with_fixed_arm(profile):
+    from me193.cad.kinematics import fk
+    phases={'fl':.12,'fr':.41,'rl':.79,'rr':.01}
+    common=dict(stance_profile='linear',phase_offsets=phases,arm_pose={'arm_l':-.3,'arm_r':-.3})
+    baseline=make_quadruped_gait(profile,**common)
+    shifted=make_quadruped_gait(profile,weight_shift_x_m=.004,weight_shift_roll_rad=.02,weight_shift_lead_cycles=.07,**common)
+    for original,frame in zip(baseline['trajectory']['frames'],shifted['trajectory']['frames']):
+        phase=frame['phase'];weights={leg:math.exp(4*(math.cos(2*math.pi*(phase-(.9-phases[leg])+.07))-1)) for leg in LEGS}
+        normalizer=sum(weights.values())
+        shift=.004*sum(w*(1 if leg.startswith('r') else -1) for leg,w in weights.items())/normalizer
+        roll=.02*sum(w*(1 if leg.endswith('l') else -1) for leg,w in weights.items())/normalizer
+        assert set(frame['positions'])==set(LOGICAL_SERVO_IDS)
+        assert frame['positions']['arm_l']==frame['positions']['arm_r']==-.3
+        for leg in LEGS:
+            old=fk(profile,leg,original['positions'][leg+'_hip'],original['positions'][leg+'_knee'])
+            new=fk(profile,leg,frame['positions'][leg+'_hip'],frame['positions'][leg+'_knee'])
+            np.testing.assert_allclose(new-old,[-shift,0,-roll*old[1]],atol=1e-9)
+
+
 def test_runtime_slews_all_eight_and_preserves_manual_arm(profile):
     from me193.robot.runtime import RobotRuntime
     config=json.loads((ROOT/'configs/robot-cad.json').read_text());gait=make_quadruped_gait(profile)

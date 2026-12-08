@@ -1,5 +1,5 @@
 {
-  "model_id": "me193-cad-bracket-v3",
+  "model_id": "me193-cad-clearance-v4",
   "cad_derived": true,
   "provisional": false,
   "physical_parameters_estimated": true,
@@ -38,13 +38,31 @@
       "neutral_rad": 0.0,
       "direction": -1,
       "min_rad": -1.0,
-      "max_rad": 1.0,
+      "max_rad": 0.7208618164062501,
       "axis": [
         0,
         1,
         0
       ],
-      "calibration_status": "assumed_conservative_about_CAD_pose_not_hardware_verified"
+      "calibration_status": "CAD_interference_constrained_inside_assumed_servo_envelope_not_hardware_calibrated",
+      "limit_basis": "Clear-side exact BRep adjacent upper/lower interference; unblocked +/-1rad endpoints remain assumed",
+      "clearance_threshold_mm3": 0.01,
+      "clearance_bounds": [
+        {
+          "sign": -1,
+          "clear_rad": -1.0,
+          "blocked_rad": null,
+          "clear_overlap_mm3": 0.0,
+          "blocked_overlap_mm3": null
+        },
+        {
+          "sign": 1,
+          "clear_rad": 0.7208618164062501,
+          "blocked_rad": 0.7208740234375001,
+          "clear_overlap_mm3": 0.00999100334997479,
+          "blocked_overlap_mm3": 0.010268845911051476
+        }
+      ]
     },
     "rl_hip": {
       "neutral_rad": 0.0,
@@ -61,14 +79,32 @@
     "rl_knee": {
       "neutral_rad": 0.0,
       "direction": -1,
-      "min_rad": -1.0,
+      "min_rad": -0.45795898437500004,
       "max_rad": 1.0,
       "axis": [
         0,
         1,
         0
       ],
-      "calibration_status": "assumed_conservative_about_CAD_pose_not_hardware_verified"
+      "calibration_status": "CAD_interference_constrained_inside_assumed_servo_envelope_not_hardware_calibrated",
+      "limit_basis": "Clear-side exact BRep adjacent upper/lower interference; unblocked +/-1rad endpoints remain assumed",
+      "clearance_threshold_mm3": 0.01,
+      "clearance_bounds": [
+        {
+          "sign": -1,
+          "clear_rad": -0.45795898437500004,
+          "blocked_rad": -0.45797119140625003,
+          "clear_overlap_mm3": 0.00972672519488811,
+          "blocked_overlap_mm3": 0.01000090464481925
+        },
+        {
+          "sign": 1,
+          "clear_rad": 1.0,
+          "blocked_rad": null,
+          "clear_overlap_mm3": 0.0,
+          "blocked_overlap_mm3": null
+        }
+      ]
     },
     "rr_hip": {
       "neutral_rad": 0.0,
@@ -85,14 +121,32 @@
     "rr_knee": {
       "neutral_rad": 0.0,
       "direction": -1,
-      "min_rad": -1.0,
+      "min_rad": -0.5055786132812499,
       "max_rad": 1.0,
       "axis": [
         0,
         1,
         0
       ],
-      "calibration_status": "assumed_conservative_about_CAD_pose_not_hardware_verified"
+      "calibration_status": "CAD_interference_constrained_inside_assumed_servo_envelope_not_hardware_calibrated",
+      "limit_basis": "Clear-side exact BRep adjacent upper/lower interference; unblocked +/-1rad endpoints remain assumed",
+      "clearance_threshold_mm3": 0.01,
+      "clearance_bounds": [
+        {
+          "sign": -1,
+          "clear_rad": -0.5055786132812499,
+          "blocked_rad": -0.5055908203124999,
+          "clear_overlap_mm3": 0.009807478077607509,
+          "blocked_overlap_mm3": 0.010082782078080136
+        },
+        {
+          "sign": 1,
+          "clear_rad": 1.0,
+          "blocked_rad": null,
+          "clear_overlap_mm3": 0.0,
+          "blocked_overlap_mm3": null
+        }
+      ]
     },
     "fr_hip": {
       "neutral_rad": 0.0,
@@ -110,13 +164,31 @@
       "neutral_rad": 0.0,
       "direction": -1,
       "min_rad": -1.0,
-      "max_rad": 1.0,
+      "max_rad": 0.6939697265625001,
       "axis": [
         0,
         1,
         0
       ],
-      "calibration_status": "assumed_conservative_about_CAD_pose_not_hardware_verified"
+      "calibration_status": "CAD_interference_constrained_inside_assumed_servo_envelope_not_hardware_calibrated",
+      "limit_basis": "Clear-side exact BRep adjacent upper/lower interference; unblocked +/-1rad endpoints remain assumed",
+      "clearance_threshold_mm3": 0.01,
+      "clearance_bounds": [
+        {
+          "sign": -1,
+          "clear_rad": -1.0,
+          "blocked_rad": null,
+          "clear_overlap_mm3": 0.0,
+          "blocked_overlap_mm3": null
+        },
+        {
+          "sign": 1,
+          "clear_rad": 0.6939697265625001,
+          "blocked_rad": 0.69398193359375,
+          "clear_overlap_mm3": 0.009757544752783126,
+          "blocked_overlap_mm3": 0.010032153941196128
+        }
+      ]
     },
     "arm_l": {
       "neutral_rad": 0.0,
@@ -351,7 +423,9 @@
     "Printed shell volume is clipped surface-area times thickness estimate; print orientation unavailable.",
     "Servo54g distributed over its three CAD pieces by solid volume; external accessories need weighing.",
     "All hinge axes use common robot +Y even when CAD shaft face direction is reversed.",
-    "Passive angular stops derive from exact STEP foot-shank intersection, threshold0.01mm3. Numerical damping0.001Nm s/rad remains unmeasured. No orientation controller."
+    "Passive angular stops derive from exact STEP foot-shank intersection, threshold0.01mm3. Numerical damping0.001Nm s/rad remains unmeasured. No orientation controller.",
+    "Knee motion is restricted to the clear-side CAD upper/lower-link interference interval within the original assumed +/-1rad envelope. Unblocked scan endpoints remain assumed limits, not CAD hard stops. No manufacturing clearance guard band is inferred.",
+    "MuJoCo joint-limit constraints approximate forbidden CAD interference numerically; this does not add detailed upper/lower collision meshes or validate other robot self-collisions. Joint stop force must be audited in candidate qualification."
   ],
   "passive_joints": {
     "fl_foot_pin": {
@@ -450,6 +524,8 @@
   "foot_stop_scan": "artifacts\\cad_foot_clearance\\clearance_scan.json",
   "foot_stop_scan_sha256": "977aa9ab75fb100698dd4c1f2d3ce4a33d79676b311019aaaa5b6196ea9b40ec",
   "contact_scenario": "all_grippy_estimated_mu_0.8",
+  "knee_clearance_scan": "artifacts\\cad_validation\\knee_clearance\\knee_clearance.json",
+  "knee_clearance_scan_sha256": "7750cab93868757f3a9b5d0fff30456d96819b75aedd77c93fa95355a006be96",
   "spawn_height_m": 0.175,
   "fall_height_m": 0.065,
   "total_mass_kg": 2.7189312543621615,

@@ -1,0 +1,544 @@
+{
+  "model_id": "me193-cad-clearance-v4",
+  "source_gait": "artifacts/cad_validation/v4_screen_candidate.json",
+  "source_sha256": "9d0cae775fced0c1c3c9ad745c0906125db5cba316f26458f8ba96cdcb502b47",
+  "trial_dir": "artifacts/cad_lift_search/cad_filtered_optimizer/verification/posture_120mm_08_60s",
+  "entry_max_step_rad": 0.05,
+  "phase_samples": 8,
+  "overlap_threshold_mm3": 0.01,
+  "excluded_pairs": {
+    "same_rigid_bodies": true,
+    "servo_mating_groups": [
+      [
+        "part_033",
+        "part_034",
+        "part_035"
+      ],
+      [
+        "part_036",
+        "part_037",
+        "part_038"
+      ],
+      [
+        "part_043",
+        "part_044",
+        "part_045"
+      ],
+      [
+        "part_046",
+        "part_047",
+        "part_048"
+      ],
+      [
+        "part_053",
+        "part_054",
+        "part_055"
+      ],
+      [
+        "part_056",
+        "part_057",
+        "part_058"
+      ],
+      [
+        "part_063",
+        "part_064",
+        "part_065"
+      ],
+      [
+        "part_066",
+        "part_067",
+        "part_068"
+      ],
+      [
+        "part_074",
+        "part_075",
+        "part_076"
+      ],
+      [
+        "part_077",
+        "part_078",
+        "part_079"
+      ]
+    ],
+    "other_pairs_excluded": "four adjacent upper/lower knee pairs; verified by separate bound scan"
+  },
+  "limitation": "Discrete exact-solid pose sampling, not continuous swept-volume or manufactured-tolerance certification",
+  "samples": [
+    {
+      "stage": "CAD_neutral",
+      "phase_or_fraction": 0.0,
+      "arm_pose": {
+        "arm_l": 0.0,
+        "arm_r": 0.0
+      },
+      "all_joint_positions": {
+        "arm_l": 0.0,
+        "arm_r": 0.0,
+        "fl_hip": 0.0,
+        "fl_knee": 0.0,
+        "fr_hip": 0.0,
+        "fr_knee": 0.0,
+        "rl_hip": 0.0,
+        "rl_knee": 0.0,
+        "rr_hip": 0.0,
+        "rr_knee": 0.0
+      },
+      "hits": [],
+      "new_interferences": [],
+      "checked_pairs": 55
+    },
+    {
+      "stage": "entry",
+      "phase_or_fraction": 0.0,
+      "arm_pose": {
+        "arm_l": 0.0,
+        "arm_r": 0.0
+      },
+      "all_joint_positions": {
+        "arm_l": 0.0,
+        "arm_r": 0.0,
+        "fl_hip": 0.3647966724333829,
+        "fl_knee": -0.009830200403323719,
+        "fr_hip": 0.4346207024530422,
+        "fr_knee": 0.3480436313810449,
+        "rl_hip": -0.42508445796900807,
+        "rl_knee": -0.09898445300424852,
+        "rr_hip": -0.38185540335424584,
+        "rr_knee": 0.25293916251221615
+      },
+      "hits": [],
+      "new_interferences": [],
+      "checked_pairs": 55
+    },
+    {
+      "stage": "entry",
+      "phase_or_fraction": 1.0,
+      "arm_pose": {
+        "arm_l": 0.0,
+        "arm_r": 0.0
+      },
+      "all_joint_positions": {
+        "arm_l": 0.0,
+        "arm_r": 0.0,
+        "fl_hip": 0.3647966724333829,
+        "fl_knee": -0.009830200403323719,
+        "fr_hip": 0.4346207024530422,
+        "fr_knee": 0.3480436313810449,
+        "rl_hip": -0.42508445796900807,
+        "rl_knee": -0.09898445300424852,
+        "rr_hip": -0.38185540335424584,
+        "rr_knee": 0.25293916251221615
+      },
+      "hits": [],
+      "new_interferences": [],
+      "checked_pairs": 55
+    },
+    {
+      "stage": "commanded_cycle",
+      "phase_or_fraction": 0.0,
+      "arm_pose": {
+        "arm_l": 0.0,
+        "arm_r": 0.0
+      },
+      "all_joint_positions": {
+        "arm_l": 0.0,
+        "arm_r": 0.0,
+        "fl_hip": 0.3647966724333829,
+        "fl_knee": -0.009830200403323719,
+        "fr_hip": 0.4346207024530422,
+        "fr_knee": 0.3480436313810449,
+        "rl_hip": -0.42508445796900807,
+        "rl_knee": -0.09898445300424852,
+        "rr_hip": -0.38185540335424584,
+        "rr_knee": 0.25293916251221615
+      },
+      "hits": [],
+      "new_interferences": [],
+      "checked_pairs": 55
+    },
+    {
+      "stage": "commanded_cycle",
+      "phase_or_fraction": 0.125,
+      "arm_pose": {
+        "arm_l": 0.0,
+        "arm_r": 0.0
+      },
+      "all_joint_positions": {
+        "arm_l": 0.0,
+        "arm_r": 0.0,
+        "fl_hip": 0.361098607440697,
+        "fl_knee": 0.22987547849218481,
+        "fr_hip": 0.5598568617657183,
+        "fr_knee": 0.420677281313651,
+        "rl_hip": -0.355840516969788,
+        "rl_knee": 0.04608710298749674,
+        "rr_hip": -0.11912819157787169,
+        "rr_knee": -0.22558578520408634
+      },
+      "hits": [],
+      "new_interferences": [],
+      "checked_pairs": 55
+    },
+    {
+      "stage": "commanded_cycle",
+      "phase_or_fraction": 0.25,
+      "arm_pose": {
+        "arm_l": 0.0,
+        "arm_r": 0.0
+      },
+      "all_joint_positions": {
+        "arm_l": 0.0,
+        "arm_r": 0.0,
+        "fl_hip": 0.3633412396490434,
+        "fl_knee": 0.24186972012529662,
+        "fr_hip": 0.5691184526051516,
+        "fr_knee": 0.4234798858507025,
+        "rl_hip": -0.35360941413705893,
+        "rl_knee": 0.05805167830687008,
+        "rr_hip": -0.5579880750085913,
+        "rr_knee": -0.22443209989710766
+      },
+      "hits": [],
+      "new_interferences": [],
+      "checked_pairs": 55
+    },
+    {
+      "stage": "commanded_cycle",
+      "phase_or_fraction": 0.375,
+      "arm_pose": {
+        "arm_l": 0.0,
+        "arm_r": 0.0
+      },
+      "all_joint_positions": {
+        "arm_l": 0.0,
+        "arm_r": 0.0,
+        "fl_hip": 0.36423089448615276,
+        "fl_knee": 0.24454450028264052,
+        "fr_hip": 0.1506953749956681,
+        "fr_knee": 0.5785189857320732,
+        "rl_hip": -0.3533513785211615,
+        "rl_knee": 0.061558681029608486,
+        "rr_hip": -0.5555994299467821,
+        "rr_knee": -0.22372639449039688
+      },
+      "hits": [],
+      "new_interferences": [],
+      "checked_pairs": 55
+    },
+    {
+      "stage": "commanded_cycle",
+      "phase_or_fraction": 0.5,
+      "arm_pose": {
+        "arm_l": 0.0,
+        "arm_r": 0.0
+      },
+      "all_joint_positions": {
+        "arm_l": 0.0,
+        "arm_r": 0.0,
+        "fl_hip": 0.43654530217003806,
+        "fl_knee": 0.37492939247478896,
+        "fr_hip": 0.36286581100853343,
+        "fr_knee": -0.036707277947594985,
+        "rl_hip": -0.3647796760382067,
+        "rl_knee": 0.3005598706510826,
+        "rr_hip": -0.442166519667476,
+        "rr_knee": -0.1465963959230452
+      },
+      "hits": [],
+      "new_interferences": [],
+      "checked_pairs": 55
+    },
+    {
+      "stage": "commanded_cycle",
+      "phase_or_fraction": 0.625,
+      "arm_pose": {
+        "arm_l": 0.0,
+        "arm_r": 0.0
+      },
+      "all_joint_positions": {
+        "arm_l": 0.0,
+        "arm_r": 0.0,
+        "fl_hip": 0.5618365122735729,
+        "fl_knee": 0.4474762447496081,
+        "fr_hip": 0.3592342044004666,
+        "fr_knee": 0.20290878966337278,
+        "rl_hip": -0.1019878755226582,
+        "rl_knee": -0.1780389405396008,
+        "rr_hip": -0.3728563203818709,
+        "rr_knee": -0.0016142123422087096
+      },
+      "hits": [],
+      "new_interferences": [],
+      "checked_pairs": 55
+    },
+    {
+      "stage": "commanded_cycle",
+      "phase_or_fraction": 0.75,
+      "arm_pose": {
+        "arm_l": 0.0,
+        "arm_r": 0.0
+      },
+      "all_joint_positions": {
+        "arm_l": 0.0,
+        "arm_r": 0.0,
+        "fl_hip": 0.5710993982818255,
+        "fl_knee": 0.4502761424075672,
+        "fr_hip": 0.36147855401260864,
+        "fr_knee": 0.2149005526776726,
+        "rl_hip": -0.5408540862611355,
+        "rl_knee": -0.1769015906085576,
+        "rr_hip": -0.37062280299124817,
+        "rr_knee": 0.010347268345637595
+      },
+      "hits": [],
+      "new_interferences": [],
+      "checked_pairs": 55
+    },
+    {
+      "stage": "commanded_cycle",
+      "phase_or_fraction": 0.875,
+      "arm_pose": {
+        "arm_l": 0.0,
+        "arm_r": 0.0
+      },
+      "all_joint_positions": {
+        "arm_l": 0.0,
+        "arm_r": 0.0,
+        "fl_hip": 0.1526818903323175,
+        "fl_knee": 0.6053309562600657,
+        "fr_hip": 0.36236638635732143,
+        "fr_knee": 0.2175777375996284,
+        "rl_hip": -0.538466818648415,
+        "rl_knee": -0.1761935753810775,
+        "rr_hip": -0.3703664452154154,
+        "rr_knee": 0.013856546630094613
+      },
+      "hits": [],
+      "new_interferences": [],
+      "checked_pairs": 55
+    },
+    {
+      "stage": "actual_cycle",
+      "phase_or_fraction": 0.0,
+      "arm_pose": {
+        "arm_l": 0.04613564755970434,
+        "arm_r": 0.02028806096990782
+      },
+      "all_joint_positions": {
+        "arm_l": 0.04613564755970434,
+        "arm_r": 0.02028806096990782,
+        "fl_hip": 0.2964667867558422,
+        "fl_knee": 0.21361561585787692,
+        "fr_hip": 0.3468607392996689,
+        "fr_knee": 0.2982781242617245,
+        "rl_hip": -0.463987496392785,
+        "rl_knee": -0.2038564152680206,
+        "rr_hip": -0.37716008458664485,
+        "rr_knee": 0.14477727615325003,
+        "fl_foot_pin": -0.5220392409417302,
+        "rl_foot_pin": 0.653723011774052,
+        "rr_foot_pin": 0.21755234394411038,
+        "fr_foot_pin": -0.6630367100180117
+      },
+      "hits": [],
+      "new_interferences": [],
+      "checked_pairs": 55
+    },
+    {
+      "stage": "actual_cycle",
+      "phase_or_fraction": 0.125,
+      "arm_pose": {
+        "arm_l": 0.030906971986343977,
+        "arm_r": 0.013322588568433246
+      },
+      "all_joint_positions": {
+        "arm_l": 0.030906971986343977,
+        "arm_r": 0.013322588568433246,
+        "fl_hip": 0.36845715075528335,
+        "fl_knee": 0.2113439942627094,
+        "fr_hip": 0.4826550758658149,
+        "fr_knee": 0.4467681198116209,
+        "rl_hip": -0.3397899501155619,
+        "rl_knee": -0.017233857108643676,
+        "rr_hip": -0.2118130540886732,
+        "rr_knee": 0.07439039429942637,
+        "fl_foot_pin": -0.5629847138481995,
+        "rl_foot_pin": 0.37453432916637963,
+        "rr_foot_pin": 0.12971018625091676,
+        "fr_foot_pin": -0.9141041834367042
+      },
+      "hits": [],
+      "new_interferences": [],
+      "checked_pairs": 55
+    },
+    {
+      "stage": "actual_cycle",
+      "phase_or_fraction": 0.25,
+      "arm_pose": {
+        "arm_l": 0.03747104601381841,
+        "arm_r": 0.01656820023003447
+      },
+      "all_joint_positions": {
+        "arm_l": 0.03747104601381841,
+        "arm_r": 0.01656820023003447,
+        "fl_hip": 0.35942693874842535,
+        "fl_knee": 0.31330989056069386,
+        "fr_hip": 0.5750003034812408,
+        "fr_knee": 0.47906044280609483,
+        "rl_hip": -0.31563444992114087,
+        "rl_knee": 0.0842999149077628,
+        "rr_hip": -0.4749036773614836,
+        "rr_knee": -0.24914869602006134,
+        "fl_foot_pin": -0.6718453399852934,
+        "rl_foot_pin": 0.2286694347507137,
+        "rr_foot_pin": 0.7518372333342309,
+        "fr_foot_pin": -1.0525168602003316
+      },
+      "hits": [],
+      "new_interferences": [],
+      "checked_pairs": 55
+    },
+    {
+      "stage": "actual_cycle",
+      "phase_or_fraction": 0.375,
+      "arm_pose": {
+        "arm_l": 0.03399781298645655,
+        "arm_r": 0.014753114208977297
+      },
+      "all_joint_positions": {
+        "arm_l": 0.03399781298645655,
+        "arm_r": 0.014753114208977297,
+        "fl_hip": 0.3018212079371372,
+        "fl_knee": 0.24133925592368208,
+        "fr_hip": 0.3413614546771261,
+        "fr_knee": 0.5437985003972072,
+        "rl_hip": -0.37176359429568206,
+        "rl_knee": 0.007994321069312194,
+        "rr_hip": -0.5673321681057553,
+        "rr_knee": -0.27782478416897477,
+        "fl_foot_pin": -0.5603743985126571,
+        "rl_foot_pin": 0.3383459726880855,
+        "rr_foot_pin": 0.8272524283520818,
+        "fr_foot_pin": -0.9158222670807408
+      },
+      "hits": [],
+      "new_interferences": [],
+      "checked_pairs": 55
+    },
+    {
+      "stage": "actual_cycle",
+      "phase_or_fraction": 0.5,
+      "arm_pose": {
+        "arm_l": 0.042751376298345786,
+        "arm_r": 0.018551343126206765
+      },
+      "all_joint_positions": {
+        "arm_l": 0.042751376298345786,
+        "arm_r": 0.018551343126206765,
+        "fl_hip": 0.33933300978608877,
+        "fl_knee": 0.32726787442837363,
+        "fr_hip": 0.29460356373737606,
+        "fr_knee": 0.16189714748930767,
+        "rl_hip": -0.3582604280817956,
+        "rl_knee": 0.1792868626937518,
+        "rr_hip": -0.48719243200946344,
+        "rr_knee": -0.24684154529547445,
+        "fl_foot_pin": -0.6782571617377691,
+        "rl_foot_pin": 0.16176161765230468,
+        "rr_foot_pin": 0.7224399038144791,
+        "fr_foot_pin": -0.4469810702721439
+      },
+      "hits": [],
+      "new_interferences": [],
+      "checked_pairs": 55
+    },
+    {
+      "stage": "actual_cycle",
+      "phase_or_fraction": 0.625,
+      "arm_pose": {
+        "arm_l": 0.03095856698594994,
+        "arm_r": 0.013338902281587009
+      },
+      "all_joint_positions": {
+        "arm_l": 0.03095856698594994,
+        "arm_r": 0.013338902281587009,
+        "fl_hip": 0.48183986669825296,
+        "fl_knee": 0.4750142126361642,
+        "fr_hip": 0.3665790142952545,
+        "fr_knee": 0.17999346181736067,
+        "rl_hip": -0.2061057358333777,
+        "rl_knee": 0.14284875063908958,
+        "rr_hip": -0.35533419497078883,
+        "rr_knee": -0.06379341966794279,
+        "fl_foot_pin": -0.9414399837818062,
+        "rl_foot_pin": 0.05658550041251093,
+        "rr_foot_pin": 0.4375409501991927,
+        "fr_foot_pin": -0.5377931050014118
+      },
+      "hits": [],
+      "new_interferences": [],
+      "checked_pairs": 55
+    },
+    {
+      "stage": "actual_cycle",
+      "phase_or_fraction": 0.75,
+      "arm_pose": {
+        "arm_l": 0.03705494397580912,
+        "arm_r": 0.016338372166822154
+      },
+      "all_joint_positions": {
+        "arm_l": 0.03705494397580912,
+        "arm_r": 0.016338372166822154,
+        "fl_hip": 0.5765332878269074,
+        "fl_knee": 0.5128839487640381,
+        "fr_hip": 0.35949696693963407,
+        "fr_knee": 0.2815174544292732,
+        "rl_hip": -0.4461631728982107,
+        "rl_knee": -0.2044641926210834,
+        "rr_hip": -0.3307905645999848,
+        "rr_knee": 0.03882265940994455,
+        "fl_foot_pin": -1.0869118302261735,
+        "rl_foot_pin": 0.6628301777509259,
+        "rr_foot_pin": 0.2963886501143779,
+        "fr_foot_pin": -0.638425602295308
+      },
+      "hits": [],
+      "new_interferences": [],
+      "checked_pairs": 55
+    },
+    {
+      "stage": "actual_cycle",
+      "phase_or_fraction": 0.875,
+      "arm_pose": {
+        "arm_l": 0.035290261480774264,
+        "arm_r": 0.015369535199427313
+      },
+      "all_joint_positions": {
+        "arm_l": 0.035290261480774264,
+        "arm_r": 0.015369535199427313,
+        "fl_hip": 0.2902474610602857,
+        "fl_knee": 0.5825255801787531,
+        "fr_hip": 0.2945948880068821,
+        "fr_knee": 0.21237403305490618,
+        "rl_hip": -0.54406807491326,
+        "rl_knee": -0.23669510735864158,
+        "rr_hip": -0.39074384846101484,
+        "rr_knee": -0.029909785705588336,
+        "fl_foot_pin": -0.9312420829678593,
+        "rl_foot_pin": 0.7596866003239722,
+        "rr_foot_pin": 0.4027215121873377,
+        "fr_foot_pin": -0.5268923662259654
+      },
+      "hits": [],
+      "new_interferences": [],
+      "checked_pairs": 55
+    }
+  ],
+  "geometry_profile_model_id": "me193-cad-bracket-v3",
+  "cad_step_sha256": "73c2c2874b17d2b3fa4e524f89a5564641a7d96d986a85c55c9ead410bdcd318",
+  "scan_complete": true,
+  "cycle_pose_counts": {
+    "commanded_cycle": 8,
+    "actual_cycle": 8
+  }
+}

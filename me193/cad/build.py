@@ -11,7 +11,7 @@ import trimesh
 
 R=np.array([[-1.,0,0],[0,0,1],[0,1,0]])
 def vec(x):return ' '.join(f'{float(v):.12g}' for v in x)
-def build(source='artifacts/cad_inspection/assembly.json',out='models/cad_passive',passive_feet=True,foot_stop_scan=None):
+def build(source='artifacts/cad_inspection/assembly.json',out='models/cad_passive',passive_feet=True,foot_stop_scan=None,knee_clearance_scan=None):
     src=Path(source);out=Path(out);out.mkdir(parents=True,exist_ok=True);(out/'meshes').mkdir(exist_ok=True)
     a=json.loads(src.read_text());cs=a['components'];masses=json.loads(Path('configs/component_masses.json').read_text())
     links={'base':{'origin':np.zeros(3),'parent':None,'components':[]}}
@@ -89,6 +89,34 @@ def build(source='artifacts/cad_inspection/assembly.json',out='models/cad_passiv
             if r['neutral_overlap_mm3']>.01 or any(b['blocked_deg'] is None for b in r['bounds']):raise ValueError('Foot stop scan has no valid bounded neutral interval')
             spec=profile['passive_joints'][leg+'_foot_pin'];spec.update(limited=True,min_rad=bounds[0],max_rad=bounds[1],limit_basis='Exact CAD BRep intersection foot against adjacent lower-leg bracket; ideal geometry, not manufactured tolerance')
             item.update(sole_normal_local=[0,0,-1],sole_plane_offset_m=-.0185)
+    if knee_clearance_scan is not None:
+        if foot_stop_scan is None:raise ValueError('Knee clearance variant requires the passive-foot bracket scan')
+        scan_path=Path(knee_clearance_scan);scan=json.loads(scan_path.read_text(encoding='utf8'))
+        if set(scan['legs'])!=set(profile['legs']):raise ValueError('Knee clearance scan must contain all four legs')
+        if scan['step_sha256']!=hashlib.sha256(Path('cad/me193robot.STEP').read_bytes()).hexdigest():raise ValueError('Knee scan STEP source hash mismatch')
+        profile['model_id']='me193-cad-clearance-v4'
+        profile['knee_clearance_scan']=str(scan_path)
+        profile['knee_clearance_scan_sha256']=hashlib.sha256(scan_path.read_bytes()).hexdigest()
+        profile['assumptions'].append('Knee motion is restricted to the clear-side CAD upper/lower-link interference interval within the original assumed +/-1rad envelope. Unblocked scan endpoints remain assumed limits, not CAD hard stops. No manufacturing clearance guard band is inferred.')
+        profile['assumptions'].append('MuJoCo joint-limit constraints approximate forbidden CAD interference numerically; this does not add detailed upper/lower collision meshes or validate other robot self-collisions. Joint stop force must be audited in candidate qualification.')
+        for leg,result in scan['legs'].items():
+            threshold=float(result['threshold_mm3'])
+            if not math.isfinite(threshold) or threshold<=0 or result['neutral_overlap_mm3']>threshold:raise ValueError('Invalid knee scan neutral/threshold')
+            for group,link in (('upper_components',leg+'_upper'),('lower_components',leg+'_lower')):
+                for component in result[group]:
+                    index=next(i for i,c in enumerate(cs) if c['id']==component)
+                    if owner[index]!=link:raise ValueError('Knee scan component ownership mismatch: '+component)
+            bounds=sorted(result['bounds'],key=lambda b:b['clear_rad'])
+            if len(bounds)!=2 or {b['sign'] for b in bounds}!={-1,1}:raise ValueError('Knee scan requires both directions')
+            lo,hi=[float(b['clear_rad']) for b in bounds]
+            if not (-1<=lo<0<hi<=1):raise ValueError('Knee clearance outside conservative scan envelope')
+            for b in bounds:
+                if not math.isfinite(b['clear_overlap_mm3']) or b['clear_overlap_mm3']>threshold:raise ValueError('Knee bound is not on clear side')
+                if b['blocked_rad'] is not None and (b['blocked_overlap_mm3']<=threshold or b['sign']*(b['blocked_rad']-b['clear_rad'])<=0):raise ValueError('Invalid knee interference bracket')
+            profile['joints'][leg+'_knee'].update(min_rad=lo,max_rad=hi,
+                calibration_status='CAD_interference_constrained_inside_assumed_servo_envelope_not_hardware_calibrated',
+                limit_basis='Clear-side exact BRep adjacent upper/lower interference; unblocked +/-1rad endpoints remain assumed',
+                clearance_threshold_mm3=threshold,clearance_bounds=bounds)
     owner[85]=None
     categories={0:'pla',1:'pla',2:'diminus_dc6v_air_pump',3:'yynmos_4',4:'battery',5:'zk_jva_12kx',30:'buslinker_v2_2',31:'solenoid_0520f_6v',72:'pla'}
     allocated={}
@@ -196,10 +224,12 @@ def build(source='artifacts/cad_inspection/assembly.json',out='models/cad_passiv
 if __name__=='__main__':
     import argparse
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--variant',choices=('bracket','free','rigid'),default='bracket')
+    parser.add_argument('--variant',choices=('clearance','bracket','free','rigid'),default='clearance')
     parser.add_argument('--out')
     parser.add_argument('--foot-stop-scan',default='artifacts/cad_foot_clearance/clearance_scan.json')
+    parser.add_argument('--knee-clearance-scan',default='artifacts/cad_validation/knee_clearance/knee_clearance.json')
     args=parser.parse_args()
-    defaults={'bracket':'models/cad_bracket','free':'models/cad_passive','rigid':'models/cad'}
+    defaults={'clearance':'models/cad_clearance','bracket':'models/cad_bracket','free':'models/cad_passive','rigid':'models/cad'}
     build(out=args.out or defaults[args.variant],passive_feet=args.variant!='rigid',
-          foot_stop_scan=args.foot_stop_scan if args.variant=='bracket' else None)
+          foot_stop_scan=args.foot_stop_scan if args.variant in ('bracket','clearance') else None,
+          knee_clearance_scan=args.knee_clearance_scan if args.variant=='clearance' else None)

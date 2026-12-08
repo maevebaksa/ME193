@@ -1,0 +1,83 @@
+{
+  "sources": {
+    "me193/sim/runner.py": "7bd0ba77b63cc27c4e3fd37205c74f350df81c2ad50a97f649b4a7616ce8b00f",
+    "me193/sim/clearance.py": "d38a3b3caaa81011ebfe9bafaa7c06cdb3e141d8b8f54781d189e5b33716c58b",
+    "me193/sim/quadruped.py": "820dd56cfbea768c50e5611363bbbc249aff908d4582e48f0e1ef23a62140192",
+    "C:\\Users\\maeve\\Documents\\me193 code\\scripts\\optimize_large_lift.py": "2d48b907258aae96ecf27f6a1ffcd5481cc2781f28ee8cdc85d9fe8ce4da0468"
+  },
+  "model_sha256": "9b9a4692cc3cf9f2451cc333938634b46b2c9807a9f875b9b800548bcdf916fe",
+  "profile_sha256": "90bba6bc37e617990a93f0ee7512bb302ba8a96dc5c0312dd25d0f38dd5ea48c",
+  "model_id": "me193-cad-bracket-v3",
+  "methods": [
+    "random",
+    "hillclimb",
+    "cem"
+  ],
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "initial_evaluations_per_run": 12,
+  "maximum_evaluations_per_run": 24,
+  "shared_warm_start_separate_from_budget": true,
+  "bounds": [
+    [
+      "stroke_m",
+      0.04,
+      0.16
+    ],
+    [
+      "frequency_hz",
+      0.3,
+      1.2
+    ],
+    [
+      "lift_m",
+      0.02,
+      0.06
+    ],
+    [
+      "duty_factor",
+      0.75,
+      0.88
+    ],
+    [
+      "front_x_m",
+      0.15,
+      0.21
+    ],
+    [
+      "rear_x_m",
+      -0.16,
+      -0.07
+    ],
+    [
+      "stance_z_m",
+      -0.2,
+      -0.165
+    ],
+    [
+      "weight_shift_x_m",
+      0,
+      0.035
+    ],
+    [
+      "weight_shift_roll_rad",
+      0,
+      0.06
+    ],
+    [
+      "weight_shift_lead_cycles",
+      -0.03,
+      0.08
+    ]
+  ],
+  "objective": "Signed whole-body COM speed, only after direction, active margin, no inversion, no fall and measured all-foot clearance qualification",
+  "target_slew_rad_s": 5,
+  "initial_sole_clearance_m": 0.003,
+  "settle_s": 3,
+  "window": "ceil(12*frequency)/frequency seconds plus 0.004 s; at least twelve seconds, whole nominal cycles",
+  "extension_rule": "Extend every method/seed to 24 if global qualified best improved >1% over iterations 10-12",
+  "nominal_motor_physics": "Unchanged 6V envelope; no strengthened actuator or widened active limits"
+}

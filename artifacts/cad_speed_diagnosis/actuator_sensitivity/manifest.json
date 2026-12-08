@@ -1,0 +1,74 @@
+{
+  "source_hashes": {
+    "me193\\sim\\runner.py": "7bd0ba77b63cc27c4e3fd37205c74f350df81c2ad50a97f649b4a7616ce8b00f",
+    "me193\\sim\\clearance.py": "d38a3b3caaa81011ebfe9bafaa7c06cdb3e141d8b8f54781d189e5b33716c58b",
+    "me193\\sim\\quadruped.py": "176764373941f951b3710d45abbdf383e1673dd313465b9124e76fadc94e79c4"
+  },
+  "duration_s": 24,
+  "settle_s": 4,
+  "initial_sole_clearance_m": 0.003,
+  "purpose": "Isolate actuator-response assumptions with fixed gait commands. No altered scenario is a qualified hardware gait.",
+  "nominal_model_id": "me193-cad-bracket-v3",
+  "cases": [
+    [
+      "nominal",
+      18.0,
+      0.7,
+      1.4709975,
+      5.8177642,
+      false
+    ],
+    [
+      "double_position_gain",
+      36.0,
+      0.7,
+      1.4709975,
+      5.8177642,
+      false
+    ],
+    [
+      "half_velocity_gain",
+      18.0,
+      0.35,
+      1.4709975,
+      5.8177642,
+      false
+    ],
+    [
+      "alternate_6V_stall_rating",
+      18.0,
+      0.7,
+      1.6671305,
+      5.8177642,
+      false
+    ],
+    [
+      "braking_current_limit",
+      18.0,
+      0.7,
+      1.4709975,
+      5.8177642,
+      true
+    ],
+    [
+      "idealized_actuator_diagnostic",
+      100.0,
+      2.0,
+      10.0,
+      50.0,
+      false
+    ]
+  ],
+  "sources": [
+    "https://images-na.ssl-images-amazon.com/images/I/91DLnW8nTnL.pdf",
+    "https://www.hiwonder.com/products/lx-16a",
+    "https://www.maxongroup.com/en-in/knowledge-and-support/blog/id-1-q-vs-4-q-controllers-172804"
+  ],
+  "input_hashes": {
+    "models\\cad_bracket\\robot.xml": "9b9a4692cc3cf9f2451cc333938634b46b2c9807a9f875b9b800548bcdf916fe",
+    "models\\cad_bracket\\profile.json": "90bba6bc37e617990a93f0ee7512bb302ba8a96dc5c0312dd25d0f38dd5ea48c",
+    "artifacts\\cad_lift_search\\finalist.json": "3cbcf100d697f801822c266169299fec9a151a083585363f6424bccd8fa9d94a",
+    "artifacts\\cad_lift_search\\final_selection.json": "247a41d8a573cf938d136bb951e3bc5699327f199d8d4e84dd31a7ddbc07d900",
+    "artifacts\\cad_lift_search\\crawl_comparison\\sources\\gaits\\cad-bracket\\four-leg-fast.json": "7a14bec5b4dcbf77f1267ce0023a7a8fa916b7ce6f76f81452c96db1a93d8b78"
+  }
+}

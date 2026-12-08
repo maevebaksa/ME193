@@ -1,1 +1,1 @@
-Archived package bytes and manifests are preserved unchanged. Historical rigid-foot and inverted-foot v2 performance claims are superseded; do not combine them with the current model.
+Archived package bytes and manifests are preserved unchanged. Historical rigid-foot, inverted-foot v2, and knee-interference v3 performance claims are superseded; do not combine them with the current model.

@@ -270,6 +270,12 @@ class RobotRuntime:
             raise ValueError('Arm the robot first')
         if kind == 'manual':
             values = {key: finite(payload.get(key, 0), -1, 1) for key in self.manual}
+            if values['turn'] and not self.turning_allowed():
+                self.steps.clear()
+                self.step_command = None
+                self.manual = dict.fromkeys(self.manual, 0.)
+                self.state = 'turn_blocked'
+                raise ValueError('Turning is disabled for this gait: its turn trials failed. Servo targets are held; select a separately qualified turning gait.')
             self.steps.clear()
             self.step_command = None
             self.manual = values
@@ -301,6 +307,9 @@ class RobotRuntime:
         else:
             raise ValueError(f'Unknown command: {kind}')
 
+    def turning_allowed(self):
+        return self.gaits.get(self.gait_id,{}).get('metadata',{}).get('allow_turning',True)
+
     def validate_steps(self, steps):
         if not isinstance(steps, list) or len(steps) > 200:
             raise ValueError('A script must be a list with at most 200 steps')
@@ -309,9 +318,17 @@ class RobotRuntime:
             command = step['command']
             if command not in ('forward', 'backward', 'left', 'right', 'grab', 'release', 'wait', 'pose', 'disarm'):
                 raise ValueError(f'Invalid script command: {command}')
+            if command in ('left','right') and not self.turning_allowed():
+                raise ValueError('Turning is disabled for this gait: select a separately qualified turning gait')
             copy = dict(step)
             copy['cycles'] = finite(step.get('cycles', 1), 0, 1000)
             if command == 'pose':
+                selected=copy.get('use_selected_gait',False)
+                if not isinstance(selected,bool):raise ValueError('use_selected_gait must be boolean')
+                if selected:
+                    gait=self.gaits.get(self.gait_id)
+                    if gait is None:raise ValueError('Select a gait before using its setup pose')
+                    copy['positions']=sample_gait(gait,0.)
                 copy['duration_s'] = finite(copy.get('duration_s', 1), 0.05, 60)
                 for name, value in copy['positions'].items():
                     j = self.config['joints'][name]
@@ -367,6 +384,8 @@ class RobotRuntime:
                 self.grip(command == 'grab')
             elif command == 'pose':
                 self.hardware.move(step['positions'],duration_ms=round(step.get('duration_s',1.0)*1000))
+                if step.get('use_selected_gait',False):
+                    self.phase_time = 0.0
                 self.step_command = 'wait'
                 self.step_remaining = step.get('duration_s', 1.0)
             elif command == 'disarm':
@@ -395,7 +414,7 @@ class RobotRuntime:
                 for name,value in targets.items():
                     current=self.hardware.positions[name]
                     targets[name]=current+max(-rate*dt,min(rate*dt,value-current))
-            self.hardware.move(targets)
+            self.hardware.move(targets,duration_ms=max(1,round(dt*1000)))
         arm_joints = self.config.get('arm_joints', [])
         targets = {}
         for name, axis in zip(arm_joints, ('arm_x', 'arm_y')):
@@ -403,7 +422,7 @@ class RobotRuntime:
             value = self.hardware.positions[name] + self.manual[axis] * dt * self.config.get('arm_speed_rad_s', 0.5)
             targets[name] = max(joint['min_rad'], min(joint['max_rad'], value))
         if targets and any(self.manual[k] for k in ('arm_x', 'arm_y')):
-            self.hardware.move(targets)
+            self.hardware.move(targets,duration_ms=max(1,round(dt*1000)))
 
 
 class UDPProtocol(asyncio.DatagramProtocol):
@@ -424,6 +443,25 @@ class UDPProtocol(asyncio.DatagramProtocol):
         self.transport.sendto(json.dumps(reply, allow_nan=False).encode(), addr)
 
 
+async def run_control_loop(runtime,period_s=.02,clock=None,sleep=asyncio.sleep):
+    """Schedule nominal 50 Hz ticks including I/O time, without catch-up bursts."""
+    if not math.isfinite(period_s) or period_s<=0:
+        raise ValueError('Control period must be positive and finite')
+    clock=clock or time.monotonic
+    deadline=clock()
+    while True:
+        try:
+            runtime.tick()
+        except Exception as exc:
+            runtime.stop('hardware_fault')
+            print(f'Runtime stopped: {exc}',flush=True)
+        deadline+=period_s
+        now=clock()
+        if deadline<now:
+            deadline+=math.ceil((now-deadline)/period_s)*period_s
+        await sleep(max(0.,deadline-now))
+
+
 async def serve(args):
     config = json.loads(Path(args.config).read_text(encoding='utf-8'))
     # Calibration recovery must not depend on old gaits fitting newly measured limits.
@@ -438,13 +476,7 @@ async def serve(args):
     scanner_task = asyncio.create_task(runtime.ble.run())
     print(f'ME193 {"HARDWARE" if args.hardware else "DRY RUN"} listening on {args.bind}:{args.port}', flush=True)
     try:
-        while True:
-            try:
-                runtime.tick()
-            except Exception as exc:
-                runtime.stop('hardware_fault')
-                print(f'Runtime stopped: {exc}', flush=True)
-            await asyncio.sleep(0.02)
+        await run_control_loop(runtime)
     finally:
         runtime.stop()
         hardware.close()

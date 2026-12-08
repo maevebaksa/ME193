@@ -1,0 +1,28 @@
+{
+  "parameters": {
+    "frequency_hz": 0.6,
+    "stroke_m": 0.06,
+    "lift_m": 0.04,
+    "duty_factor": 0.65,
+    "front_x_m": 0.15,
+    "rear_x_m": -0.08,
+    "stance_z_m": -0.18,
+    "arm_pose": {
+      "arm_l": 0.0,
+      "arm_r": 0.0
+    },
+    "pattern": "trot",
+    "stance_profile": "linear",
+    "phase_offsets": {
+      "fl": 0,
+      "rr": 0,
+      "fr": 0.5,
+      "rl": 0.5
+    },
+    "weight_shift_x_m": 0.01911559290949359,
+    "weight_shift_roll_rad": 0.011982087179235594,
+    "weight_shift_lead_cycles": 0.011421888294058196
+  },
+  "invalid": true,
+  "error": "rr_hip trajectory violates joint limit margin"
+}

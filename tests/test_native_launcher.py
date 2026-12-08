@@ -80,9 +80,11 @@ print('LAUNCHER_SMOKE='+json.dumps(state))
 '''
 
 @pytest.mark.parametrize('setup',[False,True],ids=['drive_to_setup','setup_to_drive'])
-def test_actual_native_launcher_connects_switches_and_cleans_owned_robot(tmp_path,setup):
+@pytest.mark.parametrize('cad',[False,True],ids=['provisional','cad_clearance'])
+def test_actual_native_launcher_connects_switches_and_cleans_owned_robot(tmp_path,setup,cad):
     env=dict(os.environ,QT_QPA_PLATFORM='offscreen',SDL_VIDEODRIVER='dummy',SDL_AUDIODRIVER='dummy')
     args=[sys.executable,'-c',SMOKE,'--demo','--state-dir',str(tmp_path)]
+    if cad:args.extend(['--config','configs/robot-cad-clearance.json','--gaits','gaits/cad-clearance'])
     if setup:args.append('--setup')
     result=subprocess.run(args,cwd=ROOT,env=env,capture_output=True,text=True,timeout=20)
     assert result.returncode==0,result.stdout+'\n'+result.stderr

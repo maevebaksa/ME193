@@ -1,0 +1,2546 @@
+{
+  "attempt": 8,
+  "physics_evaluation": 8,
+  "parameters": {
+    "frequency_hz": 1.1045963152037477,
+    "stroke_m": 0.1389675208778639,
+    "lift_m": 0.03298520674630402,
+    "duty_factor": 0.5694201353509236,
+    "front_x_m": 0.16715784823285115,
+    "rear_x_m": -0.17964587723382144,
+    "stance_z_m": -0.21,
+    "arm_pose": {
+      "arm_l": -0.6,
+      "arm_r": -0.6
+    },
+    "pattern": "trot",
+    "stance_profile": "linear",
+    "phase_offsets": {
+      "fl": 0.0,
+      "rr": 0.0,
+      "fr": 0.5,
+      "rl": 0.5
+    },
+    "weight_shift_x_m": 0.009077404426543232,
+    "weight_shift_roll_rad": 0.0014033471032144813,
+    "weight_shift_lead_cycles": 0.019896419668172162
+  },
+  "qualified": true,
+  "score": 0.24622652891980368,
+  "metrics": {
+    "model_id": "me193-cad-clearance-v4",
+    "provisional": false,
+    "hardware_validated": false,
+    "simulator": "MuJoCo",
+    "simulator_version": "4.1.0",
+    "asset_sha256": {
+      "meshes\\part_000.stl": "c6b3c5cf4766e63d0cee4a1c0076c6f221514d00cff36e2b689438832df6dd82",
+      "meshes\\part_001.stl": "9135400b58007e43a060e1f75771368a76309c26d98010ec606ee528735d2955",
+      "meshes\\part_002.stl": "a3a3047cafa254b5f4ca5ff8a3be67e22005e163490c99652172e2b443bdd462",
+      "meshes\\part_003.stl": "e4380345d4d10a996038ef42841f8892cfbe6b09713d79cef7187b25d787a170",
+      "meshes\\part_004.stl": "3232e1b0bfadc3fb288405df43b1b41c3c277defa404b2f7c7caa043bc7d7343",
+      "meshes\\part_005.stl": "cec097e2c0f6b94d63e85093bf327bc5de1448ac8b732f31a06ff6842a947030",
+      "meshes\\part_006.stl": "d91e4d3a2f5df9f1e4d8f9b9917827c1657c019d214a8cf4435b3d0aa9c66a11",
+      "meshes\\part_007.stl": "f728f0026758c8c93bf5a3026a7c8d3a24384955e80ac686ccc7399031f322ab",
+      "meshes\\part_008.stl": "c661eae2929be925f4228db85b8dc4f6948741b5ff5a906ec35629b10fc4e8b1",
+      "meshes\\part_009.stl": "9cfcf3c200382562506cb7df3e00096bfacf2b7d60ab7290aa358c92d2fb4a1e",
+      "meshes\\part_010.stl": "6aa25ac6ef767f28f26ce32a41721257a8e998e9cc61dde79baa4e9c1bb6b946",
+      "meshes\\part_011.stl": "ff890c58449b4e15174b820373ab8776fb93b1463494a8e5bf4afcb87c526cde",
+      "meshes\\part_012.stl": "0bcb20ea96e0b1c962c4373044a092fab09da35bf3be67b2187ec142628c4a03",
+      "meshes\\part_013.stl": "3060eca9302c9c08f1176d53c766a8013eafb95aec0485ec527fb047aef24d2d",
+      "meshes\\part_014.stl": "a2a67ff2e36846b2f2eedfe5f771de1603e650a77c74bf94d13ea4edf1e4ba4b",
+      "meshes\\part_015.stl": "b361deff83f638a594dfd7ac90534a0cdb8ef52c07bf66b23adbd351fcca6a6d",
+      "meshes\\part_016.stl": "8b3534f98514bcef0cf8adb3ee29cd3ac67b4946b7ff08c076a4a594f1d223ea",
+      "meshes\\part_017.stl": "36c4f1662902077eaffade1be187071a9658fa2f4ae3ff4137807e3908e807f0",
+      "meshes\\part_018.stl": "4b8e875379d683f3b0d1153b27f314dab70d336682c8f5bff828384e3ef81cf6",
+      "meshes\\part_019.stl": "f936759434105d0d19d4383646b6e089c37435d959e4f032f559f7181ae6587d",
+      "meshes\\part_020.stl": "4bbc8a0222bc169684a3cfe9f7692232cc98f51e6b8d7e35d6174e32b0351d64",
+      "meshes\\part_021.stl": "043582fc9ae5efb98cd36526d86864e8c20bffa6ec4ddc6dd2495429be2b4bac",
+      "meshes\\part_022.stl": "140dac21b5a1fc3b3aa9d5a8f818b756c8fece75175667fa6f42111dbe427078",
+      "meshes\\part_023.stl": "030f2300a97286627f27617e044ca00b30686b34f3c1a8064bad0ddba0b1e39e",
+      "meshes\\part_024.stl": "04b9b42d047133079ab9c6ca859d5352d1cba20d235033783ab3e266f7c8c99f",
+      "meshes\\part_025.stl": "6f32af5f147ce544e9073f6ce1dceb0da060f02bd7a66c8bc9ca146b5f376ef1",
+      "meshes\\part_026.stl": "bfbae023e765b02bca3905eeffe297e1d2ce6da5747700749c93be030aa36de9",
+      "meshes\\part_027.stl": "6d3004eb701ed41389d8db615925845bbf519289e46e84d46424313f989e76bc",
+      "meshes\\part_028.stl": "f64bda9d8bcf5cc16731741c4759bd112ed1b6722e44564720e01dfb093b50a1",
+      "meshes\\part_029.stl": "be30f3d6e0419927c7cf3fe018ddc317033739ab666e76e663445e5390d86596",
+      "meshes\\part_030.stl": "cd72927c89ea6c7df64e2aeccd650cfa9cd44089a57ee476878338885da95efe",
+      "meshes\\part_031.stl": "1a5619f39b12e65cc70b06605d43cedbe8a61cbf456eb482c79762ad5143d060",
+      "meshes\\part_034.stl": "546fc47c254080189d7e5811ffba1f8e2502f4b28bd6cc502ce916e2ad70dfb6",
+      "meshes\\part_039.stl": "cda47d747ffd7e776e4bb1b9928cf90cad49ca7c4f1e4b36221a006ea925d8d3",
+      "meshes\\part_044.stl": "4ba690d2a1448d7bfdc8af42b05777da838834c3d83d7aea2e40e6715ca7e74e",
+      "meshes\\part_049.stl": "15cd71c629b94e16586d72049ac900a2ca1c5dfd12a9341b2ae484919c659cd3",
+      "meshes\\part_054.stl": "3ea76b9dfdf385ade3cc50a75aef440d2c349fdf2a65213497978358fbdfc3d2",
+      "meshes\\part_059.stl": "ab302c69869811b57a03780f61f0db06c18bf1c2cedd477076fa9bba59db9032",
+      "meshes\\part_064.stl": "87dc65c197926175902d2d13d9279aa81c660b58a43054620c074e81270331ba",
+      "meshes\\part_069.stl": "fbc2378d5f9b7370304ac16c5144165d81fa11b6b337ab4a7ca7ccb81084a89b",
+      "meshes\\part_072.stl": "7ba4f8a4f6c237ec40ad83e97319b7fa9ad59989185d6d466cec6686c98e8ca5",
+      "meshes\\part_075.stl": "503265512056efcb0a033ef2a6d2237e87ae6b8514727c841700d85053bc3fbc",
+      "meshes\\part_080.stl": "3deb86e04aa1ebc88282c6ec16b9b321de0bc6747f271515bceed6520ad6aac5",
+      "meshes\\part_032.stl": "957fb2e6a5c65790fdc4d5a42e7c8e563d0221e969706ee34c5850c25a8fef5d",
+      "meshes\\part_033.stl": "c950971cf02c5c05f6ba1186c03a6f779441ea87994a513fbfacb0d3a9701f1e",
+      "meshes\\part_035.stl": "33c634b179c3d034007ccf3eea2cc0f6fc8e018c4f048360ea2cc5e8d3a28404",
+      "meshes\\part_036.stl": "a19dfd5314a42d77d26a8003c922f876ea315c6fa634f29daa162f920b71f189",
+      "meshes\\part_038.stl": "a73b70e014dfc4386f0eaa2d2751ae7aa4fd4cc46773587d7ca0684bcd65b8ef",
+      "meshes\\part_037.stl": "702e36a6b696fc62a033594d44865df65334b620d4ca3ff68ac7c05d10914b7b",
+      "meshes\\part_040.stl": "aa0c8579bdecd671d1aa33893c48697090b7e83cd94f81b11adea19bf24027dd",
+      "meshes\\part_042.stl": "a247d9af3d74555d6ad52f5624bdb9f3c7525ad92b6771599cd089db86a4bf8f",
+      "meshes\\part_043.stl": "203e3b26595ebce08764cf0731080432d0d7cd2793b8632b567e90e033b0fce5",
+      "meshes\\part_045.stl": "421679bd73aaf84de5a098ff02da93de1578cfc72bd8c8bd8543a84383a17a6b",
+      "meshes\\part_046.stl": "7f00b15447aebd4e4e5ef5beb1a89f8c5e50bf517e030667faa960cbedd1b070",
+      "meshes\\part_048.stl": "1454b0d7f40aa936278ac950b20c59fe7d483260b3f83760818ffddec7d202e0",
+      "meshes\\part_047.stl": "01030342d1e9a9b78bb6765dff5b8f24e876c272db3ddf1825c7aee9c1ca8f9f",
+      "meshes\\part_050.stl": "a493882e25f9188e70f3034d28f9ae7154fd10fe8bacbf46a71440ab0e458acc",
+      "meshes\\part_052.stl": "6faddbb2117600393cea9be4309bfbadc73012c206b9d3a617f2379113160667",
+      "meshes\\part_053.stl": "b1f724376ab2d3e92ae8dc74972e598e63a30e1eaf4481904162ddfa070677fb",
+      "meshes\\part_055.stl": "d8ccace646c63a38d6f5dcd1b0d732a0a8a213c8f248ade039771768aad1285e",
+      "meshes\\part_056.stl": "5d1b8d7507e6c9d27f7e072c6474d6438a4d8f2685128429fd9814b6a30b0539",
+      "meshes\\part_058.stl": "1fae16d92943d8ac9f98e3300a392c6edb0f2094aadb307b931b82353b246614",
+      "meshes\\part_057.stl": "0160b0a781f228283412ca4ce1436a2082aaaa0f0f85af7a2ea17e0b00f225ec",
+      "meshes\\part_060.stl": "54bfa93098df00f1d29313278b0922d022e0c32c0c02cb9bd36cced9d3b94d3f",
+      "meshes\\part_062.stl": "eab572fd6868f3ce139e27818cc10648c507c3b6113be3f7057e15df446c3226",
+      "meshes\\part_063.stl": "bc57d1d609063bbbb10153bea19a193c017cdc284da9d0ae73441b7073851de4",
+      "meshes\\part_065.stl": "d44b8c727ce95b4c4aae28d82409372566458f3b83fa996aeeef84fbb5674e20",
+      "meshes\\part_066.stl": "5d69d9110209e3bf82cecd417cd72ad1366a5094d4014d272c1379173d5cc473",
+      "meshes\\part_068.stl": "fda5a0a430ec624a79070c55140534a3695661100e9b259a1ad239f52e24bb06",
+      "meshes\\part_067.stl": "f1fd6621a754d130cc5c64b3fe959fd6fa30afbbfaee2d9bde6ff80775d66bac",
+      "meshes\\part_070.stl": "a3518b23fe101545d968741969eead43fb057a2c32ba83048d30da238f9aa9de",
+      "meshes\\part_073.stl": "a2ce895795ba49971fa5e36c6f602dae02ec25579386387e3bf75bb18f1ed524",
+      "meshes\\part_074.stl": "201edc71ecc8d7d2973416eae33b0570d54e2d8a45298216cce91ff4b125031b",
+      "meshes\\part_076.stl": "a81294c5e69b7d9d831f274bf21d1423c850bf9a769afa325c0c47ad38806d55",
+      "meshes\\part_077.stl": "b1a50bc7e337675ee7978e97d26ec592e70f9354509375bcc76c08241093890b",
+      "meshes\\part_079.stl": "ed1d177a00462e851b25a9f9a903a808571277f45d39610039d6bb71f1b61742",
+      "meshes\\part_078.stl": "4a563fa0298ff3941b184c088bbfe5bfa53f10b6f378a7200224421a83931ce7",
+      "meshes\\part_081.stl": "0bed940e0845322c7357fca2a4e9e7fdad11880000f0e76f96e139f925b51d2e",
+      "meshes\\part_082.stl": "3b734dcc4e4ba4dedf0d4b57eaa6a1c213ed3bc2829c944cbb02d2f4ccddf2a3",
+      "meshes\\part_083.stl": "53430fb6df8db4176ca378160cec550b7f4473371c182357430c7c8837e78643",
+      "meshes\\part_084.stl": "8ec89d9b2062f541fa34633ae14d92d06b0968d0da1802fbfadebe754caf8cb3",
+      "meshes\\part_041.stl": "4f4e881cdf8d796c7b4fd19432b625f1b142ed13631cf0a034a3da832426e461",
+      "meshes\\part_051.stl": "c304bc3586905dfef7d2a3601d3e810e4adb0469b23226252420e9b0c5c7f842",
+      "meshes\\part_061.stl": "d6aafe1d9e491add0172b1097a62a0ca9b28bfa4634482d282452b8cf8c2452b",
+      "meshes\\part_071.stl": "8d440adafa5ae83a92417a7e7826b7571410f786052e0e0347c1f0d4dbee4342"
+    },
+    "pad_friction": {
+      "fl_foot": [
+        0.8,
+        0.005,
+        0.0001
+      ],
+      "fr_foot": [
+        0.8,
+        0.005,
+        0.0001
+      ],
+      "rl_foot": [
+        0.8,
+        0.005,
+        0.0001
+      ],
+      "rr_foot": [
+        0.8,
+        0.005,
+        0.0001
+      ]
+    },
+    "peak_ground_contact_force_N": 62.439266761056146,
+    "passive_foot_initialization": "sole_down",
+    "initial_sole_clearance_m": 0.003,
+    "initial_clearance_before_m": -0.05350000239822618,
+    "base_initial_translation_m": [
+      0.0,
+      0.0,
+      0.05650000239822618
+    ],
+    "foot_orientation": {
+      "fl": {
+        "initial_sole_tilt_deg": 1.2074182697257333e-06,
+        "initial_inverted": false,
+        "maximum_sole_tilt_deg": 28.221166624436453,
+        "maximum_motion_sole_tilt_deg": 28.221166624436453,
+        "inverted_steps": 0,
+        "inverted_motion_steps": 0,
+        "minimum_pin_angle_rad": -1.0723890891936017,
+        "maximum_pin_angle_rad": -0.2248611823821465,
+        "maximum_actuator_torque_Nm": 0.0
+      },
+      "rl": {
+        "initial_sole_tilt_deg": 0.0,
+        "initial_inverted": false,
+        "maximum_sole_tilt_deg": 31.02510536658836,
+        "maximum_motion_sole_tilt_deg": 31.02510536658836,
+        "inverted_steps": 0,
+        "inverted_motion_steps": 0,
+        "minimum_pin_angle_rad": -0.10956844495094585,
+        "maximum_pin_angle_rad": 0.7783573880917642,
+        "maximum_actuator_torque_Nm": 0.0
+      },
+      "rr": {
+        "initial_sole_tilt_deg": 1.2074182697257333e-06,
+        "initial_inverted": false,
+        "maximum_sole_tilt_deg": 32.42775211254267,
+        "maximum_motion_sole_tilt_deg": 32.42775211254267,
+        "inverted_steps": 0,
+        "inverted_motion_steps": 0,
+        "minimum_pin_angle_rad": -0.006454750404868149,
+        "maximum_pin_angle_rad": 0.8380478931385695,
+        "maximum_actuator_torque_Nm": 0.0
+      },
+      "fr": {
+        "initial_sole_tilt_deg": 1.2074182697257333e-06,
+        "initial_inverted": false,
+        "maximum_sole_tilt_deg": 34.046491640909366,
+        "maximum_motion_sole_tilt_deg": 34.046491640909366,
+        "inverted_steps": 0,
+        "inverted_motion_steps": 0,
+        "minimum_pin_angle_rad": -1.0788500926666267,
+        "maximum_pin_angle_rad": -0.2542348605153841,
+        "maximum_actuator_torque_Nm": 0.0
+      }
+    },
+    "feet_never_inverted": true,
+    "foot_contact": {
+      "fl": {
+        "motion_steps": 7500,
+        "loaded_motion_steps": 5213,
+        "unloaded_motion_steps": 2287,
+        "peak_normal_force_N": 32.60110433823634,
+        "loaded_threshold_N": 0.1
+      },
+      "rl": {
+        "motion_steps": 7500,
+        "loaded_motion_steps": 4813,
+        "unloaded_motion_steps": 2687,
+        "peak_normal_force_N": 17.039923960487165,
+        "loaded_threshold_N": 0.1
+      },
+      "rr": {
+        "motion_steps": 7500,
+        "loaded_motion_steps": 4798,
+        "unloaded_motion_steps": 2702,
+        "peak_normal_force_N": 16.664305598604,
+        "loaded_threshold_N": 0.1
+      },
+      "fr": {
+        "motion_steps": 7500,
+        "loaded_motion_steps": 4883,
+        "unloaded_motion_steps": 2617,
+        "peak_normal_force_N": 24.146284684736568,
+        "loaded_threshold_N": 0.1
+      }
+    },
+    "foot_lift": {
+      "clearance_threshold_m": 0.002,
+      "unloaded_threshold_N": 0.1,
+      "minimum_duration_s": 0.04,
+      "required_cycle_fraction": 0.9,
+      "complete_cycles": 16,
+      "cycle_credit": "Continuous episode midpoint; trailing incomplete cycles excluded",
+      "measurement": "Minimum signed distance of every compiled foot collision-mesh vertex to the ground plane, plus actual contact normal force",
+      "legs": {
+        "fl": {
+          "minimum_clearance_m": -0.0021955091755669585,
+          "maximum_clearance_m": 0.021641197705611712,
+          "airborne_time_s": 3.652000000000305,
+          "maximum_airborne_duration_s": 0.2379999999999738,
+          "qualifying_events": 16,
+          "complete_cycles_with_lift": 16,
+          "credited_cycles": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "cycle_fraction": 1.0,
+          "episodes": [
+            {
+              "start_s": 3.6139999999998236,
+              "peak_clearance_m": 0.021333784511100365,
+              "end_s": 3.8419999999997985,
+              "duration_s": 0.2279999999999749,
+              "cycle": 0,
+              "qualifying": true
+            },
+            {
+              "start_s": 4.519999999999724,
+              "peak_clearance_m": 0.021641197705611712,
+              "end_s": 4.757999999999698,
+              "duration_s": 0.2379999999999738,
+              "cycle": 1,
+              "qualifying": true
+            },
+            {
+              "start_s": 5.429999999999624,
+              "peak_clearance_m": 0.02014743330340372,
+              "end_s": 5.6519999999996,
+              "duration_s": 0.22199999999997555,
+              "cycle": 2,
+              "qualifying": true
+            },
+            {
+              "start_s": 6.331999999999525,
+              "peak_clearance_m": 0.021015041101257945,
+              "end_s": 6.563999999999499,
+              "duration_s": 0.23199999999997445,
+              "cycle": 3,
+              "qualifying": true
+            },
+            {
+              "start_s": 7.237999999999425,
+              "peak_clearance_m": 0.020772884094614766,
+              "end_s": 7.4659999999994,
+              "duration_s": 0.2279999999999749,
+              "cycle": 4,
+              "qualifying": true
+            },
+            {
+              "start_s": 8.143999999999389,
+              "peak_clearance_m": 0.02079316885092381,
+              "end_s": 8.371999999999465,
+              "duration_s": 0.22800000000007614,
+              "cycle": 5,
+              "qualifying": true
+            },
+            {
+              "start_s": 9.047999999999691,
+              "peak_clearance_m": 0.0207501415512611,
+              "end_s": 9.275999999999767,
+              "duration_s": 0.22800000000007614,
+              "cycle": 6,
+              "qualifying": true
+            },
+            {
+              "start_s": 9.955999999999994,
+              "peak_clearance_m": 0.02025948311761453,
+              "end_s": 10.180000000000069,
+              "duration_s": 0.2240000000000748,
+              "cycle": 7,
+              "qualifying": true
+            },
+            {
+              "start_s": 10.858000000000295,
+              "peak_clearance_m": 0.02088922132617193,
+              "end_s": 11.088000000000372,
+              "duration_s": 0.2300000000000768,
+              "cycle": 8,
+              "qualifying": true
+            },
+            {
+              "start_s": 11.766000000000599,
+              "peak_clearance_m": 0.020467505609159532,
+              "end_s": 11.992000000000674,
+              "duration_s": 0.22600000000007547,
+              "cycle": 9,
+              "qualifying": true
+            },
+            {
+              "start_s": 12.6700000000009,
+              "peak_clearance_m": 0.02083700423860471,
+              "end_s": 12.898000000000977,
+              "duration_s": 0.22800000000007614,
+              "cycle": 10,
+              "qualifying": true
+            },
+            {
+              "start_s": 13.576000000001203,
+              "peak_clearance_m": 0.020551287227767744,
+              "end_s": 13.802000000001279,
+              "duration_s": 0.22600000000007547,
+              "cycle": 11,
+              "qualifying": true
+            },
+            {
+              "start_s": 14.480000000001505,
+              "peak_clearance_m": 0.021035756425787165,
+              "end_s": 14.710000000001582,
+              "duration_s": 0.2300000000000768,
+              "cycle": 12,
+              "qualifying": true
+            },
+            {
+              "start_s": 15.386000000001808,
+              "peak_clearance_m": 0.020696631548912398,
+              "end_s": 15.614000000001884,
+              "duration_s": 0.22800000000007614,
+              "cycle": 13,
+              "qualifying": true
+            },
+            {
+              "start_s": 16.29200000000185,
+              "peak_clearance_m": 0.020490543996181686,
+              "end_s": 16.518000000001724,
+              "duration_s": 0.22599999999987475,
+              "cycle": 14,
+              "qualifying": true
+            },
+            {
+              "start_s": 17.196000000001348,
+              "peak_clearance_m": 0.021014417155640404,
+              "end_s": 17.42600000000122,
+              "duration_s": 0.22999999999987253,
+              "cycle": 15,
+              "qualifying": true
+            }
+          ]
+        },
+        "fr": {
+          "minimum_clearance_m": -0.0019629786446314287,
+          "maximum_clearance_m": 0.021794143255322904,
+          "airborne_time_s": 4.062000000000223,
+          "maximum_airborne_duration_s": 0.24999999999997247,
+          "qualifying_events": 17,
+          "complete_cycles_with_lift": 16,
+          "credited_cycles": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "cycle_fraction": 1.0,
+          "episodes": [
+            {
+              "start_s": 3.163999999999873,
+              "peak_clearance_m": 0.021240261228069303,
+              "end_s": 3.4139999999998456,
+              "duration_s": 0.24999999999997247,
+              "cycle": 0,
+              "qualifying": true
+            },
+            {
+              "start_s": 4.073999999999773,
+              "peak_clearance_m": 0.020780890771168525,
+              "end_s": 4.311999999999747,
+              "duration_s": 0.2379999999999738,
+              "cycle": 1,
+              "qualifying": true
+            },
+            {
+              "start_s": 4.973999999999674,
+              "peak_clearance_m": 0.021794143255322904,
+              "end_s": 5.213999999999648,
+              "duration_s": 0.23999999999997357,
+              "cycle": 2,
+              "qualifying": true
+            },
+            {
+              "start_s": 5.881999999999574,
+              "peak_clearance_m": 0.02134076204092125,
+              "end_s": 6.121999999999548,
+              "duration_s": 0.23999999999997357,
+              "cycle": 3,
+              "qualifying": true
+            },
+            {
+              "start_s": 6.785999999999475,
+              "peak_clearance_m": 0.02141647387144885,
+              "end_s": 7.0239999999994485,
+              "duration_s": 0.2379999999999738,
+              "cycle": 4,
+              "qualifying": true
+            },
+            {
+              "start_s": 7.691999999999375,
+              "peak_clearance_m": 0.02140248271058633,
+              "end_s": 7.929999999999349,
+              "duration_s": 0.2379999999999738,
+              "cycle": 5,
+              "qualifying": true
+            },
+            {
+              "start_s": 8.59799999999954,
+              "peak_clearance_m": 0.02134708580313808,
+              "end_s": 8.83599999999962,
+              "duration_s": 0.23800000000007948,
+              "cycle": 6,
+              "qualifying": true
+            },
+            {
+              "start_s": 9.503999999999843,
+              "peak_clearance_m": 0.021494209493051683,
+              "end_s": 9.739999999999922,
+              "duration_s": 0.2360000000000788,
+              "cycle": 7,
+              "qualifying": true
+            },
+            {
+              "start_s": 10.410000000000146,
+              "peak_clearance_m": 0.021301222810707808,
+              "end_s": 10.648000000000225,
+              "duration_s": 0.23800000000007948,
+              "cycle": 8,
+              "qualifying": true
+            },
+            {
+              "start_s": 11.314000000000448,
+              "peak_clearance_m": 0.021411693037756925,
+              "end_s": 11.552000000000527,
+              "duration_s": 0.23800000000007948,
+              "cycle": 9,
+              "qualifying": true
+            },
+            {
+              "start_s": 12.22000000000075,
+              "peak_clearance_m": 0.021268464523974566,
+              "end_s": 12.45800000000083,
+              "duration_s": 0.23800000000007948,
+              "cycle": 10,
+              "qualifying": true
+            },
+            {
+              "start_s": 13.124000000001052,
+              "peak_clearance_m": 0.021520414582204626,
+              "end_s": 13.362000000001132,
+              "duration_s": 0.23800000000007948,
+              "cycle": 11,
+              "qualifying": true
+            },
+            {
+              "start_s": 14.030000000001355,
+              "peak_clearance_m": 0.02131969821750767,
+              "end_s": 14.270000000001435,
+              "duration_s": 0.24000000000008015,
+              "cycle": 12,
+              "qualifying": true
+            },
+            {
+              "start_s": 14.934000000001657,
+              "peak_clearance_m": 0.021417773561916716,
+              "end_s": 15.172000000001736,
+              "duration_s": 0.23800000000007948,
+              "cycle": 13,
+              "qualifying": true
+            },
+            {
+              "start_s": 15.84000000000196,
+              "peak_clearance_m": 0.021498302922077134,
+              "end_s": 16.078000000001968,
+              "duration_s": 0.23800000000000843,
+              "cycle": 14,
+              "qualifying": true
+            },
+            {
+              "start_s": 16.746000000001597,
+              "peak_clearance_m": 0.021327243946970366,
+              "end_s": 16.984000000001465,
+              "duration_s": 0.2379999999998681,
+              "cycle": 15,
+              "qualifying": true
+            },
+            {
+              "start_s": 17.650000000001096,
+              "peak_clearance_m": 0.02158494809029419,
+              "end_s": 17.888000000000964,
+              "duration_s": 0.2379999999998681,
+              "cycle": 16,
+              "qualifying": true
+            }
+          ]
+        },
+        "rl": {
+          "minimum_clearance_m": -0.0016415185022266212,
+          "maximum_clearance_m": 0.016256117682126016,
+          "airborne_time_s": 3.6880000000002413,
+          "maximum_airborne_duration_s": 0.22200000000007414,
+          "qualifying_events": 17,
+          "complete_cycles_with_lift": 16,
+          "credited_cycles": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "cycle_fraction": 1.0,
+          "episodes": [
+            {
+              "start_s": 3.1859999999998707,
+              "peak_clearance_m": 0.009819626556744544,
+              "end_s": 3.345999999999853,
+              "duration_s": 0.15999999999998238,
+              "cycle": 0,
+              "qualifying": true
+            },
+            {
+              "start_s": 4.047999999999776,
+              "peak_clearance_m": 0.015706532573630423,
+              "end_s": 4.267999999999752,
+              "duration_s": 0.21999999999997577,
+              "cycle": 1,
+              "qualifying": true
+            },
+            {
+              "start_s": 4.959999999999676,
+              "peak_clearance_m": 0.015159562624734307,
+              "end_s": 5.177999999999652,
+              "duration_s": 0.217999999999976,
+              "cycle": 2,
+              "qualifying": true
+            },
+            {
+              "start_s": 5.859999999999577,
+              "peak_clearance_m": 0.016020036835930236,
+              "end_s": 6.079999999999552,
+              "duration_s": 0.21999999999997577,
+              "cycle": 3,
+              "qualifying": true
+            },
+            {
+              "start_s": 6.765999999999477,
+              "peak_clearance_m": 0.015667135047508402,
+              "end_s": 6.987999999999452,
+              "duration_s": 0.22199999999997555,
+              "cycle": 4,
+              "qualifying": true
+            },
+            {
+              "start_s": 7.673999999999377,
+              "peak_clearance_m": 0.01589769738490151,
+              "end_s": 7.891999999999353,
+              "duration_s": 0.217999999999976,
+              "cycle": 5,
+              "qualifying": true
+            },
+            {
+              "start_s": 8.577999999999534,
+              "peak_clearance_m": 0.016173112347127067,
+              "end_s": 8.797999999999607,
+              "duration_s": 0.22000000000007347,
+              "cycle": 6,
+              "qualifying": true
+            },
+            {
+              "start_s": 9.481999999999836,
+              "peak_clearance_m": 0.01611524817962657,
+              "end_s": 9.70399999999991,
+              "duration_s": 0.22200000000007414,
+              "cycle": 7,
+              "qualifying": true
+            },
+            {
+              "start_s": 10.388000000000138,
+              "peak_clearance_m": 0.016256117682126016,
+              "end_s": 10.608000000000212,
+              "duration_s": 0.22000000000007347,
+              "cycle": 8,
+              "qualifying": true
+            },
+            {
+              "start_s": 11.294000000000441,
+              "peak_clearance_m": 0.015834380498459193,
+              "end_s": 11.514000000000514,
+              "duration_s": 0.22000000000007347,
+              "cycle": 9,
+              "qualifying": true
+            },
+            {
+              "start_s": 12.198000000000743,
+              "peak_clearance_m": 0.01613948679361424,
+              "end_s": 12.418000000000816,
+              "duration_s": 0.22000000000007347,
+              "cycle": 10,
+              "qualifying": true
+            },
+            {
+              "start_s": 13.106000000001046,
+              "peak_clearance_m": 0.01612269570358624,
+              "end_s": 13.32600000000112,
+              "duration_s": 0.22000000000007347,
+              "cycle": 11,
+              "qualifying": true
+            },
+            {
+              "start_s": 14.008000000001347,
+              "peak_clearance_m": 0.01614847311734125,
+              "end_s": 14.230000000001422,
+              "duration_s": 0.22200000000007414,
+              "cycle": 12,
+              "qualifying": true
+            },
+            {
+              "start_s": 14.91600000000165,
+              "peak_clearance_m": 0.01610852209581265,
+              "end_s": 15.136000000001724,
+              "duration_s": 0.22000000000007347,
+              "cycle": 13,
+              "qualifying": true
+            },
+            {
+              "start_s": 15.820000000001953,
+              "peak_clearance_m": 0.016030346762150486,
+              "end_s": 16.042000000001988,
+              "duration_s": 0.22200000000003506,
+              "cycle": 14,
+              "qualifying": true
+            },
+            {
+              "start_s": 16.72400000000161,
+              "peak_clearance_m": 0.01615210445058086,
+              "end_s": 16.946000000001487,
+              "duration_s": 0.22199999999987696,
+              "cycle": 15,
+              "qualifying": true
+            },
+            {
+              "start_s": 17.630000000001107,
+              "peak_clearance_m": 0.015787682920503858,
+              "end_s": 17.852000000000984,
+              "duration_s": 0.22199999999987696,
+              "cycle": 16,
+              "qualifying": true
+            }
+          ]
+        },
+        "rr": {
+          "minimum_clearance_m": -0.0012521848257405366,
+          "maximum_clearance_m": 0.017442232494597712,
+          "airborne_time_s": 3.600000000000306,
+          "maximum_airborne_duration_s": 0.23399999999997423,
+          "qualifying_events": 16,
+          "complete_cycles_with_lift": 16,
+          "credited_cycles": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "cycle_fraction": 1.0,
+          "episodes": [
+            {
+              "start_s": 3.6139999999998236,
+              "peak_clearance_m": 0.015337090549709123,
+              "end_s": 3.8299999999998,
+              "duration_s": 0.2159999999999762,
+              "cycle": 0,
+              "qualifying": true
+            },
+            {
+              "start_s": 4.507999999999726,
+              "peak_clearance_m": 0.014783911384231399,
+              "end_s": 4.723999999999702,
+              "duration_s": 0.2159999999999762,
+              "cycle": 1,
+              "qualifying": true
+            },
+            {
+              "start_s": 5.407999999999626,
+              "peak_clearance_m": 0.017442232494597712,
+              "end_s": 5.641999999999601,
+              "duration_s": 0.23399999999997423,
+              "cycle": 2,
+              "qualifying": true
+            },
+            {
+              "start_s": 6.317999999999526,
+              "peak_clearance_m": 0.015673954976657085,
+              "end_s": 6.539999999999502,
+              "duration_s": 0.22199999999997555,
+              "cycle": 3,
+              "qualifying": true
+            },
+            {
+              "start_s": 7.221999999999427,
+              "peak_clearance_m": 0.01613720501322132,
+              "end_s": 7.447999999999402,
+              "duration_s": 0.2259999999999751,
+              "cycle": 4,
+              "qualifying": true
+            },
+            {
+              "start_s": 8.127999999999384,
+              "peak_clearance_m": 0.0161122832745505,
+              "end_s": 8.35399999999946,
+              "duration_s": 0.22600000000007547,
+              "cycle": 5,
+              "qualifying": true
+            },
+            {
+              "start_s": 9.033999999999686,
+              "peak_clearance_m": 0.01617431787397479,
+              "end_s": 9.257999999999761,
+              "duration_s": 0.2240000000000748,
+              "cycle": 6,
+              "qualifying": true
+            },
+            {
+              "start_s": 9.937999999999988,
+              "peak_clearance_m": 0.01727650123506661,
+              "end_s": 10.168000000000065,
+              "duration_s": 0.2300000000000768,
+              "cycle": 7,
+              "qualifying": true
+            },
+            {
+              "start_s": 10.84400000000029,
+              "peak_clearance_m": 0.015981362802549283,
+              "end_s": 11.068000000000366,
+              "duration_s": 0.2240000000000748,
+              "cycle": 8,
+              "qualifying": true
+            },
+            {
+              "start_s": 11.748000000000593,
+              "peak_clearance_m": 0.01679762540884523,
+              "end_s": 11.976000000000669,
+              "duration_s": 0.22800000000007614,
+              "cycle": 9,
+              "qualifying": true
+            },
+            {
+              "start_s": 12.654000000000895,
+              "peak_clearance_m": 0.016121559049456988,
+              "end_s": 12.88000000000097,
+              "duration_s": 0.22600000000007547,
+              "cycle": 10,
+              "qualifying": true
+            },
+            {
+              "start_s": 13.560000000001198,
+              "peak_clearance_m": 0.01681078172828885,
+              "end_s": 13.788000000001274,
+              "duration_s": 0.22800000000007614,
+              "cycle": 11,
+              "qualifying": true
+            },
+            {
+              "start_s": 14.4660000000015,
+              "peak_clearance_m": 0.01564733128634433,
+              "end_s": 14.688000000001574,
+              "duration_s": 0.22200000000007414,
+              "cycle": 12,
+              "qualifying": true
+            },
+            {
+              "start_s": 15.370000000001802,
+              "peak_clearance_m": 0.01641018803113945,
+              "end_s": 15.596000000001878,
+              "duration_s": 0.22600000000007547,
+              "cycle": 13,
+              "qualifying": true
+            },
+            {
+              "start_s": 16.27400000000186,
+              "peak_clearance_m": 0.016761238709190267,
+              "end_s": 16.502000000001733,
+              "duration_s": 0.22799999999987364,
+              "cycle": 14,
+              "qualifying": true
+            },
+            {
+              "start_s": 17.182000000001356,
+              "peak_clearance_m": 0.01582870552254874,
+              "end_s": 17.40600000000123,
+              "duration_s": 0.22399999999987585,
+              "cycle": 15,
+              "qualifying": true
+            }
+          ]
+        }
+      },
+      "all_feet_lift": true
+    },
+    "profile_sha256": "411070a6f01de6e96801b7db61e777b9ec36311d371ce087f3d254405fabf92d",
+    "runner_sha256": "36a1216d58303f233bf844faaa43e6e1df6e9af10495166b7b47afa7104eaf23",
+    "paddle_slew_rad_s": 5.0,
+    "actuator_envelope": "symmetric_linear_estimate",
+    "model_sha256": "0a19d0121dc33c052547bd5bdf747862e654269e3539b7cd904ca72d4293dca9",
+    "duration_s": 18,
+    "settle_s": 3,
+    "measured_interval_s": 14.998000000001012,
+    "centroid_start_m": [
+      0.02945194087052945,
+      0.010374374563915984,
+      0.25122226838110034
+    ],
+    "centroid_end_m": [
+      3.722357421609994,
+      0.12590443482349037,
+      0.25427948430187725
+    ],
+    "forward_displacement_m": 3.692905480739465,
+    "speed_m_s": 0.24622652891980368,
+    "speed_cm_s": 24.62265289198037,
+    "lateral_displacement_m": 0.11553006025957438,
+    "absolute_mechanical_work_J": 42.98420395932367,
+    "base_forward_displacement_m": 3.6937670520749415,
+    "maximum_body_tilt_deg": 2.8762197732328665,
+    "joint_limit_margins_rad": {
+      "fl_hip": 0.13862274965304955,
+      "fl_knee": 0.1587492699613713,
+      "fr_hip": 0.12283733415114106,
+      "fr_knee": 0.15862768485482537,
+      "rl_hip": 0.21510196626788858,
+      "rl_knee": 0.20907516478137483,
+      "rr_hip": 0.1482899719233821,
+      "rr_knee": 0.20912591364059085,
+      "arm_l": 0.09999999999999998,
+      "arm_r": 0.09858535491001819
+    },
+    "joint_position_ranges_rad": {
+      "fl_hip": [
+        0.26416088955426903,
+        0.6613772503469505
+      ],
+      "fl_knee": [
+        -0.18397480847124784,
+        0.5621125464446287
+      ],
+      "fr_hip": [
+        0.26226156808260004,
+        0.677162665848859
+      ],
+      "fr_knee": [
+        -0.15419220060602848,
+        0.5353420417081747
+      ],
+      "rl_hip": [
+        -0.5848980337321115,
+        -0.23919118830434968
+      ],
+      "rl_knee": [
+        -0.24888381959362516,
+        0.5361501984260255
+      ],
+      "rr_hip": [
+        -0.6517100280766179,
+        -0.25630535275973854
+      ],
+      "rr_knee": [
+        -0.2964526996404091,
+        0.4738526543665378
+      ],
+      "arm_l": [
+        -0.6,
+        -0.5666422337249166
+      ],
+      "arm_r": [
+        -0.6014146450899818,
+        -0.5882896979294465
+      ]
+    },
+    "minimum_joint_limit_margin_rad": 0.09858535491001819,
+    "maximum_heading_error_deg": 3.316938405909481,
+    "unwrapped_heading_change_deg": 3.2145082875224453,
+    "final_heading_change_deg": 3.2145082875224453,
+    "completed_gait_cycles": 16,
+    "control_period_s": 0.9053081078000388,
+    "phase_aligned_end_time_s": 17.488000000001186,
+    "phase_alignment_tolerance_s": 0.002,
+    "phase_aligned_speed_m_s": 0.24639092219470574,
+    "phase_aligned_base_speed_m_s": 0.2464148626797951,
+    "peak_joint_constraint_norm_Nm": 3.6865761776900774,
+    "fallen": false,
+    "environment": "flat",
+    "disabled_motor": null,
+    "control": "cartesian_keyframes",
+    "sample_rate_hz": 50
+  },
+  "gait": {
+    "schema_version": 1,
+    "id": "cad-four-leg-trot",
+    "name": "CAD four-leg trot",
+    "model_id": "me193-cad-clearance-v4",
+    "frequency_hz": 1.1045963152037477,
+    "joints": {
+      "fl_hip": {
+        "offset_rad": 0.46083829232053963,
+        "amplitude_rad": 0.23452162256777687,
+        "phase_rad": 0.0
+      },
+      "fl_knee": {
+        "offset_rad": 0.19843037298441923,
+        "amplitude_rad": 0.3904338184741316,
+        "phase_rad": 0.0
+      },
+      "rl_hip": {
+        "offset_rad": -0.42533885006762895,
+        "amplitude_rad": 0.2176431391954734,
+        "phase_rad": 0.0
+      },
+      "rl_knee": {
+        "offset_rad": 0.14053624699737388,
+        "amplitude_rad": 0.4343795067987408,
+        "phase_rad": 0.0
+      },
+      "rr_hip": {
+        "offset_rad": -0.44241804800212314,
+        "amplitude_rad": 0.21764313921657852,
+        "phase_rad": 0.0
+      },
+      "rr_knee": {
+        "offset_rad": 0.09292023602867538,
+        "amplitude_rad": 0.4343795080057078,
+        "phase_rad": 0.0
+      },
+      "fr_hip": {
+        "offset_rad": 0.4589108561145847,
+        "amplitude_rad": 0.23452162256778064,
+        "phase_rad": 0.0
+      },
+      "fr_knee": {
+        "offset_rad": 0.17154867164802212,
+        "amplitude_rad": 0.3904338184741247,
+        "phase_rad": 0.0
+      },
+      "arm_l": {
+        "offset_rad": -0.6,
+        "amplitude_rad": 0.0,
+        "phase_rad": 0.0
+      },
+      "arm_r": {
+        "offset_rad": -0.6,
+        "amplitude_rad": 0.0,
+        "phase_rad": 0.0
+      }
+    },
+    "trajectory": {
+      "period_s": 0.9053081078000388,
+      "frames": [
+        {
+          "phase": 0.0,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.4558665700891913,
+            "fl_knee": -0.17203293047409218,
+            "fr_hip": 0.619236698156354,
+            "fr_knee": 0.3343369902551543,
+            "rl_hip": -0.4467794341318916,
+            "rl_knee": 0.3981664565602312,
+            "rr_hip": -0.6517100280766179,
+            "rr_knee": -0.15132344056719838
+          }
+        },
+        {
+          "phase": 0.010416666666666666,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.4521197764703837,
+            "fl_knee": -0.15079181231972338,
+            "fr_hip": 0.6284601017569589,
+            "fr_knee": 0.33751542959483505,
+            "rl_hip": -0.4501886544389593,
+            "rl_knee": 0.41888379995440284,
+            "rr_hip": -0.6423442045901084,
+            "rr_knee": -0.14836069666209983
+          }
+        },
+        {
+          "phase": 0.020833333333333332,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.44881914615881957,
+            "fl_knee": -0.13024197379726798,
+            "fr_hip": 0.6378725557634821,
+            "fr_knee": 0.3404071017556767,
+            "rl_hip": -0.45404962269854643,
+            "rl_knee": 0.440303104463438,
+            "rr_hip": -0.6331680877461716,
+            "rr_knee": -0.14511108643903237
+          }
+        },
+        {
+          "phase": 0.03125,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.4459438897907164,
+            "fl_knee": -0.11034362291965616,
+            "fr_hip": 0.6474713986056297,
+            "fr_knee": 0.34301237531440965,
+            "rl_hip": -0.458386838561037,
+            "rl_knee": 0.46247118949022203,
+            "rr_hip": -0.624184308597048,
+            "rr_knee": -0.14157417694076369
+          }
+        },
+        {
+          "phase": 0.041666666666666664,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.44347566592076904,
+            "fl_knee": -0.09106161773668076,
+            "fr_hip": 0.6572539453839696,
+            "fr_knee": 0.3453315716022276,
+            "rl_hip": -0.4632284446700501,
+            "rl_knee": 0.4854417579732955,
+            "rr_hip": -0.6153954730974718,
+            "rr_knee": -0.13774947876842836
+          }
+        },
+        {
+          "phase": 0.052083333333333336,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.4413982104712888,
+            "fl_knee": -0.07236477472734837,
+            "fr_hip": 0.6672174892829403,
+            "fr_knee": 0.3473649681278843,
+            "rl_hip": -0.4686069968241431,
+            "rl_knee": 0.5092768370331457,
+            "rr_hip": -0.6068041619778555,
+            "rr_knee": -0.13363644129390018
+          }
+        },
+        {
+          "phase": 0.0625,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.43969703409781147,
+            "fl_knee": -0.05422530454000363,
+            "fr_hip": 0.6773593033488092,
+            "fr_knee": 0.3491128016040954,
+            "rl_hip": -0.47456045516936163,
+            "rl_knee": 0.534048632816535,
+            "rr_hip": -0.5984129310445274,
+            "rr_knee": -0.12923444742125945
+          }
+        },
+        {
+          "phase": 0.07291666666666667,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.4383591727504763,
+            "fl_knee": -0.03661834749292403,
+            "fr_hip": 0.6873544736710464,
+            "fr_knee": 0.3507655886342591,
+            "rl_hip": -0.48079291140794256,
+            "rl_knee": 0.5590382289441749,
+            "rr_hip": -0.5902243119219541,
+            "rr_knee": -0.12454280787868788
+          }
+        },
+        {
+          "phase": 0.08333333333333333,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.43737298033826555,
+            "fl_knee": -0.01952158804357529,
+            "fr_hip": 0.6930923245720075,
+            "fr_knee": 0.3548303369626078,
+            "rl_hip": -0.4828068970314514,
+            "rl_knee": 0.5737943304872108,
+            "rr_hip": -0.5822408132523407,
+            "rr_knee": -0.11956075501918662
+          }
+        },
+        {
+          "phase": 0.09375,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.436727955037191,
+            "fl_knee": -0.002914932368764056,
+            "fr_hip": 0.6934324786823653,
+            "fr_knee": 0.36215640073712496,
+            "rl_hip": -0.47898767933456465,
+            "rl_knee": 0.5749157537961147,
+            "rr_hip": -0.5744649223686538,
+            "rr_knee": -0.11428743610525993
+          }
+        },
+        {
+          "phase": 0.10416666666666667,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.436414592721464,
+            "fl_knee": 0.013219763171928633,
+            "fr_hip": 0.6885838078223072,
+            "fr_knee": 0.3726700852157685,
+            "rl_hip": -0.46948844863987516,
+            "rl_knee": 0.5629104493385335,
+            "rr_hip": -0.566899107458013,
+            "rr_knee": -0.10872190604895149
+          }
+        },
+        {
+          "phase": 0.11458333333333333,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.4364242624399832,
+            "fl_knee": 0.028898922213440592,
+            "fr_hip": 0.6788280587648372,
+            "fr_knee": 0.38611978234029687,
+            "rl_hip": -0.45490454508291434,
+            "rl_knee": 0.5390434807471571,
+            "rr_hip": -0.5595458202335903,
+            "rr_knee": -0.10286311957443406
+          }
+        },
+        {
+          "phase": 0.125,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.43674909994766775,
+            "fl_knee": 0.04413744469081271,
+            "fr_hip": 0.6645093284144634,
+            "fr_knee": 0.4021032568953147,
+            "rl_hip": -0.43613673713489964,
+            "rl_knee": 0.505087841570357,
+            "rr_hip": -0.5524074991346937,
+            "rr_knee": -0.09670992276553392
+          }
+        },
+        {
+          "phase": 0.13541666666666666,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.43738191612861144,
+            "fl_knee": 0.058948875210792284,
+            "fr_hip": 0.6460247977843623,
+            "fr_knee": 0.4200967791997954,
+            "rl_hip": -0.41423033868108927,
+            "rl_knee": 0.4630287599966847,
+            "rr_hip": -0.5454865730766194,
+            "rr_knee": -0.09026104395514789
+          }
+        },
+        {
+          "phase": 0.14583333333333334,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.43831611778402113,
+            "fl_knee": 0.07334554823605588,
+            "fr_hip": 0.6238171784683266,
+            "fr_knee": 0.43948443658428626,
+            "rl_hip": -0.3902444563555023,
+            "rl_knee": 0.4148238175413361,
+            "rr_hip": -0.538785465774219,
+            "rr_knee": -0.0835150839073533
+          }
+        },
+        {
+          "phase": 0.15625,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.43954563875111763,
+            "fl_knee": 0.0873387139050199,
+            "fr_hip": 0.5983691735032495,
+            "fr_knee": 0.4595862644862678,
+            "rl_hip": -0.3651727823723472,
+            "rl_knee": 0.36225957981535784,
+            "rr_hip": -0.5323066006659865,
+            "rr_knee": -0.07647050523593002
+          }
+        },
+        {
+          "phase": 0.16666666666666666,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.44106487970496433,
+            "fl_knee": 0.10093864758785553,
+            "fr_hip": 0.5701999024746294,
+            "fr_knee": 0.4796843429692532,
+            "rl_hip": -0.33990983782962747,
+            "rl_knee": 0.30689384743999826,
+            "rr_hip": -0.5260524064689163,
+            "rr_knee": -0.06912562099507147
+          }
+        },
+        {
+          "phase": 0.17708333333333334,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.4428686552992991,
+            "fl_knee": 0.11415474571000761,
+            "fr_hip": 0.5398627928885444,
+            "fr_knee": 0.4990465296589117,
+            "rl_hip": -0.3152461622126048,
+            "rl_knee": 0.2500530882371681,
+            "rr_hip": -0.5200253233984906,
+            "rr_knee": -0.06147858236885151
+          }
+        },
+        {
+          "phase": 0.1875,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.4449521475440399,
+            "fl_knee": 0.12699560992234638,
+            "fr_hip": 0.5079440006913574,
+            "fr_knee": 0.516947905319916,
+            "rl_hip": -0.29187731638948966,
+            "rl_knee": 0.19285714784160568,
+            "rr_hip": -0.5142278100930451,
+            "rr_knee": -0.053527365375608316
+          }
+        },
+        {
+          "phase": 0.19791666666666666,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.4473108645102952,
+            "fl_knee": 0.13946912133559142,
+            "fr_hip": 0.4750600889468535,
+            "fr_knee": 0.5326902161389473,
+            "rl_hip": -0.2704167142073777,
+            "rl_knee": 0.1362529461109112,
+            "rr_hip": -0.5086623512874731,
+            "rr_knee": -0.045269756491390645
+          }
+        },
+        {
+          "phase": 0.20833333333333334,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.44994060360930943,
+            "fl_knee": 0.15158250624562708,
+            "fr_hip": 0.4418535541417614,
+            "fr_knee": 0.5456195936647443,
+            "rl_hip": -0.2514069099362892,
+            "rl_knee": 0.08104744786344753,
+            "rr_hip": -0.5033314662880768,
+            "rr_knee": -0.03670333708284623
+          }
+        },
+        {
+          "phase": 0.21875,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.45283741881776507,
+            "fl_knee": 0.16334239454062338,
+            "fr_hip": 0.4089849207475549,
+            "fr_knee": 0.5551426581423766,
+            "rl_hip": -0.23532696118772067,
+            "rl_knee": 0.027935687940713994,
+            "rr_hip": -0.4982377183082587,
+            "rr_knee": -0.02782546652408424
+          }
+        },
+        {
+          "phase": 0.22916666666666666,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.45599759132458306,
+            "fl_knee": 0.1747548717888856,
+            "fr_hip": 0.37712056999952726,
+            "fr_knee": 0.5607408403950496,
+            "rl_hip": -0.22259514406374237,
+            "rl_knee": -0.022477463551941135,
+            "rr_hip": -0.49338372473414704,
+            "rr_knee": -0.018633263853702786
+          }
+        },
+        {
+          "phase": 0.23958333333333334,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.45941760315850066,
+            "fl_knee": 0.18582552584902068,
+            "fr_hip": 0.3469162063951283,
+            "fr_knee": 0.5619824901221468,
+            "rl_hip": -0.2135671607942573,
+            "rl_knee": -0.06966179794168426,
+            "rr_hip": -0.48877216840016313,
+            "rr_knee": -0.009123587806977973
+          }
+        },
+        {
+          "phase": 0.25,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.463094113425047,
+            "fl_knee": 0.19655948871444728,
+            "fr_hip": 0.3189967800302558,
+            "fr_knee": 0.5585321748632488,
+            "rl_hip": -0.20853046826005128,
+            "rl_knee": -0.11315203500978077,
+            "rr_hip": -0.4844058099674293,
+            "rr_knee": 0.0007069849664640415
+          }
+        },
+        {
+          "phase": 0.2604166666666667,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.46702393683889376,
+            "fl_knee": 0.20696147419703603,
+            "fr_hip": 0.29393456876020885,
+            "fr_knee": 0.55015659024764,
+            "rl_hip": -0.20769571087215555,
+            "rl_knee": -0.15254321944585136,
+            "rr_hip": -0.48028750151298105,
+            "rr_knee": 0.010862183717898155
+          }
+        },
+        {
+          "phase": 0.2708333333333333,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.4712040242853006,
+            "fl_knee": 0.21703581196543187,
+            "fr_hip": 0.27222773453450033,
+            "fr_knee": 0.5367267250880312,
+            "rl_hip": -0.21118656499847832,
+            "rl_knee": -0.18749054768451723,
+            "rr_hip": -0.47642020145554653,
+            "rr_knee": 0.021346069699704096
+          }
+        },
+        {
+          "phase": 0.28125,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.4756314451842143,
+            "fl_knee": 0.22678647837908628,
+            "fr_hip": 0.2542818032974741,
+            "fr_knee": 0.5182163172181218,
+            "rl_hip": -0.21902959532453847,
+            "rl_knee": -0.21771284253418255,
+            "rr_hip": -0.4728069909645587,
+            "rr_knee": 0.032163064841999045
+          }
+        },
+        {
+          "phase": 0.2916666666666667,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.48030337146399305,
+            "fl_knee": 0.23621712449645527,
+            "fr_hip": 0.24039611137893901,
+            "fr_knee": 0.4946971051689171,
+            "rl_hip": -0.23114591809320206,
+            "rl_knee": -0.24299875169027896,
+            "rr_hip": -0.46945109202386215,
+            "rr_knee": 0.04331798334369452
+          }
+        },
+        {
+          "phase": 0.3020833333333333,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.48521706297985645,
+            "fl_knee": 0.24533110158307547,
+            "fr_hip": 0.23075641717525652,
+            "fr_knee": 0.4663318102935099,
+            "rl_hip": -0.24734645888465856,
+            "rl_knee": -0.2632145698107182,
+            "rr_hip": -0.46635588735086886,
+            "rr_knee": 0.054816066570934296
+          }
+        },
+        {
+          "phase": 0.3125,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.49036985423589297,
+            "fl_knee": 0.2541314844006197,
+            "fr_hip": 0.22543383032689945,
+            "fr_knee": 0.43336607495875423,
+            "rl_hip": -0.26733228966096334,
+            "rl_knee": -0.2783124301738482,
+            "rr_hip": -0.46352494240684283,
+            "rr_knee": 0.06666302172122496
+          }
+        },
+        {
+          "phase": 0.3229166666666667,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.49575914228956197,
+            "fl_knee": 0.2626210925201158,
+            "fr_hip": 0.22438923354680407,
+            "fr_knee": 0.39612068625569563,
+            "rl_hip": -0.2907008988089186,
+            "rl_knee": -0.288337552320316,
+            "rr_hip": -0.46096202977564005,
+            "rr_knee": 0.07886506478944222
+          }
+        },
+        {
+          "phase": 0.3333333333333333,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.5013823757346767,
+            "fl_knee": 0.27080250987019383,
+            "fr_hip": 0.2274816743006518,
+            "fr_knee": 0.3549853416752997,
+            "rl_hip": -0.31695835938861894,
+            "rl_knee": -0.29343332428903945,
+            "rr_hip": -0.45867115623816357,
+            "rr_knee": 0.0914289684652756
+          }
+        },
+        {
+          "phase": 0.34375,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.5072370446733805,
+            "fl_knee": 0.2786781027035574,
+            "fr_hip": 0.23447887544026358,
+            "fr_knee": 0.31041501686233985,
+            "rl_hip": -0.34553639363453925,
+            "rl_knee": -0.29384325980136694,
+            "rr_hip": -0.456656592929892,
+            "rr_knee": 0.1043621157039718
+          }
+        },
+        {
+          "phase": 0.3541666666666667,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.5133206715999608,
+            "fl_knee": 0.2862500361411482,
+            "fr_hip": 0.24506803067471017,
+            "fr_knee": 0.26292974252426404,
+            "rl_hip": -0.37581252723322356,
+            "rl_knee": -0.28990926474802947,
+            "rr_hip": -0.45492290904156185,
+            "rr_knee": 0.11767255984817915
+          }
+        },
+        {
+          "phase": 0.3645833333333333,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.5196308031298984,
+            "fl_knee": 0.29352028943299135,
+            "fr_hip": 0.25886531782598254,
+            "fr_knee": 0.21311833656657075,
+            "rl_hip": -0.40713110288798404,
+            "rl_knee": -0.28206608788949517,
+            "rr_hip": -0.45347500961142995,
+            "rr_knee": 0.13136909234385108
+          }
+        },
+        {
+          "phase": 0.375,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.5261650025165121,
+            "fl_knee": 0.3004906700570631,
+            "fr_hip": 0.27542297485001166,
+            "fr_knee": 0.16164637526918035,
+            "rl_hip": -0.43882298757567284,
+            "rl_knee": -0.27083221189544204,
+            "rr_hip": -0.45231817806554986,
+            "rr_knee": 0.14546131929511574
+          }
+        },
+        {
+          "phase": 0.3854166666666667,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.5329208429052112,
+            "fl_knee": 0.30716282676220175,
+            "fr_hip": 0.29423327295616764,
+            "fr_knee": 0.1092683711565865,
+            "rl_hip": -0.4702223193975201,
+            "rl_knee": -0.2567976748139005,
+            "rr_hip": -0.45145812429519605,
+            "rr_knee": 0.15995974835121096
+          }
+        },
+        {
+          "phase": 0.3958333333333333,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.539895901281894,
+            "fl_knee": 0.3135382616477669,
+            "fr_hip": 0.31472928711480685,
+            "fr_knee": 0.05684362812946819,
+            "rl_hip": -0.5006794293376431,
+            "rl_knee": -0.24060935959451246,
+            "rr_hip": -0.45090103922460045,
+            "rr_knee": 0.1748758877254879
+          }
+        },
+        {
+          "phase": 0.40625,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.5470877530775251,
+            "fl_knee": 0.31961834136120304,
+            "fr_hip": 0.33628308435038967,
+            "fr_knee": 0.005354352092460601,
+            "rl_hip": -0.529569918111565,
+            "rl_knee": -0.2229541706391247,
+            "rr_hip": -0.450653657026272,
+            "rr_knee": 0.19022235952840383
+          }
+        },
+        {
+          "phase": 0.4166666666666667,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.5544939673956382,
+            "fl_knee": 0.32540430748450033,
+            "fr_hip": 0.35820297085908326,
+            "fr_knee": -0.04407698710199304,
+            "rl_hip": -0.5563005721847305,
+            "rl_knee": -0.20454030060608686,
+            "rr_hip": -0.45072332639673673,
+            "rr_knee": 0.2060130300748142
+          }
+        },
+        {
+          "phase": 0.4270833333333333,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.5621121028334044,
+            "fl_knee": 0.3308972861717532,
+            "fr_hip": 0.3797329213845728,
+            "fr_knee": -0.09017661050163372,
+            "rl_hip": -0.5803132461976612,
+            "rl_knee": -0.18607657223955254,
+            "rr_hip": -0.45111809262792146,
+            "rr_knee": 0.22226316042941896
+          }
+        },
+        {
+          "phase": 0.4375,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.5699397038702396,
+            "fl_knee": 0.33609829709221106,
+            "fr_hip": 0.40005927744874503,
+            "fr_knee": -0.1315238246088941,
+            "rl_hip": -0.6010879879217996,
+            "rl_knee": -0.16824971244090392,
+            "rr_hip": -0.45184679261909766,
+            "rr_knee": 0.23898958122136893
+          }
+        },
+        {
+          "phase": 0.4479166666666667,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.5779742978006204,
+            "fl_knee": 0.34100826172645515,
+            "fr_hip": 0.4183317888347755,
+            "fr_knee": -0.1665836387077002,
+            "rl_hip": -0.6181465696829038,
+            "rl_knee": -0.15169944950658465,
+            "rr_hip": -0.4529191654991842,
+            "rr_knee": 0.2562108967420045
+          }
+        },
+        {
+          "phase": 0.4583333333333333,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.5862133921900465,
+            "fl_knee": 0.3456280110573071,
+            "fr_hip": 0.43370669208456336,
+            "fr_knee": -0.19378151482278305,
+            "rl_hip": -0.6310572894118343,
+            "rl_knee": -0.13699154851298,
+            "rr_hip": -0.45434598220751354,
+            "rr_knee": 0.27394772461008143
+          }
+        },
+        {
+          "phase": 0.46875,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.5946544728348822,
+            "fl_knee": 0.3499582926918583,
+            "fr_hip": 0.445416331848171,
+            "fr_knee": -0.21162816280385233,
+            "rl_hip": -0.639441506999324,
+            "rl_knee": -0.12458928806025682,
+            "rr_hip": -0.45613919826571436,
+            "rr_knee": 0.2922229789457016
+          }
+        },
+        {
+          "phase": 0.4791666666666667,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.6032950022082684,
+            "fl_knee": 0.35399977744630906,
+            "fr_hip": 0.4528606930027217,
+            "fr_knee": -0.2188851468261026,
+            "rl_hip": -0.6429819892631023,
+            "rl_knee": -0.11482434603936031,
+            "rr_hip": -0.45831213513851754,
+            "rr_knee": 0.31106220717663824
+          }
+        },
+        {
+          "phase": 0.4895833333333333,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.6121324183753978,
+            "fl_knee": 0.3577530654212753,
+            "fr_hip": 0.45570268704341466,
+            "fr_knee": -0.21473670649179244,
+            "rl_hip": -0.641432854621776,
+            "rl_knee": -0.10786846271437778,
+            "rr_hip": -0.46087969713236543,
+            "rr_knee": 0.330493993506217
+          }
+        },
+        {
+          "phase": 0.5,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.6211641343623064,
+            "fl_knee": 0.36121869159156095,
+            "fr_hip": 0.4539391338832348,
+            "fr_knee": -0.1989146318104833,
+            "rl_hip": -0.6346308301083461,
+            "rl_knee": -0.103707428700059,
+            "rr_hip": -0.46385863286935125,
+            "rr_knee": 0.3505504459844202
+          }
+        },
+        {
+          "phase": 0.5104166666666666,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.6303875379629109,
+            "fl_knee": 0.3643971309312417,
+            "fr_hip": 0.4501923402644268,
+            "fr_knee": -0.17767351365611495,
+            "rl_hip": -0.6252650066184411,
+            "rl_knee": -0.10074468480026999,
+            "rr_hip": -0.4672678532220145,
+            "rr_knee": 0.3712677894587251
+          }
+        },
+        {
+          "phase": 0.5208333333333334,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.6397999919694337,
+            "fl_knee": 0.3672888030920838,
+            "fr_hip": 0.44689170995286265,
+            "fr_knee": -0.15712367513365955,
+            "rl_hip": -0.6160888897707699,
+            "rl_knee": -0.09749507458304674,
+            "rr_hip": -0.47112882153064817,
+            "rr_knee": 0.39268709405422886
+          }
+        },
+        {
+          "phase": 0.53125,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.6493988348115813,
+            "fl_knee": 0.36989407665081675,
+            "fr_hip": 0.4440164535847595,
+            "fr_knee": -0.1372253242560486,
+            "rl_hip": -0.6071051106175718,
+            "rl_knee": -0.09395816509116317,
+            "rr_hip": -0.47546603744609417,
+            "rr_knee": 0.41485517917466774
+          }
+        },
+        {
+          "phase": 0.5416666666666666,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.6591813815899217,
+            "fl_knee": 0.3722132729386347,
+            "fr_hip": 0.44154822971481256,
+            "fr_knee": -0.1179433190730741,
+            "rl_hip": -0.5983162751135755,
+            "rl_knee": -0.09013346692576185,
+            "rr_hip": -0.4803076436125253,
+            "rr_knee": 0.4378257477596086
+          }
+        },
+        {
+          "phase": 0.5520833333333334,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.6691449254888919,
+            "fl_knee": 0.37424666946429186,
+            "fr_hip": 0.4394707742653323,
+            "fr_knee": -0.09924647606374082,
+            "rl_hip": -0.589724963989191,
+            "rl_knee": -0.08602042945872324,
+            "rr_hip": -0.4856861958291727,
+            "rr_knee": 0.4616608269307849
+          }
+        },
+        {
+          "phase": 0.5625,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.6792867395547599,
+            "fl_knee": 0.37599450294050385,
+            "fr_hip": 0.43776959789185543,
+            "fr_knee": -0.08110700587639741,
+            "rl_hip": -0.5813337330507427,
+            "rl_knee": -0.08161843559413784,
+            "rr_hip": -0.49163965424290934,
+            "rr_knee": 0.48643262283649946
+          }
+        },
+        {
+          "phase": 0.5729166666666666,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.6892819098769971,
+            "fl_knee": 0.37764728997066754,
+            "fr_hip": 0.4364317365445207,
+            "fr_knee": -0.0635000488293187,
+            "rl_hip": -0.5731451139226902,
+            "rl_knee": -0.07692679606019626,
+            "rr_hip": -0.497872110554582,
+            "rr_knee": 0.5114222190950293
+          }
+        },
+        {
+          "phase": 0.5833333333333334,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.6950197607779591,
+            "fl_knee": 0.3817120382990158,
+            "fr_hip": 0.4354455441323095,
+            "fr_knee": -0.04640328937996996,
+            "rl_hip": -0.5651616152472347,
+            "rl_knee": -0.07194474320991073,
+            "rr_hip": -0.4998860962232854,
+            "rr_knee": 0.5261783207191906
+          }
+        },
+        {
+          "phase": 0.59375,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.6953599148883165,
+            "fl_knee": 0.38903810207353384,
+            "fr_hip": 0.4348005188312358,
+            "fr_knee": -0.029796633705160502,
+            "rl_hip": -0.5573857243573386,
+            "rl_knee": -0.06667142430579531,
+            "rr_hip": -0.4960668785298994,
+            "rr_knee": 0.5272997440343832
+          }
+        },
+        {
+          "phase": 0.6041666666666666,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.6905112440282588,
+            "fl_knee": 0.39955178655217694,
+            "fr_hip": 0.43448715651550796,
+            "fr_knee": -0.013661938164467369,
+            "rl_hip": -0.5498199094401137,
+            "rl_knee": -0.0611058942599092,
+            "rr_hip": -0.48656764779822215,
+            "rr_knee": 0.5152944395103902
+          }
+        },
+        {
+          "phase": 0.6145833333333334,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.6807554949707884,
+            "fl_knee": 0.4130014836767053,
+            "fr_hip": 0.43449682623402763,
+            "fr_knee": 0.00201722087704459,
+            "rl_hip": -0.5424666222087255,
+            "rl_knee": -0.05524710779643627,
+            "rr_hip": -0.47198374417073996,
+            "rr_knee": 0.491427470792658
+          }
+        },
+        {
+          "phase": 0.625,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.6664367646204155,
+            "fl_knee": 0.4289849582317231,
+            "fr_hip": 0.4348216637417117,
+            "fr_knee": 0.017255743354416708,
+            "rl_hip": -0.5353283011024748,
+            "rl_knee": -0.04909391099921656,
+            "rr_hip": -0.45321593612870403,
+            "rr_knee": 0.45747183144799486
+          }
+        },
+        {
+          "phase": 0.6354166666666666,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.6479522339903148,
+            "fl_knee": 0.44697848053620337,
+            "fr_hip": 0.43545447992265585,
+            "fr_knee": 0.032067173874395394,
+            "rl_hip": -0.5284073750366503,
+            "rl_knee": -0.042645032201165556,
+            "rr_hip": -0.431309537567508,
+            "rr_knee": 0.41541274968354314
+          }
+        },
+        {
+          "phase": 0.6458333333333334,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.6257446146742791,
+            "fl_knee": 0.46636613792069426,
+            "fr_hip": 0.43638868157806554,
+            "fr_knee": 0.04646384689965899,
+            "rl_hip": -0.5217062677260946,
+            "rl_knee": -0.03589907216637478,
+            "rr_hip": -0.4073236551294839,
+            "rr_knee": 0.367207807029692
+          }
+        },
+        {
+          "phase": 0.65625,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.6002966097092024,
+            "fl_knee": 0.4864679658226754,
+            "fr_hip": 0.4376182025451625,
+            "fr_knee": 0.060457012568622126,
+            "rl_hip": -0.5152274026092929,
+            "rl_knee": -0.02885449350864544,
+            "rr_hip": -0.3822519810347158,
+            "rr_knee": 0.31464356910815283
+          }
+        },
+        {
+          "phase": 0.6666666666666666,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.5721273386805827,
+            "fl_knee": 0.5065660443056608,
+            "fr_hip": 0.4391374434990092,
+            "fr_knee": 0.07405694625145731,
+            "rl_hip": -0.5089732084032277,
+            "rl_knee": -0.021509609282189146,
+            "rr_hip": -0.3569890363848862,
+            "rr_knee": 0.2592778365467665
+          }
+        },
+        {
+          "phase": 0.6770833333333334,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.5417902290944987,
+            "fl_knee": 0.5259282309953184,
+            "fr_hip": 0.44094121909334394,
+            "fr_knee": 0.08727304437361028,
+            "rl_hip": -0.5029461253233727,
+            "rl_knee": -0.01386257067110197,
+            "rr_hip": -0.3323253606672787,
+            "rr_knee": 0.20243707717097514
+          }
+        },
+        {
+          "phase": 0.6875,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.5098714368973125,
+            "fl_knee": 0.5438296066563222,
+            "fr_hip": 0.44302471133808474,
+            "fr_knee": 0.10011390858594726,
+            "rl_hip": -0.4971486120080484,
+            "rl_knee": -0.005911353693745625,
+            "rr_hip": -0.3089565147510336,
+            "rr_knee": 0.1452411366170283
+          }
+        },
+        {
+          "phase": 0.6979166666666666,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.4769875251528095,
+            "fl_knee": 0.5595719174753526,
+            "fr_hip": 0.4453834283043401,
+            "fr_knee": 0.1125874199991923,
+            "rl_hip": -0.4915831531921384,
+            "rl_knee": 0.0023462551738053783,
+            "rr_hip": -0.28749591248351125,
+            "rr_knee": 0.08863693474281131
+          }
+        },
+        {
+          "phase": 0.7083333333333334,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.44378099034771745,
+            "fl_knee": 0.5725012950011497,
+            "fr_hip": 0.44801316740335473,
+            "fr_knee": 0.12470080490922797,
+            "rl_hip": -0.48625226818192857,
+            "rl_knee": 0.010912674564877545,
+            "rr_hip": -0.26848610813463525,
+            "rr_knee": 0.03343143636629975
+          }
+        },
+        {
+          "phase": 0.71875,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.41091235695351136,
+            "fl_knee": 0.5820243594787815,
+            "fr_hip": 0.45090998261181037,
+            "fr_knee": 0.13646069320422383,
+            "rl_hip": -0.4811585201908075,
+            "rl_knee": 0.01979054510533107,
+            "rr_hip": -0.2524061593156315,
+            "rr_knee": -0.01968032367171979
+          }
+        },
+        {
+          "phase": 0.7291666666666666,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.3790480062054842,
+            "fl_knee": 0.5876225417314536,
+            "fr_hip": 0.45407015511862836,
+            "fr_knee": 0.1478731704524856,
+            "rl_hip": -0.47630452660488487,
+            "rl_knee": 0.028982747756535865,
+            "rr_hip": -0.23967434212824168,
+            "rr_knee": -0.07009347526672816
+          }
+        },
+        {
+          "phase": 0.7395833333333334,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.3488436426010857,
+            "fl_knee": 0.5888641914585508,
+            "fr_hip": 0.45749016695254596,
+            "fr_knee": 0.15894382451262068,
+            "rl_hip": -0.4716929702585655,
+            "rl_knee": 0.03849242378318074,
+            "rr_hip": -0.23064635880204776,
+            "rr_knee": -0.11727780974671909
+          }
+        },
+        {
+          "phase": 0.75,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.32092421623621403,
+            "fl_knee": 0.5854138761996515,
+            "fr_hip": 0.46116667721909277,
+            "fr_knee": 0.16967778737804684,
+            "rl_hip": -0.46732661181295043,
+            "rl_knee": 0.048322996535600904,
+            "rr_hip": -0.22560966621754996,
+            "rr_knee": -0.1607680468937298
+          }
+        },
+        {
+          "phase": 0.7604166666666666,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.2958620049661671,
+            "fl_knee": 0.5770382915840426,
+            "fr_hip": 0.4650965006329395,
+            "fr_knee": 0.18007977286063515,
+            "rl_hip": -0.4632083033450556,
+            "rl_knee": 0.05847819526503173,
+            "rr_hip": -0.22477490878554462,
+            "rr_knee": -0.20015923139806713
+          }
+        },
+        {
+          "phase": 0.7708333333333334,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.27415517074045903,
+            "fl_knee": 0.563608426424433,
+            "fr_hip": 0.46927658807934636,
+            "fr_knee": 0.19015411062903098,
+            "rl_hip": -0.4593410032735834,
+            "rl_knee": 0.06896208122380809,
+            "rr_hip": -0.22826576287375389,
+            "rr_knee": -0.23510655969495442
+          }
+        },
+        {
+          "phase": 0.78125,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.2562092395034332,
+            "fl_knee": 0.5450980185545227,
+            "fr_hip": 0.47370400897826004,
+            "fr_knee": 0.19990477704268494,
+            "rl_hip": -0.4557277927679415,
+            "rl_knee": 0.07977907634199699,
+            "rr_hip": -0.23610879316754607,
+            "rr_knee": -0.26532885459331856
+          }
+        },
+        {
+          "phase": 0.7916666666666666,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.24232354758489816,
+            "fl_knee": 0.5215788065053184,
+            "fr_hip": 0.4783759352580388,
+            "fr_knee": 0.20933542316005394,
+            "rl_hip": -0.4523718938119483,
+            "rl_knee": 0.09093399481845843,
+            "rr_hip": -0.24822511590965757,
+            "rr_knee": -0.29061476378905704
+          }
+        },
+        {
+          "phase": 0.8020833333333334,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.23268385338121522,
+            "fl_knee": 0.4932135116299099,
+            "fr_hip": 0.48328962677390264,
+            "fr_knee": 0.2184494002466737,
+            "rl_hip": -0.4492766891229829,
+            "rl_knee": 0.1024320780192789,
+            "rr_hip": -0.26442565668015483,
+            "rr_knee": -0.31083058194050484
+          }
+        },
+        {
+          "phase": 0.8125,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.22736126653285904,
+            "fl_knee": 0.46024777629515334,
+            "fr_hip": 0.48844241802993915,
+            "fr_knee": 0.2272497830642175,
+            "rl_hip": -0.44644574416227645,
+            "rl_knee": 0.1142790331418988,
+            "rr_hip": -0.28441148744094935,
+            "rr_knee": -0.3259284423264117
+          }
+        },
+        {
+          "phase": 0.8229166666666666,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.22631666975276277,
+            "fl_knee": 0.42300238759209563,
+            "fr_hip": 0.4938317060836077,
+            "fr_knee": 0.23573939118371356,
+            "rl_hip": -0.4438828315136476,
+            "rl_knee": 0.12648107618112725,
+            "rr_hip": -0.30778009657867056,
+            "rr_knee": -0.33595356448782887
+          }
+        },
+        {
+          "phase": 0.8333333333333334,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.2294091105066105,
+            "fl_knee": 0.38186704301169794,
+            "fr_hip": 0.4994549395287229,
+            "fr_knee": 0.24392080853379117,
+            "rl_hip": -0.4415919579579586,
+            "rl_knee": 0.13904497982657604,
+            "rr_hip": -0.33403755715318706,
+            "rr_knee": -0.3410493364640992
+          }
+        },
+        {
+          "phase": 0.84375,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.23640631164622228,
+            "fl_knee": 0.3372967181987381,
+            "fr_hip": 0.5053096084674271,
+            "fr_knee": 0.2517964013671543,
+            "rl_hip": -0.43957739463064405,
+            "rl_knee": 0.1519781270334084,
+            "rr_hip": -0.3626155913986917,
+            "rr_knee": -0.3414592719770324
+          }
+        },
+        {
+          "phase": 0.8541666666666666,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.24699546688066887,
+            "fl_knee": 0.2898114438606618,
+            "fr_hip": 0.5113932353940065,
+            "fr_knee": 0.2593683348047455,
+            "rl_hip": -0.43784371072238937,
+            "rl_knee": 0.16528857114418027,
+            "rr_hip": -0.39289172500137504,
+            "rr_knee": -0.3375252769178738
+          }
+        },
+        {
+          "phase": 0.8645833333333334,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.26079275403194124,
+            "fl_knee": 0.24000003790296676,
+            "fr_hip": 0.5177033669239446,
+            "fr_knee": 0.26663858809658825,
+            "rl_hip": -0.4363958112713977,
+            "rl_knee": 0.1789851036047425,
+            "rr_hip": -0.4242103006641331,
+            "rr_knee": -0.3296821000476724
+          }
+        },
+        {
+          "phase": 0.875,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.2773504110559699,
+            "fl_knee": 0.18852807660557636,
+            "fr_hip": 0.5242375663105583,
+            "fr_knee": 0.27360896872066,
+            "rl_hip": -0.4352389797036622,
+            "rl_knee": 0.19307733051911136,
+            "rr_hip": -0.45590218536332916,
+            "rr_knee": -0.31844822403676076
+          }
+        },
+        {
+          "phase": 0.8854166666666666,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.2961607091621259,
+            "fl_knee": 0.13615007249298205,
+            "fr_hip": 0.5309934066992579,
+            "fr_knee": 0.2802811254257973,
+            "rl_hip": -0.43437892591038896,
+            "rl_knee": 0.20757575953639762,
+            "rr_hip": -0.48730151719964443,
+            "rr_knee": -0.30441368693390913
+          }
+        },
+        {
+          "phase": 0.8958333333333334,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.3166567233207651,
+            "fl_knee": 0.08372532946586242,
+            "fr_hip": 0.5379684650759406,
+            "fr_knee": 0.28665656031136333,
+            "rl_hip": -0.43382184081573394,
+            "rl_knee": 0.22249189886981302,
+            "rr_hip": -0.5177586271565922,
+            "rr_knee": -0.28822537168958684
+          }
+        },
+        {
+          "phase": 0.90625,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.33821052055634704,
+            "fl_knee": 0.03223605342885438,
+            "fr_hip": 0.5451603168715722,
+            "fr_knee": 0.2927366400247986,
+            "rl_hip": -0.4335744585921222,
+            "rl_knee": 0.23783837062965674,
+            "rr_hip": -0.5466491159490374,
+            "rr_knee": -0.2705701827065585
+          }
+        },
+        {
+          "phase": 0.9166666666666666,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.3601304070650402,
+            "fl_knee": -0.01719528576559881,
+            "fr_hip": 0.5525665311896848,
+            "fr_knee": 0.29852260614809545,
+            "rl_hip": -0.43364412793598506,
+            "rl_knee": 0.25362904113060925,
+            "rr_hip": -0.5733797700417282,
+            "rr_knee": -0.25215631264417837
+          }
+        },
+        {
+          "phase": 0.9270833333333334,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.38166035759052974,
+            "fl_knee": -0.06329490916524083,
+            "fr_hip": 0.5601846666274515,
+            "fr_knee": 0.30401558483534874,
+            "rl_hip": -0.4340388941391442,
+            "rl_knee": 0.2698791714371751,
+            "rr_hip": -0.5973924440744618,
+            "rr_knee": -0.2336925842476747
+          }
+        },
+        {
+          "phase": 0.9375,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.4019867136547024,
+            "fl_knee": -0.10464212327250255,
+            "fr_hip": 0.5680122676642867,
+            "fr_knee": 0.3092165957558066,
+            "rl_hip": -0.43476759410074806,
+            "rl_knee": 0.2866055921782782,
+            "rr_hip": -0.6181671858179483,
+            "rr_knee": -0.21586572441954877
+          }
+        },
+        {
+          "phase": 0.9479166666666666,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.42025922504073243,
+            "fl_knee": -0.13970193737130954,
+            "fr_hip": 0.5760468615946674,
+            "fr_knee": 0.3141265603900494,
+            "rl_hip": -0.4358399669495805,
+            "rl_knee": 0.3038269076450075,
+            "rr_hip": -0.6352257675972255,
+            "rr_knee": -0.19931546145736867
+          }
+        },
+        {
+          "phase": 0.9583333333333334,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.43563412829052073,
+            "fl_knee": -0.16689981348639282,
+            "fr_hip": 0.584285955984094,
+            "fr_knee": 0.31874630972090134,
+            "rl_hip": -0.4372667836248185,
+            "rl_knee": 0.32156373545583206,
+            "rr_hip": -0.6481364873424851,
+            "rr_knee": -0.18460756043859172
+          }
+        },
+        {
+          "phase": 0.96875,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.44734376805412834,
+            "fl_knee": -0.1847464614674621,
+            "fr_hip": 0.5927270366289301,
+            "fr_knee": 0.3230765913554521,
+            "rl_hip": -0.43905999964790965,
+            "rl_knee": 0.33983898973051696,
+            "rr_hip": -0.6565207049438819,
+            "rr_knee": -0.17220529996432932
+          }
+        },
+        {
+          "phase": 0.9791666666666666,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.45478812920867906,
+            "fl_knee": -0.19200344548971238,
+            "fr_hip": 0.6013675660023159,
+            "fr_knee": 0.32711807610990284,
+            "rl_hip": -0.4412329364833818,
+            "rl_knee": 0.35867821789645893,
+            "rr_hip": -0.6600611872187017,
+            "rr_knee": -0.16244035792626788
+          }
+        },
+        {
+          "phase": 0.9895833333333334,
+          "positions": {
+            "arm_l": -0.6,
+            "arm_r": -0.6,
+            "fl_hip": 0.45763012324937113,
+            "fl_knee": -0.18785500515540177,
+            "fr_hip": 0.6102049821694457,
+            "fr_knee": 0.33087136408486906,
+            "rl_hip": -0.44380049843743663,
+            "rl_knee": 0.3781100041565413,
+            "rr_hip": -0.6585120525852917,
+            "rr_knee": -0.155484474588945
+          }
+        }
+      ],
+      "front_only": false
+    },
+    "metadata": {
+      "generator": "quadruped",
+      "pattern": "trot",
+      "hardware_validated": false,
+      "all_four_legs_active": true,
+      "paddle_slew_rad_s": 1.0,
+      "arm_pose": {
+        "arm_l": -0.6,
+        "arm_r": -0.6
+      },
+      "stroke_m": 0.1389675208778639,
+      "lift_m": 0.03298520674630402,
+      "duty_factor": 0.5694201353509236,
+      "front_x_m": 0.16715784823285115,
+      "rear_x_m": -0.17964587723382144,
+      "stance_z_m": -0.21,
+      "rear_stroke_scale": 1.0,
+      "rear_lift_scale": 1.0,
+      "left_stroke_scale": 1.0,
+      "right_stroke_scale": 1.0,
+      "left_height_offset_m": 0.0,
+      "right_height_offset_m": 0.0,
+      "weight_shift_x_m": 0.009077404426543232,
+      "weight_shift_roll_rad": 0.0014033471032144813,
+      "weight_shift_lead_cycles": 0.019896419668172162,
+      "toe_centers_m": {
+        "fl": [
+          0.16715784823285115,
+          0.08999999984448646,
+          -0.21
+        ],
+        "fr": [
+          0.16715784823285115,
+          -0.0892500150375498,
+          -0.21
+        ],
+        "rl": [
+          -0.17964587723382144,
+          0.09000000015550239,
+          -0.21
+        ],
+        "rr": [
+          -0.17964587723382144,
+          -0.09074999984447958,
+          -0.21
+        ]
+      },
+      "leg_phase_cycles": {
+        "fl": 0.0,
+        "rr": 0.0,
+        "fr": 0.5,
+        "rl": 0.5
+      },
+      "stance_profile": "linear",
+      "command_margin_rad": 0.03,
+      "pad_coverage": "Contact edges covered, confirmed by user; friction coefficients unmeasured.",
+      "target_slew_rad_s": 5.0
+    }
+  }
+}

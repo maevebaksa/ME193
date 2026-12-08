@@ -1,0 +1,25 @@
+{
+  "source_summary_sha256": "dc8cfe72f7eb51d925321635c90bcfae7b386b98350937bd0a2671793b0459bd",
+  "source_hashes": {
+    "me193/sim/runner.py": "7bd0ba77b63cc27c4e3fd37205c74f350df81c2ad50a97f649b4a7616ce8b00f",
+    "me193/sim/clearance.py": "d38a3b3caaa81011ebfe9bafaa7c06cdb3e141d8b8f54781d189e5b33716c58b",
+    "me193/sim/gaits.py": "55daaa1733fa3c3f55265bdc4cbadbd6c7b1a060206ba77fd07ff267ce4ab05d",
+    "me193/shared.py": "a233335ffa91015e983435f68a4c9f26147aad8e8ba6881aa599ada9c9f0bcf5",
+    "models/cad_bracket/robot.xml": "9b9a4692cc3cf9f2451cc333938634b46b2c9807a9f875b9b800548bcdf916fe",
+    "models/cad_bracket/profile.json": "90bba6bc37e617990a93f0ee7512bb302ba8a96dc5c0312dd25d0f38dd5ea48c",
+    "gaits/cad-bracket/four-leg-fast.json": "7a14bec5b4dcbf77f1267ce0023a7a8fa916b7ce6f76f81452c96db1a93d8b78",
+    "scripts/run_crawl_comparison.py": "42e9fd0f10eeba41bb62ec520f21ac18738ffb251a3e3fa6a6c1100b37b3c4d6"
+  },
+  "driver_sha256": "c4e9d407928a370b3f2ca9b43be0a870a0541383c77fab3a77628ea94a090b99",
+  "ranking": "Signed whole-body COM speed; cycle-aligned base speed is only a positive guard",
+  "target_slew_rad_s": 5.0,
+  "initial_sole_clearance_m": 0.003,
+  "settle_s": 5.0,
+  "balance_factors": [
+    0.96,
+    0.98,
+    1.02,
+    1.04
+  ],
+  "balance_definition": "Scale each left-leg joint trajectory deviation from its phase0 value; initial pose, phases and all right-leg/arm targets unchanged. Recompute exact command envelopes."
+}

@@ -1,6 +1,12 @@
 # MuJoCo gait laboratory
 
-For the actual STEP-derived robot, use [the corrected passive-foot model](bracket-feet-model.md) and [four-leg study](four-leg-gaits.md). Current PowerPoint assets are in [Milestone 9](../Milestone%209/START_HERE.md) and [Milestone 10](../Milestone%2010/START_HERE.md). The generic CLI examples below describe the original provisional model; they do not rebuild the final robot. `python -m me193.cad.build` now builds the corrected CAD model by default, and `python scripts/run_bracket_study.py` runs its four-leg study.
+For the actual STEP-derived robot, use [the corrected v4 model](clearance-model-v4.md) and [four-leg study](four-leg-gaits.md). Current PowerPoint assets are in [Milestone 9](../Milestone%209/START_HERE.md) and [Milestone 10](../Milestone%2010/START_HERE.md). The generic CLI examples below describe the original provisional model; they do not rebuild the final robot. `python -m me193.cad.build --variant clearance` builds the current CAD model. `scripts/optimize_cad_clear_lift.py` implements its recorded random-search, hill-climber and CEM comparison; read the [study manifest and notes](../artifacts/cad_lift_search/cad_filtered_optimizer/STUDY_NOTES.md) before reproducing it. Additional pattern and arm comparisons have separate outputs and budgets.
+
+The current portable schema supports sampled trajectories as well as sinusoids. CAD pin-center IK generates the sampled commands used by both simulator and robot. The v4 joint limits come from `models/cad_clearance/profile.json`; the provisional dimensions, limits and optimizer details below do not describe that model. Replaying current commands:
+
+```sh
+python -m me193.sim run --model models/cad_clearance/robot.xml --gait gaits/cad-clearance/four-leg-fast.json --duration 60 --settle 5 --initial-sole-clearance 0.003 --out artifacts/my-v4-replay
+```
 
 This page documents the original provisional demonstration. For the supplied final STEP robot, use [CAD model](cad-model.md), [CAD assignment evidence](cad-assignment-evidence.md), and [doggy paddle](doggy-paddle.md). Do not use the old model's speeds as predictions for the CAD robot.
 

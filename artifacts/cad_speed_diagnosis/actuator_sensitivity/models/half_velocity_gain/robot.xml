@@ -1,0 +1,279 @@
+<mujoco model="me193-cad-bracket-v3-diagnostic-half_velocity_gain">
+  <compiler angle="radian" meshdir="meshes" inertiafromgeom="false" fusestatic="false" />
+  <option timestep=".002" gravity="0 0 -9.81" integrator="implicitfast" iterations="80" />
+  <visual>
+    <global offwidth="1280" offheight="800" />
+    <headlight ambient=".4 .4 .4" diffuse=".7 .7 .7" />
+  </visual>
+  <default>
+    <joint damping=".06" armature=".001" limited="true" />
+    <geom friction=".6 .01 .001" condim="3" solref=".01 1" />
+  </default>
+  <asset>
+    <mesh name="part_000" file="part_000.stl" />
+    <mesh name="part_001" file="part_001.stl" />
+    <mesh name="part_002" file="part_002.stl" />
+    <mesh name="part_003" file="part_003.stl" />
+    <mesh name="part_004" file="part_004.stl" />
+    <mesh name="part_005" file="part_005.stl" />
+    <mesh name="part_006" file="part_006.stl" />
+    <mesh name="part_007" file="part_007.stl" />
+    <mesh name="part_008" file="part_008.stl" />
+    <mesh name="part_009" file="part_009.stl" />
+    <mesh name="part_010" file="part_010.stl" />
+    <mesh name="part_011" file="part_011.stl" />
+    <mesh name="part_012" file="part_012.stl" />
+    <mesh name="part_013" file="part_013.stl" />
+    <mesh name="part_014" file="part_014.stl" />
+    <mesh name="part_015" file="part_015.stl" />
+    <mesh name="part_016" file="part_016.stl" />
+    <mesh name="part_017" file="part_017.stl" />
+    <mesh name="part_018" file="part_018.stl" />
+    <mesh name="part_019" file="part_019.stl" />
+    <mesh name="part_020" file="part_020.stl" />
+    <mesh name="part_021" file="part_021.stl" />
+    <mesh name="part_022" file="part_022.stl" />
+    <mesh name="part_023" file="part_023.stl" />
+    <mesh name="part_024" file="part_024.stl" />
+    <mesh name="part_025" file="part_025.stl" />
+    <mesh name="part_026" file="part_026.stl" />
+    <mesh name="part_027" file="part_027.stl" />
+    <mesh name="part_028" file="part_028.stl" />
+    <mesh name="part_029" file="part_029.stl" />
+    <mesh name="part_030" file="part_030.stl" />
+    <mesh name="part_031" file="part_031.stl" />
+    <mesh name="part_034" file="part_034.stl" />
+    <mesh name="part_039" file="part_039.stl" />
+    <mesh name="part_044" file="part_044.stl" />
+    <mesh name="part_049" file="part_049.stl" />
+    <mesh name="part_054" file="part_054.stl" />
+    <mesh name="part_059" file="part_059.stl" />
+    <mesh name="part_064" file="part_064.stl" />
+    <mesh name="part_069" file="part_069.stl" />
+    <mesh name="part_072" file="part_072.stl" />
+    <mesh name="part_075" file="part_075.stl" />
+    <mesh name="part_080" file="part_080.stl" />
+    <mesh name="part_032" file="part_032.stl" />
+    <mesh name="part_033" file="part_033.stl" />
+    <mesh name="part_035" file="part_035.stl" />
+    <mesh name="part_036" file="part_036.stl" />
+    <mesh name="part_038" file="part_038.stl" />
+    <mesh name="part_037" file="part_037.stl" />
+    <mesh name="part_040" file="part_040.stl" />
+    <mesh name="part_042" file="part_042.stl" />
+    <mesh name="part_043" file="part_043.stl" />
+    <mesh name="part_045" file="part_045.stl" />
+    <mesh name="part_046" file="part_046.stl" />
+    <mesh name="part_048" file="part_048.stl" />
+    <mesh name="part_047" file="part_047.stl" />
+    <mesh name="part_050" file="part_050.stl" />
+    <mesh name="part_052" file="part_052.stl" />
+    <mesh name="part_053" file="part_053.stl" />
+    <mesh name="part_055" file="part_055.stl" />
+    <mesh name="part_056" file="part_056.stl" />
+    <mesh name="part_058" file="part_058.stl" />
+    <mesh name="part_057" file="part_057.stl" />
+    <mesh name="part_060" file="part_060.stl" />
+    <mesh name="part_062" file="part_062.stl" />
+    <mesh name="part_063" file="part_063.stl" />
+    <mesh name="part_065" file="part_065.stl" />
+    <mesh name="part_066" file="part_066.stl" />
+    <mesh name="part_068" file="part_068.stl" />
+    <mesh name="part_067" file="part_067.stl" />
+    <mesh name="part_070" file="part_070.stl" />
+    <mesh name="part_073" file="part_073.stl" />
+    <mesh name="part_074" file="part_074.stl" />
+    <mesh name="part_076" file="part_076.stl" />
+    <mesh name="part_077" file="part_077.stl" />
+    <mesh name="part_079" file="part_079.stl" />
+    <mesh name="part_078" file="part_078.stl" />
+    <mesh name="part_081" file="part_081.stl" />
+    <mesh name="part_082" file="part_082.stl" />
+    <mesh name="part_083" file="part_083.stl" />
+    <mesh name="part_084" file="part_084.stl" />
+    <mesh name="part_041" file="part_041.stl" />
+    <mesh name="part_051" file="part_051.stl" />
+    <mesh name="part_061" file="part_061.stl" />
+    <mesh name="part_071" file="part_071.stl" />
+  </asset>
+  <worldbody>
+    <light pos="0 -2 3" dir="0 0 -1" diffuse=".9 .9 .9" />
+    <geom name="ground" type="plane" size="0 0 .1" rgba=".18 .22 .28 1" />
+    <body name="base" pos="0 0 0.175">
+      <freejoint name="root" />
+      <inertial pos="0.00361980733579 0.00623338715067 0.0465831508692" mass="1.7477138103318637" fullinertia="0.0127670633241 0.00654762783437 0.014258998738 0.000129101966542 0.000216990517971 2.37653574036e-05" />
+      <geom name="part_000_visual" type="mesh" mesh="part_000" contype="0" conaffinity="0" group="1" rgba=".12 .65 .7 1" />
+      <geom name="part_001_visual" type="mesh" mesh="part_001" contype="0" conaffinity="0" group="1" rgba=".12 .65 .7 1" />
+      <geom name="part_002_visual" type="mesh" mesh="part_002" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+      <geom name="part_003_visual" type="mesh" mesh="part_003" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+      <geom name="part_004_visual" type="mesh" mesh="part_004" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+      <geom name="part_005_visual" type="mesh" mesh="part_005" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+      <geom name="part_006_visual" type="mesh" mesh="part_006" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+      <geom name="part_007_visual" type="mesh" mesh="part_007" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+      <geom name="part_008_visual" type="mesh" mesh="part_008" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+      <geom name="part_009_visual" type="mesh" mesh="part_009" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+      <geom name="part_010_visual" type="mesh" mesh="part_010" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+      <geom name="part_011_visual" type="mesh" mesh="part_011" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+      <geom name="part_012_visual" type="mesh" mesh="part_012" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+      <geom name="part_013_visual" type="mesh" mesh="part_013" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+      <geom name="part_014_visual" type="mesh" mesh="part_014" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+      <geom name="part_015_visual" type="mesh" mesh="part_015" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+      <geom name="part_016_visual" type="mesh" mesh="part_016" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+      <geom name="part_017_visual" type="mesh" mesh="part_017" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+      <geom name="part_018_visual" type="mesh" mesh="part_018" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+      <geom name="part_019_visual" type="mesh" mesh="part_019" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+      <geom name="part_020_visual" type="mesh" mesh="part_020" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+      <geom name="part_021_visual" type="mesh" mesh="part_021" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+      <geom name="part_022_visual" type="mesh" mesh="part_022" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+      <geom name="part_023_visual" type="mesh" mesh="part_023" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+      <geom name="part_024_visual" type="mesh" mesh="part_024" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+      <geom name="part_025_visual" type="mesh" mesh="part_025" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+      <geom name="part_026_visual" type="mesh" mesh="part_026" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+      <geom name="part_027_visual" type="mesh" mesh="part_027" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+      <geom name="part_028_visual" type="mesh" mesh="part_028" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+      <geom name="part_029_visual" type="mesh" mesh="part_029" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+      <geom name="part_030_visual" type="mesh" mesh="part_030" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+      <geom name="part_031_visual" type="mesh" mesh="part_031" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+      <geom name="part_034_visual" type="mesh" mesh="part_034" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+      <geom name="part_039_visual" type="mesh" mesh="part_039" contype="0" conaffinity="0" group="1" rgba=".12 .65 .7 1" />
+      <geom name="part_044_visual" type="mesh" mesh="part_044" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+      <geom name="part_049_visual" type="mesh" mesh="part_049" contype="0" conaffinity="0" group="1" rgba=".12 .65 .7 1" />
+      <geom name="part_054_visual" type="mesh" mesh="part_054" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+      <geom name="part_059_visual" type="mesh" mesh="part_059" contype="0" conaffinity="0" group="1" rgba=".12 .65 .7 1" />
+      <geom name="part_064_visual" type="mesh" mesh="part_064" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+      <geom name="part_069_visual" type="mesh" mesh="part_069" contype="0" conaffinity="0" group="1" rgba=".12 .65 .7 1" />
+      <geom name="part_072_visual" type="mesh" mesh="part_072" contype="0" conaffinity="0" group="1" rgba=".12 .65 .7 1" />
+      <geom name="part_075_visual" type="mesh" mesh="part_075" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+      <geom name="part_080_visual" type="mesh" mesh="part_080" contype="0" conaffinity="0" group="1" rgba=".12 .65 .7 1" />
+      <geom name="base_collision" type="box" pos="0 0 0.07" group="3" rgba=".3 .5 .9 .25" size="0.084 0.128 0.07" />
+      <body name="fl_upper" pos="0.085046875 0.0897850846834 0.0175">
+        <joint name="fl_hip" axis="0 1 0" range="-0.8 0.8" />
+        <inertial pos="0.0704766702083 -0.000302430415159 -0.00326856905896" mass="0.055528828944620606" fullinertia="1.05826032856e-05 0.000108899679691 0.000115569117115 7.49370048436e-18 4.87956314693e-06 -2.84960412302e-19" />
+        <geom name="part_032_visual" type="mesh" mesh="part_032" contype="0" conaffinity="0" group="1" rgba=".12 .65 .7 1" />
+        <geom name="part_033_visual" type="mesh" mesh="part_033" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+        <geom name="part_035_visual" type="mesh" mesh="part_035" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+        <geom name="part_036_visual" type="mesh" mesh="part_036" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+        <geom name="part_038_visual" type="mesh" mesh="part_038" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+        <geom name="fl_upper_collision" type="box" pos="0.0704766702093 -4.16333634234e-17 -0.003268569059" group="3" rgba=".3 .5 .9 .25" size="0.0704766702093 0.024 0.009" />
+        <body name="fl_lower" pos="0.140953340419 -8.32667268469e-17 -0.006537138118">
+          <joint name="fl_knee" axis="0 1 0" range="-1 1" />
+          <inertial pos="0.0212183907662 7.82885818029e-05 -0.0431504035227" mass="0.09947599790637163" fullinertia="0.000190305494132 0.000230038423225 5.53324542627e-05 -2.25293357104e-07 8.75319838677e-05 4.57558473295e-07" />
+          <geom name="part_037_visual" type="mesh" mesh="part_037" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+          <geom name="part_040_visual" type="mesh" mesh="part_040" contype="0" conaffinity="0" group="1" rgba=".12 .65 .7 1" />
+          <site name="fl_toe" pos="0.071484264532 0.000214915161041 -0.145375375921" size=".004" rgba="1 .2 .1 1" />
+          <body name="fl_pad" pos="0.071484264532 0.000214915161041 -0.145375375921">
+            <joint name="fl_foot_pin" axis="0 1 0" limited="true" damping=".001" armature="0" stiffness="0" frictionloss="0" range="-2.02780009617 1.11379255742" />
+            <inertial pos="1.38462519228e-10 0 -0.0105471334142" mass="0.01631169771229685" fullinertia="2.12979513283e-06 4.17606140378e-06 4.86035687182e-06 1.9521217985e-14 -1.46873833226e-14 3.15308382511e-15" />
+            <geom name="part_041_visual" type="mesh" mesh="part_041" contype="0" conaffinity="0" group="1" rgba=".12 .65 .7 1" />
+            <site name="fl_foot_centroid" pos="1.38462519228e-10 0 -0.0105471334142" size=".004" rgba="1 .2 .1 1" />
+            <geom name="fl_foot" type="mesh" pos="0 0 0" group="3" rgba=".3 .5 .9 .25" mesh="part_041" friction=".8 .005 .0001" priority="1" />
+          </body>
+        </body>
+      </body>
+      <body name="rl_upper" pos="-0.085046875 0.0902149153166 0.0175">
+        <joint name="rl_hip" axis="0 1 0" range="-0.8 0.8" />
+        <inertial pos="-0.0704671805089 0.000302430415186 -0.00346713984116" mass="0.05552882894462062" fullinertia="1.06109352412e-05 0.000108899679702 0.00011554078517 1.34063779738e-15 -5.17530743512e-06 -1.43741710848e-15" />
+        <geom name="part_042_visual" type="mesh" mesh="part_042" contype="0" conaffinity="0" group="1" rgba=".12 .65 .7 1" />
+        <geom name="part_043_visual" type="mesh" mesh="part_043" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+        <geom name="part_045_visual" type="mesh" mesh="part_045" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+        <geom name="part_046_visual" type="mesh" mesh="part_046" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+        <geom name="part_048_visual" type="mesh" mesh="part_048" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+        <geom name="rl_upper_collision" type="box" pos="-0.0704671805479 -5.44009282066e-15 -0.00346713980022" group="3" rgba=".3 .5 .9 .25" size="0.0704671805479 0.024 0.009" />
+        <body name="rl_lower" pos="-0.140934361096 -1.08801856413e-14 -0.00693427960044">
+          <joint name="rl_knee" axis="0 1 0" range="-1 1" />
+          <inertial pos="-0.00914276107029 -7.8288581803e-05 -0.0472079162584" mass="0.09947599790637161" fullinertia="0.000225355750852 0.000230038423225 2.02821975423e-05 -9.72352865582e-08 -4.12612167284e-05 -5.00661714421e-07" />
+          <geom name="part_047_visual" type="mesh" mesh="part_047" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+          <geom name="part_050_visual" type="mesh" mesh="part_050" contype="0" conaffinity="0" group="1" rgba=".12 .65 .7 1" />
+          <site name="rl_toe" pos="-0.0308010480094 -0.000214915161041 -0.159044947935" size=".004" rgba="1 .2 .1 1" />
+          <body name="rl_pad" pos="-0.0308010480094 -0.000214915161041 -0.159044947935">
+            <joint name="rl_foot_pin" axis="0 1 0" limited="true" damping=".001" armature="0" stiffness="0" frictionloss="0" range="-1.37950146569 1.7620911879" />
+            <inertial pos="-1.38462519228e-10 0 -0.0105471334142" mass="0.01631169771229685" fullinertia="2.12979513283e-06 4.17606140378e-06 4.86035687182e-06 1.95212128785e-14 1.46874173661e-14 -3.15309744252e-15" />
+            <geom name="part_051_visual" type="mesh" mesh="part_051" contype="0" conaffinity="0" group="1" rgba=".12 .65 .7 1" />
+            <site name="rl_foot_centroid" pos="-1.38462519228e-10 0 -0.0105471334142" size=".004" rgba="1 .2 .1 1" />
+            <geom name="rl_foot" type="mesh" pos="0 0 0" group="3" rgba=".3 .5 .9 .25" mesh="part_051" friction=".8 .005 .0001" priority="1" />
+          </body>
+        </body>
+      </body>
+      <body name="rr_upper" pos="-0.085046875 -0.0905350846834 0.0175">
+        <joint name="rr_hip" axis="0 1 0" range="-0.8 0.8" />
+        <inertial pos="-0.0705161162452 0.000302430415186 -0.00226316975032" mass="0.055528828944620606" fullinertia="1.04647943731e-05 0.000108899679706 0.000115686926042 -4.29243369263e-15 -3.38051927085e-06 -1.40646534668e-15" />
+        <geom name="part_052_visual" type="mesh" mesh="part_052" contype="0" conaffinity="0" group="1" rgba=".12 .65 .7 1" />
+        <geom name="part_053_visual" type="mesh" mesh="part_053" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+        <geom name="part_055_visual" type="mesh" mesh="part_055" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+        <geom name="part_056_visual" type="mesh" mesh="part_056" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+        <geom name="part_058_visual" type="mesh" mesh="part_058" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+        <geom name="rr_upper_collision" type="box" pos="-0.0705161162075 4.17721413015e-15 -0.00226316976459" group="3" rgba=".3 .5 .9 .25" size="0.0705161162075 0.024 0.009" />
+        <body name="rr_lower" pos="-0.141032232415 8.3544282603e-15 -0.00452633952919">
+          <joint name="rr_knee" axis="0 1 0" range="-1 1" />
+          <inertial pos="-0.0121756305109 -7.8288581803e-05 -0.0465180766067" mass="0.09947599790637163" fullinertia="0.000219174696785 0.000230038423225 2.64632516099e-05 -1.29399694332e-07 -5.41465908194e-05 -4.9332805753e-07" />
+          <geom name="part_057_visual" type="mesh" mesh="part_057" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+          <geom name="part_060_visual" type="mesh" mesh="part_060" contype="0" conaffinity="0" group="1" rgba=".12 .65 .7 1" />
+          <site name="rr_toe" pos="-0.0410188822755 -0.000214915161042 -0.156720934442" size=".004" rgba="1 .2 .1 1" />
+          <body name="rr_pad" pos="-0.0410188822755 -0.000214915161042 -0.156720934442">
+            <joint name="rr_foot_pin" axis="0 1 0" limited="true" damping=".001" armature="0" stiffness="0" frictionloss="0" range="-1.31480795649 1.8267846971" />
+            <inertial pos="-1.38462574739e-10 0 -0.0105471334142" mass="0.01631169771229685" fullinertia="2.12979513283e-06 4.17606140378e-06 4.86035687182e-06 1.95212213894e-14 1.46873765139e-14 -3.15309744252e-15" />
+            <geom name="part_061_visual" type="mesh" mesh="part_061" contype="0" conaffinity="0" group="1" rgba=".12 .65 .7 1" />
+            <site name="rr_foot_centroid" pos="-1.38462574739e-10 0 -0.0105471334142" size=".004" rgba="1 .2 .1 1" />
+            <geom name="rr_foot" type="mesh" pos="0 0 0" group="3" rgba=".3 .5 .9 .25" mesh="part_061" friction=".8 .005 .0001" priority="1" />
+          </body>
+        </body>
+      </body>
+      <body name="fr_upper" pos="0.085046875 -0.0894649153166 0.0175">
+        <joint name="fr_hip" axis="0 1 0" range="-0.8 0.8" />
+        <inertial pos="0.0704702391974 -0.000302430913742 -0.00340440241622" mass="0.055528828944620634" fullinertia="1.06018034862e-05 0.000108899678636 0.000115549915944 2.09427858614e-12 5.08188205881e-06 1.29647447829e-13" />
+        <geom name="part_062_visual" type="mesh" mesh="part_062" contype="0" conaffinity="0" group="1" rgba=".12 .65 .7 1" />
+        <geom name="part_063_visual" type="mesh" mesh="part_063" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+        <geom name="part_065_visual" type="mesh" mesh="part_065" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+        <geom name="part_066_visual" type="mesh" mesh="part_066" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+        <geom name="part_068_visual" type="mesh" mesh="part_068" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+        <geom name="fr_upper_collision" type="box" pos="0.0704702393441 -7.44101101569e-09 -0.00340440218934" group="3" rgba=".3 .5 .9 .25" size="0.0704702393441 0.024 0.009" />
+        <body name="fr_lower" pos="0.140940478688 -1.48820220314e-08 -0.00680880437869">
+          <joint name="fr_knee" axis="0 1 0" range="-1 1" />
+          <inertial pos="0.019966632141 7.8288581803e-05 -0.0437436970525" mass="0.09947599790637163" fullinertia="0.000195234153828 0.000230038423225 5.04037945663e-05 -2.12019828963e-07 8.35004211469e-05 4.63858216879e-07" />
+          <geom name="part_067_visual" type="mesh" mesh="part_067" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+          <geom name="part_070_visual" type="mesh" mesh="part_070" contype="0" conaffinity="0" group="1" rgba=".12 .65 .7 1" />
+          <site name="fr_toe" pos="0.0672670419262 0.000214915161041 -0.147374166903" size=".004" rgba="1 .2 .1 1" />
+          <body name="fr_pad" pos="0.0672670419262 0.000214915161041 -0.147374166903">
+            <joint name="fr_foot_pin" axis="0 1 0" limited="true" damping=".001" armature="0" stiffness="0" frictionloss="0" range="-1.9989900195 1.14260263409" />
+            <inertial pos="1.38462519228e-10 0 -0.0105471334142" mass="0.016311697712296847" fullinertia="2.12979513283e-06 4.17606140378e-06 4.86035687182e-06 1.95212128785e-14 -1.468739694e-14 3.15311105993e-15" />
+            <geom name="part_071_visual" type="mesh" mesh="part_071" contype="0" conaffinity="0" group="1" rgba=".12 .65 .7 1" />
+            <site name="fr_foot_centroid" pos="1.38462519228e-10 0 -0.0105471334142" size=".004" rgba="1 .2 .1 1" />
+            <geom name="fr_foot" type="mesh" pos="0 0 0" group="3" rgba=".3 .5 .9 .25" mesh="part_071" friction=".8 .005 .0001" priority="1" />
+          </body>
+        </body>
+      </body>
+      <body name="arm_upper" pos="0.115046875002 -0.000214915316554 0.0175">
+        <joint name="arm_l" axis="0 1 0" range="-0.7 0.7" />
+        <inertial pos="0.0704759332 0.000822722977732 0.00328442158846" mass="0.05552882894462061" fullinertia="1.06072672895e-05 0.00010889967969 0.000115589380173 1.83903769593e-12 -4.90317770256e-06 8.65043364078e-14" />
+        <geom name="part_073_visual" type="mesh" mesh="part_073" contype="0" conaffinity="0" group="1" rgba=".12 .65 .7 1" />
+        <geom name="part_074_visual" type="mesh" mesh="part_074" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+        <geom name="part_076_visual" type="mesh" mesh="part_076" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+        <geom name="part_077_visual" type="mesh" mesh="part_077" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+        <geom name="part_079_visual" type="mesh" mesh="part_079" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+        <geom name="arm_upper_collision" type="box" pos="0.0704759332111 -7.53365442207e-09 0.00328442157132" group="3" rgba=".3 .5 .9 .25" size="0.0704759332111 0.024 0.009" />
+        <body name="arm_lower" pos="0.140951866422 -1.50673088441e-08 0.00656884314264">
+          <joint name="arm_r" axis="0 1 0" range="-0.7 0.7" />
+          <inertial pos="0.122666453134 0.000156345067336 0.00896089710982" mass="0.23042251683252096" fullinertia="0.000194495925405 0.0013458630375 0.001342992387 -1.5137815476e-06 -8.43434460054e-05 -1.10850103688e-07" />
+          <geom name="part_078_visual" type="mesh" mesh="part_078" contype="0" conaffinity="0" group="1" rgba=".24 .27 .32 1" />
+          <geom name="part_081_visual" type="mesh" mesh="part_081" contype="0" conaffinity="0" group="1" rgba=".12 .65 .7 1" />
+          <geom name="part_082_visual" type="mesh" mesh="part_082" contype="0" conaffinity="0" group="1" rgba=".95 .55 .16 1" />
+          <geom name="part_083_visual" type="mesh" mesh="part_083" contype="0" conaffinity="0" group="1" rgba=".95 .55 .16 1" />
+          <geom name="part_084_visual" type="mesh" mesh="part_084" contype="0" conaffinity="0" group="1" rgba=".95 .55 .16 1" />
+          <geom name="arm_collision" type="box" pos="0.07 0 0.005" group="3" rgba=".3 .5 .9 .25" size="0.07 0.04 0.025" />
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <position name="fl_hip" joint="fl_hip" kp="18.0" kv="0.35" ctrlrange="-0.8 0.8" forcerange="-1.4709975 1.4709975" />
+    <position name="fl_knee" joint="fl_knee" kp="18.0" kv="0.35" ctrlrange="-1 1" forcerange="-1.4709975 1.4709975" />
+    <position name="rl_hip" joint="rl_hip" kp="18.0" kv="0.35" ctrlrange="-0.8 0.8" forcerange="-1.4709975 1.4709975" />
+    <position name="rl_knee" joint="rl_knee" kp="18.0" kv="0.35" ctrlrange="-1 1" forcerange="-1.4709975 1.4709975" />
+    <position name="rr_hip" joint="rr_hip" kp="18.0" kv="0.35" ctrlrange="-0.8 0.8" forcerange="-1.4709975 1.4709975" />
+    <position name="rr_knee" joint="rr_knee" kp="18.0" kv="0.35" ctrlrange="-1 1" forcerange="-1.4709975 1.4709975" />
+    <position name="fr_hip" joint="fr_hip" kp="18.0" kv="0.35" ctrlrange="-0.8 0.8" forcerange="-1.4709975 1.4709975" />
+    <position name="fr_knee" joint="fr_knee" kp="18.0" kv="0.35" ctrlrange="-1 1" forcerange="-1.4709975 1.4709975" />
+    <position name="arm_l" joint="arm_l" kp="18.0" kv="0.35" ctrlrange="-0.7 0.7" forcerange="-1.4709975 1.4709975" />
+    <position name="arm_r" joint="arm_r" kp="18.0" kv="0.35" ctrlrange="-0.7 0.7" forcerange="-1.4709975 1.4709975" />
+  </actuator>
+</mujoco>

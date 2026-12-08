@@ -1,4 +1,4 @@
-<robot name="me193-cad-bracket-v3">
+<robot name="me193-cad-clearance-v4">
   <link name="base">
     <inertial>
       <origin xyz="0.00361980733579 0.00623338715067 0.0465831508692" />
@@ -445,7 +445,7 @@
     <child link="fl_lower" />
     <origin xyz="0.140953340419 -8.32667268469e-17 -0.006537138118" rpy="0 0 0" />
     <axis xyz="0 1 0" />
-    <limit lower="-1.0" upper="1.0" effort="1.4709975" velocity="5.8177642" />
+    <limit lower="-1.0" upper="0.7208618164062501" effort="1.4709975" velocity="5.8177642" />
     <dynamics damping=".06" />
   </joint>
   <link name="rl_upper">
@@ -537,7 +537,7 @@
     <child link="rl_lower" />
     <origin xyz="-0.140934361096 -1.08801856413e-14 -0.00693427960044" rpy="0 0 0" />
     <axis xyz="0 1 0" />
-    <limit lower="-1.0" upper="1.0" effort="1.4709975" velocity="5.8177642" />
+    <limit lower="-0.45795898437500004" upper="1.0" effort="1.4709975" velocity="5.8177642" />
     <dynamics damping=".06" />
   </joint>
   <link name="rr_upper">
@@ -629,7 +629,7 @@
     <child link="rr_lower" />
     <origin xyz="-0.141032232415 8.3544282603e-15 -0.00452633952919" rpy="0 0 0" />
     <axis xyz="0 1 0" />
-    <limit lower="-1.0" upper="1.0" effort="1.4709975" velocity="5.8177642" />
+    <limit lower="-0.5055786132812499" upper="1.0" effort="1.4709975" velocity="5.8177642" />
     <dynamics damping=".06" />
   </joint>
   <link name="fr_upper">
@@ -721,7 +721,7 @@
     <child link="fr_lower" />
     <origin xyz="0.140940478688 -1.48820220314e-08 -0.00680880437869" rpy="0 0 0" />
     <axis xyz="0 1 0" />
-    <limit lower="-1.0" upper="1.0" effort="1.4709975" velocity="5.8177642" />
+    <limit lower="-1.0" upper="0.6939697265625001" effort="1.4709975" velocity="5.8177642" />
     <dynamics damping=".06" />
   </joint>
   <link name="arm_upper">

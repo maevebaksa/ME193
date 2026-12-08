@@ -1,9 +1,13 @@
 {
-  "model_id": "me193-cad-bracket-v3",
-  "model_sha256": "9b9a4692cc3cf9f2451cc333938634b46b2c9807a9f875b9b800548bcdf916fe",
-  "profile_sha256": "90bba6bc37e617990a93f0ee7512bb302ba8a96dc5c0312dd25d0f38dd5ea48c",
-  "runner_sha256": "41f5e4f9538b5c0abbd1d3863bf6c025065f4471a587681b5857425f023f94ca",
-  "generator_sha256": "af61991529795a56828b110f3557d3e346f5c265db745457af2013ddcf8aba92",
+  "sources": {
+    "me193/sim/runner.py": "36a1216d58303f233bf844faaa43e6e1df6e9af10495166b7b47afa7104eaf23",
+    "me193/sim/clearance.py": "d38a3b3caaa81011ebfe9bafaa7c06cdb3e141d8b8f54781d189e5b33716c58b",
+    "me193/sim/quadruped.py": "820dd56cfbea768c50e5611363bbbc249aff908d4582e48f0e1ef23a62140192",
+    "C:\\Users\\maeve\\Documents\\me193 code\\scripts\\optimize_cad_clear_lift.py": "9ef621e328864e4974498a889209c51307fd7dccc5e59e43bef009d28e49bdd9"
+  },
+  "model_sha256": "df42ef54e868ea4437944e65d798ee1f63ea842b1b2eef753a1bff0af79add2c",
+  "profile_sha256": "411070a6f01de6e96801b7db61e777b9ec36311d371ce087f3d254405fabf92d",
+  "model_id": "me193-cad-clearance-v4",
   "methods": [
     "random",
     "hillclimb",
@@ -14,55 +18,68 @@
     1,
     2
   ],
-  "evaluations_per_seed": 8,
-  "duration": 18,
-  "settle": 3,
-  "all_foot_friction": 0.8,
-  "slew_rad_s": 1.0,
-  "parameters": [
-    "frequency_hz",
-    "stroke_m",
-    "lift_m",
-    "duty_factor",
-    "front_x_m",
-    "rear_x_m",
-    "left_stroke_scale",
-    "stance_z_m",
-    "rear_stroke_scale"
-  ],
+  "posture_proposals": 12,
+  "family_proposals": 12,
+  "initial_evaluations_per_run": 12,
+  "maximum_evaluations_per_run": 24,
+  "shared_warm_start_separate_from_budget": true,
   "bounds": [
     [
-      0.3,
-      0.055,
-      0.008,
-      0.75,
-      0.17,
-      -0.15,
-      0.8,
-      -0.17,
-      0.7
+      "stroke_m",
+      0.04,
+      0.16
     ],
     [
-      0.85,
-      0.105,
-      0.04,
-      0.9,
-      0.22,
-      -0.085,
-      1.3,
-      -0.13,
+      "frequency_hz",
+      0.3,
       1.2
+    ],
+    [
+      "lift_m",
+      0.02,
+      0.06
+    ],
+    [
+      "duty_factor",
+      0.75,
+      0.88
+    ],
+    [
+      "front_x_m",
+      0.14,
+      0.22
+    ],
+    [
+      "rear_x_m",
+      -0.22,
+      -0.1
+    ],
+    [
+      "stance_z_m",
+      -0.225,
+      -0.18
+    ],
+    [
+      "weight_shift_x_m",
+      0,
+      0.055
+    ],
+    [
+      "weight_shift_roll_rad",
+      0,
+      0.08
+    ],
+    [
+      "weight_shift_lead_cycles",
+      -0.03,
+      0.08
     ]
   ],
-  "starting_parameters": {
-    "frequency_hz": 0.3785000195438619,
-    "stroke_m": 0.085,
-    "lift_m": 0.012577112157951209,
-    "duty_factor": 0.8315797535205482,
-    "front_x_m": 0.17895861754582962,
-    "rear_x_m": -0.11393382903036402,
-    "left_stroke_scale": 1.25,
-    "stance_z_m": -0.15,
-    "rear_stroke_scale": 1.0
-  }
+  "objective": "Signed whole-body COM speed, only after direction, active margin, no inversion, no fall and measured all-foot clearance qualification",
+  "target_slew_rad_s": 5,
+  "initial_sole_clearance_m": 0.003,
+  "settle_s": 3,
+  "window": "ceil(12*frequency)/frequency seconds plus 0.004 s; at least twelve seconds, whole nominal cycles",
+  "extension_rule": "Extend every method/seed to 24 if global qualified best improved >1% over iterations 10-12",
+  "nominal_motor_physics": "Unchanged 6V envelope; no strengthened actuator or widened active limits"
 }

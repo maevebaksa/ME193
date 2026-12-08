@@ -1,0 +1,71 @@
+{
+  "source": "artifacts\\cad_bracket_slew_search\\upper_cap\\cap_3.0_60s",
+  "compared_keys": [
+    "centroid_start_m",
+    "centroid_end_m",
+    "speed_cm_s",
+    "phase_aligned_base_speed_m_s",
+    "absolute_mechanical_work_J",
+    "fallen",
+    "minimum_joint_limit_margin_rad",
+    "foot_orientation",
+    "feet_never_inverted"
+  ],
+  "differences": {},
+  "foot_lift": {
+    "clearance_threshold_m": 0.002,
+    "unloaded_threshold_N": 0.1,
+    "minimum_duration_s": 0.04,
+    "required_cycle_fraction": 0.9,
+    "complete_cycles": 32,
+    "cycle_credit": "Continuous episode midpoint; trailing incomplete cycles excluded",
+    "measurement": "Minimum signed distance of every compiled foot collision-mesh vertex to the ground plane, plus actual contact normal force",
+    "legs": {
+      "fl": {
+        "minimum_clearance_m": -0.0018573829829493863,
+        "maximum_clearance_m": 0.0001642797626287603,
+        "airborne_time_s": 0.0,
+        "maximum_airborne_duration_s": 0.0,
+        "qualifying_events": 0,
+        "complete_cycles_with_lift": 0,
+        "credited_cycles": [],
+        "cycle_fraction": 0.0,
+        "episodes": []
+      },
+      "fr": {
+        "minimum_clearance_m": -0.0017469075150075009,
+        "maximum_clearance_m": 7.713501970597718e-05,
+        "airborne_time_s": 0.0,
+        "maximum_airborne_duration_s": 0.0,
+        "qualifying_events": 0,
+        "complete_cycles_with_lift": 0,
+        "credited_cycles": [],
+        "cycle_fraction": 0.0,
+        "episodes": []
+      },
+      "rl": {
+        "minimum_clearance_m": -0.0016437302994341315,
+        "maximum_clearance_m": 0.0004624784209263204,
+        "airborne_time_s": 0.0,
+        "maximum_airborne_duration_s": 0.0,
+        "qualifying_events": 0,
+        "complete_cycles_with_lift": 0,
+        "credited_cycles": [],
+        "cycle_fraction": 0.0,
+        "episodes": []
+      },
+      "rr": {
+        "minimum_clearance_m": -0.0019277001527258763,
+        "maximum_clearance_m": 0.000354559325843936,
+        "airborne_time_s": 0.0,
+        "maximum_airborne_duration_s": 0.0,
+        "qualifying_events": 0,
+        "complete_cycles_with_lift": 0,
+        "credited_cycles": [],
+        "cycle_fraction": 0.0,
+        "episodes": []
+      }
+    },
+    "all_feet_lift": false
+  }
+}

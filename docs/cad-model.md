@@ -1,6 +1,6 @@
 # CAD-derived ME193 model
 
-`models/cad_bracket/robot.xml` is the MuJoCo model; `robot.urdf` is the corresponding exchange model. Both use the actual component meshes from the supplied SolidWorks AP214 STEP assembly. This replaces the provisional geometry, while **mass distribution, friction, actuator behavior and mechanical travel still include stated estimates**. The source and SHA-256 are recorded in `models/cad_bracket/manifest.json`.
+`models/cad_clearance/robot.xml` is the current MuJoCo model; `robot.urdf` is the corresponding exchange model. Both use the actual component meshes from the supplied SolidWorks AP214 STEP assembly. Mass distribution, friction and actuator behavior still include stated estimates. The source and SHA-256 are recorded in `models/cad_clearance/manifest.json`; exact knee restrictions and their provenance are explained in [the v4 model guide](clearance-model-v4.md). V3 omitted active-knee interference and its performance results are historical.
 
 ## Coordinate and assembly conventions
 
@@ -10,7 +10,7 @@ The XCAF parser follows **assembly occurrences and cumulative placements**, rath
 
 Four legs each have an actuated hip and knee plus a freely pinned, unactuated foot. Four additional foot axes come from the 4 mm-radius CAD pin bores. Foot mass, inertia, visuals and collision geometry belong to separate child links; total mass is unchanged. Two serial joints carry the arm and three pneumatic TPE fingers. All ten axes are parallel to robot +Y. Axis positions are taken from the 10 mm-radius cylindrical horn surfaces; cylinder-axis directions are normalized to common +Y. The shaft point is projected to the servo's central lateral plane, which does not change its rotation line. Upper and lower lengths and all link offsets remain CAD-specific, including the unequal knee poses on the four legs. The STEP file does not preserve an executable revolute-joint constraint graph, so attachment ownership is inferred explicitly: hip servo stators and mounts stay on the base; the connecting upper bracket carries horn/coupler pieces; knee stators and lower printed legs move together. The manifest records each component's link assignment for review.
 
-Joint limits are conservative **assumptions around the imported pose**, not detected CAD interference stops: hips ±0.8 rad, knees ±1.0 rad, arm axes ±0.7 rad. A support pose and hardware calibration must confirm limits before deployment. User-facing back-left/back-right correspond to internal `rl`/`rr` names. The file `profile.json` supplies all joint neutral positions, bounds, actual leg vectors, support pose, named foot contacts and material-independent kinematics to the simulator.
+Hip ±0.8 rad and arm ±0.7 rad limits remain assumptions around the imported pose. Knee limits now restrict the original ±1 rad envelope using exact adjacent upper/lower solid interference; the four asymmetric intervals are listed in the v4 guide. Foot limits independently come from foot/bracket interference. These ideal-CAD bounds do not establish installed servo zeros or manufacturing allowances. User-facing back-left/back-right correspond to internal `rl`/`rr` names. The file `profile.json` supplies joint neutral positions, bounds, actual leg vectors, named foot contacts and kinematics to the simulator.
 
 ## Mass and inertia
 
@@ -24,7 +24,7 @@ OpenCascade supplies each solid's exact geometric volume, center of mass and ine
 
 ## Contact and actuation
 
-Visual meshes preserve each CAD part. Collision proxies use a conservative chassis box, upper-link boxes, an arm box and each CAD foot's convex collision hull. Fine concavities, lower-leg side collisions and deformable gripper contacts are not a validated contact model. This avoids treating every electronic subpart and hollow shell as a large convex collision object. Contact geometry is explicitly exported in both formats; engine-specific convex treatment of a mesh may differ.
+Visual meshes preserve each CAD part. Collision proxies use a conservative chassis box, upper-link boxes, an arm box and each CAD foot's convex collision hull. CAD-derived joint restrictions represent forbidden adjacent knee and foot interference; detailed contacts between those solids are not simulated. Optimizer qualification rejects stop-supported motion, and selected trajectories receive separate exact-solid pose checks. Fine concavities, arbitrary self-contact and deformable gripper contacts remain simplified. Contact geometry is exported in both formats; engine-specific convex treatment of a mesh may differ.
 
 Foot collision names are `fl_foot`, `fr_foot`, `rl_foot`, `rr_foot`; pin-center IK sites are `fl_toe`, etc.; actual freely rotating foot-centroid sites are `fl_foot_centroid`, etc. Sliding friction 0.8 on all four feet are **unmeasured exploratory assumptions**, not material measurements. Foot priority 1 makes their friction override the ground's default rather than silently taking the greater ground value. Studies may override both values. The current four-leg controller cycles all eight leg motors and holds the arm targets. Each foot rotates on an unactuated hinge with CAD-derived bracket limits; the lower leg does not hold its sole orientation. See [passive foot assumptions](bracket-feet-model.md). Front-only paddle studies from the older model are historical.
 
@@ -35,7 +35,7 @@ Servo supply is 6 V. The model uses a conservative old-manual torque ceiling of 
 ```sh
 python -m pip install cadquery-ocp trimesh numpy matplotlib
 python -m me193.cad.inspect_step
-python -m me193.cad.build
+python -m me193.cad.build --variant clearance
 python -m me193.cad.preview
 ```
 

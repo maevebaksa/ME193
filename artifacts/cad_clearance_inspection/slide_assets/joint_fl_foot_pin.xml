@@ -1,0 +1,9 @@
+<joint name="fl_foot_pin" type="revolute">
+    <parent link="fl_lower" />
+    <child link="fl_pad" />
+    <origin xyz="0.071484264532 0.000214915161041 -0.145375375921" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <dynamics damping=".001" />
+    <limit lower="-2.027800096174674" upper="1.113792557415119" effort="0" velocity="1000" />
+  </joint>
+  

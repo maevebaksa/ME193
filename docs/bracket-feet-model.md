@@ -1,5 +1,7 @@
 # CAD-derived passive foot limits and gravity alignment
 
+These foot constraints remain unchanged in the current v4 model. V4 also adds active-knee interference limits; use [the current model guide](clearance-model-v4.md) for current performance and controller compatibility. V3 gait speeds below are historical because they omit that knee constraint.
+
 The foot was not exported upside down. Its CAD sole is the plane18.5mm below the pin with outward local normal[0,0,-1]. Each16.3117g foot has its center of mass10.5471mm below the pin, so gravity naturally restores its sole-down orientation (maximum gravity torque approximately0.00169Nm). No orientation motor or spring is added.
 
 The v2 simulation omitted foot-to-lower-bracket interference and initialized each passive angle at zero after changing the leg angles. Independent replay found the back-right foot flipped after0.130s and back-left after0.466s, remaining inverted for nearly the whole trial. Those locomotion results are historical, not the corrected robot's performance.

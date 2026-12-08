@@ -1,0 +1,45 @@
+{
+  "model_id": "me193-cad-clearance-v4",
+  "sources": [
+    {
+      "source": "me193/cad/build.py",
+      "archive": "sources/me193/cad/build.py",
+      "sha256": "68ff67fb2c23da8a2584df724ae26012c1d82fa81aa67d9eface83d4e49da5b2"
+    },
+    {
+      "source": "artifacts/cad_inspection/assembly.json",
+      "archive": "sources/artifacts/cad_inspection/assembly.json",
+      "sha256": "5c8017e28213639c6c080677eea2dd7f88ce68f03594c98be89d3a20b37fe186"
+    },
+    {
+      "source": "configs/component_masses.json",
+      "archive": "sources/configs/component_masses.json",
+      "sha256": "16b4e05f438ca93c3585bc44340246993ac3255a02bc371dc7b87cfb12ca0fa4"
+    },
+    {
+      "source": "artifacts/cad_foot_clearance/clearance_scan.json",
+      "archive": "sources/artifacts/cad_foot_clearance/clearance_scan.json",
+      "sha256": "977aa9ab75fb100698dd4c1f2d3ce4a33d79676b311019aaaa5b6196ea9b40ec"
+    },
+    {
+      "source": "artifacts/cad_validation/knee_clearance/knee_clearance.json",
+      "archive": "sources/artifacts/cad_validation/knee_clearance/knee_clearance.json",
+      "sha256": "7750cab93868757f3a9b5d0fff30456d96819b75aedd77c93fa95355a006be96"
+    },
+    {
+      "source": "artifacts/cad_validation/check_knee_clearance.py",
+      "archive": "sources/artifacts/cad_validation/check_knee_clearance.py",
+      "sha256": "7a6e399bb82c5df964e1ac476de41c4fbbe79b6ff04c098f4da2453757fbf5e8"
+    }
+  ],
+  "original_step": {
+    "path": "cad/me193robot.STEP",
+    "sha256": "73c2c2874b17d2b3fa4e524f89a5564641a7d96d986a85c55c9ead410bdcd318"
+  },
+  "outputs": {
+    "robot.xml": "df42ef54e868ea4437944e65d798ee1f63ea842b1b2eef753a1bff0af79add2c",
+    "robot.urdf": "12532a1a1a03507583e641545a94ab66fbb8e8e746b8e3f96379e5f9c8a76390",
+    "profile.json": "411070a6f01de6e96801b7db61e777b9ec36311d371ce087f3d254405fabf92d",
+    "manifest.json": "9286af3a30f2dc62e2ba24cb854c794ff7ae93c4040b51b5ff13c1dac380f35d"
+  }
+}

@@ -1,32 +1,22 @@
-# CAD-derived passive foot limits and gravity alignment
+# CAD knee-clearance model v4
 
-The foot was not exported upside down. Its CAD sole is the plane18.5mm below the pin with outward local normal[0,0,-1]. Each16.3117g foot has its center of mass10.5471mm below the pin, so gravity naturally restores its sole-down orientation (maximum gravity torque approximately0.00169Nm). No orientation motor or spring is added.
+`models/cad_clearance` is the separate model `me193-cad-clearance-v4`. Earlier v3 gait traces remain historical: the v3 model omitted interference between the upper and lower leg assemblies. A fast trajectory under v3 can therefore pass its joint-range tests while passing through physical CAD parts. Do not transfer those gaits or describe their speeds as mechanically clearance-qualified results.
 
-The v2 simulation omitted foot-to-lower-bracket interference and initialized each passive angle at zero after changing the leg angles. Independent replay found the back-right foot flipped after0.130s and back-left after0.466s, remaining inverted for nearly the whole trial. Those locomotion results are historical, not the corrected robot's performance.
+Build with `python -m me193.cad.build --variant clearance`. The builder reads the final four-leg exact BRep scan in `artifacts/cad_validation/knee_clearance/knee_clearance.json`, verifies its STEP hash and component ownership, and takes the clear-side endpoint of each interference bracket. It refuses incomplete scans. The matching MJCF, URDF and profile all use these knee limits:
 
-The v3 model `models/cad_bracket`, ID `me193-cad-bracket-v3`, adds angular stops derived from the actual STEP solids. `me193/cad/foot_clearance.py` loads XCAF occurrences with their placements, rotates each foot about its measured4mm bore, and intersects it with the adjacent `legsingleservo` solid using OpenCascade BRep Boolean operations. Neutral overlap is zero for all four. The connected clearance interval around CAD neutral is located by5degree steps, then14bisections. Collision means intersection volume above0.01mm3; the clear side of the boundary is used, with no invented angular guardband.
+| Joint | Minimum (rad) | Maximum (rad) | CAD-constrained side |
+|---|---:|---:|---|
+| FL knee | -1 | 0.7208618164062501 | positive |
+| FR knee | -1 | 0.6939697265625001 | positive |
+| BL knee (`rl_knee`) | -0.45795898437500004 | 1 | negative |
+| BR knee (`rr_knee`) | -0.5055786132812499 | 1 | negative |
 
-| Foot | Lower relative angle | Upper relative angle |
-|---|---:|---:|
-| Front left | -116.1844 deg | +63.8156 deg |
-| Front right | -114.5337 deg | +65.4663 deg |
-| Back left | -79.0396 deg | +100.9604 deg |
-| Back right | -75.3329 deg | +104.6671 deg |
+The scan classifies intersection using a maximum pair overlap threshold of 0.01 mm³. Each detected boundary stores both the clear and blocked angles, overlap volumes and component pair evidence. “Clear” means at or below that numerical overlap threshold, not a measured physical air gap. The unblocked ±1 rad endpoints are the original assumed conservative servo envelope: the scan does not establish clearance beyond them. No manufacturing tolerance or measured servo calibration is implied.
 
-Angles are relative to the imported CAD foot orientation, about robot+Y. They are ideal geometry-derived interference limits, not measurements of printed tolerances or joint compliance. Exact contact is approximated by MuJoCo passive hinge limits with its soft constraint solver; no physical pad/shank deformation is modeled. URDF effort0 marks these joints unactuated; the exchange-format velocity1000rad/s is permissive metadata, not a measured physical limit. The simulator imposes no passive velocity controller.
+The optimizer must separately enforce at least 0.02 rad actual joint-limit margin throughout a trial. That planning guard is not baked into these model endpoints and is not a measured manufacturing allowance. MuJoCo joint constraints represent forbidden knee interference numerically. The model does not introduce detailed upper/lower contact meshes; stop-force audits remain necessary to reject motion supported by artificial limit reactions. Other pairs of robot parts still need separate collision validation.
 
-Independent checking reloaded the exported BRep solids and used a separate transform implementation. At0.1degree inside and outside all eight boundaries it confirmed clear and intersecting geometry respectively, with solid volumes matching the original manifest. Evidence is in `artifacts/cad_foot_clearance/clearance_scan.json` and `artifacts/cad_validation/cad_interference_verification.json`; `cad_angular_limits.png` shows foot/bracket projections at the limits. Projection overlap alone is not the collision test: full3D solids determine interference.
+The four passive-foot BRep bracket bounds, sole-down initialization, foot meshes, link ownership, masses and inertias are unchanged from v3. Total estimated mass is 2.7189312543621615 kg. There remain ten driven joints and four unactuated foot hinges. Feet use assumed friction 0.8 with torsional 0.005 and rolling 0.0001; the existing nominal 6 V actuator envelope is unchanged. Hip and arm ranges remain assumptions, not new CAD-validated intervals.
 
-At startup only, passive angles are initialized as minus the two leg angles so soles face down, provided this lies inside the measured bracket range. Invalid initial poses are rejected. After that, each foot responds freely to gravity, inertia and contacts within its CAD bounds, with zero actuator torque and unmeasured numerical damping0.001Nm s/rad. No orientation correction is applied during motion. The all-grippy scenario uses estimated sliding friction0.8 on all four feet.
+Use `initial_sole_clearance_m=0.003` explicitly in matched trials. This initial positioning is a runner argument rather than a mesh edit or an orientation actuator. New optimization and 30/60-second checks must use the v4 model ID and archive model/profile hashes. No old v3 speed is automatically inherited by v4.
 
-All v3 search results require no inverted feet throughout settling and motion, in addition to active motor margin, uprightness and directional gates. Passive bracket contact is a modeled physical interaction and is distinct from exploiting assumed active motor stops.
-
-Rebuild:
-
-```python
-from me193.cad.build import build
-build(out='models/cad_bracket', passive_feet=True,
-      foot_stop_scan='artifacts/cad_foot_clearance/clearance_scan.json')
-```
-
-The rendering and full per-link/per-joint URDF excerpts are in `artifacts/cad_bracket_inspection/slide_assets`. All15links and14hinges are represented; only10hinges have motors. The complete-model image is `complete_robot.png`. The model retains the same2.718931254kg estimated total mass and exact CAD visuals. Active motor ranges remain assumed software limits pending physical calibration; the four passive ranges alone derive from the interference scan.
+`models/cad_clearance/provenance.json` records the exact builder, CAD input, mass assumptions and scan hashes; copies of those small source files are preserved under `models/cad_clearance/sources`. The original STEP stays at its source path and is identified by SHA-256.

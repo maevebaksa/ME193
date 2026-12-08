@@ -5,4 +5,4 @@ if not exist ".venv\Scripts\pythonw.exe" (
   pause
   exit /b 1
 )
-start "" ".venv\Scripts\pythonw.exe" -m me193.controller --demo --config configs/robot-cad-bracket.json --gaits gaits/cad-bracket --state-dir .local-cad-bracket-demo %*
+start "" ".venv\Scripts\pythonw.exe" -m me193.controller --demo --config configs/robot-cad-clearance.json --gaits gaits/cad-clearance --state-dir .local-cad-clearance-demo %*

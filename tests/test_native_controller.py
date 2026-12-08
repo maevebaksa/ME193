@@ -226,6 +226,20 @@ def find_button(widget,text):
     assert len(matches)==1,(text,len(matches))
     return matches[0]
 
+
+def test_drive_arm_setup_note_tracks_active_gait_without_motion(window):
+    widget,backend=window
+    gait=copy.deepcopy(widget.gaits[0]);gait['id']='tucked-test'
+    note='Home after selecting: both arm motors tuck to -0.6 rad.'
+    gait.setdefault('metadata',{})['arm_pose_note']=note
+    widget.gaits.append(gait);before=list(backend.calls)
+    widget.on_telemetry({'gait':gait['id'],'outputs':{},'setup':{}})
+    assert note in widget.drive_status.text()
+    assert backend.calls==before
+    widget.on_telemetry({'gait':'missing-gait','outputs':{},'setup':{}})
+    assert note not in widget.drive_status.text()
+    assert backend.calls==before
+
 def test_native_drive_pump_valve_buttons_visible_and_emit_commands(window):
     widget,backend=window
     assert widget.size().width()==1280 and widget.size().height()==800

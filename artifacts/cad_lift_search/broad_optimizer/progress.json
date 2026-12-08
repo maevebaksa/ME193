@@ -1,0 +1,82 @@
+{
+  "completed_physics_evaluations": 11,
+  "invalid_proposals": 10,
+  "run_counts": {
+    "random_0": 2,
+    "random_1": 2,
+    "random_2": 1,
+    "hillclimb_0": 1,
+    "hillclimb_1": 1,
+    "hillclimb_2": 1,
+    "cem_0": 1,
+    "cem_1": 1,
+    "cem_2": 1
+  },
+  "best_qualified_cm_s": 7.23405608669659,
+  "best_parameters": {
+    "frequency_hz": 0.7830188436790412,
+    "stroke_m": 0.10610952449965452,
+    "lift_m": 0.027695138261949016,
+    "duty_factor": 0.7852148717837067,
+    "front_x_m": 0.16508387462746738,
+    "rear_x_m": -0.1300261882388916,
+    "stance_z_m": -0.17525100164637242,
+    "arm_pose": {
+      "arm_l": 0.0,
+      "arm_r": 0.0
+    },
+    "pattern": "crawl",
+    "stance_profile": "linear",
+    "phase_offsets": {
+      "fl": 0.0,
+      "rl": 0.25,
+      "fr": 0.5,
+      "rr": 0.75
+    },
+    "weight_shift_x_m": 0.01900874044318577,
+    "weight_shift_roll_rad": 0.010380655942917783,
+    "weight_shift_lead_cycles": 0.003008305106404409
+  },
+  "histories_m_s": {
+    "random_0": [
+      0.070980661027128,
+      0.070980661027128,
+      0.070980661027128
+    ],
+    "random_1": [
+      0.070980661027128,
+      0.070980661027128,
+      0.070980661027128
+    ],
+    "random_2": [
+      0.070980661027128,
+      0.070980661027128
+    ],
+    "hillclimb_0": [
+      0.070980661027128,
+      0.070980661027128
+    ],
+    "hillclimb_1": [
+      0.070980661027128,
+      0.0723405608669659
+    ],
+    "hillclimb_2": [
+      0.070980661027128,
+      0.070980661027128
+    ],
+    "cem_0": [
+      0.070980661027128,
+      0.070980661027128
+    ],
+    "cem_1": [
+      0.070980661027128,
+      0.070980661027128
+    ],
+    "cem_2": [
+      0.070980661027128,
+      0.070980661027128
+    ]
+  },
+  "status": "stopped_pending_CAD_self_clearance_constraints",
+  "reason": "Independent exact CAD scan found upper/lower leg bracket and servo-body interference in the warm-start trajectory. Simulation qualification does not include detailed mesh self-collision; these curves cannot establish hardware-feasible performance."
+}

@@ -1,0 +1,12 @@
+{
+  "source_gait": "artifacts/cad_lift_search/cad_filtered_optimizer/arm_comparison_trot/tucked_60s/gait.json",
+  "source_gait_sha256": "a5ba8f3e492ed84926f19bdb8b121238de67880a20561642eaac230442c4d89e",
+  "original_runner_sha256": "36a1216d58303f233bf844faaa43e6e1df6e9af10495166b7b47afa7104eaf23",
+  "derived_runner_sha256": "309a535787ce581fd9cb714af548867471424ae4da6d2df5600dc3b8126acd44",
+  "control_interval_s": 0.02,
+  "physics_interval_s": 0.002,
+  "initial_sole_clearance_m": 0.003,
+  "settle_s": 5,
+  "scope": "Same commands, motor physics and model; only sample-and-hold target timing changes from physics rate to nominal Pi 50 Hz.",
+  "limitations": "Ideal scheduler timing, no serial jitter or measured internal servo firmware response; not hardware validation."
+}

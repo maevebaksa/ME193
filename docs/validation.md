@@ -4,6 +4,12 @@ Validated December 7, 2026 by a dedicated test agent, separate from implementati
 
 ## Result
 
+**Current v4 verification: 242 tests passed in 64.25 seconds**, with Qt offscreen and a simulated localhost robot. Coverage includes corrected CAD joint constraints, real native-app drive/setup switching and child-process cleanup, servo assignment and ID programming, runtime timing and faults, selected-gait Home/phase reset, model-separated gait download, and UDP transfer. Final published gait data receives a focused publication recheck after replacement. No physical hardware was actuated.
+
+The final replacement passed its four publication checks. Subsequent turning research led to a command-policy guard; 37 relevant checks then passed, including ten new guard/schema tests, the native UI, publication and localhost UDP paths. Fast-gait turns are rejected without commanding the failed trajectories or disabling servo torque. Legacy gaits retain their existing behavior unless they explicitly declare the restriction.
+
+The independent optimizer audit reconstructs all 216 formal evaluations and the separate twelve-evaluation trot refinement. Physics replays independently verify actual foot lift, no inversion/fall, no joint-stop support and zero actuator torque on the four passive feet. See [optimization validation](optimization-validation.md) and [knee-clearance validation](knee-clearance-validation.md) for evidence and sampling limits. Older results below document historical releases; they are not current physical-performance claims.
+
 **Final CAD-bracket v3 verification: 155 tests passed in 27.59 seconds**, headless/offscreen. Published 3 rad/s gait and configuration, release/download/UDP, startup/home, lower-cap rejection, and UI pad/motor mapping pass. Independent corrected-model 30/60-second certification confirms no foot inversion or hidden passive actuation. See [four-leg-validation.md](four-leg-validation.md); previous v1/v2 physics performance claims are historical and superseded.
 
 **Corrected passive-foot final verification: 125 tests passed in 64.13 seconds.** This includes the published v2 gait, configuration startup/home, release/download/UDP roundtrip and offscreen pad-requirement/motor-assignment checks. See [four-leg-validation.md](four-leg-validation.md) for independent 30/60-second physics and final movie certification. Earlier rigid-foot performance certifications are superseded by the mechanical correction.
@@ -69,8 +75,16 @@ The automated release test substitutes local bytes for GitHub HTTPS downloads. A
 
 ## What these checks do not establish
 
+The deadline-based robot loop and command durations have **27 passing focused checks** (13 timing/fault tests plus 14 selected-gait setup tests). A simulated 6 ms bus write leaves 14 ms until the next 20 ms tick; overruns skip missed slots without catch-up bursts. Live gait and manual-arm command durations follow elapsed tick time, while explicit three-second home/setup poses retain that duration. A simulated disconnected bus disarms the real runtime, disables pneumatic outputs and prevents subsequent movement attempts. These checks use fake hardware and virtual time. Windows asyncio required access to its internal loopback wakeup sockets; no physical robot was contacted.
+
 No physical robot, Pi GPIO, serial bus, real BLE radio, Steam Deck gamepad, electrical interface, or soft gripper was connected during these tests. The hardware backend still needs bench commissioning with the robot supported, correct driver wiring, measured joint limits, and a physical motor-power cutoff. Motor identify runs a bounded synchronous nudge, so software E-stop processing has a brief delay during that operation.
 
 Browser visual interaction was not tested because the user stopped computer use. The legacy HTML/JavaScript were reviewed and parsed, and their HTTP endpoints remain exercised as compatibility tests. The primary native application was tested with QtTest, including geometry, synthetic button clicks and focus state. A real Steam Deck gamepad and touchscreen still require on-device mapping and ergonomics checks.
 
-Simulation results are measurements of the provisional geometry and contact model. They do not predict the final physical robot's speed. The final STEP assembly, masses, inertia, calibration and contact properties must replace the provisional values before hardware gait validation. Plot error bands summarize search-seed variability, not physical uncertainty.
+Simulation results are measurements of the selected CAD model revision with estimated mass/contact/actuator properties. They do not establish the physical robot's speed. See `knee-clearance-validation.md` for the active-knee correction and `four-leg-validation.md` for superseded model results. Hardware calibration and measured physical properties remain necessary for transfer. Plot error bands summarize search-seed variability, not physical uncertainty.
+
+## Current v4 controller choices
+
+Four publication checks passed for the extended-arm default, optional tucked-arm speed gait and hand-coded baseline. They verify exact certified trajectories and target rates, all ten joint assignments, profile limits, selected-gait three-second Home and phase reset, rejection by a lower-rate configuration, and a checksummed model-specific release download followed by real localhost UDP upload/select/startup/manual/disarm using dry-run hardware. These tests are repeated if publication choices change. Retired v1/v2/v3 CAD configurations are blocked from normal physical-hardware startup; dry-run and repair setup remain available.
+
+Full headless regression at this checkpoint: **242 passed in 64.25 seconds**, with Qt offscreen and localhost permission. Final replacement of the optional speed gait requires repeating its publication roundtrip; no physical devices were used.

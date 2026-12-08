@@ -1,0 +1,1636 @@
+{
+  "model_id": "me193-cad-bracket-v3",
+  "step_sha256": "73c2c2874b17d2b3fa4e524f89a5564641a7d96d986a85c55c9ead410bdcd318",
+  "limitation": "Ideal CAD first interference inside nominal +/-1 rad; no manufacturing guard band applied; adjacent upper/lower pairs only",
+  "legs": {
+    "rr": {
+      "upper_components": [
+        "part_052",
+        "part_053",
+        "part_055",
+        "part_056",
+        "part_058"
+      ],
+      "lower_components": [
+        "part_057",
+        "part_060"
+      ],
+      "excluded_servo_mating_groups": [
+        [
+          "part_033",
+          "part_034",
+          "part_035"
+        ],
+        [
+          "part_036",
+          "part_037",
+          "part_038"
+        ],
+        [
+          "part_043",
+          "part_044",
+          "part_045"
+        ],
+        [
+          "part_046",
+          "part_047",
+          "part_048"
+        ],
+        [
+          "part_053",
+          "part_054",
+          "part_055"
+        ],
+        [
+          "part_056",
+          "part_057",
+          "part_058"
+        ],
+        [
+          "part_063",
+          "part_064",
+          "part_065"
+        ],
+        [
+          "part_066",
+          "part_067",
+          "part_068"
+        ],
+        [
+          "part_074",
+          "part_075",
+          "part_076"
+        ],
+        [
+          "part_077",
+          "part_078",
+          "part_079"
+        ]
+      ],
+      "anchor_cad_mm": [
+        226.07910741497597,
+        12.973660470812533,
+        -90.53508468343742
+      ],
+      "axis_cad": [
+        0,
+        0,
+        1
+      ],
+      "neutral_overlap_mm3": 0.0,
+      "threshold_mm3": 0.01,
+      "bounds": [
+        {
+          "sign": -1,
+          "clear_rad": -0.5055786132812499,
+          "blocked_rad": -0.5055908203124999,
+          "clear_overlap_mm3": 0.009807478077607509,
+          "blocked_overlap_mm3": 0.010082782078080136
+        },
+        {
+          "sign": 1,
+          "clear_rad": 1.0,
+          "blocked_rad": null,
+          "clear_overlap_mm3": 0.0,
+          "blocked_overlap_mm3": null
+        }
+      ],
+      "samples": [
+        {
+          "angle_rad": -0.55,
+          "maximum_overlap_mm3": 23.109006981053877,
+          "hits": [
+            {
+              "parts": [
+                "part_052",
+                "part_057"
+              ],
+              "overlap_mm3": 23.109006981053877
+            },
+            {
+              "parts": [
+                "part_052",
+                "part_060"
+              ],
+              "overlap_mm3": 5.777251745263178
+            }
+          ]
+        },
+        {
+          "angle_rad": -0.525,
+          "maximum_overlap_mm3": 4.9696092532666665,
+          "hits": [
+            {
+              "parts": [
+                "part_052",
+                "part_057"
+              ],
+              "overlap_mm3": 4.9696092532666665
+            },
+            {
+              "parts": [
+                "part_052",
+                "part_060"
+              ],
+              "overlap_mm3": 1.2424023133164914
+            }
+          ]
+        },
+        {
+          "angle_rad": -0.5125,
+          "maximum_overlap_mm3": 0.7619811906710299,
+          "hits": [
+            {
+              "parts": [
+                "part_052",
+                "part_057"
+              ],
+              "overlap_mm3": 0.7619811906710299
+            },
+            {
+              "parts": [
+                "part_052",
+                "part_060"
+              ],
+              "overlap_mm3": 0.1904952976675519
+            }
+          ]
+        },
+        {
+          "angle_rad": -0.50625,
+          "maximum_overlap_mm3": 0.0305789775974962,
+          "hits": [
+            {
+              "parts": [
+                "part_052",
+                "part_057"
+              ],
+              "overlap_mm3": 0.0305789775974962
+            }
+          ]
+        },
+        {
+          "angle_rad": -0.505859375,
+          "maximum_overlap_mm3": 0.017099863679605545,
+          "hits": [
+            {
+              "parts": [
+                "part_052",
+                "part_057"
+              ],
+              "overlap_mm3": 0.017099863679605545
+            }
+          ]
+        },
+        {
+          "angle_rad": -0.5056640625,
+          "maximum_overlap_mm3": 0.011814374403125818,
+          "hits": [
+            {
+              "parts": [
+                "part_052",
+                "part_057"
+              ],
+              "overlap_mm3": 0.011814374403125818
+            }
+          ]
+        },
+        {
+          "angle_rad": -0.5056152344,
+          "maximum_overlap_mm3": 0.010644787407946303,
+          "hits": [
+            {
+              "parts": [
+                "part_052",
+                "part_057"
+              ],
+              "overlap_mm3": 0.010644787407946303
+            }
+          ]
+        },
+        {
+          "angle_rad": -0.5055908203,
+          "maximum_overlap_mm3": 0.010082782078080136,
+          "hits": [
+            {
+              "parts": [
+                "part_052",
+                "part_057"
+              ],
+              "overlap_mm3": 0.010082782078080136
+            }
+          ]
+        },
+        {
+          "angle_rad": -0.5055786133,
+          "maximum_overlap_mm3": 0.009807478077607509,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.5055664062,
+          "maximum_overlap_mm3": 0.009535973805164737,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.50546875,
+          "maximum_overlap_mm3": 0.00750078552821378,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.5046875,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.503125,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.5,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.45,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.4,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.35,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.3,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.25,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.2,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.15,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.1,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.05,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.0,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.05,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.1,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.15,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.2,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.25,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.3,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.35,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.4,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.45,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.5,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.55,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.6,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.65,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.7,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.75,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.8,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.85,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.9,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.95,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 1.0,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        }
+      ]
+    },
+    "rl": {
+      "upper_components": [
+        "part_042",
+        "part_043",
+        "part_045",
+        "part_046",
+        "part_048"
+      ],
+      "lower_components": [
+        "part_047",
+        "part_050"
+      ],
+      "excluded_servo_mating_groups": [
+        [
+          "part_033",
+          "part_034",
+          "part_035"
+        ],
+        [
+          "part_036",
+          "part_037",
+          "part_038"
+        ],
+        [
+          "part_043",
+          "part_044",
+          "part_045"
+        ],
+        [
+          "part_046",
+          "part_047",
+          "part_048"
+        ],
+        [
+          "part_053",
+          "part_054",
+          "part_055"
+        ],
+        [
+          "part_056",
+          "part_057",
+          "part_058"
+        ],
+        [
+          "part_063",
+          "part_064",
+          "part_065"
+        ],
+        [
+          "part_066",
+          "part_067",
+          "part_068"
+        ],
+        [
+          "part_074",
+          "part_075",
+          "part_076"
+        ],
+        [
+          "part_077",
+          "part_078",
+          "part_079"
+        ]
+      ],
+      "anchor_cad_mm": [
+        225.98123609580045,
+        10.565720399561478,
+        90.21491531654338
+      ],
+      "axis_cad": [
+        0,
+        0,
+        1
+      ],
+      "neutral_overlap_mm3": 0.0,
+      "threshold_mm3": 0.01,
+      "bounds": [
+        {
+          "sign": -1,
+          "clear_rad": -0.45795898437500004,
+          "blocked_rad": -0.45797119140625003,
+          "clear_overlap_mm3": 0.00972672519488811,
+          "blocked_overlap_mm3": 0.01000090464481925
+        },
+        {
+          "sign": 1,
+          "clear_rad": 1.0,
+          "blocked_rad": null,
+          "clear_overlap_mm3": 0.0,
+          "blocked_overlap_mm3": null
+        }
+      ],
+      "samples": [
+        {
+          "angle_rad": -0.5,
+          "maximum_overlap_mm3": 20.86786400149585,
+          "hits": [
+            {
+              "parts": [
+                "part_042",
+                "part_047"
+              ],
+              "overlap_mm3": 20.86786400149585
+            },
+            {
+              "parts": [
+                "part_042",
+                "part_050"
+              ],
+              "overlap_mm3": 5.216966000374909
+            }
+          ]
+        },
+        {
+          "angle_rad": -0.475,
+          "maximum_overlap_mm3": 3.8983175149996434,
+          "hits": [
+            {
+              "parts": [
+                "part_042",
+                "part_047"
+              ],
+              "overlap_mm3": 3.8983175149996434
+            },
+            {
+              "parts": [
+                "part_042",
+                "part_050"
+              ],
+              "overlap_mm3": 0.9745793787500979
+            }
+          ]
+        },
+        {
+          "angle_rad": -0.4625,
+          "maximum_overlap_mm3": 0.3700411198365748,
+          "hits": [
+            {
+              "parts": [
+                "part_042",
+                "part_047"
+              ],
+              "overlap_mm3": 0.3700411198365748
+            },
+            {
+              "parts": [
+                "part_042",
+                "part_050"
+              ],
+              "overlap_mm3": 0.09251027995919847
+            }
+          ]
+        },
+        {
+          "angle_rad": -0.459375,
+          "maximum_overlap_mm3": 0.06675679571163706,
+          "hits": [
+            {
+              "parts": [
+                "part_042",
+                "part_047"
+              ],
+              "overlap_mm3": 0.06675679571163706
+            },
+            {
+              "parts": [
+                "part_042",
+                "part_050"
+              ],
+              "overlap_mm3": 0.016689198927876406
+            }
+          ]
+        },
+        {
+          "angle_rad": -0.45859375,
+          "maximum_overlap_mm3": 0.029011844235966325,
+          "hits": [
+            {
+              "parts": [
+                "part_042",
+                "part_047"
+              ],
+              "overlap_mm3": 0.029011844235966325
+            }
+          ]
+        },
+        {
+          "angle_rad": -0.458203125,
+          "maximum_overlap_mm3": 0.015931672364740954,
+          "hits": [
+            {
+              "parts": [
+                "part_042",
+                "part_047"
+              ],
+              "overlap_mm3": 0.015931672364740954
+            }
+          ]
+        },
+        {
+          "angle_rad": -0.4580078125,
+          "maximum_overlap_mm3": 0.010846237549214934,
+          "hits": [
+            {
+              "parts": [
+                "part_042",
+                "part_047"
+              ],
+              "overlap_mm3": 0.010846237549214934
+            }
+          ]
+        },
+        {
+          "angle_rad": -0.4579833984,
+          "maximum_overlap_mm3": 0.010278883496346796,
+          "hits": [
+            {
+              "parts": [
+                "part_042",
+                "part_047"
+              ],
+              "overlap_mm3": 0.010278883496346796
+            }
+          ]
+        },
+        {
+          "angle_rad": -0.4579711914,
+          "maximum_overlap_mm3": 0.01000090464481925,
+          "hits": [
+            {
+              "parts": [
+                "part_042",
+                "part_047"
+              ],
+              "overlap_mm3": 0.01000090464481925
+            }
+          ]
+        },
+        {
+          "angle_rad": -0.4579589844,
+          "maximum_overlap_mm3": 0.00972672519488811,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.4579101563,
+          "maximum_overlap_mm3": 0.008668010689857912,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.4578125,
+          "maximum_overlap_mm3": 0.00673309407171241,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.45625,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.45,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.4,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.35,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.3,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.25,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.2,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.15,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.1,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.05,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.0,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.05,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.1,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.15,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.2,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.25,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.3,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.35,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.4,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.45,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.5,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.55,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.6,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.65,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.7,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.75,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.8,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.85,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.9,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.95,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 1.0,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        }
+      ]
+    },
+    "fr": {
+      "upper_components": [
+        "part_062",
+        "part_063",
+        "part_065",
+        "part_066",
+        "part_068"
+      ],
+      "lower_components": [
+        "part_067",
+        "part_070"
+      ],
+      "excluded_servo_mating_groups": [
+        [
+          "part_033",
+          "part_034",
+          "part_035"
+        ],
+        [
+          "part_036",
+          "part_037",
+          "part_038"
+        ],
+        [
+          "part_043",
+          "part_044",
+          "part_045"
+        ],
+        [
+          "part_046",
+          "part_047",
+          "part_048"
+        ],
+        [
+          "part_053",
+          "part_054",
+          "part_055"
+        ],
+        [
+          "part_056",
+          "part_057",
+          "part_058"
+        ],
+        [
+          "part_063",
+          "part_064",
+          "part_065"
+        ],
+        [
+          "part_066",
+          "part_067",
+          "part_068"
+        ],
+        [
+          "part_074",
+          "part_075",
+          "part_076"
+        ],
+        [
+          "part_077",
+          "part_078",
+          "part_079"
+        ]
+      ],
+      "anchor_cad_mm": [
+        -225.98735368816463,
+        10.691195621309774,
+        -89.46493019859058
+      ],
+      "axis_cad": [
+        0,
+        0,
+        1
+      ],
+      "neutral_overlap_mm3": 0.0,
+      "threshold_mm3": 0.01,
+      "bounds": [
+        {
+          "sign": -1,
+          "clear_rad": -1.0,
+          "blocked_rad": null,
+          "clear_overlap_mm3": 0.0,
+          "blocked_overlap_mm3": null
+        },
+        {
+          "sign": 1,
+          "clear_rad": 0.6939697265625001,
+          "blocked_rad": 0.69398193359375,
+          "clear_overlap_mm3": 0.009757544752783126,
+          "blocked_overlap_mm3": 0.010032153941196128
+        }
+      ],
+      "samples": [
+        {
+          "angle_rad": -1.0,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.95,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.9,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.85,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.8,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.75,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.7,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.65,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.6,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.55,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.5,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.45,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.4,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.35,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.3,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.25,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.2,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.15,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.1,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.05,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.0,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.05,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.1,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.15,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.2,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.25,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.3,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.35,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.4,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.45,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.5,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.55,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.6,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.65,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.675,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.6875,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.69375,
+          "maximum_overlap_mm3": 0.0054647973596058065,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.6939453125,
+          "maximum_overlap_mm3": 0.009219726278761883,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.6939697266,
+          "maximum_overlap_mm3": 0.009757544752783126,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.6939819336,
+          "maximum_overlap_mm3": 0.010032153941196128,
+          "hits": [
+            {
+              "parts": [
+                "part_062",
+                "part_067"
+              ],
+              "overlap_mm3": 0.010032153941196128
+            }
+          ]
+        },
+        {
+          "angle_rad": 0.6939941406,
+          "maximum_overlap_mm3": 0.010310562478452835,
+          "hits": [
+            {
+              "parts": [
+                "part_062",
+                "part_067"
+              ],
+              "overlap_mm3": 0.010310562478452835
+            }
+          ]
+        },
+        {
+          "angle_rad": 0.6940429688,
+          "maximum_overlap_mm3": 0.011462180845360163,
+          "hits": [
+            {
+              "parts": [
+                "part_062",
+                "part_067"
+              ],
+              "overlap_mm3": 0.011462180845360163
+            }
+          ]
+        },
+        {
+          "angle_rad": 0.694140625,
+          "maximum_overlap_mm3": 0.013947645465706513,
+          "hits": [
+            {
+              "parts": [
+                "part_062",
+                "part_067"
+              ],
+              "overlap_mm3": 0.013947645465706513
+            }
+          ]
+        },
+        {
+          "angle_rad": 0.69453125,
+          "maximum_overlap_mm3": 0.026314872257437925,
+          "hits": [
+            {
+              "parts": [
+                "part_062",
+                "part_067"
+              ],
+              "overlap_mm3": 0.026314872257437925
+            }
+          ]
+        },
+        {
+          "angle_rad": 0.6953125,
+          "maximum_overlap_mm3": 0.06264220466837526,
+          "hits": [
+            {
+              "parts": [
+                "part_062",
+                "part_067"
+              ],
+              "overlap_mm3": 0.06264220466837526
+            },
+            {
+              "parts": [
+                "part_062",
+                "part_070"
+              ],
+              "overlap_mm3": 0.015660551166999447
+            }
+          ]
+        },
+        {
+          "angle_rad": 0.696875,
+          "maximum_overlap_mm3": 0.18125292910968133,
+          "hits": [
+            {
+              "parts": [
+                "part_062",
+                "part_067"
+              ],
+              "overlap_mm3": 0.18125292910968133
+            },
+            {
+              "parts": [
+                "part_062",
+                "part_070"
+              ],
+              "overlap_mm3": 0.04531323227729873
+            }
+          ]
+        },
+        {
+          "angle_rad": 0.7,
+          "maximum_overlap_mm3": 0.5990675106394219,
+          "hits": [
+            {
+              "parts": [
+                "part_062",
+                "part_067"
+              ],
+              "overlap_mm3": 0.5990675106394219
+            },
+            {
+              "parts": [
+                "part_062",
+                "part_070"
+              ],
+              "overlap_mm3": 0.14976687765952668
+            }
+          ]
+        }
+      ]
+    },
+    "fl": {
+      "upper_components": [
+        "part_032",
+        "part_033",
+        "part_035",
+        "part_036",
+        "part_038"
+      ],
+      "lower_components": [
+        "part_037",
+        "part_040"
+      ],
+      "excluded_servo_mating_groups": [
+        [
+          "part_033",
+          "part_034",
+          "part_035"
+        ],
+        [
+          "part_036",
+          "part_037",
+          "part_038"
+        ],
+        [
+          "part_043",
+          "part_044",
+          "part_045"
+        ],
+        [
+          "part_046",
+          "part_047",
+          "part_048"
+        ],
+        [
+          "part_053",
+          "part_054",
+          "part_055"
+        ],
+        [
+          "part_056",
+          "part_057",
+          "part_058"
+        ],
+        [
+          "part_063",
+          "part_064",
+          "part_065"
+        ],
+        [
+          "part_066",
+          "part_067",
+          "part_068"
+        ],
+        [
+          "part_074",
+          "part_075",
+          "part_076"
+        ],
+        [
+          "part_077",
+          "part_078",
+          "part_079"
+        ]
+      ],
+      "anchor_cad_mm": [
+        -226.00021541853238,
+        10.96286188200229,
+        89.78508468344573
+      ],
+      "axis_cad": [
+        0,
+        0,
+        1
+      ],
+      "neutral_overlap_mm3": 0.0,
+      "threshold_mm3": 0.01,
+      "bounds": [
+        {
+          "sign": -1,
+          "clear_rad": -1.0,
+          "blocked_rad": null,
+          "clear_overlap_mm3": 0.0,
+          "blocked_overlap_mm3": null
+        },
+        {
+          "sign": 1,
+          "clear_rad": 0.7208618164062501,
+          "blocked_rad": 0.7208740234375001,
+          "clear_overlap_mm3": 0.00999100334997479,
+          "blocked_overlap_mm3": 0.010268845911051476
+        }
+      ],
+      "samples": [
+        {
+          "angle_rad": -1.0,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.95,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.9,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.85,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.8,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.75,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.7,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.65,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.6,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.55,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.5,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.45,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.4,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.35,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.3,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.25,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.2,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.15,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.1,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": -0.05,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.0,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.05,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.1,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.15,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.2,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.25,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.3,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.35,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.4,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.45,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.5,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.55,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.6,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.65,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.7,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.7125,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.71875,
+          "maximum_overlap_mm3": 0.0,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.7203125,
+          "maximum_overlap_mm3": 0.0014275452377101256,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.720703125,
+          "maximum_overlap_mm3": 0.00672496606024463,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.7208007813,
+          "maximum_overlap_mm3": 0.008658791095537926,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.7208496094,
+          "maximum_overlap_mm3": 0.009716960207057146,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.7208618164,
+          "maximum_overlap_mm3": 0.00999100334997479,
+          "hits": []
+        },
+        {
+          "angle_rad": 0.7208740234,
+          "maximum_overlap_mm3": 0.010268845911051476,
+          "hits": [
+            {
+              "parts": [
+                "part_032",
+                "part_037"
+              ],
+              "overlap_mm3": 0.010268845911051476
+            }
+          ]
+        },
+        {
+          "angle_rad": 0.7208984375,
+          "maximum_overlap_mm3": 0.010835927432663355,
+          "hits": [
+            {
+              "parts": [
+                "part_032",
+                "part_037"
+              ],
+              "overlap_mm3": 0.010835927432663355
+            }
+          ]
+        },
+        {
+          "angle_rad": 0.72109375,
+          "maximum_overlap_mm3": 0.015919184376873497,
+          "hits": [
+            {
+              "parts": [
+                "part_032",
+                "part_037"
+              ],
+              "overlap_mm3": 0.015919184376873497
+            }
+          ]
+        },
+        {
+          "angle_rad": 0.721875,
+          "maximum_overlap_mm3": 0.04593738044886794,
+          "hits": [
+            {
+              "parts": [
+                "part_032",
+                "part_037"
+              ],
+              "overlap_mm3": 0.04593738044886794
+            },
+            {
+              "parts": [
+                "part_032",
+                "part_040"
+              ],
+              "overlap_mm3": 0.01148434511214531
+            }
+          ]
+        },
+        {
+          "angle_rad": 0.725,
+          "maximum_overlap_mm3": 0.31890027703625196,
+          "hits": [
+            {
+              "parts": [
+                "part_032",
+                "part_037"
+              ],
+              "overlap_mm3": 0.31890027703625196
+            },
+            {
+              "parts": [
+                "part_032",
+                "part_040"
+              ],
+              "overlap_mm3": 0.07972506925886638
+            }
+          ]
+        },
+        {
+          "angle_rad": 0.75,
+          "maximum_overlap_mm3": 10.573298903553615,
+          "hits": [
+            {
+              "parts": [
+                "part_032",
+                "part_037"
+              ],
+              "overlap_mm3": 10.573298903553615
+            },
+            {
+              "parts": [
+                "part_032",
+                "part_040"
+              ],
+              "overlap_mm3": 2.643324725887974
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "four-leg-fast": {
+    "id": "clearance-four-leg-fast",
+    "path": "gaits\\cad-clearance\\four-leg-fast.json",
+    "file_sha256": "ab788b8a09023307e5cdb2130aabbeef1c4d69b46de4c7b4c1155590d8d2834e",
+    "source_record": "artifacts\\cad_lift_search\\cad_filtered_optimizer\\controller_publication\\four-leg-fast\\final_selection.json",
+    "behavior_equal": true,
+    "target_slew_rad_s": 5.0,
+    "arm_initial_rad": {
+      "arm_l": 0.0,
+      "arm_r": 0.0
+    },
+    "verified_speed_cm_s": {
+      "30": 22.55108468665668,
+      "60": 22.48926465831284
+    }
+  },
+  "four-leg-speed": {
+    "id": "clearance-four-leg-speed",
+    "path": "gaits\\cad-clearance\\four-leg-speed.json",
+    "file_sha256": "b5619cf41095c15020e82f4c288b56135af7c39187e5326af12324b3a3a190bb",
+    "source_record": "artifacts\\cad_lift_search\\cad_filtered_optimizer\\controller_publication\\four-leg-speed\\final_selection.json",
+    "behavior_equal": true,
+    "target_slew_rad_s": 5.0,
+    "arm_initial_rad": {
+      "arm_l": -0.6,
+      "arm_r": -0.6
+    },
+    "verified_speed_cm_s": {
+      "30": 24.589588341867916,
+      "60": 24.45078388076223
+    }
+  },
+  "manual-baseline": {
+    "id": "clearance-manual-baseline",
+    "path": "gaits\\cad-clearance\\manual-baseline.json",
+    "file_sha256": "606b6bbfe346b9d3662597c907406c286731650f3fa083895e152b76167ac548",
+    "source_record": "artifacts\\cad_lift_search\\cad_filtered_optimizer\\controller_publication\\manual-baseline\\final_selection.json",
+    "behavior_equal": true,
+    "target_slew_rad_s": 5.0,
+    "arm_initial_rad": {
+      "arm_l": 0.0,
+      "arm_r": 0.0
+    },
+    "verified_speed_cm_s": {
+      "30": 2.7541058739619984,
+      "60": 2.7382400500780704
+    }
+  }
+}
