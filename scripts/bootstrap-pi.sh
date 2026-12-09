@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 # Download with curl, then run as the normal Pi login user (not sudo).
 set -euo pipefail
+if ! command -v apt-get >/dev/null 2>&1; then
+  echo 'This is the Raspberry Pi OS installer, not the Steam Deck installer.' >&2
+  echo 'On the Deck, use scripts/bootstrap-deck.sh instead. No system changes were made.' >&2
+  exit 1
+fi
 if [[ "$(uname -s)" != Linux || "$EUID" -eq 0 ]]; then
   echo 'Run this on Raspberry Pi OS as your regular SSH user, without sudo.' >&2
   exit 1

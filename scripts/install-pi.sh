@@ -2,6 +2,10 @@
 # Run as the Pi login user: bash scripts/install-pi.sh
 # Only privileged OS operations use sudo. No gait is armed or played here.
 set -euo pipefail
+if ! command -v apt-get >/dev/null 2>&1; then
+  echo 'This installer is for Raspberry Pi OS. On Steam Deck, run bash scripts/install-deck.sh instead.' >&2
+  exit 2
+fi
 umask 077
 if [[ ${EUID} -eq 0 ]]; then
   echo 'Run this script as your normal Pi user, without sudo.' >&2
