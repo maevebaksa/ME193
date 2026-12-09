@@ -59,6 +59,7 @@ def convert_config(source, gaits=None):
             while not 0<=zero+direction*math.degrees(joint[field])<=240:
                 joint[field]=math.nextafter(joint[field],0.)
     config['model_id']=FORWARD120_MODEL
+    config.setdefault('gait_speed_scale',.25)
     config['default_gait']='hardware-forward120-four-leg-fast'
     config['gait_slew_rad_s']=max(1.,config.get('gait_slew_rad_s',1.))
     config['calibration_note']='Owner-confirmed: at electrical center both links point robot-forward. Existing calibrated directions and trims preserved. Limits are electrical travel only, NOT measured mechanical clearance.'

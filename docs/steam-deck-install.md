@@ -89,3 +89,6 @@ If an update fails after the service has stopped, it reports the phase and leave
 
 
 SSH credentials are stored per Pi address and SSH port in `ssh-credentials.json` inside the controller state directory (`~/.config/me193-hardware` for the Deck launcher). This is an owner-only file on SteamOS, **not encrypted storage**. Pairing and Update Pi autofill the saved username/password. Failed authentication does not replace saved credentials. Use **Forget SSH password** in either SSH panel to remove the saved entry for that Pi.
+
+
+Corrected-profile testing defaults to `gait_speed_scale: 0.25`: cycle progression and leg-transition slew run at quarter speed, while requested gait cycle counts take four times longer. Home/Stand duration and explicit wait seconds stay unchanged. Existing physical installations retain any explicit speed scale. Firmware-stored servo angle limits are separate from software bounds and must also permit the intended targets; a rejected servo command can fault and disarm the runtime.

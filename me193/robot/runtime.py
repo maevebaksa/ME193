@@ -27,6 +27,7 @@ def finite(value, low, high):
 class RobotRuntime:
     def __init__(self, config, gaits, hardware=None, token='', clock=time.monotonic, gait_dir=None, setup=False, config_path=None):
         self.config, self.token, self.clock = config, token, clock
+        self.gait_speed_scale = finite(config.get('gait_speed_scale', 1.0), .05, 1.0)
         self.hardware = hardware or DryRunHardware(config)
         self.gaits = {g['id']: self.check_gait(g) for g in gaits}
         preferred=config.get('default_gait')
@@ -419,12 +420,12 @@ class RobotRuntime:
                 return
             else:
                 self.step_command = command
-                self.step_remaining = step['cycles'] / (gait['frequency_hz'] if command != 'wait' and gait else 1)
+                self.step_remaining = step['cycles'] / (gait['frequency_hz'] * self.gait_speed_scale if command != 'wait' and gait else 1)
         if self.step_command:
             forward = {'forward': 1, 'backward': -1}.get(self.step_command, 0)
             turn = {'left': -1, 'right': 1}.get(self.step_command, 0)
         if gait and (forward or turn):
-            self.phase_time += dt
+            self.phase_time += dt * self.gait_speed_scale
             moving = sample_gait(gait, self.phase_time, command='forward' if forward >= 0 else 'backward')
             turning = sample_gait(gait, self.phase_time, command='right' if turn >= 0 else 'left')
             denominator = max(1., abs(forward) + abs(turn))
@@ -437,6 +438,7 @@ class RobotRuntime:
             if 'paddle' in gait or 'trajectory' in gait:
                 # Use the verified gait rate within the configured robot ceiling.
                 rate=finite(gait.get('metadata',{}).get('target_slew_rad_s',self.config.get('gait_slew_rad_s',1.0)),.05,5.)
+                rate *= self.gait_speed_scale
                 for name,value in targets.items():
                     current=self.hardware.positions[name]
                     targets[name]=current+max(-rate*dt,min(rate*dt,value-current))
