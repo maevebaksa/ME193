@@ -87,13 +87,16 @@ def test_cli_writes_forward120_service_without_starting_it(tmp_path):
 
 def test_all_active_gaits_have_new_model_and_match_generated_bundle():
     expected=module.make_gaits(ROOT)
+    from scripts.build_high_clearance_gait import build
+    expected['four-leg-high-clearance']=build(ROOT)
     assert set(p.stem for p in (ROOT/'gaits/forward120').glob('*.json'))==set(expected)
     for choice,gait in expected.items():
         assert gait['model_id']==MODEL_ID
         assert gait['id']=='hardware-outward120-'+choice
         saved=json.loads((ROOT/f'gaits/forward120/{choice}.json').read_text())
         assert module.equivalent(saved,gait)
-        assert json.loads((ROOT/f'gaits/archive-forward120-global-x/{choice}.json').read_text())['model_id']=='me193-hardware-forward120-v1'
+        if choice!='four-leg-high-clearance':
+            assert json.loads((ROOT/f'gaits/archive-forward120-global-x/{choice}.json').read_text())['model_id']=='me193-hardware-forward120-v1'
 
 
 def test_current_physical_directions_and_backward_sampling():
