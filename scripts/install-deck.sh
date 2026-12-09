@@ -38,8 +38,10 @@ if [[ ! -x "$uv" ]]; then
 fi
 export UV_PYTHON_INSTALL_DIR="$tools_dir/python"
 export UV_CACHE_DIR="$deck_home/.cache/me193-uv"
-export UV_PYTHON_PREFERENCE=only-managed
-"$uv" python install 3.12
+# Use one Python-selection mechanism; uv rejects preference plus managed flags.
+# Clear inherited selectors too, so a user's shell cannot recreate the conflict.
+unset UV_PYTHON_PREFERENCE UV_MANAGED_PYTHON UV_NO_MANAGED_PYTHON
+"$uv" python install --no-bin 3.12
 if [[ -e "$venv" ]]; then
   [[ -f "$venv/pyvenv.cfg" && -x "$venv/bin/python" ]] || fail 'Existing .venv-deck is not a usable environment; it was left untouched.'
   "$venv/bin/python" -c 'import sys; assert sys.version_info[:2] == (3, 12), "Existing .venv-deck must use Python 3.12; it has not been replaced"'
