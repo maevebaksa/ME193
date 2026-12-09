@@ -75,3 +75,14 @@ Press **System → Update application**. The controller confirms disarm if conne
 Progress appears in the app. Failed updates do not restart; correct the reported problem and press the button again. Retrying also repairs dependencies when the source is already current. Locally edited tracked files or divergent Git history stop the update without overwriting your changes. While updating, robot movement and normal app exit are blocked; emergency stop remains available.
 
 Older versions whose update button only displayed a script instruction need one initial source refresh (`cd ~/ME193 && git pull --ff-only`) and a relaunch to obtain the working updater. After that, the button handles dependency installation and automatic restart.
+
+
+### Update the Pi from the Deck / corrected 120-degree gaits
+
+First press **Update application** to install the current Deck app. Then use **System → Update Pi**, enter the Pi's SSH username and password, and press **Update Pi** in that panel. Pair over SSH first if the host is not yet trusted. The SSH account must own the robot installation and have sudo permission with the same password. The update stops the robot, updates software/dependencies, backs up the private configuration/service, activates the corrected gait library, and verifies the restarted service and UDP listener. It restarts disarmed. The Deck reloads the matching profile automatically. No password is saved.
+
+The physical reference is now: both links straight robot-forward at electrical center (120 degrees plus trim). The previous CAD reference already had bent knees. The three existing v4 gait trajectories were retargeted using their original foot paths and timing, choosing the positive-knee branch in the physical reference. Old gaits remain under `gaits/cad-clearance`; corrected copies are under `gaits/forward120` with `(corrected 120 reference)` in their names. Old simulated speed/stability/clearance results do not validate this new physical branch. Test with the body supported first.
+
+Migration preserves servo IDs, direction reversals, trims, GPIO assignments, and the token. Joint bounds now correspond to electrical **0–240 degrees**, not measured mechanical clearance. Diagnostics presents raw servo degrees for this profile. Home/Stand uses one symmetric straight-reference IK stance, rather than a gait frame. Drive contains controls and live status without the static instructions under the sticks.
+
+If an update fails after the service has stopped, it reports the phase and leaves the service stopped. Correct the reported issue and retry Update Pi. It does not reset or overwrite tracked local source edits.

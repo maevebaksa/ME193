@@ -1,6 +1,7 @@
 """Native ME193 Qt application, styled with the ME134 native app's components."""
 from __future__ import annotations
 import json
+import math
 import os
 from pathlib import Path
 import time
@@ -117,10 +118,12 @@ class MissionControl(QWidget):
             self.stop_motion()
         self.page=page;self.pages.setCurrentIndex(page)
         for i,b in enumerate(self.nav):b.setChecked(i==page)
+        if hasattr(self,'input_hint'):self.input_hint.setVisible(page!=0)
+        if hasattr(self,'title_label'):self.title_label.setVisible(page!=0)
     def build(self):
         root=QVBoxLayout(self);root.setContentsMargins(28,20,28,18);root.setSpacing(16)
         self.connection=label('Offline','muted');self.stop_button=button('B  Stop',self.stop,'stop');self.stop_button.setMinimumWidth(150)
-        header=row(label('ME193','title'));header.addStretch();header.addWidget(self.connection);header.addSpacing(20);header.addWidget(self.stop_button);root.addLayout(header)
+        self.title_label=label('ME193','title');header=row(self.title_label);header.addStretch();header.addWidget(self.connection);header.addSpacing(20);header.addWidget(self.stop_button);root.addLayout(header)
         self.nav=[];navigation=QHBoxLayout();navigation.setSpacing(12)
         for i,text in enumerate(['Drive','Paths','Beacons','System']):
             b=button(text,lambda i=i:self.set_page(i));b.setCheckable(True);navigation.addWidget(b);self.nav.append(b)
@@ -132,16 +135,16 @@ class MissionControl(QWidget):
         page=QWidget();layout=QVBoxLayout(page);layout.setContentsMargins(0,0,0,0);layout.setSpacing(16)
         layout.addLayout(row(button('Arm',lambda:self.send('arm'),'primary'),button('Home',lambda:self.send('home')),button('Stand',lambda:self.send('startup')),button('Shutdown',lambda:self.send('shutdown')),button('Disarm',lambda:self.send('disarm'))))
         content=QHBoxLayout();content.setSpacing(16);controls,box=card();controls.setMaximumWidth(390);box.setSpacing(8)
-        self.state_label=label('Motion '+chr(8212),'muted');box.addLayout(row(label('Gait','heading'),self.state_label));self.gait_choice=InlineChoice(self);box.addWidget(self.gait_choice);box.addWidget(button('Upload && select',self.select_gait))
+        self.state_label=label('Motion '+chr(8212),'muted');box.addWidget(self.state_label);self.gait_choice=InlineChoice(self);box.addWidget(self.gait_choice);box.addWidget(button('Upload && select',self.select_gait))
         box.addStretch();self.hold_button=button('L1  Hold to move',role='primary');self.hold_button.setMinimumHeight(60);self.hold_button.pressed.connect(lambda:self.set_hold(True));self.hold_button.released.connect(lambda:self.set_hold(False));box.addWidget(self.hold_button)
         box.addLayout(row(button('A  Grab',lambda:self.send('grip',{'closed':True})),button('X  Release',lambda:self.send('grip',{'closed':False}))))
-        box.addWidget(label('Pneumatics','heading'));box.addLayout(row(button('Pump on',lambda:self.send('pump',{'enabled':True})),button('Pump off',lambda:self.send('pump',{'enabled':False}))))
+        box.addLayout(row(button('Pump on',lambda:self.send('pump',{'enabled':True})),button('Pump off',lambda:self.send('pump',{'enabled':False}))))
         box.addLayout(row(button('Valve on',lambda:self.send('valve',{'enabled':True})),button('Valve off',lambda:self.send('valve',{'enabled':False}))))
         self.output_label=label('Pump off · Valve off','muted');box.addWidget(self.output_label);content.addWidget(controls,2)
-        visual,box=card();box.addLayout(row(label('Movement','heading'),label('Arm','heading')));pads=QHBoxLayout();pads.setSpacing(12)
+        visual,box=card();pads=QHBoxLayout();pads.setSpacing(12)
         self.move_pad=Pad();self.arm_pad=Pad();self.move_pad.changed.connect(lambda x,y,h:self.pad_changed('move',x,y,h));self.arm_pad.changed.connect(lambda x,y,h:self.pad_changed('arm',x,y,h));pads.addWidget(self.move_pad);pads.addWidget(self.arm_pad);box.addLayout(pads,1)
-        self.gamepad_label=label('Left stick · move / turn     Right stick · arm','muted');self.gamepad_label.setWordWrap(True);box.addWidget(self.gamepad_label)
-        self.drive_status=label('Select a gait, arm, then hold L1 to move.','muted');self.drive_status.setWordWrap(True);box.addWidget(self.drive_status);content.addWidget(visual,3);layout.addLayout(content,1);self.pages.addWidget(page)
+        self.gamepad_label=label('Left stick · move / turn     Right stick · arm','muted');self.gamepad_label.setWordWrap(True);self.gamepad_label.hide()
+        self.drive_status=label('Select a gait, arm, then hold L1 to move.','muted');self.drive_status.setWordWrap(True);self.drive_status.hide();content.addWidget(visual,3);layout.addLayout(content,1);self.pages.addWidget(page)
     def set_hold(self,held):
         self.held=held
         if held:self.inhibit=False
@@ -245,7 +248,7 @@ class MissionControl(QWidget):
         page=QWidget();body=QHBoxLayout(page);body.setContentsMargins(0,0,0,0);body.setSpacing(16)
         left,box=card();box.addWidget(label('Robot','heading'));self.ip=QLineEdit(getattr(self.backend,'host',self.prefs.get('ip','127.0.0.1')));self.port=number(getattr(self.backend,'port',self.prefs.get('port',19300)),1,65535);box.addLayout(row(self.ip,self.port));self.token=QLineEdit(getattr(self.backend,'token',os.environ.get('ME193_TOKEN','')));self.token.setEchoMode(QLineEdit.Password);self.token.setPlaceholderText('Pairing token · ME193_TOKEN');box.addWidget(self.token);box.addWidget(button('Connect',self.connect_robot,'primary'));self.demo_mode_button=button('Switch demo to motor setup',self.switch_demo_mode);self.demo_mode_button.setVisible(bool(self.config.get('_demo')));box.addWidget(self.demo_mode_button);box.addLayout(row(button('Reset E-stop',lambda:self.send('reset_estop')),button('Disarm',lambda:self.send('disarm'))));box.addStretch();box.addWidget(button('Assign motors',self.setup_dialog));box.addWidget(button('Servo center trim',self.center_trim_dialog));box.addWidget(button('Servo diagnostics',self.diagnostics_dialog));box.addWidget(button('Telemetry',self.telemetry_dialog));body.addWidget(left,1)
         box.addLayout(row(button('Pair over SSH',self.ssh_pair_dialog),button('Forget token',self.forget_token)))
-        right,box=card();box.addWidget(label('Updates','heading'));self.repository=QLineEdit(self.prefs.get('repository','maevebaksa/ME193'));box.addWidget(self.repository);box.addWidget(button('Download latest gaits',self.download_gaits,'primary'));self.auto_gaits=QCheckBox('Check gaits every 10 minutes');self.auto_gaits.setChecked(bool(self.prefs.get('auto_gaits',False)));box.addWidget(self.auto_gaits);box.addWidget(button('Reload gait library',self.reload_gaits));hint=label('New gait downloads never activate automatically. Select a compatible gait while disarmed.','muted');hint.setWordWrap(True);box.addWidget(hint);box.addStretch();self.application_update_button=button('Update application',self.application_update);box.addWidget(self.application_update_button);box.addWidget(button('Exit',self.close));body.addWidget(right,1);self.pages.addWidget(page)
+        right,box=card();box.addWidget(label('Updates','heading'));self.repository=QLineEdit(self.prefs.get('repository','maevebaksa/ME193'));box.addWidget(self.repository);box.addWidget(button('Download latest gaits',self.download_gaits,'primary'));self.auto_gaits=QCheckBox('Check gaits every 10 minutes');self.auto_gaits.setChecked(bool(self.prefs.get('auto_gaits',False)));box.addWidget(self.auto_gaits);box.addWidget(button('Reload gait library',self.reload_gaits));hint=label('New gait downloads never activate automatically. Select a compatible gait while disarmed.','muted');hint.setWordWrap(True);box.addWidget(hint);box.addStretch();self.application_update_button=button('Update application',self.application_update);box.addWidget(self.application_update_button);box.addWidget(button('Update Pi',lambda:self.ssh_pair_dialog(update_pi=True)));box.addWidget(button('Exit',self.close));body.addWidget(right,1);self.pages.addWidget(page)
     def connect_robot(self):
         if self.updating:return
         self.stop_motion();self.backend.connect_robot(self.ip.text().strip(),self.port.value(),self.token.text());self.save('native.json',dict(ip=self.ip.text().strip(),port=self.port.value(),repository=self.repository.text().strip(),auto_gaits=self.auto_gaits.isChecked()))
@@ -253,19 +256,20 @@ class MissionControl(QWidget):
         try:forget_pairing(self.config_dir)
         except OSError:self.message('Could not remove saved pairing. Check the state folder permissions.');return
         self.token.clear();self.message('Saved pairing removed. Current connection remains active until disconnected or the app closes.')
-    def ssh_pair_dialog(self):
+    def ssh_pair_dialog(self,update_pi=False):
         if self.updating:self.message('Wait for the application update to finish.');return
         if getattr(self,'ssh_busy',False):self.message('Wait for the current SSH pairing attempt to finish.');return
         if self.config.get('_demo'):self.message('SSH pairing is for the real robot.');return
-        if self.connected:self.message('Restart the controller before pairing a different robot.');return
-        d,box=self.dialog('Pair with Raspberry Pi over SSH');self.ssh_panel=d
+        if self.connected and not update_pi:self.message('Restart the controller before pairing a different robot.');return
+        self.ssh_is_update=update_pi
+        d,box=self.dialog('Update Raspberry Pi' if update_pi else 'Pair with Raspberry Pi over SSH');self.ssh_panel=d
         self.ssh_host=QLineEdit(self.ip.text());self.ssh_user=QLineEdit();self.ssh_user.setPlaceholderText('Pi SSH username')
         self.ssh_password=QLineEdit();self.ssh_password.setEchoMode(QLineEdit.Password);self.ssh_password.setPlaceholderText('Pi SSH password (not saved)')
         self.ssh_port=number(22,1,65535)
         box.addWidget(label('Pi address and SSH port'));box.addLayout(row(self.ssh_host,self.ssh_port));box.addWidget(self.ssh_user);box.addWidget(self.ssh_password)
-        self.ssh_status=label('The robot token will be saved only on this computer.','muted');self.ssh_status.setWordWrap(True);box.addWidget(self.ssh_status)
+        self.ssh_status=label('Updates software and corrected gaits; restarts the Pi service disarmed. SSH password is not saved.' if update_pi else 'The robot token will be saved only on this computer.','muted');self.ssh_status.setWordWrap(True);box.addWidget(self.ssh_status)
         self.ssh_trust=button('Trust this Pi & pair',lambda:self.start_ssh_pair(self.ssh_fingerprint),'primary');self.ssh_trust.hide()
-        self.ssh_fetch=button('Get token',self.start_ssh_pair,'primary');d.actions.addWidget(self.ssh_fetch);d.actions.addWidget(self.ssh_trust)
+        self.ssh_fetch=button('Update Pi' if update_pi else 'Get token',self.start_ssh_pair,'primary');d.actions.addWidget(self.ssh_fetch);d.actions.addWidget(self.ssh_trust)
         password_field=self.ssh_password
         def closed(_):
             password_field.clear();self.ssh_panel=None
@@ -279,6 +283,12 @@ class MissionControl(QWidget):
         self.ssh_host.setEnabled(False);self.ssh_user.setEnabled(False);self.ssh_port.setEnabled(False)
         self.ssh_status.setText('Connecting securely to the Pi...')
         self.ssh_busy=True
+        if self.ssh_is_update:
+            self.updating=True;self.application_update_button.setEnabled(False)
+            if not self.backend.update_pi(host,user,self.ssh_password.text(),self.config_dir,self.ssh_port.value()):
+                self.on_failed('pi_update','Pi update could not start; wait for any current operation to finish.')
+            self.ssh_password.clear()
+            return
         if not self.backend.pair_ssh(host,user,self.ssh_password.text(),self.config_dir,self.ssh_port.value(),fingerprint):
             self.on_failed('ssh_pair','Pairing is busy. Try again.')
     def switch_demo_mode(self):
@@ -312,11 +322,19 @@ class MissionControl(QWidget):
     def telemetry_dialog(self):
         d,box=self.dialog('Robot telemetry');text=QPlainTextEdit();text.setReadOnly(True);text.setPlainText(json.dumps(getattr(self,'telemetry',{}),indent=2));text.setMinimumHeight(250);box.addWidget(text);d.open()
     def diagnostics_dialog(self):
-        d,box=self.dialog('Individual servo positioning');enable=QCheckBox('Enable manual positioning');box.addWidget(enable);hint=label('The robot must be armed. Positions are radians around the configured neutral.','muted');hint.setWordWrap(True);box.addWidget(hint)
+        electrical=self.config.get('model_id')=='me193-hardware-forward120-v1'
+        d,box=self.dialog('Individual servo positioning');enable=QCheckBox('Enable manual positioning');box.addWidget(enable)
+        hint=label('Servo degrees: 0–240. The robot must be armed.' if electrical else 'The robot must be armed. Positions are radians around the configured neutral.','muted');hint.setWordWrap(True);box.addWidget(hint)
         for joint,settings in self.config['joints'].items():
-            value=number(0,settings['min_rad'],settings['max_rad'],3);value.setSingleStep(.01)
-            def move(joint=joint,value=value):
-                if enable.isChecked():self.send('servo',{'joint':joint,'position_rad':value.value()})
+            settings=dict(settings)
+            value=number(settings['zero_deg'],0,240,1) if electrical else number(0,settings['min_rad'],settings['max_rad'],3)
+            value.setSingleStep(1 if electrical else .01)
+            def move(joint=joint,value=value,settings=settings):
+                target=value.value()
+                if electrical:
+                    target=math.radians((target-settings['zero_deg'])/settings['direction'])
+                    target=max(settings['min_rad'],min(settings['max_rad'],target))
+                if enable.isChecked():self.send('servo',{'joint':joint,'position_rad':target})
                 else:self.message('Enable manual positioning first')
             box.addLayout(row(label(joint_title(joint)),value,button('Send',move)))
         d.open()
@@ -407,6 +425,13 @@ class MissionControl(QWidget):
             self.drive_status.setText(self.drive_status.text()+'\nTurning input ignored for this gait; forward/backward walking remains available.')
         ble=telemetry.get('ble',{});devices=ble.get('devices',[]);self.beacons=devices if isinstance(devices,list) else list(devices.values());self.ble_status.setText(str(ble.get('error') or ('BLE '+str(ble.get('mode','off')))));self.beacon_page=min(self.beacon_page,max(0,(len(self.beacons)-1)//6));self.render_beacons();self.render_setup(telemetry.get('setup',{}))
     def on_completed(self,kind,result):
+        if kind=='pi_update':
+            self.ssh_busy=False
+            try:self.save('hardware-profile.json',{'host':result['host'],'model_id':'me193-hardware-forward120-v1'})
+            except OSError:
+                self.on_failed('pi_update','Pi updated, but the Deck could not save its matching profile. Check local folder permissions and retry.');return
+            if getattr(self,'ssh_panel',None):self.ssh_panel.accept()
+            self.message('Pi updated. Reloading the matching controller profile...');self.restart_after_update();return
         if kind=='software_update':
             self.message('Application updated. Restarting...');self.restart_after_update();return
         if kind=='ssh_pair':
@@ -434,7 +459,12 @@ class MissionControl(QWidget):
         if kind in ('download_gaits','gait_update','updates'):self.reload_gaits()
         if kind not in ('heartbeat','manual','status'):self.message(kind.replace('_',' ')+' acknowledged')
     def on_failed(self,kind,error):
-        if kind=='software_update':self.updating=False;self.application_update_button.setEnabled(True)
+        if kind in ('software_update','pi_update'):self.updating=False;self.application_update_button.setEnabled(True)
+        if kind=='pi_update':
+            self.ssh_busy=False
+            if getattr(self,'ssh_panel',None):
+                self.ssh_status.setText(str(error));self.ssh_fetch.setEnabled(True)
+                self.ssh_host.setEnabled(True);self.ssh_user.setEnabled(True);self.ssh_port.setEnabled(True)
         if kind=='ssh_pair':self.ssh_busy=False
         if kind=='ssh_pair' and getattr(self,'ssh_panel',None):
             self.ssh_password.clear();self.ssh_status.setText(str(error));self.ssh_fetch.setEnabled(True);self.ssh_trust.hide()

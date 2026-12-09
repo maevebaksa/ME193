@@ -63,7 +63,7 @@ class Backend(QObject):
         kind, work, generation = item
         result, error = None, ''
         with self._lock:
-            cancelled = self._closed or (kind not in ('ssh_pair','software_update') and generation != self._generation)
+            cancelled = self._closed or (kind not in ('ssh_pair','software_update','pi_update') and generation != self._generation)
         if not cancelled:
             try: result = work()
             except Exception as exc: error = str(exc) or type(exc).__name__
@@ -73,8 +73,8 @@ class Backend(QObject):
 
     @Slot(str, object, str, int)
     def _deliver(self, kind, result, error, generation):
-        if self._closed or (kind not in ('ssh_pair','software_update') and generation != self._generation): return
-        if kind == 'software_update': self._updating = False
+        if self._closed or (kind not in ('ssh_pair','software_update','pi_update') and generation != self._generation): return
+        if kind in ('software_update','pi_update'): self._updating = False
         if error:
             if kind in ('connect', 'heartbeat'):
                 self.connected = False
@@ -164,6 +164,23 @@ class Backend(QObject):
             return update_application(Path(__file__).resolve().parents[2], self.update_progress.emit)
         queued = self._enqueue('software_update',update)
         if not queued:self._updating = False
+        return queued
+
+    def update_pi(self, host, username, password, state_dir, ssh_port=22):
+        from .pi_update import update_pi
+        with self._lock:
+            if self._updating or self._closed: return False
+            if self._pending.intersection({'ssh_pair','updates','connect','demo_mode'}):
+                self.failed.emit('pi_update','Wait for the current operation to finish');return False
+            self._updating=True;self._generation+=1
+            client=self.client
+            must_disarm=self.connected or bool(client.last_reply)
+        self.connected=False;self.connected_changed.emit(False)
+        def update():
+            if must_disarm:client.command('disarm')
+            return update_pi(host,username,password,state_dir,ssh_port,self.update_progress.emit)
+        queued=self._enqueue('pi_update',update)
+        if not queued:self._updating=False
         return queued
 
     def switch_demo_mode(self, setup):

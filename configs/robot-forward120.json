@@ -1,0 +1,177 @@
+{
+  "model_id": "me193-hardware-forward120-v1",
+  "calibrated": false,
+  "serial_port": "/dev/ttyUSB0",
+  "joints": {
+    "fl_hip": {
+      "id": 11,
+      "zero_deg": 120,
+      "direction": 1,
+      "min_rad": -2.0943951023931953,
+      "max_rad": 2.0943951023931953
+    },
+    "fl_knee": {
+      "id": 12,
+      "zero_deg": 120,
+      "direction": 1,
+      "min_rad": -2.0943951023931953,
+      "max_rad": 2.0943951023931953
+    },
+    "fr_hip": {
+      "id": 21,
+      "zero_deg": 120,
+      "direction": 1,
+      "min_rad": -2.0943951023931953,
+      "max_rad": 2.0943951023931953
+    },
+    "fr_knee": {
+      "id": 22,
+      "zero_deg": 120,
+      "direction": 1,
+      "min_rad": -2.0943951023931953,
+      "max_rad": 2.0943951023931953
+    },
+    "rl_hip": {
+      "id": 31,
+      "zero_deg": 120,
+      "direction": 1,
+      "min_rad": -2.0943951023931953,
+      "max_rad": 2.0943951023931953
+    },
+    "rl_knee": {
+      "id": 32,
+      "zero_deg": 120,
+      "direction": 1,
+      "min_rad": -2.0943951023931953,
+      "max_rad": 2.0943951023931953
+    },
+    "rr_hip": {
+      "id": 41,
+      "zero_deg": 120,
+      "direction": 1,
+      "min_rad": -2.0943951023931953,
+      "max_rad": 2.0943951023931953
+    },
+    "rr_knee": {
+      "id": 42,
+      "zero_deg": 120,
+      "direction": 1,
+      "min_rad": -2.0943951023931953,
+      "max_rad": 2.0943951023931953
+    },
+    "arm_l": {
+      "id": 51,
+      "zero_deg": 120,
+      "direction": 1,
+      "min_rad": -2.0943951023931953,
+      "max_rad": 2.0943951023931953
+    },
+    "arm_r": {
+      "id": 52,
+      "zero_deg": 120,
+      "direction": 1,
+      "min_rad": -2.0943951023931953,
+      "max_rad": 2.0943951023931953
+    }
+  },
+  "legs": [
+    {
+      "name": "fl",
+      "hip": "fl_hip",
+      "knee": "fl_knee",
+      "side": "left"
+    },
+    {
+      "name": "fr",
+      "hip": "fr_hip",
+      "knee": "fr_knee",
+      "side": "right"
+    },
+    {
+      "name": "rl",
+      "hip": "rl_hip",
+      "knee": "rl_knee",
+      "side": "left"
+    },
+    {
+      "name": "rr",
+      "hip": "rr_hip",
+      "knee": "rr_knee",
+      "side": "right"
+    }
+  ],
+  "gpio": {
+    "pump": 14,
+    "valve": 15
+  },
+  "watchdog_s": 0.75,
+  "scripts": {
+    "startup": [
+      {
+        "command": "pose",
+        "positions": {
+          "fl_hip": 0.6391103233611308,
+          "fl_knee": 1.7058268424589553,
+          "fr_hip": 0.6391103233611308,
+          "fr_knee": 1.7058268424589553,
+          "rl_hip": 0.6391103233611308,
+          "rl_knee": 1.7058268424589553,
+          "rr_hip": 0.6391103233611308,
+          "rr_knee": 1.7058268424589553,
+          "arm_l": 0.0,
+          "arm_r": 0.0
+        },
+        "duration_s": 5.0
+      }
+    ],
+    "home": [
+      {
+        "command": "pose",
+        "positions": {
+          "fl_hip": 0.6391103233611308,
+          "fl_knee": 1.7058268424589553,
+          "fr_hip": 0.6391103233611308,
+          "fr_knee": 1.7058268424589553,
+          "rl_hip": 0.6391103233611308,
+          "rl_knee": 1.7058268424589553,
+          "rr_hip": 0.6391103233611308,
+          "rr_knee": 1.7058268424589553,
+          "arm_l": 0.0,
+          "arm_r": 0.0
+        },
+        "duration_s": 5.0
+      }
+    ],
+    "shutdown": [
+      {
+        "command": "disarm"
+      }
+    ]
+  },
+  "arm_joints": [
+    "arm_l",
+    "arm_r"
+  ],
+  "gripper": {
+    "type": "pneumatic"
+  },
+  "home": {
+    "fl_hip": 0.6391103233611308,
+    "fl_knee": 1.7058268424589553,
+    "fr_hip": 0.6391103233611308,
+    "fr_knee": 1.7058268424589553,
+    "rl_hip": 0.6391103233611308,
+    "rl_knee": 1.7058268424589553,
+    "rr_hip": 0.6391103233611308,
+    "rr_knee": 1.7058268424589553,
+    "arm_l": 0.0,
+    "arm_r": 0.0
+  },
+  "pump_max_on_s": 3,
+  "valve_max_on_s": 3,
+  "servo_bus_voltage_v": 6,
+  "gait_slew_rad_s": 5.0,
+  "calibration_note": "Owner-confirmed: at electrical center both links point robot-forward. Existing calibrated directions and trims preserved. Limits are electrical travel only, NOT measured mechanical clearance.",
+  "default_gait": "hardware-forward120-four-leg-fast",
+  "pad_setup": "Grippy pads on all four feet, including edges. Not for slippery rear pads."
+}

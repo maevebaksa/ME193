@@ -69,6 +69,14 @@ def main():
     token = os.environ.get('ME193_TOKEN', '')
     if not args.demo:
         args.robot, args.robot_port, token = startup_connection(state_dir,args.robot,args.robot_port,token)
+        try: profile = json.loads((state_dir/'hardware-profile.json').read_text(encoding='utf-8'))
+        except (OSError,ValueError): profile = {}
+        if isinstance(profile,dict) and profile.get('host')==args.robot and profile.get('model_id')=='me193-hardware-forward120-v1':
+            repo=Path(__file__).resolve().parents[2]
+            config_path=repo/'configs/robot-forward120.json'
+            config=json.loads(config_path.read_text(encoding='utf-8'))
+            args.config=str(config_path);args.gaits=str(repo/'gaits/forward120')
+
     if args.demo:
         setup_config_path = state_dir/'demo-robot.local.json'
         if not setup_config_path.exists(): setup_config_path.write_text(json.dumps(config, indent=2), encoding='utf-8')

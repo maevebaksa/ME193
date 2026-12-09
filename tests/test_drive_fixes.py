@@ -39,3 +39,25 @@ def test_home_and_stand_buttons_send_real_robot_commands(window):
         assert len(buttons)==1
         buttons[0].click()
         assert backend.calls[-1]==(command,{})
+
+
+def test_forward120_diagnostics_uses_full_servo_degrees(window):
+    import json,math
+    from pathlib import Path
+    from PySide6.QtWidgets import QCheckBox,QDoubleSpinBox
+    widget,backend=window
+    root=Path(__file__).resolve().parents[1]
+    widget.config=json.loads((root/'configs/robot-forward120.json').read_text())
+    widget.diagnostics_dialog();panel=widget.overlays[-1]
+    panel.findChildren(QCheckBox)[0].setChecked(True)
+    values=panel.findChildren(QDoubleSpinBox)
+    sends=[b for b in panel.findChildren(QPushButton) if b.text()=='Send']
+    assert len(values)==10
+    assert all(v.minimum()==0 and v.maximum()==240 for v in values)
+    joint=next(iter(widget.config['joints']));spec=widget.config['joints'][joint]
+    for target in (0,240):
+        values[0].setValue(target);sends[0].click()
+        command,payload=backend.calls[-1]
+        assert command=='servo'
+        physical=spec['zero_deg']+spec['direction']*math.degrees(payload['position_rad'])
+        assert physical==pytest.approx(target)

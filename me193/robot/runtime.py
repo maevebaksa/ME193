@@ -312,7 +312,7 @@ class RobotRuntime:
                 raise ValueError('enabled must be boolean')
             self.set_output(kind, payload['enabled'])
         elif kind in ('script', 'home', 'startup', 'shutdown'):
-            if kind in ('home','startup') and self.config.get('model_id') == 'me193-cad-clearance-v4':
+            if kind in ('home','startup') and self.config.get('model_id') in ('me193-cad-clearance-v4','me193-hardware-forward120-v1'):
                 from .standing import standing_pose
                 steps = [{'command': 'pose', 'positions': standing_pose(self.config), 'duration_s': 5.0}]
             elif kind == 'home':
