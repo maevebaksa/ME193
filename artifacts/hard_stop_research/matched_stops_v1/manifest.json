@@ -1,0 +1,17 @@
+{
+  "gaits": {
+    "stop_optimized_screen01": "artifacts\\hard_stop_research\\search_v2\\screen\\01\\gait.json",
+    "recovered_controller": "gaits\\forward120\\recovered-crawl.json"
+  },
+  "cycles": 8,
+  "only_changed": "Original CAD passive pin ranges versus Stand-centered60degree ranges; same stiff stop solver in BOTH.",
+  "shared": {
+    "scale": 0.25,
+    "mu_high": 1.8,
+    "pad_mode": "full",
+    "settle": 3.0,
+    "timestep": 0.0005,
+    "stop_timeconst": 0.001
+  },
+  "outcome": "Sustained loaded toe-edge contact, pin motion and stop overtravel. World sole tilt is NOT pin rotation. Physical rubber latch unmodeled."
+}
