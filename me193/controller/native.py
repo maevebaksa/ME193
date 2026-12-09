@@ -407,7 +407,7 @@ class MissionControl(QWidget):
                 return
             self.ip.setText(result['host']);self.token.setText(result['token']);self.ssh_password.clear();self.ssh_panel.accept()
             self.connect_robot();return
-        if kind=='connect' and not self.config.get('_demo'):
+        if kind=='connect' and not self.config.get('_demo') and self.backend.token:
             try:save_pairing(self.config_dir,self.backend.host,self.backend.port,self.backend.token)
             except OSError:self.message('Connected, but could not save pairing. Check the state folder permissions.');return
         if kind=='servo_center':
