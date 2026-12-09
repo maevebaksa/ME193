@@ -99,7 +99,7 @@ def main():
     if args.fullscreen: window.showFullScreen()
     else: window.show()
     if token: QTimer.singleShot(500, lambda: backend.connect_robot(args.robot,args.robot_port,token))
-    try: return app.exec()
+    try: exit_code = app.exec()
     finally:
         backend.shutdown()
         if child:
@@ -107,6 +107,9 @@ def main():
             try: child.wait(timeout=3)
             except subprocess.TimeoutExpired: child.kill(); child.wait(timeout=3)
         if log: log.close()
+    if exit_code == 42:
+        os.execv(sys.executable, [sys.executable, '-m', 'me193.controller', *sys.argv[1:]])
+    return exit_code
 
 
 if __name__ == '__main__': sys.exit(main())

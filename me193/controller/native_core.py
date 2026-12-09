@@ -16,6 +16,7 @@ class Backend(QObject):
     completed = Signal(str, object)
     failed = Signal(str, str)
     connected_changed = Signal(bool)
+    update_progress = Signal(str)
     _delivery = Signal(str, object, str, int)
 
     def __init__(self, host='127.0.0.1', port=19300, token='', parent=None):
@@ -28,6 +29,7 @@ class Backend(QObject):
         self._pending = set()
         self._generation = 0
         self._closed = False
+        self._updating = False
         self._queue = queue.Queue(maxsize=16)
         self._delivery.connect(self._deliver)
         self._worker = threading.Thread(target=self._run, daemon=True, name='ME193-UDP')
@@ -61,7 +63,7 @@ class Backend(QObject):
         kind, work, generation = item
         result, error = None, ''
         with self._lock:
-            cancelled = self._closed or (kind != 'ssh_pair' and generation != self._generation)
+            cancelled = self._closed or (kind not in ('ssh_pair','software_update') and generation != self._generation)
         if not cancelled:
             try: result = work()
             except Exception as exc: error = str(exc) or type(exc).__name__
@@ -71,7 +73,8 @@ class Backend(QObject):
 
     @Slot(str, object, str, int)
     def _deliver(self, kind, result, error, generation):
-        if self._closed or (kind != 'ssh_pair' and generation != self._generation): return
+        if self._closed or (kind not in ('ssh_pair','software_update') and generation != self._generation): return
+        if kind == 'software_update': self._updating = False
         if error:
             if kind in ('connect', 'heartbeat'):
                 self.connected = False
@@ -86,6 +89,8 @@ class Backend(QObject):
         self.completed.emit(kind, result)
 
     def connect_robot(self, host, port, token):
+        if self._updating:
+            self.failed.emit('connect', 'Wait for the application update to finish'); return False
         if not isinstance(host, str) or not host.strip() or not 1 <= int(port) <= 65535:
             self.failed.emit('connect', 'Enter a valid robot address and UDP port')
             return False
@@ -107,6 +112,8 @@ class Backend(QObject):
         return self._enqueue('connect', connect)
 
     def command(self, kind, payload=None):
+        if self._updating and kind not in ('estop','disarm'):
+            return False
         if not isinstance(kind, str) or not isinstance(payload if payload is not None else {}, dict):
             self.failed.emit(str(kind), 'Invalid command')
             return False
@@ -125,6 +132,7 @@ class Backend(QObject):
         return self._enqueue(queue_kind, lambda: client.command(kind, payload), urgent=urgent)
 
     def download_gaits(self, repo, gait_dir, model_id):
+        if self._updating: return False
         def download():
             release = check_release(repo)
             paths = download_gaits(repo, Path(gait_dir), model_id)
@@ -132,11 +140,34 @@ class Backend(QObject):
         return self._enqueue('updates', download, urgent=True)
 
     def pair_ssh(self, host, username, password, state_dir, ssh_port=22, trusted_fingerprint=None):
+        if self._updating: return False
         from .pairing import fetch_token
         return self._enqueue('ssh_pair', lambda: fetch_token(
             host, username, password, state_dir, ssh_port, trusted_fingerprint), urgent=True)
 
+    def update_software(self):
+        from .app_update import update_application
+        with self._lock:
+            if self._updating or self._closed: return False
+            if self._pending.intersection({'ssh_pair','updates','connect','demo_mode'}):
+                self.failed.emit('software_update','Wait for the current connection or download to finish'); return False
+            self._updating = True
+            self._generation += 1
+            client = self.client
+            must_disarm = self.connected or bool(client.last_reply)
+        self.connected = False
+        self.connected_changed.emit(False)
+        def update():
+            if must_disarm:
+                self.update_progress.emit('Disarming robot before updating...')
+                client.command('disarm')
+            return update_application(Path(__file__).resolve().parents[2], self.update_progress.emit)
+        queued = self._enqueue('software_update',update)
+        if not queued:self._updating = False
+        return queued
+
     def switch_demo_mode(self, setup):
+        if self._updating: return False
         if self.demo_mode_handler is None:
             self.failed.emit('demo_mode', 'Mode switching is available only for the local simulator')
             return False

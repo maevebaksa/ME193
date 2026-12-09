@@ -66,3 +66,12 @@ The installer checks that Qt and pygame import successfully, but that is not a c
 Update by rerunning the Deck bootstrap installer, which also installs the SSH dependency. In **System → Pair over SSH**, enter the Pi address, the SSH username used to install the robot, and its SSH password. SSH port defaults to 22. Press **Get token**. On first use, confirm the Pi's SSH key fingerprint with **Trust this Pi & pair**. Known keys are checked on later connections; a changed key is rejected.
 
 The controller reads `~/.config/me193/environment` from that Pi account, connects to the robot over UDP, and saves the token after a successful connection. Future launches restore the address, UDP port, and masked token; press **Connect**. Pairing never arms or moves the robot. SSH must be enabled on the Pi. The token file is private local storage, not encrypted storage.
+
+
+### Update from the app
+
+Press **System → Update application**. The controller confirms disarm if connected, downloads the latest official main branch, installs controller dependencies in its own Python environment, checks imports, refreshes the Games launcher, and **restarts automatically** with the same launch options. No terminal or installer is needed for subsequent application updates. Saved pairing, paths, and calibration remain in place. Connect again after restart; the robot is not automatically armed.
+
+Progress appears in the app. Failed updates do not restart; correct the reported problem and press the button again. Retrying also repairs dependencies when the source is already current. Locally edited tracked files or divergent Git history stop the update without overwriting your changes. While updating, robot movement and normal app exit are blocked; emergency stop remains available.
+
+Older versions whose update button only displayed a script instruction need one initial source refresh (`cd ~/ME193 && git pull --ff-only`) and a relaunch to obtain the working updater. After that, the button handles dependency installation and automatic restart.

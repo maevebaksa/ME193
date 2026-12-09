@@ -69,13 +69,14 @@ class BeaconMap(QWidget):
 
 class MissionControl(QWidget):
     def __init__(self,backend,config,gait_dir,config_dir=None,preview=False):
-        super().__init__();self.backend=backend;self.config=config;self.gait_dir=Path(gait_dir);self.preview=preview
+        super().__init__();self.backend=backend;self.config=config;self.gait_dir=Path(gait_dir);self.preview=preview;self.updating=False
         self.config_dir=Path(config_dir or Path.home()/'.config/me193');self.connected=False;self.active=True;self.page=0;self.overlays=[]
         self.held=False;self.touch_move=(0.,0.);self.touch_arm=(0.,0.);self.previous=set();self.inhibit=True;self.was_driving=False;self.last_drive=0.;self.beacons=[];self.beacon_page=0;self.gaits=[];self.pending_gait=None
         self.paths=self.load('paths.json',{});self.anchors=self.load('anchors.json',{});self.prefs=self.load('native.json',{})
         self.steps=[{'command':'forward','cycles':10},{'command':'left','cycles':10},{'command':'forward','cycles':10},{'command':'grab','cycles':1}]
         self.setWindowTitle('ME193');self.resize(1280,800);self.setMinimumSize(1000,680);self.setStyleSheet(STYLE)
         self.build();self.backend.telemetry.connect(self.on_telemetry);self.backend.completed.connect(self.on_completed);self.backend.failed.connect(self.on_failed);self.backend.connected_changed.connect(self.on_connected)
+        if hasattr(self.backend,'update_progress'):self.backend.update_progress.connect(self.message)
         self.gamepad=None
         if not preview:
             try:self.gamepad=Gamepad()
@@ -97,6 +98,7 @@ class MissionControl(QWidget):
         self.config_dir.mkdir(parents=True,exist_ok=True);path=self.config_dir/name;temp=path.with_suffix('.tmp');temp.write_text(json.dumps(value,indent=2),encoding='utf-8');temp.replace(path)
     def message(self,text):self.notice.setText(str(text)[:400]);self.notice.setToolTip(str(text))
     def send(self,kind,payload=None):
+        if self.updating and kind not in ('estop','disarm'):return
         if not self.connected and kind!='estop':self.message('Connect to the robot in System first.');return
         self.backend.command(kind,payload or {})
     def dialog(self,title):
@@ -243,14 +245,16 @@ class MissionControl(QWidget):
         page=QWidget();body=QHBoxLayout(page);body.setContentsMargins(0,0,0,0);body.setSpacing(16)
         left,box=card();box.addWidget(label('Robot','heading'));self.ip=QLineEdit(getattr(self.backend,'host',self.prefs.get('ip','127.0.0.1')));self.port=number(getattr(self.backend,'port',self.prefs.get('port',19300)),1,65535);box.addLayout(row(self.ip,self.port));self.token=QLineEdit(getattr(self.backend,'token',os.environ.get('ME193_TOKEN','')));self.token.setEchoMode(QLineEdit.Password);self.token.setPlaceholderText('Pairing token · ME193_TOKEN');box.addWidget(self.token);box.addWidget(button('Connect',self.connect_robot,'primary'));self.demo_mode_button=button('Switch demo to motor setup',self.switch_demo_mode);self.demo_mode_button.setVisible(bool(self.config.get('_demo')));box.addWidget(self.demo_mode_button);box.addLayout(row(button('Reset E-stop',lambda:self.send('reset_estop')),button('Disarm',lambda:self.send('disarm'))));box.addStretch();box.addWidget(button('Assign motors',self.setup_dialog));box.addWidget(button('Servo center trim',self.center_trim_dialog));box.addWidget(button('Servo diagnostics',self.diagnostics_dialog));box.addWidget(button('Telemetry',self.telemetry_dialog));body.addWidget(left,1)
         box.addLayout(row(button('Pair over SSH',self.ssh_pair_dialog),button('Forget token',self.forget_token)))
-        right,box=card();box.addWidget(label('Updates','heading'));self.repository=QLineEdit(self.prefs.get('repository','maevebaksa/ME193'));box.addWidget(self.repository);box.addWidget(button('Download latest gaits',self.download_gaits,'primary'));self.auto_gaits=QCheckBox('Check gaits every 10 minutes');self.auto_gaits.setChecked(bool(self.prefs.get('auto_gaits',False)));box.addWidget(self.auto_gaits);box.addWidget(button('Reload gait library',self.reload_gaits));hint=label('New gait downloads never activate automatically. Select a compatible gait while disarmed.','muted');hint.setWordWrap(True);box.addWidget(hint);box.addStretch();box.addWidget(button('Update application',self.application_update));box.addWidget(button('Exit',self.close));body.addWidget(right,1);self.pages.addWidget(page)
+        right,box=card();box.addWidget(label('Updates','heading'));self.repository=QLineEdit(self.prefs.get('repository','maevebaksa/ME193'));box.addWidget(self.repository);box.addWidget(button('Download latest gaits',self.download_gaits,'primary'));self.auto_gaits=QCheckBox('Check gaits every 10 minutes');self.auto_gaits.setChecked(bool(self.prefs.get('auto_gaits',False)));box.addWidget(self.auto_gaits);box.addWidget(button('Reload gait library',self.reload_gaits));hint=label('New gait downloads never activate automatically. Select a compatible gait while disarmed.','muted');hint.setWordWrap(True);box.addWidget(hint);box.addStretch();self.application_update_button=button('Update application',self.application_update);box.addWidget(self.application_update_button);box.addWidget(button('Exit',self.close));body.addWidget(right,1);self.pages.addWidget(page)
     def connect_robot(self):
+        if self.updating:return
         self.stop_motion();self.backend.connect_robot(self.ip.text().strip(),self.port.value(),self.token.text());self.save('native.json',dict(ip=self.ip.text().strip(),port=self.port.value(),repository=self.repository.text().strip(),auto_gaits=self.auto_gaits.isChecked()))
     def forget_token(self):
         try:forget_pairing(self.config_dir)
         except OSError:self.message('Could not remove saved pairing. Check the state folder permissions.');return
         self.token.clear();self.message('Saved pairing removed. Current connection remains active until disconnected or the app closes.')
     def ssh_pair_dialog(self):
+        if self.updating:self.message('Wait for the application update to finish.');return
         if getattr(self,'ssh_busy',False):self.message('Wait for the current SSH pairing attempt to finish.');return
         if self.config.get('_demo'):self.message('SSH pairing is for the real robot.');return
         if self.connected:self.message('Restart the controller before pairing a different robot.');return
@@ -284,8 +288,14 @@ class MissionControl(QWidget):
         self.message('Restarting demo simulator in '+('motor setup' if setup else 'Drive')+' mode...')
         self.backend.switch_demo_mode(setup)
     def application_update(self):
-        if hasattr(self.backend,'update_software'):self.backend.update_software(self.repository.text().strip())
-        else:self.message('Run scripts/update-software.sh while disarmed, then restart this app.')
+        if self.updating:return
+        self.stop_motion();self.updating=True;self.application_update_button.setEnabled(False)
+        self.message('Updating application... It will restart automatically when ready.')
+        if not self.backend.update_software():
+            self.updating=False;self.application_update_button.setEnabled(True)
+    def restart_after_update(self):
+        self.timer.stop();self.heartbeat.stop();self.update_timer.stop()
+        QApplication.instance().exit(42)
     def download_gaits(self):self.backend.download_gaits(self.repository.text().strip(),self.gait_dir,self.config['model_id'])
     def auto_update(self):
         if self.auto_gaits.isChecked():self.download_gaits()
@@ -397,6 +407,8 @@ class MissionControl(QWidget):
             self.drive_status.setText(self.drive_status.text()+'\nTurning disabled: this gait failed turn validation.')
         ble=telemetry.get('ble',{});devices=ble.get('devices',[]);self.beacons=devices if isinstance(devices,list) else list(devices.values());self.ble_status.setText(str(ble.get('error') or ('BLE '+str(ble.get('mode','off')))));self.beacon_page=min(self.beacon_page,max(0,(len(self.beacons)-1)//6));self.render_beacons();self.render_setup(telemetry.get('setup',{}))
     def on_completed(self,kind,result):
+        if kind=='software_update':
+            self.message('Application updated. Restarting...');self.restart_after_update();return
         if kind=='ssh_pair':
             self.ssh_busy=False
             if not getattr(self,'ssh_panel',None) or not self.ssh_panel.isVisible():return
@@ -418,6 +430,7 @@ class MissionControl(QWidget):
         if kind in ('download_gaits','gait_update','updates'):self.reload_gaits()
         if kind not in ('heartbeat','manual','status'):self.message(kind.replace('_',' ')+' acknowledged')
     def on_failed(self,kind,error):
+        if kind=='software_update':self.updating=False;self.application_update_button.setEnabled(True)
         if kind=='ssh_pair':self.ssh_busy=False
         if kind=='ssh_pair' and getattr(self,'ssh_panel',None):
             self.ssh_password.clear();self.ssh_status.setText(str(error));self.ssh_fetch.setEnabled(True);self.ssh_trust.hide()
@@ -437,7 +450,7 @@ class MissionControl(QWidget):
         if 'b' in edges:self.stop()
         if not 'lb' in pressed:self.inhibit=False
         enabled=self.held or ('lb' in pressed and not self.inhibit)
-        driving=self.connected and self.active and self.page==0 and not self.overlays and enabled
+        driving=not self.updating and self.connected and self.active and self.page==0 and not self.overlays and enabled
         if self.active:
             if 'a' in edges:
                 if self.page==0 and not self.overlays:self.send('grip',{'closed':True})
@@ -464,4 +477,5 @@ class MissionControl(QWidget):
         super().resizeEvent(event)
         for panel in self.overlays:panel.setGeometry(self.rect())
     def closeEvent(self,event):
+        if self.updating:self.message('Finishing the update. The app will restart automatically.');event.ignore();return
         self.timer.stop();self.heartbeat.stop();self.update_timer.stop();self.backend.shutdown();event.accept()

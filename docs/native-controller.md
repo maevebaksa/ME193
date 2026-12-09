@@ -47,3 +47,6 @@ Canonical IDs are FL 11/12, FR 21/22, BL 31/32, BR 41/42 (hip/knee), and arm 51/
 Paths support edit/reorder/import/export and local named saves. Counts remain gait cycles, with wait steps in seconds. The Beacons page preserves the ME134 native signal bars and map treatment for passive FIS/iBeacon scanning and saved anchor positions. Autonomous RSSI homing/reverse-beacon control is not implemented for ME193.
 
 Preferences, paths and anchors are UTF-8 JSON files under `~/.config/me193` by default. `--state-dir` selects another directory. Demo calibration and logs live there too. Diagnostics explicitly send one configured joint target at a time. Gait downloads use the same checksummed release pipeline as before; downloading does not activate a gait.
+
+
+**Application updates:** System → Update application performs a verified fast-forward from the official repository, synchronizes controller dependencies in the running virtual environment, and automatically restarts after success. It confirms disarm before installation and blocks motion during the update. Saved local pairing remains available; reconnect after restart. Errors leave the app open for retry. Source edits are never reset or cleaned.
