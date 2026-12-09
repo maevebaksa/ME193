@@ -1,0 +1,33 @@
+{
+  "baseline": {
+    "speed_m_s": 0.003932760790955762,
+    "drift_m": 0.0035592579280279034,
+    "body_tilt_peak_deg": 7.090097944775666,
+    "loaded_tilt_peak_deg": 21.99878125217784,
+    "tracking_peak_deg": 4.032439714923088,
+    "torque_utilization_peak": 0.8265426425395955,
+    "fallen": false,
+    "complete_cycles": 2.183561116041465
+  },
+  "candidate": {
+    "speed_m_s": 0.005331705902008549,
+    "drift_m": 0.006148183468981331,
+    "body_tilt_peak_deg": 4.205441844617299,
+    "loaded_tilt_peak_deg": 9.139326090859841,
+    "tracking_peak_deg": 3.8194798801806487,
+    "torque_utilization_peak": 0.8134564053730978,
+    "fallen": false,
+    "complete_cycles": 2.183561116041465
+  },
+  "speed_increase_percent": 35.57157898517411,
+  "settings": {
+    "duration_s": 30,
+    "settle_s": 3,
+    "speed_scale": 0.25,
+    "friction": 1.8,
+    "timestep_s": 0.0005,
+    "original_CAD_stops": true
+  },
+  "conclusion": "Candidate improves nominal body/foot tilt and speed, but lateral drift worsens. Two cycles with estimated mass/contact/servo assumptions do not establish reliable hardware balance. No arbitrary left trim; no source gait overwritten.",
+  "deployment": "TEST candidate only; generated separately by parent after packaging checks."
+}

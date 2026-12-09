@@ -12,6 +12,19 @@ def test_all_shipped_controller_gaits_fit_upload_transport():
         assert len(json.dumps(packet).encode())<60000,path.name
 
 
+def test_supported_crawl_packaging_preserves_qualified_motion():
+    from scripts.package_supported_crawl import build_controller_gait
+    root=Path(__file__).resolve().parents[1]
+    original=json.loads((root/'artifacts/walking_balance_audit/candidate.json').read_text())
+    gait=build_controller_gait()
+    assert gait['frequency_hz']==original['frequency_hz']
+    assert gait['metadata']['hardware_validated'] is False
+    assert len(gait['trajectory']['frames'])==len(original['trajectory']['frames'])
+    for actual,source in zip(gait['trajectory']['frames'],original['trajectory']['frames']):
+        assert actual['phase']==source['phase']
+        assert actual['positions']==pytest.approx(source['positions'],abs=.00000500001)
+
+
 def test_controller_upload_fits_udp_and_preserves_motion():
     root=Path(__file__).resolve().parents[1]
     gait=build()

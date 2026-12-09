@@ -1,0 +1,317 @@
+{
+  "hard_stop": {
+    "settings": {
+      "timestep_s": 0.001,
+      "stop_timeconst_s": 0.002,
+      "impedance": 0.9999,
+      "activation_margin_deg": 0.25,
+      "iterations": 150,
+      "tolerance": 1e-10,
+      "method": "Stiff unilateral MuJoCo joint constraints; no qpos/qvel clamping. Margin activates 0.25 degree inside each declared endpoint."
+    },
+    "feet": {
+      "fl": {
+        "minimum_pin_angle_deg": -64.4526467069144,
+        "maximum_pin_angle_deg": -42.12146870298052,
+        "max_overtravel_deg": 0.0,
+        "peak_limit_torque_nm": 0.0,
+        "limit_impulse_Nm_s": 0.0,
+        "near_stop_time_s": 0.0,
+        "range_deg": [
+          -116.18438720676345,
+          63.815612793248405
+        ]
+      },
+      "fr": {
+        "minimum_pin_angle_deg": -61.874305570457345,
+        "maximum_pin_angle_deg": -21.572081104297112,
+        "max_overtravel_deg": 0.0,
+        "peak_limit_torque_nm": 0.0,
+        "limit_impulse_Nm_s": 0.0,
+        "near_stop_time_s": 0.0,
+        "range_deg": [
+          -114.53369140612413,
+          65.46630859388772
+        ]
+      },
+      "rl": {
+        "minimum_pin_angle_deg": 20.744566687354983,
+        "maximum_pin_angle_deg": 46.78714629586699,
+        "max_overtravel_deg": 0.0,
+        "peak_limit_torque_nm": 0.0,
+        "limit_impulse_Nm_s": 0.0,
+        "near_stop_time_s": 0.0,
+        "range_deg": [
+          -79.03961181614814,
+          100.96038818386371
+        ]
+      },
+      "rr": {
+        "minimum_pin_angle_deg": 25.426369283089752,
+        "maximum_pin_angle_deg": 50.367746564118534,
+        "max_overtravel_deg": 0.0,
+        "peak_limit_torque_nm": 0.0,
+        "limit_impulse_Nm_s": 0.0,
+        "near_stop_time_s": 0.0,
+        "range_deg": [
+          -75.33294677709738,
+          104.66705322291448
+        ]
+      }
+    },
+    "max_overtravel_deg": 0.0,
+    "peak_limit_torque_nm": 0.0,
+    "note": "Numerical near-rigid constraint, not literal zero penetration or printed bumper strength. Reaction measured only from joint-limit constraint rows; all physics steps included."
+  },
+  "foot_variant": {
+    "variant": {
+      "id": "baseline",
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "mass_mode": "constant_density"
+    },
+    "feet": {},
+    "scope": "Scaled CAD sensitivity only, not manufacturing CAD or clearance validation. Stops are fixed passive relative-joint limits, not world-leveling control.",
+    "identity": true
+  },
+  "gait_id": "hardware-outward120-recovered-crawl",
+  "pad_mode": "full",
+  "duration_s": 30.0,
+  "settle_s": 3.0,
+  "scale": 0.25,
+  "mu_high": 1.8,
+  "mu_low": 0.25,
+  "trim_m": 0.004,
+  "damping": 0.001,
+  "initial_pitch_deg": 0.0,
+  "reference_mode": "previous_reference",
+  "joint_limit_mode": "cad",
+  "artificial_push": {
+    "force_x_N": 0.0,
+    "start_s": 5.0,
+    "duration_s": 0.5
+  },
+  "speed_m_s": 0.003933984117651866,
+  "drift_m": 0.003562845832466642,
+  "distance_m": 0.10621757117660038,
+  "fallen": false,
+  "body_tilt_peak_deg": 7.089500826982887,
+  "loaded_tilt_peak_deg": 21.94568053773188,
+  "loaded_tilt_time_s": {
+    "30": 0.0,
+    "60": 0.0,
+    "80": 0.0
+  },
+  "longest_loaded_tip_s": 0.0,
+  "tracking_peak_deg": 4.033373655438876,
+  "tracking_mean_peak_deg": 2.579815628931581,
+  "torque_utilization_peak": 0.8271169775297996,
+  "feet": {
+    "fl": {
+      "loaded_tilt_peak_deg": 5.957294188313097,
+      "loaded_tip_s": 0.0,
+      "max_passive_actuator_torque_Nm": 0.0,
+      "minimum_stop_margin_deg": 51.734653814017236,
+      "near_stop_time_s": 0.0
+    },
+    "fr": {
+      "loaded_tilt_peak_deg": 21.94568053773188,
+      "loaded_tip_s": 0.0,
+      "max_passive_actuator_torque_Nm": 0.0,
+      "minimum_stop_margin_deg": 52.66007441638655,
+      "near_stop_time_s": 0.0
+    },
+    "rl": {
+      "loaded_tilt_peak_deg": 8.302394201388944,
+      "loaded_tip_s": 0.0,
+      "max_passive_actuator_torque_Nm": 0.0,
+      "minimum_stop_margin_deg": 54.17325251609948,
+      "near_stop_time_s": 0.0
+    },
+    "rr": {
+      "loaded_tilt_peak_deg": 7.20318431642073,
+      "loaded_tip_s": 0.0,
+      "max_passive_actuator_torque_Nm": 0.0,
+      "minimum_stop_margin_deg": 54.29931005372093,
+      "near_stop_time_s": 0.0
+    }
+  },
+  "wall_time_s": 16.93699999999808,
+  "model_mass_kg": 2.5344654242249725,
+  "complete_cycles": 2.183561116041465,
+  "caveat": "Floor-induced tipping model only, NOT reproduction of bracket/rubber mechanical latch. Convex foot hull, unmeasured pad friction/damping, no pad lip geometry, estimated 6V torque-speed envelope. No measured motor controller or heat model. Electrical joint-limit hypothesis, if selected, does NOT establish mechanical clearance.",
+  "friction_model": "Per-contact sole/edge classification in foot-local coordinates with constraints rebuilt after friction changes; trimmed removes both fore/aft sole ends.",
+  "control_model": "20ms outward-v2 foot-space target slew and unmeasured timed-servo reference hypothesis; passive feet initialized level once, never actuated. Utilization uses unclipped PD demand, not saturated delivered torque.",
+  "initial_state": {
+    "qpos": [
+      0.0,
+      0.0,
+      0.22668138545996408,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.4564351799273352,
+      0.28063176550823066,
+      -0.7370669454355658,
+      -0.4455174534783293,
+      -0.0024807044871808515,
+      0.4479981579655101,
+      -0.5550966507137094,
+      -0.15605671807508603,
+      0.7111533687887954,
+      0.5523777437213946,
+      0.35262006417181535,
+      -0.9049978078932099,
+      0.0,
+      0.0
+    ],
+    "qvel": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "ctrl": [
+      0.4564351799273352,
+      0.28063176550823066,
+      -0.4455174534783293,
+      -0.0024807044871808515,
+      -0.5550966507137094,
+      -0.15605671807508603,
+      0.5523777437213946,
+      0.35262006417181535,
+      0.0,
+      0.0
+    ],
+    "sha256": "4dd02e1977f0e1d1d19e4b3b66ae1130a05b70e1075cfeae8cde8c0982e3ed3c"
+  },
+  "gait_sha256": "f516dfdca3c59aca1b289abfb4ce9b1746c0733b1bec37dcbc7ec1dcf6feed46",
+  "toe_contact": {
+    "loaded_threshold_N": 1.0,
+    "legacy_loaded_threshold_N": 0.1,
+    "pitch_threshold_deg": 10.0,
+    "edge_region_fraction": 0.7,
+    "edge_force_fraction": 0.8,
+    "sustained_duration_s": 0.1,
+    "sample_interval_s": 0.02,
+    "definition": "Toe: >=1N ground load, signed sole pitch>10deg, >=80% normal force at local +X outer30% of foot. Either-edge also counts signedpitch<-10deg with rear-edge force. Event credited after100ms continuous. Foot-local +X is nominal robot-forward for all legs. No latch inference.",
+    "feet": {
+      "fl": {
+        "toe": {
+          "total_time_s": 0.0,
+          "longest_episode_s": 0.0,
+          "sustained_events": 0,
+          "first_sustained_event_start_s": null
+        },
+        "upright_toe": {
+          "total_time_s": 0.0,
+          "longest_episode_s": 0.0,
+          "sustained_events": 0,
+          "first_sustained_event_start_s": null
+        },
+        "either_edge": {
+          "total_time_s": 0.0,
+          "longest_episode_s": 0.0,
+          "sustained_events": 0,
+          "first_sustained_event_start_s": null
+        },
+        "max_loaded_pitch_deg": 4.070174821553204,
+        "min_loaded_pitch_deg": -0.275303367757088,
+        "max_loaded_tilt_deg": 5.957294188313097,
+        "max_forward_force_fraction": 1.0
+      },
+      "fr": {
+        "toe": {
+          "total_time_s": 1.0200000000000005,
+          "longest_episode_s": 0.5200000000000001,
+          "sustained_events": 2,
+          "first_sustained_event_start_s": 8.300000000000828
+        },
+        "upright_toe": {
+          "total_time_s": 1.0200000000000005,
+          "longest_episode_s": 0.5200000000000001,
+          "sustained_events": 2,
+          "first_sustained_event_start_s": 8.300000000000828
+        },
+        "either_edge": {
+          "total_time_s": 1.0200000000000005,
+          "longest_episode_s": 0.5200000000000001,
+          "sustained_events": 2,
+          "first_sustained_event_start_s": 8.300000000000828
+        },
+        "max_loaded_pitch_deg": 21.942176477410896,
+        "min_loaded_pitch_deg": -0.365172755017221,
+        "max_loaded_tilt_deg": 21.94568053773188,
+        "max_forward_force_fraction": 1.0
+      },
+      "rl": {
+        "toe": {
+          "total_time_s": 0.0,
+          "longest_episode_s": 0.0,
+          "sustained_events": 0,
+          "first_sustained_event_start_s": null
+        },
+        "upright_toe": {
+          "total_time_s": 0.0,
+          "longest_episode_s": 0.0,
+          "sustained_events": 0,
+          "first_sustained_event_start_s": null
+        },
+        "either_edge": {
+          "total_time_s": 0.0,
+          "longest_episode_s": 0.0,
+          "sustained_events": 0,
+          "first_sustained_event_start_s": null
+        },
+        "max_loaded_pitch_deg": 0.19613211132282538,
+        "min_loaded_pitch_deg": -0.49456973119806413,
+        "max_loaded_tilt_deg": 5.9567230505770175,
+        "max_forward_force_fraction": 0.7373473099961264
+      },
+      "rr": {
+        "toe": {
+          "total_time_s": 0.0,
+          "longest_episode_s": 0.0,
+          "sustained_events": 0,
+          "first_sustained_event_start_s": null
+        },
+        "upright_toe": {
+          "total_time_s": 0.0,
+          "longest_episode_s": 0.0,
+          "sustained_events": 0,
+          "first_sustained_event_start_s": null
+        },
+        "either_edge": {
+          "total_time_s": 0.0,
+          "longest_episode_s": 0.0,
+          "sustained_events": 0,
+          "first_sustained_event_start_s": null
+        },
+        "max_loaded_pitch_deg": 0.07879811840128774,
+        "min_loaded_pitch_deg": -0.39811626351464374,
+        "max_loaded_tilt_deg": 5.123428529202345,
+        "max_forward_force_fraction": 0.5477323081334001
+      }
+    }
+  }
+}
