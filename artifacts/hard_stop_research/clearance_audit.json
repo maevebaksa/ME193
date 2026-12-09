@@ -1,0 +1,106 @@
+{
+  "scope": "Read-only interval audit against prior exact STEP BRep foot/shank intersection scan. No new CAD Boolean scan or rubber-lip model.",
+  "definition": "60 degrees TOTAL, fixed relative hinge interval +/-30 degrees centered on sole-down foot orientation at hardware Stand. Angles below are signed CAD/MuJoCo foot-pin joint degrees, not servo commands or world sole pitch.",
+  "source_sha256": {
+    "models/cad_mass_v5/profile.json": "a462128d49bc5d21c0bb8f4eb4607c5809c4e127a6feff065f80fa6774adbe7a",
+    "configs/robot-forward120.json": "fb17183763fdcaadba70f7ee6184c38db3d35f000ee50f206c96408d4b7fd80a",
+    "artifacts/cad_foot_clearance/clearance_scan.json": "977aa9ab75fb100698dd4c1f2d3ce4a33d79676b311019aaaa5b6196ea9b40ec",
+    "gaits/forward120/recovered-crawl.json": "33acd10a1885961a7c5e903b9ad455f5c3f18da44e1f03d499dd5219b0b4f21d"
+  },
+  "samples": 2000,
+  "stand_hardware_degrees": {
+    "fl_hip": 36.6183241718341,
+    "fl_knee": 97.73667865302572,
+    "fr_hip": 36.6183241718341,
+    "fr_knee": 97.73667865302572,
+    "rl_hip": 36.6183241718341,
+    "rl_knee": 97.73667865302572,
+    "rr_hip": 36.6183241718341,
+    "rr_knee": 97.73667865302572,
+    "arm_l": 0.0,
+    "arm_r": 0.0
+  },
+  "legs": {
+    "fl": {
+      "stand_reference_deg": -70.53936154733354,
+      "proposed_stop_deg": [
+        -100.53936154733354,
+        -40.53936154733354
+      ],
+      "bare_CAD_clear_interval_deg": [
+        -116.18438720703125,
+        63.81561279296875
+      ],
+      "minimum_margin_to_bare_CAD_collision_deg": 15.645025659697708,
+      "proposed_interval_inside_bare_CAD_clear_interval": true,
+      "recovered_ideal_sole_flat_range_deg": [
+        -59.4469922652128,
+        -40.175932686301174
+      ],
+      "sole_flat_requested_outside_stop_fraction": 0.018,
+      "maximum_ideal_sole_flat_stop_excess_deg": 0.36342886103236793,
+      "scan_overlap_threshold_mm3": 0.01
+    },
+    "fr": {
+      "stand_reference_deg": -68.88871955474468,
+      "proposed_stop_deg": [
+        -98.88871955474468,
+        -38.88871955474468
+      ],
+      "bare_CAD_clear_interval_deg": [
+        -114.53369140625,
+        65.46630859375
+      ],
+      "minimum_margin_to_bare_CAD_collision_deg": 15.644971851505318,
+      "proposed_interval_inside_bare_CAD_clear_interval": true,
+      "recovered_ideal_sole_flat_range_deg": [
+        -57.796350272623954,
+        -38.52529069371231
+      ],
+      "sole_flat_requested_outside_stop_fraction": 0.018,
+      "maximum_ideal_sole_flat_stop_excess_deg": 0.36342886103237504,
+      "scan_overlap_threshold_mm3": 0.01
+    },
+    "rl": {
+      "stand_reference_deg": 55.315369445760794,
+      "proposed_stop_deg": [
+        25.315369445760794,
+        85.3153694457608
+      ],
+      "bare_CAD_clear_interval_deg": [
+        -79.03961181640625,
+        100.96038818359375
+      ],
+      "minimum_margin_to_bare_CAD_collision_deg": 15.645018737832956,
+      "proposed_interval_inside_bare_CAD_clear_interval": true,
+      "recovered_ideal_sole_flat_range_deg": [
+        21.69110943009283,
+        45.840418766333144
+      ],
+      "sole_flat_requested_outside_stop_fraction": 0.121,
+      "maximum_ideal_sole_flat_stop_excess_deg": 3.6242600156679643,
+      "scan_overlap_threshold_mm3": 0.01
+    },
+    "rr": {
+      "stand_reference_deg": 59.02213198064408,
+      "proposed_stop_deg": [
+        29.022131980644083,
+        89.02213198064408
+      ],
+      "bare_CAD_clear_interval_deg": [
+        -75.33294677734375,
+        104.66705322265625
+      ],
+      "minimum_margin_to_bare_CAD_collision_deg": 15.644921242012174,
+      "proposed_interval_inside_bare_CAD_clear_interval": true,
+      "recovered_ideal_sole_flat_range_deg": [
+        25.39787196497617,
+        49.54718130121649
+      ],
+      "sole_flat_requested_outside_stop_fraction": 0.121,
+      "maximum_ideal_sole_flat_stop_excess_deg": 3.6242600156679146,
+      "scan_overlap_threshold_mm3": 0.01
+    }
+  },
+  "conclusion": "Proposed stop intervals avoid the prior bare foot/shank CAD intersection boundaries by at least15.6449deg, but the current recovered gait asks for sole-flat rear angles about3.6243deg beyond the proposed stops. Optimize around a stricter interval with clearance margin. This does not establish clearance from real rubber edges or the observed catching position."
+}
