@@ -50,6 +50,32 @@ def forget_pairing(state_dir):
     (Path(state_dir) / 'pairing.json').unlink(missing_ok=True)
 
 
+def _ssh_credentials(state_dir):
+    try:
+        value=json.loads((Path(state_dir)/'ssh-credentials.json').read_text(encoding='utf-8'))
+        return value if isinstance(value,dict) else {}
+    except (OSError,ValueError):return {}
+
+
+def load_ssh_credentials(state_dir,host,port=22):
+    entry=_ssh_credentials(state_dir).get(json.dumps([host.strip(),int(port)]),{})
+    if isinstance(entry,dict) and all(isinstance(entry.get(k),str) for k in ('username','password')):
+        return entry
+    return {}
+
+
+def save_ssh_credentials(state_dir,host,port,username,password):
+    data=_ssh_credentials(state_dir)
+    data[json.dumps([host.strip(),int(port)])]={'username':username,'password':password}
+    _private_write(Path(state_dir)/'ssh-credentials.json',json.dumps(data))
+
+
+def forget_ssh_credentials(state_dir,host,port=22):
+    data=_ssh_credentials(state_dir)
+    data.pop(json.dumps([host.strip(),int(port)]),None)
+    _private_write(Path(state_dir)/'ssh-credentials.json',json.dumps(data))
+
+
 def _parse_token(contents):
     values = re.findall(r'^\s*ME193_TOKEN\s*=(.*)$', contents, re.MULTILINE)
     if len(values) != 1:

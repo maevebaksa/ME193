@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, 
     QPlainTextEdit, QPushButton)
 from .theme import STYLE, label, button, row, card, number, InlinePanel, InlineChoice, Pad, MaterialSlider
 from me193.shared import validate_gait, LOGICAL_SERVO_IDS
-from .pairing import save_pairing, forget_pairing
+from .pairing import save_pairing, forget_pairing, load_ssh_credentials, save_ssh_credentials, forget_ssh_credentials
 
 
 def clear_layout(layout):
@@ -264,16 +264,32 @@ class MissionControl(QWidget):
         self.ssh_is_update=update_pi
         d,box=self.dialog('Update Raspberry Pi' if update_pi else 'Pair with Raspberry Pi over SSH');self.ssh_panel=d
         self.ssh_host=QLineEdit(self.ip.text());self.ssh_user=QLineEdit();self.ssh_user.setPlaceholderText('Pi SSH username')
-        self.ssh_password=QLineEdit();self.ssh_password.setEchoMode(QLineEdit.Password);self.ssh_password.setPlaceholderText('Pi SSH password (not saved)')
+        self.ssh_password=QLineEdit();self.ssh_password.setEchoMode(QLineEdit.Password);self.ssh_password.setPlaceholderText('Pi SSH password (remembered locally)')
         self.ssh_port=number(22,1,65535)
+        self.ssh_host.editingFinished.connect(self.restore_ssh_credentials)
+        self.ssh_port.valueChanged.connect(self.restore_ssh_credentials)
+        self.restore_ssh_credentials()
         box.addWidget(label('Pi address and SSH port'));box.addLayout(row(self.ssh_host,self.ssh_port));box.addWidget(self.ssh_user);box.addWidget(self.ssh_password)
-        self.ssh_status=label('Updates software and corrected gaits; restarts the Pi service disarmed. SSH password is not saved.' if update_pi else 'The robot token will be saved only on this computer.','muted');self.ssh_status.setWordWrap(True);box.addWidget(self.ssh_status)
+        self.ssh_status=label('Updates software and corrected gaits; restarts the Pi service disarmed. SSH credentials are remembered locally.' if update_pi else 'The robot token will be saved only on this computer.','muted');self.ssh_status.setWordWrap(True);box.addWidget(self.ssh_status)
         self.ssh_trust=button('Trust this Pi & pair',lambda:self.start_ssh_pair(self.ssh_fingerprint),'primary');self.ssh_trust.hide()
         self.ssh_fetch=button('Update Pi' if update_pi else 'Get token',self.start_ssh_pair,'primary');d.actions.addWidget(self.ssh_fetch);d.actions.addWidget(self.ssh_trust)
         password_field=self.ssh_password
         def closed(_):
-            password_field.clear();self.ssh_panel=None
+            password_field.clear();self.ssh_panel=None;self.pending_ssh_credentials=None
+        d.actions.addWidget(button('Forget SSH password',self.forget_ssh_password))
         d.finished.connect(closed);d.open()
+    def restore_ssh_credentials(self,*_):
+        saved=load_ssh_credentials(self.config_dir,self.ssh_host.text(),self.ssh_port.value())
+        self.ssh_user.setText(saved.get('username',''));self.ssh_password.setText(saved.get('password',''))
+    def forget_ssh_password(self):
+        try:forget_ssh_credentials(self.config_dir,self.ssh_host.text(),self.ssh_port.value())
+        except OSError:self.ssh_status.setText('Could not remove saved SSH credentials.');return
+        self.ssh_password.clear();self.pending_ssh_credentials=None;self.ssh_status.setText('Saved SSH credentials removed for this Pi.')
+    def remember_ssh_credentials(self):
+        pending=getattr(self,'pending_ssh_credentials',None)
+        if pending:
+            save_ssh_credentials(self.config_dir,*pending)
+            self.pending_ssh_credentials=None
     def start_ssh_pair(self,fingerprint=None):
         # Qt clicked(bool) may supply False; only an explicit fingerprint is trusted.
         fingerprint=fingerprint if isinstance(fingerprint,str) else None
@@ -282,6 +298,7 @@ class MissionControl(QWidget):
         self.ssh_fetch.setEnabled(False);self.ssh_trust.setEnabled(False)
         self.ssh_host.setEnabled(False);self.ssh_user.setEnabled(False);self.ssh_port.setEnabled(False)
         self.ssh_status.setText('Connecting securely to the Pi...')
+        self.pending_ssh_credentials=(host,self.ssh_port.value(),user,self.ssh_password.text())
         self.ssh_busy=True
         if self.ssh_is_update:
             self.updating=True;self.application_update_button.setEnabled(False)
@@ -427,7 +444,9 @@ class MissionControl(QWidget):
     def on_completed(self,kind,result):
         if kind=='pi_update':
             self.ssh_busy=False
-            try:self.save('hardware-profile.json',{'host':result['host'],'model_id':'me193-hardware-forward120-v1'})
+            try:
+                self.remember_ssh_credentials()
+                self.save('hardware-profile.json',{'host':result['host'],'model_id':'me193-hardware-forward120-v1'})
             except OSError:
                 self.on_failed('pi_update','Pi updated, but the Deck could not save its matching profile. Check local folder permissions and retry.');return
             if getattr(self,'ssh_panel',None):self.ssh_panel.accept()
@@ -443,7 +462,9 @@ class MissionControl(QWidget):
                 self.ssh_trust.show();self.ssh_trust.setEnabled(True)
                 return
             self.ip.setText(result['host']);self.token.setText(result['token']);self.ssh_password.clear()
-            try:save_pairing(self.config_dir,result['host'],self.port.value(),result['token'])
+            try:
+                self.remember_ssh_credentials()
+                save_pairing(self.config_dir,result['host'],self.port.value(),result['token'])
             except OSError:
                 self.on_failed('ssh_pair','Token retrieved, but could not save it. Check local folder permissions.');return
             self.ssh_panel.accept()
@@ -459,6 +480,7 @@ class MissionControl(QWidget):
         if kind in ('download_gaits','gait_update','updates'):self.reload_gaits()
         if kind not in ('heartbeat','manual','status'):self.message(kind.replace('_',' ')+' acknowledged')
     def on_failed(self,kind,error):
+        if kind in ('ssh_pair','pi_update'):self.pending_ssh_credentials=None
         if kind in ('software_update','pi_update'):self.updating=False;self.application_update_button.setEnabled(True)
         if kind=='pi_update':
             self.ssh_busy=False
