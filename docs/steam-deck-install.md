@@ -1,0 +1,61 @@
+# Install ME193 in the Steam Deck Games menu
+
+The installer creates **ME193 Robot**, a native Python application, in the Desktop application menu. Add that application to Steam once, then launch it from Gaming Mode's **Library → Non-Steam** section. This follows [Valve's documented non-Steam application flow](https://help.steampowered.com/en/faqs/view/671A-4453-E8D2-323C); no Steam library files are edited by the installer.
+
+## Install in Desktop Mode
+
+On the Deck, choose **Steam → Power → Switch to Desktop**, open **Konsole**, then run:
+
+```bash
+curl -fL https://raw.githubusercontent.com/maevebaksa/ME193/main/scripts/bootstrap-deck.sh \
+  -o /tmp/me193-deck-install.sh &&
+bash /tmp/me193-deck-install.sh
+```
+
+Do not use sudo. The installer downloads a small checkout to `~/ME193`, installs managed Python 3.12 and controller dependencies in your home folder, and creates the application entry and icon. It does not disable SteamOS's read-only protection, change OS packages, or install the Pi hardware/simulation dependencies. It uses [uv's home-local installer](https://docs.astral.sh/uv/configuration/installer/) without changing your shell profile.
+
+Existing `.venv` installations are preserved. The Deck-specific environment is `~/ME193/.venv-deck`. Rerunning the installer updates its dependencies and shortcuts while preserving preferences and calibration. Close ME193 before updating. Existing checkout edits or divergent history are reported rather than overwritten. To install from an already updated checkout:
+
+```bash
+cd ~/ME193
+bash scripts/install-deck.sh
+```
+
+## Add it to the Steam library once
+
+1. Open Steam in Desktop Mode.
+2. Select **Games → Add a Non-Steam Game to My Library**.
+3. Check **ME193 Robot**, then **Add Selected Programs**.
+4. Return to Gaming Mode and open **Library → Non-Steam → ME193 Robot**.
+5. Use a **Gamepad** Steam Input layout. Leave **Force the use of a specific Steam Play compatibility tool** unchecked: this is a Linux app and does not use Proton.
+
+If the application is not listed yet, close and reopen the Add a Non-Steam Game dialog. As a fallback, select **Browse**, choose `/usr/bin/bash`, then edit that shortcut's name to **ME193 Robot**, Target to `/usr/bin/bash`, and Launch Options to `"/home/deck/.local/share/me193/launch-robot.sh"` (substitute your home directory if your username is not `deck`).
+
+## Connect and drive
+
+The launcher opens the live robot controller in fullscreen, with the matching CAD-clearance profile and original gait library. In **System**, enter your Pi's Wi-Fi address, port **19300**, and shared token from the Pi's `~/.config/me193/environment`, then Connect. Tokens are not saved in the Steam shortcut or controller preferences.
+
+The older straight-priority trot, tucked-arm speed trot and hand-coded crawl are available. While disarmed, select a gait and **Upload & select**, then **Arm → Home** and drive. The fast trots keep their turning restriction. Starting the app does not arm or command the robot.
+
+Hold **LB** for manual motion. The left stick moves the robot; the right stick moves the arm. **A** grabs, **X** releases, and **B** stops. Backgrounding the app stops control heartbeats; the Pi watchdog remains responsible for stopping motion on a lost connection.
+
+For an isolated dry run instead of the live robot, launch from Konsole:
+
+```bash
+bash ~/.local/share/me193/launch-robot.sh --demo
+```
+
+## Installed files and troubleshooting
+
+- Application entry: `~/.local/share/applications/me193-robot.desktop`
+- Launcher and icon: `~/.local/share/me193/`
+- Python tools: `~/.local/share/me193-tools/`
+- Controller state and log: `~/.config/me193-hardware/`
+
+If it closes immediately, inspect:
+
+```bash
+tail -n 80 ~/.config/me193-hardware/controller.log
+```
+
+The installer checks that Qt and pygame import successfully, but that is not a complete test of the Deck's display or Steam Input environment. This package has not been exercised on your physical Deck by the installer author. Report an import/display error rather than disabling SteamOS protection or installing random system packages.

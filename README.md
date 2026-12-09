@@ -1,5 +1,7 @@
 # ME193 · Robot and gait laboratory
 
+**Steam Deck installer:** [install ME193 Robot and add it to Gaming Mode](docs/steam-deck-install.md). Installs inside your home folder and provides a native launcher for the preserved older gait library.
+
 **Pi boot installation:** [one-script installer and service controls](docs/pi-boot-install.md). Starts the real robot in normal, disarmed command mode at boot, with the preserved older CAD-clearance gaits available. No SSH session or setup wizard is required after installation.
 
 **Servo alignment:** use **System → Servo center trim** to correct each motor's 120° midpoint in software. See the [trim guide](docs/servo-center-trim.md). Saving while disarmed does not move a motor.
