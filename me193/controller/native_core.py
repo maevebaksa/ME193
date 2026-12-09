@@ -121,7 +121,7 @@ class Backend(QObject):
         except (ValueError, TypeError) as exc:
             self.failed.emit(kind, str(exc)); return False
         neutral = kind == 'manual' and all(payload.get(axis, 0) == 0 for axis in ('forward','turn','arm_x','arm_y'))
-        urgent = kind in ('estop', 'disarm') or neutral
+        urgent = kind in ('estop', 'disarm', 'servo_calibration_release') or neutral
         queue_kind = 'stop_motion' if neutral else kind
         if not self.connected and not urgent:
             self.failed.emit(kind, 'Connect to the robot first'); return False

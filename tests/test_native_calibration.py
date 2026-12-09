@@ -1,54 +1,69 @@
-"""Calibration UI uses raw servo feedback, never command targets."""
+"""Two-action calibration releases motors and captures all measured offsets."""
 import copy
 import math
 from test_native_controller import app, window
 
 
-def state(widget,raw=123.5,busy=False):
+def state(widget,released=False,armed=False,saved=False):
     assignments=copy.deepcopy(widget.config['joints'])
-    return {'armed':True,'setup':{'assignments':assignments},
-            'calibration':{'joint':'fl_hip','raw_deg':raw,'busy':busy,'read_at':1}}
+    return {'armed':armed,'setup':{'assignments':assignments},
+            'calibration':{'released':released,'saved_all':saved}}
 
 
-def test_single_raw_reference_button_includes_all_ten_motors(window):
-    from PySide6.QtWidgets import QPushButton
+def test_dialog_has_only_release_and_save_actions(window):
+    from PySide6.QtWidgets import QPushButton,QCheckBox
     widget,backend=window;widget.calibration_dialog()
-    initial=len(backend.calls)
-    widget.calibration_move('all');assert len(backend.calls)==initial
-    widget.on_telemetry(state(widget));widget.calibration_supported.setChecked(True)
-    widget.calibration_move('all')
-    kind,payload=backend.calls[-1]
-    assert kind=='servo_calibration_move' and payload['raw_deg']==120
-    assert set(payload['joints'])=={leg+'_'+joint for leg in ('fl','fr','rl','rr') for joint in ('hip','knee')}|{'arm_l','arm_r'}
     labels=[b.text() for b in widget.calibration_panel.findChildren(QPushButton)]
-    assert [s for s in labels if '120°' in s]==['All 10 motors → 120°']
-    assert 'Read actual angle' not in labels and 'Advanced numeric trim' not in labels
-    widget.calibration_move('joint',-1)
-    assert backend.calls[-1]==('servo_calibration_move',{'joints':['fl_hip'],'delta_deg':-1})
-
-
-def test_capture_uses_measured_feedback_and_compare_saved_zero(window):
-    widget,backend=window;widget.calibration_dialog()
-    widget.calibration_supported.setChecked(True)
-    telemetry=state(widget);telemetry['setup']['assignments']['fl_hip']['zero_deg']=121.5
-    widget.on_telemetry(telemetry)
-    assert 'Saved straight: 121.50' in widget.calibration_feedback.text()
-    widget.calibration_capture()
-    assert backend.calls[-1]==('servo_calibration_capture',{'joint':'fl_hip','expected_zero_deg':121.5})
+    assert 'Release all motors' in labels and 'Save all straight positions' in labels
+    assert not any('120' in label or 'Jog' in label or 'Read' in label for label in labels)
+    assert not widget.calibration_panel.findChildren(QCheckBox)
     assert not widget.calibration_capture_button.isEnabled()
+    assert all(kind=='manual' and not any(payload.values()) for kind,payload in backend.calls)
 
 
-def test_capture_reads_fresh_on_pi_without_separate_read_and_busy_blocks_it(window):
+def test_release_is_explicit_and_save_waits_for_ack(window):
     widget,backend=window;widget.calibration_dialog()
-    widget.calibration_supported.setChecked(True)
-    for raw,busy in [(None,True),(125,True)]:
-        widget.on_telemetry(state(widget,raw,busy))
-        assert not widget.calibration_capture_button.isEnabled()
+    widget.on_telemetry(state(widget,armed=True));widget.held=True
+    widget.calibration_release()
+    assert backend.calls[-1]==('servo_calibration_release',{})
+    assert not widget.held and widget.inhibit
+    assert not widget.calibration_capture_button.isEnabled()
+    widget.on_completed('servo_calibration_release',{'telemetry':state(widget,released=True)})
+    assert widget.calibration_capture_button.isEnabled()
+    assert 'Straighten all ten' in widget.calibration_feedback.text()
+
+
+def test_save_requests_all_ten_expected_centers_without_read_or_movement(window):
+    widget,backend=window;widget.calibration_dialog()
+    telemetry=state(widget,released=True)
+    telemetry['setup']['assignments']['fl_hip']['zero_deg']=121.5
+    widget.on_telemetry(telemetry);widget.calibration_capture()
+    assert backend.calls[-1]==('servo_calibration_capture_all',{'expected_zero_deg':{
+        name:joint['zero_deg'] for name,joint in telemetry['setup']['assignments'].items()}})
+    assert len(backend.calls[-1][1]['expected_zero_deg'])==10
+    assert not widget.calibration_capture_button.isEnabled()
+    assert all(kind not in ('arm','servo_calibration_move','servo_calibration_read') for kind,payload in backend.calls)
+    widget.on_completed('servo_calibration_capture_all',{'telemetry':state(widget,released=True,saved=True)})
+    assert 'All 10 straight positions saved' in widget.calibration_feedback.text()
+
+
+def test_release_cancels_pending_gait_or_speed_change(window):
+    widget,backend=window;widget.calibration_dialog()
+    widget.pending_gait='candidate';widget.pending_speed=.5
+    widget.calibration_release()
+    assert not widget.motion_change_pending()
+    assert backend.calls[-1]==('servo_calibration_release',{})
+
+
+def test_save_requires_released_disarmed_state_and_failure_can_retry(window):
+    widget,backend=window;widget.calibration_dialog()
+    for released,armed in [(False,False),(False,True),(True,True)]:
+        widget.on_telemetry(state(widget,released,armed))
         before=len(backend.calls);widget.calibration_capture();assert len(backend.calls)==before
-    widget.on_telemetry(state(widget,None,False))
+    widget.on_telemetry(state(widget,True,False));widget.calibration_capture()
+    widget.on_failed('servo_calibration_capture_all','Servo read failed; nothing saved')
     assert widget.calibration_capture_button.isEnabled()
-    widget.calibration_joint.setCurrentIndex(1)
-    assert widget.calibration_capture_button.isEnabled()
+    assert 'nothing saved' in widget.notice.text()
 
 
 def test_diagnostics_reads_updated_zero_without_reopening(window):

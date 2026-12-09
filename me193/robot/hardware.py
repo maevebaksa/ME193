@@ -69,6 +69,9 @@ class DryRunHardware:
         """Read the independent simulated bus, not the last logical target."""
         return self.bus[self.config['joints'][name]['id']]
 
+    def torque_enabled(self, name):
+        return self.armed
+
     def output(self, name, enabled):
         if enabled and not self.armed:
             raise ValueError('Actuators are disarmed')
@@ -107,6 +110,9 @@ class DryRunHardware:
 
 
 class LX16Hardware(DryRunHardware):
+    def torque_enabled(self, name):
+        return self.servos[name].is_torque_enabled(poll_hardware=True)
+
     def __init__(self, config, setup=False):
         validate_config(config, allow_duplicate_ids=setup)
         if not setup and config.get('model_id') in {'me193-cad-v1','me193-cad-passive-v2','me193-cad-bracket-v3'}:

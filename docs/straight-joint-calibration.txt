@@ -1,34 +1,24 @@
-ME193 straight-link calibration
+ME193 manual straight-position calibration
 
-Update the Deck application and Pi software before using System > Calibrate joints.
-Support the body with every leg and the arm clear. A Pi software update restarts
-the service and releases torque; support and disarm the robot before that update.
+Keep servo power on. Support the body with the legs and arm clear.
+Update the Deck application and Pi software, then open System > Calibrate joints.
 
-1. Arm from Drive, open Calibrate joints, and confirm the robot is supported.
-2. Select All 10 motors -> 120 degrees, including both arm motors.
-   This deliberately commands raw electrical 120, ignoring previous trim.
-3. Select a hip. Jog +/-1 degree until the upper link points straight outward
-   from the body in the robot's reference plane.
-4. Press Save straight. The Pi reads the motor and saves that
-   measured electrical angle as this joint's logical zero. No movement is
-   commanded by Save straight. Motor direction and ID remain unchanged.
-5. Select its knee. Jog until the lower link continues straight in line with
-   the upper link, pointing the same way. Save straight. Repeat all four legs.
-6. With the body still supported, close calibration and command Stand. Check
-   the resulting alignment before a walking trial.
+1. Press Release all motors. The Pi stops playback, disables torque, and checks
+   torque is off on all ten motors. It does not command any new joint position.
+2. Straighten the links by hand: each knee continues in line with its upper link,
+   and each hip points outward in its reference plane. Straighten the arm too.
+3. Press Save all straight positions. The Pi reads all ten actual servo angles
+   and saves them as their logical zeros in one operation. It remains disarmed.
 
-Example: if a knee is physically straight at raw 122 degrees, Save straight saves
-zero_deg=122. Logical zero now commands 122, rather than pretending it is 120.
-The software rebases logical limits to preserve the previous physical limits
-(0..240 degrees in the current profile). It does not rewrite servo IDs or EEPROM
-offsets. Calibration that invalidates a stored gait is rejected without saving.
+No command to 120 degrees, jogging, separate Read, or per-motor save is needed.
+If a read, stale-center check, travel check, or disk write fails, no offsets are
+changed. Keep the robot supported: saving never re-enables holding torque.
 
-The all-motor button includes the two arm motors. Each motor can be jogged and
-saved individually; the arm reference to the simulation still needs checking.
-Calibration corrects angular reference errors, not link lengths or mounting errors.
+The changes are software offsets, not servo IDs or EEPROM offsets. Existing
+physical travel bounds and directions are preserved. Stored gaits must still fit
+the rebased travel. Calibration cannot correct wrong link lengths/mounting geometry
+or establish the arm-to-simulation transform by itself.
 
-Drive now has a saved 25/50/75/100 percent speed choice. Applying it pauses motion
-without disarming; release and re-press L1 to resume. Existing Pi speed stays at
-25 percent unless explicitly changed. Full-rate playback of the supported crawl
-failed nominal torque/tracking/contact checks, so increasing speed is not a
-validated correction for leftward leaning. Original gaits remain available.
+Walking speed remains the separately saved Drive setting. This calibration update
+does not change it. A Pi software update requires a service restart; support and
+disarm before updating.

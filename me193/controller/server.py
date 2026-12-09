@@ -32,7 +32,7 @@ class RobotClient:
         # Its later sequence safely makes a subsequently retried older command stale.
         neutral = kind == 'manual' and all((payload or {}).get(axis, 0) == 0 for axis in ('forward','turn','arm_x','arm_y'))
         try:
-            if kind in ("estop", "disarm") or neutral:
+            if kind in ("estop", "disarm", "servo_calibration_release") or neutral:
                 return self._command(kind, payload)
             with self.wire_lock:
                 return self._command(kind, payload)
@@ -50,7 +50,7 @@ class RobotClient:
                             type=kind, payload=payload or {}, token=self.token)
             address = (self.host, self.port)
         packet = json.dumps(envelope, allow_nan=False).encode()
-        timeout = 30.0 if kind == "setup_scan" else 1.5 if kind.startswith("setup_") else self.timeout
+        timeout = 30.0 if kind == "setup_scan" else 2.0 if kind.startswith('servo_calibration_') else 1.5 if kind.startswith("setup_") else self.timeout
         if len(packet) > 60000:
             raise ValueError("Command exceeds UDP payload limit")
         # A connected socket accepts replies only from the configured robot.

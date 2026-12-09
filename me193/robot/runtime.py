@@ -55,6 +55,7 @@ class RobotRuntime:
         self.output_started = {}
         self.last_identify = None
         self.last_readdress = None
+        self.calibration_released = False
         self.calibration_reading = {}
         self.calibration_move_until = 0.0
 
@@ -83,6 +84,7 @@ class RobotRuntime:
 
     def stop(self, state='disarmed'):
         self.armed = False
+        self.calibration_released = False
         self.state = state
         self.steps.clear()
         self.step_command = None
@@ -105,7 +107,7 @@ class RobotRuntime:
                 'positions': dict(self.hardware.positions), 'outputs': dict(self.hardware.outputs),
                 'gait': self.gait_id, 'gaits': list(self.gaits), 'gait_speed_scale': self.gait_speed_scale,
                 'script': {'active': self.step_command, 'remaining': len(self.steps)},
-                'calibration': dict(self.calibration_reading,
+                'calibration': dict(self.calibration_reading, released=self.calibration_released and not self.armed,
                                     busy=self.clock() < self.calibration_move_until,
                                     move_remaining_s=max(0., self.calibration_move_until-self.clock())),
                 'ble': {'mode': self.ble.mode, 'devices': self.ble.snapshot(), 'error': self.ble.error},
@@ -175,40 +177,71 @@ class RobotRuntime:
             raise ValueError(f'Could not read a valid physical angle for {name}; retry the read') from exc
 
     def persist_servo_center(self, name, center, expected, measured=None):
+        self.persist_servo_centers({name:center}, {name:expected}, measured is not None)
+
+    def persist_servo_centers(self, centers, expected, measured=False):
         if self.config_path is None:
             raise ValueError('Servo center changes require a persistent robot configuration path')
-        joint = self.config['joints'][name]
-        if abs(finite(expected, 0, 240)-joint['zero_deg']) > 1e-9:
-            raise ValueError('Servo center changed; reload the current center and try again')
-        center = finite(center, 0, 240)
         updated = copy.deepcopy(self.config)
-        new_joint = updated['joints'][name]
-        shift = math.radians(joint['zero_deg']-center)/joint['direction']
-        new_joint.update(zero_deg=center, min_rad=joint['min_rad']+shift, max_rad=joint['max_rad']+shift)
-        # Round endpoints inward by ULPs only; the hardware validator is strict.
-        for field, opposite in (('min_rad','max_rad'),('max_rad','min_rad')):
-            for _ in range(32):
-                raw = center+new_joint['direction']*math.degrees(new_joint[field])
-                if 0 <= raw <= 240:
-                    break
-                new_joint[field] = math.nextafter(new_joint[field], new_joint[opposite])
+        positions = dict(self.hardware.positions)
+        for name, center in centers.items():
+            joint = self.config['joints'][name]
+            if abs(finite(expected[name],0,240)-joint['zero_deg']) > 1e-9:
+                raise ValueError('Servo center changed; reload the current center and try again')
+            center = finite(center,0,240)
+            new_joint = updated['joints'][name]
+            shift = math.radians(joint['zero_deg']-center)/joint['direction']
+            new_joint.update(zero_deg=center, min_rad=joint['min_rad']+shift, max_rad=joint['max_rad']+shift)
+            for field, opposite in (('min_rad','max_rad'),('max_rad','min_rad')):
+                for _ in range(32):
+                    raw = center+new_joint['direction']*math.degrees(new_joint[field])
+                    if 0 <= raw <= 240: break
+                    new_joint[field] = math.nextafter(new_joint[field],new_joint[opposite])
+            for gait in self.gaits.values():
+                wave = gait['joints'].get(name)
+                if wave and (wave['offset_rad']-abs(wave['amplitude_rad']) < new_joint['min_rad']-1e-10
+                             or wave['offset_rad']+abs(wave['amplitude_rad']) > new_joint['max_rad']+1e-10):
+                    raise ValueError('Center would put stored gait '+gait['id']+' outside servo travel; centers were not changed')
+            positions[name] = 0. if measured else positions[name]+shift
         validate_config(updated)
-        for gait in self.gaits.values():
-            wave = gait['joints'].get(name)
-            if wave and (wave['offset_rad']-abs(wave['amplitude_rad']) < new_joint['min_rad']-1e-10
-                         or wave['offset_rad']+abs(wave['amplitude_rad']) > new_joint['max_rad']+1e-10):
-                raise ValueError('Center would put stored gait '+gait['id']+' outside servo travel; center was not changed')
         try:
             self.save_config(updated)
         except OSError as exc:
             raise ValueError('Could not save servo center; calibration is unchanged') from exc
-        position = (self.hardware.positions[name]+shift if measured is None
-                    else math.radians(measured-center)/joint['direction'])
-        joint.update(new_joint)
-        self.hardware.config['joints'][name].update(new_joint)
-        self.hardware.positions[name] = position
+        for name in centers:
+            self.config['joints'][name].update(updated['joints'][name])
+            self.hardware.config['joints'][name].update(updated['joints'][name])
+            self.hardware.positions[name] = positions[name]
+
+    def verify_calibration_released(self):
+        try:
+            if any(self.hardware.torque_enabled(name) for name in self.config['joints']):
+                raise ValueError('A motor still has torque enabled')
+        except Exception as exc:
+            self.calibration_released = False
+            raise ValueError('Could not verify all motors released; press Release all motors again') from exc
 
     def dispatch(self, kind, payload):
+        if kind == 'arm': self.calibration_released = False
+        if kind == 'servo_calibration_release':
+            if self.setup or set(self.config['joints']) != set(LOGICAL_SERVO_IDS):
+                raise ValueError('Use the configured ten-motor robot for calibration')
+            self.stop('calibration_released')
+            self.verify_calibration_released()
+            self.calibration_released = True
+            self.calibration_reading = dict(saved_all=False)
+            return
+        if kind == 'servo_calibration_capture_all':
+            if self.armed or not self.calibration_released:
+                raise ValueError('Release all motors before saving straight positions')
+            expected = payload.get('expected_zero_deg')
+            if not isinstance(expected,dict) or set(expected) != set(self.config['joints']):
+                raise ValueError('Reload all ten motor centers before saving')
+            self.verify_calibration_released()
+            angles = {name:self.read_calibration_angle(name) for name in self.config['joints']}
+            self.persist_servo_centers(angles, expected, measured=True)
+            self.calibration_reading = dict(saved_all=True,raw_degrees=angles,read_at=self.clock())
+            return
         if kind == 'servo_calibration_read':
             name = payload['joint']; angle = self.read_calibration_angle(name)
             self.calibration_reading = dict(joint=name, raw_deg=angle,

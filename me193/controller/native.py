@@ -96,7 +96,7 @@ class MissionControl(QWidget):
     def message(self,text):self.notice.setText(str(text)[:400]);self.notice.setToolTip(str(text))
     def motion_change_pending(self):return self.pending_gait is not None or self.pending_speed is not None
     def send(self,kind,payload=None):
-        if self.motion_change_pending() and kind in ('estop','disarm'):self.finish_gait_switch()
+        if self.motion_change_pending() and kind in ('estop','disarm','servo_calibration_release'):self.finish_gait_switch()
         if self.motion_change_pending() and kind=='manual' and any((payload or {}).get(axis,0) for axis in ('forward','turn','arm_x','arm_y')):return False
         if self.updating and kind not in ('estop','disarm'):return
         if not self.connected and kind!='estop':self.message('Connect to the robot in System first.');return
@@ -387,45 +387,36 @@ class MissionControl(QWidget):
         d.open()
     def calibration_dialog(self):
         d,box=self.dialog('Calibrate straight joints');self.calibration_panel=d
-        hint=label('Arm from Drive. Support the robot with legs and arm clear; 120° straightens the joints.','muted');hint.setWordWrap(True);box.addWidget(hint)
-        self.calibration_supported=QCheckBox('Robot supported; legs and arm clear');box.addWidget(self.calibration_supported)
-        self.calibration_supported.toggled.connect(lambda _:self.render_calibration(getattr(self,'telemetry',{})))
-        box.addWidget(button('All 10 motors → 120°',lambda:self.calibration_move('all'),'primary'))
-        self.calibration_joint=InlineChoice(self)
-        for name in self.config['joints']:self.calibration_joint.addItem(joint_title(name),name)
-        box.addWidget(self.calibration_joint)
-        self.calibration_feedback=label('','muted');box.addWidget(self.calibration_feedback)
-        box.addLayout(row(button('−1°',lambda:self.calibration_move('joint',-1)),button('+1°',lambda:self.calibration_move('joint',1))))
-        self.calibration_capture_button=button('Save straight',self.calibration_capture,'primary');self.calibration_capture_button.setEnabled(False);box.addWidget(self.calibration_capture_button)
-        self.calibration_joint.currentIndexChanged.connect(self.calibration_selected)
-        self.calibration_selected();d.open()
-    def calibration_selected(self,_index=None):
+        self.calibration_pending=False
+        hint=label('Support the robot. Release the motors, straighten all ten joints by hand, then save. Keep servo power on.','muted');hint.setWordWrap(True);box.addWidget(hint)
+        self.calibration_release_button=button('Release all motors',self.calibration_release)
+        box.addWidget(self.calibration_release_button)
+        self.calibration_capture_button=button('Save all straight positions',self.calibration_capture,'primary')
+        self.calibration_capture_button.setEnabled(False);box.addWidget(self.calibration_capture_button)
+        self.calibration_feedback=label('','muted');self.calibration_feedback.setWordWrap(True);box.addWidget(self.calibration_feedback)
+        self.render_calibration(getattr(self,'telemetry',{}));d.open()
+    def calibration_release(self):
+        if self.calibration_pending:return
+        self.reset_input();self.calibration_pending=True
         self.render_calibration(getattr(self,'telemetry',{}))
-    def calibration_read(self):
-        self.send('servo_calibration_read',{'joint':self.calibration_joint.currentData()})
-    def calibration_move(self,scope,delta=None):
-        if not self.calibration_supported.isChecked():self.message('Support the body and confirm the legs are clear first.');return
-        if not getattr(self,'telemetry',{}).get('armed'):self.message('Arm the supported robot before jogging.');return
-        name=self.calibration_joint.currentData()
-        joints=list(self.config['joints']) if scope=='all' else [name]
-        payload={'joints':joints}
-        payload['raw_deg' if delta is None else 'delta_deg']=120 if delta is None else delta
-        self.calibration_capture_button.setEnabled(False)
-        self.send('servo_calibration_move',payload)
+        if not self.send('servo_calibration_release',{}):
+            self.calibration_pending=False;self.render_calibration(getattr(self,'telemetry',{}))
     def calibration_capture(self):
-        name=self.calibration_joint.currentData()
-        assignments=getattr(self,'telemetry',{}).get('setup',{}).get('assignments',{})
-        if not self.calibration_capture_button.isEnabled() or name not in assignments:
-            self.message('Arm the supported robot and wait for movement to finish.');return
-        self.calibration_capture_button.setEnabled(False)
-        self.send('servo_calibration_capture',{'joint':name,'expected_zero_deg':assignments[name]['zero_deg']})
+        telemetry=getattr(self,'telemetry',{})
+        assignments=telemetry.get('setup',{}).get('assignments',{})
+        if not self.calibration_capture_button.isEnabled() or len(assignments)!=10:
+            self.message('Release all motors before saving straight positions.');return
+        self.calibration_pending=True;self.render_calibration(telemetry)
+        if not self.send('servo_calibration_capture_all',{'expected_zero_deg':{name:joint['zero_deg'] for name,joint in assignments.items()}}):
+            self.calibration_pending=False;self.render_calibration(telemetry)
     def render_calibration(self,telemetry):
         if not hasattr(self,'calibration_panel') or self.calibration_panel.closed:return
-        feedback=telemetry.get('calibration',{});name=self.calibration_joint.currentData()
-        saved=self.config['joints'][name]['zero_deg'];busy=feedback.get('busy',False)
-        self.calibration_feedback.setText(f'Saved straight: {saved:.2f}°'+(' · Moving' if busy else ''))
-        # Capture itself performs a fresh encoder read; no separate Read step.
-        self.calibration_capture_button.setEnabled(bool(telemetry.get('armed')) and self.calibration_supported.isChecked() and not busy)
+        feedback=telemetry.get('calibration',{});pending=self.calibration_pending
+        released=bool(feedback.get('released')) and not telemetry.get('armed',True)
+        ready=released and len(telemetry.get('setup',{}).get('assignments',{}))==10
+        self.calibration_release_button.setEnabled(not pending)
+        self.calibration_capture_button.setEnabled(ready and not pending)
+        self.calibration_feedback.setText('Waiting for robot…' if pending else 'All 10 straight positions saved. Motors remain released.' if released and feedback.get('saved_all') else 'Motors released. Straighten all ten joints, then save.' if released else '')
     def center_trim_dialog(self):
         d,box=self.dialog('Servo center trim');self.trim_panel=d
         hint=label('Correct hub alignment without changing motor IDs. Disarm first. Saving changes the software center only; it does not move a motor.','muted');hint.setWordWrap(True);box.addWidget(hint)
@@ -549,6 +540,11 @@ class MissionControl(QWidget):
         if kind=='connect' and not self.config.get('_demo') and self.backend.token:
             try:save_pairing(self.config_dir,self.backend.host,self.backend.port,self.backend.token)
             except OSError:self.message('Connected, but could not save pairing. Check the state folder permissions.');return
+        if kind in ('servo_calibration_release','servo_calibration_capture_all'):
+            self.calibration_pending=False
+            if isinstance(result,dict) and 'telemetry' in result:self.on_telemetry(result['telemetry'])
+            self.render_calibration(getattr(self,'telemetry',{}))
+            self.message('All 10 straight positions saved. Motors remain released.' if kind=='servo_calibration_capture_all' else 'Motors released. Straighten all ten joints by hand.');return
         if kind=='servo_calibration_capture':
             self.message('Measured straight position saved. No motor moved.');return
         if kind=='servo_center':
@@ -586,6 +582,8 @@ class MissionControl(QWidget):
         if kind in ('download_gaits','gait_update','updates'):self.reload_gaits()
         if kind not in ('heartbeat','manual','status'):self.message(kind.replace('_',' ')+' acknowledged')
     def on_failed(self,kind,error):
+        if kind in ('servo_calibration_release','servo_calibration_capture_all'):
+            self.calibration_pending=False;self.render_calibration(getattr(self,'telemetry',{}))
         if kind in ('ssh_pair','pi_update'):self.pending_ssh_credentials=None
         if kind in ('software_update','pi_update'):self.updating=False;self.application_update_button.setEnabled(True)
         if kind=='pi_update':
