@@ -152,7 +152,11 @@ class IntegratedSystemTests(unittest.TestCase):
         for name,value in self.runtime.hardware.positions.items():
             self.assertGreaterEqual(value,self.config['joints'][name]['min_rad'])
             self.assertLessEqual(value,self.config['joints'][name]['max_rad'])
-        with self.assertRaises(urllib.error.HTTPError):self.post('gait_upload',{'gait':gait})
+        before=dict(self.runtime.hardware.positions)
+        self.post('gait_upload',{'gait':gait})
+        self.assertTrue(self.runtime.armed)
+        self.assertEqual(self.runtime.hardware.positions,before)
+        self.assertIsNone(self.runtime.step_command)
         self.post('disarm');bad=copy.deepcopy(gait);bad['model_id']='wrong-model'
         with self.assertRaises(urllib.error.HTTPError):self.post('gait_upload',{'gait':bad})
 

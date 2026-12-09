@@ -89,6 +89,14 @@ class RobotRuntime:
         self.hardware.stop()
         self.output_started.clear()
 
+    def hold_for_gait_change(self):
+        """Cancel playback without releasing torque or commanding a new pose."""
+        self.steps.clear()
+        self.step_command = None
+        self.step_remaining = 0.0
+        self.manual = dict.fromkeys(self.manual, 0.)
+        self.phase_time = 0.0
+
     def telemetry(self):
         return {'state': self.state, 'armed': self.armed, 'estop': self.estop,
                 'positions': dict(self.hardware.positions), 'outputs': dict(self.hardware.outputs),
@@ -274,22 +282,28 @@ class RobotRuntime:
             self.ble.mode = payload['mode']
             return
         if kind in ('gait_upload', 'gait_select'):
-            if self.armed:
-                raise ValueError('Disarm before changing gait definitions')
+            if self.stand_in_progress:
+                raise ValueError('Wait for Stand to finish before changing gaits')
             if kind == 'gait_upload':
                 gait = self.check_gait(payload['gait'])
                 if self.gait_dir:
                     # No externally supplied filenames or executable programming.
                     import hashlib
-                    self.gait_dir.mkdir(parents=True, exist_ok=True)
                     path = self.gait_dir / (hashlib.sha256(gait['id'].encode()).hexdigest() + '.json')
                     temp = path.with_suffix('.tmp')
-                    temp.write_text(json.dumps(gait, indent=2), encoding='utf-8')
-                    temp.replace(path)
+                    try:
+                        self.gait_dir.mkdir(parents=True, exist_ok=True)
+                        temp.write_text(json.dumps(gait, indent=2), encoding='utf-8')
+                        temp.replace(path)
+                    except OSError as exc:
+                        raise ValueError('Could not save gait; the active gait is unchanged') from exc
+                if gait['id'] == self.gait_id:
+                    self.hold_for_gait_change()
                 self.gaits[gait['id']] = gait
             else:
                 if payload['id'] not in self.gaits:
                     raise ValueError('Unknown gait')
+                self.hold_for_gait_change()
                 self.gait_id = payload['id']
             return
         if not self.armed:

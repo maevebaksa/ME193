@@ -4,6 +4,14 @@ import pytest
 from scripts.build_recovered_crawl import build
 
 
+def test_all_shipped_controller_gaits_fit_upload_transport():
+    root=Path(__file__).resolve().parents[1]
+    for path in (root/'gaits/forward120').glob('*.json'):
+        gait=json.loads(path.read_text())
+        packet=dict(version=1,id='x'*32,seq=99999999999999999,type='gait_upload',payload={'gait':gait},token='x'*256)
+        assert len(json.dumps(packet).encode())<60000,path.name
+
+
 def test_controller_upload_fits_udp_and_preserves_motion():
     root=Path(__file__).resolve().parents[1]
     gait=build()

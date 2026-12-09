@@ -79,3 +79,50 @@ def test_y_grabs_and_a_activates_focused_control(window):
     assert selected==[True]
     assert not any(kind=='grip' for kind,payload in backend.calls)
     widget.preview=True
+
+
+def test_gait_switch_pauses_then_uploads_selects_and_requires_l1_release(window):
+    widget,backend=window
+    widget.preview=False;widget.active=True;widget.page=0;widget.inhibit=False
+    widget.gamepad=SimpleNamespace(poll=lambda:((0,-1,0,0),{'lb'},True))
+    widget.on_telemetry({'gait':'previous','armed':True})
+    widget.select_gait()
+    requested=widget.pending_gait
+    assert backend.calls[-1]==('manual',dict(forward=0,turn=0,arm_x=0,arm_y=0))
+    assert not any(kind=='gait_upload' for kind,_ in backend.calls)
+    widget.tick()
+    widget.on_completed('stop_motion',{})
+    assert backend.calls[-1][0]=='gait_upload'
+    widget.on_completed('gait_upload',{})
+    assert widget.pending_gait==requested
+    assert backend.calls[-1]==('gait_select',{'id':requested})
+    assert widget.active_gait_label.text()=='Active gait: previous'
+    count=len(backend.calls);widget.tick();assert len(backend.calls)==count
+    widget.on_completed('gait_select',{'telemetry':{'gait':requested,'armed':True}})
+    assert widget.pending_gait is None and widget.telemetry['armed']
+    assert 'previous' not in widget.active_gait_label.text()
+    widget.tick();assert len(backend.calls)==count
+    widget.gamepad=SimpleNamespace(poll=lambda:((0,0,0,0),set(),True));widget.tick()
+    widget.gamepad=SimpleNamespace(poll=lambda:((0,-1,0,0),{'lb'},True));widget.last_drive=0;widget.tick()
+    assert backend.calls[-1][0]=='manual' and backend.calls[-1][1]['forward']==1
+    assert not any(kind=='disarm' for kind,_ in backend.calls)
+    widget.preview=True
+
+
+@pytest.mark.parametrize('failure',['gait_upload','gait_select','stop_motion'])
+def test_gait_switch_failure_unblocks_selector_but_holds_motion(window,failure):
+    widget,backend=window
+    widget.select_gait();widget.on_failed(failure,'specific failure')
+    assert widget.pending_gait is None
+    assert widget.select_gait_button.isEnabled()
+    assert widget.inhibit and not widget.held
+    assert widget.notice.text()=='specific failure'
+
+
+def test_gait_selection_must_be_confirmed_by_robot(window):
+    widget,backend=window
+    widget.select_gait();widget.on_completed('stop_motion',{})
+    widget.on_completed('gait_upload',{})
+    widget.on_completed('gait_select',{'telemetry':{'gait':'different'}})
+    assert widget.pending_gait is None and widget.inhibit
+    assert 'did not confirm' in widget.notice.text()

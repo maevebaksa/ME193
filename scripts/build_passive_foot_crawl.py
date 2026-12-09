@@ -45,7 +45,9 @@ def build():
             h,k=planar_ik(*foot_target(leg,phase))
             if abs(h)>math.radians(120) or not 0<=k<=math.radians(120):
                 raise ValueError('Outside electrical range')
-            positions[leg+'_hip']=h;positions[leg+'_knee']=k
+            # Preserve all phases while fitting the JSON UDP transport. This is
+            # less than 0.0003 degrees of rounding error per joint.
+            positions[leg+'_hip']=round(h,5);positions[leg+'_knee']=round(k,5)
         frames.append(dict(phase=phase,positions=positions))
     joints={}
     for name in frames[0]['positions']:

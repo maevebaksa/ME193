@@ -289,11 +289,13 @@ def test_native_gamepad_deadman_and_two_stick_mapping(window):
     assert backend.calls[-1]==('manual',{'forward':.6,'turn':.4,'arm_x':.3,'arm_y':.2})
     pad.buttons=set();widget.tick()
     assert backend.calls[-1]==('manual',{'forward':0,'turn':0,'arm_x':0,'arm_y':0})
-    pad.buttons={'a'};widget.tick();assert backend.calls[-1]==('grip',{'closed':True})
+    pad.buttons={'y'};widget.tick();assert backend.calls[-1]==('grip',{'closed':True})
     pad.buttons={'x'};widget.tick();assert backend.calls[-1]==('grip',{'closed':False})
 
 def test_native_gait_selection_waits_for_upload_ack(window):
     widget,backend=window;widget.select_gait()
+    assert backend.calls[-1][0]=='manual'
+    widget.on_completed('stop_motion',{})
     assert backend.calls[-1][0]=='gait_upload'
     identity=backend.calls[-1][1]['gait']['id']
     widget.on_completed('gait_upload',{})
@@ -419,3 +421,25 @@ def test_connection_refused_explains_robot_service_without_exposing_token(monkey
     with pytest.raises(ConnectionError) as error:client.command('status')
     assert 'pi.local:19300' in str(error.value) and 'me193-robot.service' in str(error.value)
     assert 'secret-token' not in str(error.value)
+
+
+def test_native_ui_switches_gait_over_udp_without_disarming(app,udp_robot,tmp_path):
+    from me193.controller.native import MissionControl
+    runtime,port=udp_robot
+    backend=Backend(port=port,token='native-test')
+    config=json.loads((ROOT/'configs/robot.json').read_text())
+    widget=MissionControl(backend,config,ROOT/'gaits',config_dir=tmp_path,preview=True)
+    widget.timer.stop();widget.heartbeat.stop();widget.update_timer.stop()
+    failures=[];backend.failed.connect(lambda kind,error:failures.append((kind,error)))
+    try:
+        backend.connect_robot('127.0.0.1',port,'native-test');until(lambda:backend.connected)
+        backend.command('arm');until(lambda:runtime.armed)
+        candidate=copy.deepcopy(widget.gaits[0]);candidate['id']='ui-switch-test'
+        widget.gaits.append(candidate);widget.gait_choice.addItem(candidate['name'],candidate['id'])
+        widget.gait_choice.setCurrentIndex(widget.gait_choice.findData(candidate['id']))
+        widget.select_gait();until(lambda:widget.pending_gait is None)
+        assert not failures
+        assert runtime.armed and runtime.gait_id==candidate['id']
+        assert widget.telemetry['gait']==candidate['id']
+        assert widget.inhibit and widget.select_gait_button.isEnabled()
+    finally:widget.close()

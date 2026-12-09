@@ -32,7 +32,8 @@ def test_explicit_matching_research_config_upload_select_never_moves(tmp_path):
  assert runtime.hardware.positions==before
  assert len(list((tmp_path/'received').glob('*.json')))==1
  runtime.dispatch('arm',{})
- with pytest.raises(ValueError,match='Disarm'):runtime.dispatch('gait_upload',{'gait':gait})
+ runtime.dispatch('gait_upload',{'gait':gait})
+ assert runtime.armed and runtime.hardware.positions==before
 
 
 def test_bundle_download_is_data_only_and_exact(tmp_path,monkeypatch):
