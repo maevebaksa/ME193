@@ -1,0 +1,157 @@
+{
+  "foot_variant": {
+    "variant": {
+      "id": "stop_15",
+      "hinge_offsets_deg": [
+        -15.0,
+        15.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "mass_mode": "constant_density"
+    },
+    "feet": {
+      "fl": {
+        "mass_before_kg": 0.01566341792394824,
+        "mass_after_kg": 0.01566341792394824,
+        "hinge_before_rad": [
+          -2.02780009617,
+          1.11379255742
+        ],
+        "hinge_after_rad": [
+          -0.918587775794012,
+          -0.3949890001957132
+        ],
+        "hinge_reference_rad": -0.6567883879948626,
+        "hinge_requested_rad": [
+          -0.918587775794012,
+          -0.3949890001957132
+        ]
+      },
+      "fr": {
+        "mass_before_kg": 0.01566341068467882,
+        "mass_after_kg": 0.01566341068467882,
+        "hinge_before_rad": [
+          -1.9989900195,
+          1.14260263409
+        ],
+        "hinge_after_rad": [
+          -0.8897786382516599,
+          -0.36617986265336117
+        ],
+        "hinge_reference_rad": -0.6279792504525106,
+        "hinge_requested_rad": [
+          -0.8897786382516599,
+          -0.36617986265336117
+        ]
+      },
+      "rl": {
+        "mass_before_kg": 0.015756167273497754,
+        "mass_after_kg": 0.015756167273497754,
+        "hinge_before_rad": [
+          -1.37950146569,
+          1.7620911879
+        ],
+        "hinge_after_rad": [
+          0.01768272198345827,
+          0.541281497581757
+        ],
+        "hinge_reference_rad": 0.2794821097826077,
+        "hinge_requested_rad": [
+          0.01768272198345827,
+          0.541281497581757
+        ]
+      },
+      "rr": {
+        "mass_before_kg": 0.015663409812558687,
+        "mass_after_kg": 0.015663409812558687,
+        "hinge_before_rad": [
+          -1.31480795649,
+          1.8267846971
+        ],
+        "hinge_after_rad": [
+          0.08237793085037931,
+          0.6059767064486781
+        ],
+        "hinge_reference_rad": 0.3441773186495287,
+        "hinge_requested_rad": [
+          0.08237793085037931,
+          0.6059767064486781
+        ]
+      }
+    },
+    "scope": "Scaled CAD sensitivity only, not manufacturing CAD or clearance validation. Stops are fixed passive relative-joint limits, not world-leveling control.",
+    "identity": false
+  },
+  "gait_id": "research-foot-catch-crawl",
+  "pad_mode": "full",
+  "duration_s": 62.504317010636804,
+  "settle_s": 3.0,
+  "scale": 0.25,
+  "mu_high": 1.8,
+  "mu_low": 0.25,
+  "trim_m": 0.004,
+  "damping": 0.001,
+  "initial_pitch_deg": 0.0,
+  "reference_mode": "previous_reference",
+  "joint_limit_mode": "cad",
+  "artificial_push": {
+    "force_x_N": 0.0,
+    "start_s": 5.0,
+    "duration_s": 0.5
+  },
+  "speed_m_s": 0.00038743528066087675,
+  "drift_m": -0.0008875490313701613,
+  "distance_m": 0.023054071761549853,
+  "fallen": false,
+  "body_tilt_peak_deg": 12.462654159746867,
+  "loaded_tilt_peak_deg": 11.139628931693895,
+  "loaded_tilt_time_s": {
+    "30": 0.0,
+    "60": 0.0,
+    "80": 0.0
+  },
+  "longest_loaded_tip_s": 0.0,
+  "tracking_peak_deg": 3.741883565583875,
+  "tracking_mean_peak_deg": 2.3421427901361507,
+  "torque_utilization_peak": 0.770098989172559,
+  "feet": {
+    "fl": {
+      "loaded_tilt_peak_deg": 11.139628931693895,
+      "loaded_tip_s": 0.0,
+      "max_passive_actuator_torque_Nm": 0.0,
+      "minimum_stop_margin_deg": -3.1690993296305687,
+      "near_stop_time_s": 2.4600000000000017
+    },
+    "fr": {
+      "loaded_tilt_peak_deg": 11.138184837058288,
+      "loaded_tip_s": 0.0,
+      "max_passive_actuator_torque_Nm": 0.0,
+      "minimum_stop_margin_deg": -3.102998090693219,
+      "near_stop_time_s": 2.3800000000000017
+    },
+    "rl": {
+      "loaded_tilt_peak_deg": 11.138188346796019,
+      "loaded_tip_s": 0.0,
+      "max_passive_actuator_torque_Nm": 0.0,
+      "minimum_stop_margin_deg": -1.3745352733795237,
+      "near_stop_time_s": 2.0000000000000013
+    },
+    "rr": {
+      "loaded_tilt_peak_deg": 10.737795139859214,
+      "loaded_tip_s": 0.0,
+      "max_passive_actuator_torque_Nm": 0.0,
+      "minimum_stop_margin_deg": -0.7344959841554468,
+      "near_stop_time_s": 1.9200000000000013
+    }
+  },
+  "wall_time_s": 9.98399999999674,
+  "model_mass_kg": 2.5344654242249725,
+  "complete_cycles": 2.0,
+  "caveat": "Floor-induced tipping model only, NOT reproduction of bracket/rubber mechanical latch. Convex foot hull, unmeasured pad friction/damping, no pad lip geometry, estimated 6V torque-speed envelope. No measured motor controller or heat model. Electrical joint-limit hypothesis, if selected, does NOT establish mechanical clearance.",
+  "friction_model": "Per-contact sole/edge classification in foot-local coordinates with constraints rebuilt after friction changes; trimmed removes both fore/aft sole ends.",
+  "control_model": "20ms outward-v2 foot-space target slew and unmeasured timed-servo reference hypothesis; passive feet initialized level once, never actuated. Utilization uses unclipped PD demand, not saturated delivered torque."
+}

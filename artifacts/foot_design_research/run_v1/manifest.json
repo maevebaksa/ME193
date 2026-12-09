@@ -1,0 +1,105 @@
+{
+  "deadline": "2026-12-09T08:00:00-05:00",
+  "variants": {
+    "baseline": {
+      "id": "baseline"
+    },
+    "shorter": {
+      "id": "shorter",
+      "scale": [
+        0.8,
+        1.0,
+        1.0
+      ]
+    },
+    "longer": {
+      "id": "longer",
+      "scale": [
+        1.2,
+        1.0,
+        1.0
+      ]
+    },
+    "wider": {
+      "id": "wider",
+      "scale": [
+        1.0,
+        1.3,
+        1.0
+      ]
+    },
+    "short_wide": {
+      "id": "short_wide",
+      "scale": [
+        0.8,
+        1.3,
+        1.0
+      ]
+    },
+    "shorter_constant_mass": {
+      "id": "shorter_constant_mass",
+      "scale": [
+        0.8,
+        1.0,
+        1.0
+      ],
+      "mass_mode": "constant_mass"
+    },
+    "wider_constant_mass": {
+      "id": "wider_constant_mass",
+      "scale": [
+        1.0,
+        1.3,
+        1.0
+      ],
+      "mass_mode": "constant_mass"
+    },
+    "stop_15": {
+      "id": "stop_15",
+      "hinge_offsets_deg": [
+        -15.0,
+        15.0
+      ]
+    },
+    "stop_25": {
+      "id": "stop_25",
+      "hinge_offsets_deg": [
+        -25.0,
+        25.0
+      ]
+    },
+    "stop_35": {
+      "id": "stop_35",
+      "hinge_offsets_deg": [
+        -35.0,
+        35.0
+      ]
+    },
+    "stop_asymmetric": {
+      "id": "stop_asymmetric",
+      "hinge_offsets_deg": [
+        -15.0,
+        35.0
+      ]
+    },
+    "short_wide_stop25": {
+      "id": "short_wide_stop25",
+      "scale": [
+        0.8,
+        1.3,
+        1.0
+      ],
+      "hinge_offsets_deg": [
+        -25.0,
+        25.0
+      ]
+    }
+  },
+  "search_isolated": true,
+  "source_sha256": {
+    "scripts\\foot_design_sim.py": "d4f78cad562401e38a38c00858b45bb944b48ac6ef91a83bbe8a2bcaabe3bc53",
+    "scripts\\foot_design_variants.py": "57c52acf037eab2e97247f0534a2cf7522313cf3b1e2db822359e51a901810aa",
+    "scripts\\test_foot_designs.py": "48354feff0ce4535b5415783dfb27f396d66b84ff719cd1257c96e30397cf05e"
+  },
+  "note": "Parametric simulated contact geometries and ideal joint stops; not printable CAD or a reproduced physical latch. Fixed reference ankle angles; no world-level clamp."
+}

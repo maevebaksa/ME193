@@ -1,0 +1,1 @@
+Foot geometry and fixed hinge-limit sensitivity study. Not printable designs or hardware validation. Results and exact geometry assumptions: C:\Users\maeve\Documents\me193 code\artifacts\foot_design_research\run_v1

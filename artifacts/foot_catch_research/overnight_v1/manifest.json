@@ -1,0 +1,53 @@
+{
+  "seed": 1931209,
+  "budget": 2000,
+  "hours": 6.0,
+  "methods": [
+    "random",
+    "hillclimber"
+  ],
+  "bounds": {
+    "stroke": [
+      0.015,
+      0.075
+    ],
+    "lift": [
+      0.015,
+      0.045
+    ],
+    "down": [
+      0.185,
+      0.23
+    ],
+    "center": [
+      0.025,
+      0.095
+    ],
+    "duty": [
+      0.8,
+      0.9
+    ],
+    "frequency": [
+      0.12,
+      0.5
+    ],
+    "shift": [
+      0.0,
+      0.025
+    ]
+  },
+  "source_hashes": {
+    "scripts\\optimize_foot_catch.py": "2a9bd87918bccdec2726230fe16201fb8e6c1d6d17b6a645692023a760a31a39",
+    "scripts\\foot_catch_sim.py": "fdc0e7da102e9a4ddc7893286ccfd3485f316d38770cbe4fd61c649a140ab99a",
+    "models\\cad_mass_v5\\robot.xml": "eb80ca8ab5a7aec150a3f8eb5be278672497e1a55c0cae50b962ee983e48ed03",
+    "models\\cad_mass_v5\\profile.json": "a462128d49bc5d21c0bb8f4eb4607c5809c4e127a6feff065f80fa6774adbe7a",
+    "me193\\robot\\trajectory_transition.py": "c2ab6712112c58fe63809c1878977e23b66797aa1e489212c8d30121130abe49",
+    "me193\\leg_coordinates.py": "3092d1f02ce346d6c2fc5da3427398bddac6d7bfbfc8b449a2d02ea4fdf63bf5"
+  },
+  "scale": 0.25,
+  "control_s": 0.02,
+  "search_mu_high": 1.8,
+  "search_mu_low": 0.25,
+  "caveat": "Floor tipping surrogate only; real bracket latch, pad ribs, compliance and friction remain unmeasured.",
+  "qualification": "All full/trimmed nominal trials: loaded tilt<30deg; body tilt<20deg; tracking<10deg; utilization<0.85; forward speed>0.2mm/s; lateral drift<40mm; no fall. No automatic hardware publication."
+}

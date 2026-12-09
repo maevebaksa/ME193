@@ -1,0 +1,133 @@
+{
+  "foot_variant": {
+    "variant": {
+      "id": "shorter",
+      "scale": [
+        0.8,
+        1.0,
+        1.0
+      ],
+      "mass_mode": "constant_density"
+    },
+    "feet": {
+      "fl": {
+        "mass_before_kg": 0.01566341792394824,
+        "mass_after_kg": 0.012530734339158592,
+        "hinge_before_rad": [
+          -2.02780009617,
+          1.11379255742
+        ],
+        "hinge_after_rad": [
+          -2.02780009617,
+          1.11379255742
+        ]
+      },
+      "fr": {
+        "mass_before_kg": 0.01566341068467882,
+        "mass_after_kg": 0.012530728547743057,
+        "hinge_before_rad": [
+          -1.9989900195,
+          1.14260263409
+        ],
+        "hinge_after_rad": [
+          -1.9989900195,
+          1.14260263409
+        ]
+      },
+      "rl": {
+        "mass_before_kg": 0.015756167273497754,
+        "mass_after_kg": 0.012604933818798203,
+        "hinge_before_rad": [
+          -1.37950146569,
+          1.7620911879
+        ],
+        "hinge_after_rad": [
+          -1.37950146569,
+          1.7620911879
+        ]
+      },
+      "rr": {
+        "mass_before_kg": 0.015663409812558687,
+        "mass_after_kg": 0.01253072785004695,
+        "hinge_before_rad": [
+          -1.31480795649,
+          1.8267846971
+        ],
+        "hinge_after_rad": [
+          -1.31480795649,
+          1.8267846971
+        ]
+      }
+    },
+    "scope": "Scaled CAD sensitivity only, not manufacturing CAD or clearance validation. Stops are fixed passive relative-joint limits, not world-leveling control.",
+    "identity": false
+  },
+  "gait_id": "research-foot-catch-crawl",
+  "pad_mode": "full",
+  "duration_s": 62.504317010636804,
+  "settle_s": 3.0,
+  "scale": 0.25,
+  "mu_high": 1.8,
+  "mu_low": 0.25,
+  "trim_m": 0.004,
+  "damping": 0.001,
+  "initial_pitch_deg": 0.0,
+  "reference_mode": "previous_reference",
+  "joint_limit_mode": "cad",
+  "artificial_push": {
+    "force_x_N": 0.0,
+    "start_s": 5.0,
+    "duration_s": 0.5
+  },
+  "speed_m_s": 0.0003943148794726048,
+  "drift_m": -0.0005460078681804488,
+  "distance_m": 0.02346343759014892,
+  "fallen": false,
+  "body_tilt_peak_deg": 12.661416644769387,
+  "loaded_tilt_peak_deg": 11.323158439690628,
+  "loaded_tilt_time_s": {
+    "30": 0.0,
+    "60": 0.0,
+    "80": 0.0
+  },
+  "longest_loaded_tip_s": 0.0,
+  "tracking_peak_deg": 3.725628639703452,
+  "tracking_mean_peak_deg": 2.3514441082914086,
+  "torque_utilization_peak": 0.8350448596658697,
+  "feet": {
+    "fl": {
+      "loaded_tilt_peak_deg": 11.323158439690628,
+      "loaded_tip_s": 0.0,
+      "max_passive_actuator_torque_Nm": 0.0,
+      "minimum_stop_margin_deg": 60.18428794896409,
+      "near_stop_time_s": 0.0
+    },
+    "fr": {
+      "loaded_tilt_peak_deg": 11.322456982516409,
+      "loaded_tip_s": 0.0,
+      "max_passive_actuator_torque_Nm": 0.0,
+      "minimum_stop_margin_deg": 60.323864629564234,
+      "near_stop_time_s": 0.0
+    },
+    "rl": {
+      "loaded_tilt_peak_deg": 11.322594403300148,
+      "loaded_tip_s": 0.0,
+      "max_passive_actuator_torque_Nm": 0.0,
+      "minimum_stop_margin_deg": 68.50809990007296,
+      "near_stop_time_s": 0.0
+    },
+    "rr": {
+      "loaded_tilt_peak_deg": 10.865994625063287,
+      "loaded_tip_s": 0.0,
+      "max_passive_actuator_torque_Nm": 0.0,
+      "minimum_stop_margin_deg": 68.80844163973998,
+      "near_stop_time_s": 0.0
+    }
+  },
+  "wall_time_s": 10.51600000000326,
+  "model_mass_kg": 2.5219161430860355,
+  "complete_cycles": 2.0,
+  "caveat": "Floor-induced tipping model only, NOT reproduction of bracket/rubber mechanical latch. Convex foot hull, unmeasured pad friction/damping, no pad lip geometry, estimated 6V torque-speed envelope. No measured motor controller or heat model. Electrical joint-limit hypothesis, if selected, does NOT establish mechanical clearance.",
+  "friction_model": "Per-contact sole/edge classification in foot-local coordinates with constraints rebuilt after friction changes; trimmed removes both fore/aft sole ends.",
+  "control_model": "20ms outward-v2 foot-space target slew and unmeasured timed-servo reference hypothesis; passive feet initialized level once, never actuated. Utilization uses unclipped PD demand, not saturated delivered torque."
+}
