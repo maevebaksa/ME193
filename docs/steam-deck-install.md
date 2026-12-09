@@ -92,3 +92,10 @@ SSH credentials are stored per Pi address and SSH port in `ssh-credentials.json`
 
 
 Corrected-profile testing defaults to `gait_speed_scale: 0.25`: cycle progression and leg-transition slew run at quarter speed, while requested gait cycle counts take four times longer. Home/Stand duration and explicit wait seconds stay unchanged. Existing physical installations retain any explicit speed scale. Firmware-stored servo angle limits are separate from software bounds and must also permit the intended targets; a rejected servo command can fault and disarm the runtime.
+
+
+### Outward-reference correction (v2)
+
+The physical photographs and CAD-mesh audit establish a locally outward reference: front legs point robot-forward at center, rear legs point robot-rearward. Update the Deck application first, then use Update Pi to install the **outward 120 reference** gait versions and matching profile. This preserves the Pi's actual direction settings and center trims; it does not repeat earlier reversal patches. The globally-forward v1 conversions are archived, not loaded alongside the corrected gaits. Stand keeps its existing pose, waits for its five-second movement to finish before accepting joystick motion, and resets phase. Leg transitions use coordinated foot-space targets with joint-rate bounds.
+
+All three active gaits were checked at 1,000 samples in the CAD model, including mirrored rear references and passive-foot stops. The measured extra commanded depth during entry was removed. This is a geometric audit, not dynamic or physical stability certification. See `docs/coordinate-convention.md` and `artifacts/physical_pose_audit/metrics.json` for scope and figures. Support the robot when updating because its service is stopped and restarted disarmed.

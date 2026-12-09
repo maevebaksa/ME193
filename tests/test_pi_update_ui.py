@@ -52,7 +52,7 @@ def test_update_pi_completion_saves_host_profile_then_restarts(window,monkeypatc
     monkeypatch.setattr(widget,'restart_after_update',lambda:restarts.append(True))
     widget.on_completed('pi_update',{'host':'pi.local','updated':True})
     assert json.loads((widget.config_dir/'hardware-profile.json').read_text())=={
-        'host':'pi.local','model_id':'me193-hardware-forward120-v1'}
+        'host':'pi.local','model_id':'me193-hardware-outward120-v2'}
     assert restarts==[True] and widget.ssh_panel is None
 
 
@@ -92,12 +92,12 @@ def test_backend_disarms_before_ssh_update_and_unlocks_after_completion(app,tmp_
 
 
 @pytest.mark.parametrize('selected_host,expected_model',[
-    ('pi.local','me193-hardware-forward120-v1'),('other.local','me193-demo-v1')])
+    ('pi.local','me193-hardware-outward120-v2'),('other.local','me193-demo-v1')])
 def test_main_applies_updated_profile_only_to_matching_host(tmp_path,monkeypatch,selected_host,expected_model):
     from me193.controller import __main__ as launcher,native,native_core
     import PySide6.QtWidgets as widgets
     import PySide6.QtCore as core
-    (tmp_path/'hardware-profile.json').write_text(json.dumps({'host':'pi.local','model_id':'me193-hardware-forward120-v1'}))
+    (tmp_path/'hardware-profile.json').write_text(json.dumps({'host':'pi.local','model_id':'me193-hardware-outward120-v2'}))
     capture={}
     class App:
         def __init__(self,*args):pass

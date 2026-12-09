@@ -1,12 +1,12 @@
 {
-  "model_id": "me193-hardware-forward120-v1",
+  "model_id": "me193-hardware-outward120-v2",
   "calibrated": false,
   "serial_port": "/dev/ttyUSB0",
   "joints": {
     "fl_hip": {
       "id": 11,
       "zero_deg": 120,
-      "direction": 1,
+      "direction": -1,
       "min_rad": -2.0943951023931953,
       "max_rad": 2.0943951023931953
     },
@@ -20,7 +20,7 @@
     "fr_hip": {
       "id": 21,
       "zero_deg": 120,
-      "direction": 1,
+      "direction": -1,
       "min_rad": -2.0943951023931953,
       "max_rad": 2.0943951023931953
     },
@@ -34,7 +34,7 @@
     "rl_hip": {
       "id": 31,
       "zero_deg": 120,
-      "direction": 1,
+      "direction": -1,
       "min_rad": -2.0943951023931953,
       "max_rad": 2.0943951023931953
     },
@@ -48,7 +48,7 @@
     "rr_hip": {
       "id": 41,
       "zero_deg": 120,
-      "direction": 1,
+      "direction": -1,
       "min_rad": -2.0943951023931953,
       "max_rad": 2.0943951023931953
     },
@@ -171,8 +171,8 @@
   "valve_max_on_s": 3,
   "servo_bus_voltage_v": 6,
   "gait_slew_rad_s": 5.0,
-  "calibration_note": "Owner-confirmed: at electrical center both links point robot-forward. Existing calibrated directions and trims preserved. Limits are electrical travel only, NOT measured mechanical clearance.",
-  "default_gait": "hardware-forward120-four-leg-fast",
+  "calibration_note": "Owner-confirmed: at electrical center both links point locally outward (front +robotX, rear -robotX). Positive hip rotates locally down; positive knee bends further locally down. Existing calibrated directions and trims preserved. Limits are electrical travel only, NOT measured mechanical clearance.",
+  "default_gait": "hardware-outward120-four-leg-fast",
   "pad_setup": "Grippy pads on all four feet, including edges. Not for slippery rear pads.",
   "gait_speed_scale": 0.25
 }

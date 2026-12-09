@@ -43,6 +43,7 @@ class RobotRuntime:
         self.steps = []
         self.step_remaining = 0.0
         self.step_command = None
+        self.stand_in_progress = False
         self.owner = None
         self.sequence = {}
         self.cache = OrderedDict()
@@ -83,6 +84,7 @@ class RobotRuntime:
         self.state = state
         self.steps.clear()
         self.step_command = None
+        self.stand_in_progress = False
         self.manual = dict.fromkeys(self.manual, 0.)
         self.hardware.stop()
         self.output_started.clear()
@@ -293,6 +295,8 @@ class RobotRuntime:
         if not self.armed:
             raise ValueError('Arm the robot first')
         if kind == 'manual':
+            if self.stand_in_progress:
+                return  # Do not interrupt the timed Stand with a future cached pose.
             values = {key: finite(payload.get(key, 0), -1, 1) for key in self.manual}
             if values['turn'] and not self.turning_allowed():
                 values['turn'] = 0.
@@ -300,6 +304,7 @@ class RobotRuntime:
             self.step_command = None
             self.manual = values
         elif kind == 'servo':
+            if self.stand_in_progress:raise ValueError('Wait for Stand to finish before positioning a joint')
             self.steps.clear()
             self.step_command = None
             self.manual = dict.fromkeys(self.manual, 0.)
@@ -313,7 +318,8 @@ class RobotRuntime:
                 raise ValueError('enabled must be boolean')
             self.set_output(kind, payload['enabled'])
         elif kind in ('script', 'home', 'startup', 'shutdown'):
-            if kind in ('home','startup') and self.config.get('model_id') in ('me193-cad-clearance-v4','me193-hardware-forward120-v1'):
+            if self.stand_in_progress and kind == 'script':raise ValueError('Wait for Stand to finish before starting a path')
+            if kind in ('home','startup') and self.config.get('model_id') in ('me193-cad-clearance-v4','me193-hardware-forward120-v1','me193-hardware-outward120-v2'):
                 from .standing import standing_pose
                 steps = [{'command': 'pose', 'positions': standing_pose(self.config), 'duration_s': 5.0}]
             elif kind == 'home':
@@ -327,6 +333,7 @@ class RobotRuntime:
                 else:
                     steps = [{'command': 'disarm'}]
             checked = self.validate_steps(steps)
+            self.stand_in_progress = kind in ('home','startup') and self.config.get('model_id') == 'me193-hardware-outward120-v2'
             self.manual = dict.fromkeys(self.manual, 0.)
             self.steps = checked
             self.step_command = None
@@ -403,6 +410,9 @@ class RobotRuntime:
             self.step_remaining -= dt
             if self.step_remaining <= 0:
                 self.step_command = None
+                if self.stand_in_progress:
+                    self.stand_in_progress = False
+                    self.phase_time = 0.
         # Instantaneous steps may be consumed together; bounded by script length.
         while not self.step_command and self.steps:
             step = self.steps.pop(0)
@@ -441,9 +451,13 @@ class RobotRuntime:
                 # Use the verified gait rate within the configured robot ceiling.
                 rate=finite(gait.get('metadata',{}).get('target_slew_rad_s',self.config.get('gait_slew_rad_s',1.0)),.05,5.)
                 rate *= self.gait_speed_scale * drive_rate
-                for name,value in targets.items():
-                    current=self.hardware.positions[name]
-                    targets[name]=current+max(-rate*dt,min(rate*dt,value-current))
+                if self.config.get('model_id') == 'me193-hardware-outward120-v2':
+                    from .trajectory_transition import slew_foot_targets
+                    targets=slew_foot_targets(self.config,self.hardware.positions,targets,dt,rate)
+                else:
+                    for name,value in targets.items():
+                        current=self.hardware.positions[name]
+                        targets[name]=current+max(-rate*dt,min(rate*dt,value-current))
             self.hardware.move(targets,duration_ms=max(1,round(dt*1000)))
         arm_joints = self.config.get('arm_joints', [])
         targets = {}

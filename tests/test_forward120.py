@@ -9,6 +9,7 @@ import sys
 import pytest
 from me193.robot.standing import standing_pose,UPPER_M,LOWER_M
 from me193.shared import validate_gait
+from me193.leg_coordinates import outward_sign,planar_fk,MODEL_ID,planar_ik
 
 ROOT=Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location('configure_forward120',ROOT/'scripts/configure_forward120.py')
@@ -33,7 +34,7 @@ def test_retarget_preserves_original_foot_paths_timing_arms_and_limits():
                 target=fk(profile,leg,prior[leg+'_hip'],prior[leg+'_knee'])-item['hip_origin_m']
                 a=math.hypot(item['knee_vector_m'][0],item['knee_vector_m'][2]);b=math.hypot(item['toe_vector_m'][0],item['toe_vector_m'][2])
                 h,k=q[leg+'_hip'],q[leg+'_knee']
-                assert a*math.cos(h)+b*math.cos(h+k)==pytest.approx(target[0],abs=1e-12)
+                assert outward_sign(leg)*(a*math.cos(h)+b*math.cos(h+k))==pytest.approx(target[0],abs=1e-12)
                 assert a*math.sin(h)+b*math.sin(h+k)==pytest.approx(-target[2],abs=1e-12)
                 assert 0<=k<=math.radians(120) and abs(h)<=math.radians(120)
 
@@ -82,3 +83,48 @@ def test_cli_writes_forward120_service_without_starting_it(tmp_path):
     assert 'gaits' in text and 'forward120' in text and 'cad-clearance' not in text
     assert '--hardware' in text and '--setup' not in text and 'User=robot' in text
     assert 'No hardware or service was started' in result.stdout
+
+
+def test_all_active_gaits_have_new_model_and_match_generated_bundle():
+    expected=module.make_gaits(ROOT)
+    assert set(p.stem for p in (ROOT/'gaits/forward120').glob('*.json'))==set(expected)
+    for choice,gait in expected.items():
+        assert gait['model_id']==MODEL_ID
+        assert gait['id']=='hardware-outward120-'+choice
+        saved=json.loads((ROOT/f'gaits/forward120/{choice}.json').read_text())
+        assert module.equivalent(saved,gait)
+        assert json.loads((ROOT/f'gaits/archive-forward120-global-x/{choice}.json').read_text())['model_id']=='me193-hardware-forward120-v1'
+
+
+def test_current_physical_directions_and_backward_sampling():
+    from me193.shared import sample_gait
+    config=json.loads((ROOT/'configs/robot-forward120.json').read_text())
+    assert all(j['direction']==(-1 if name.endswith('_hip') else 1) for name,j in config['joints'].items())
+    for gait in module.make_gaits(ROOT).values():
+        for i in range(288):
+            t=i/(288*gait['frequency_hz'])
+            reverse=sample_gait(gait,t,'backward')
+            assert reverse==sample_gait(gait,-t,'forward')
+            for name,q in reverse.items():
+                j=config['joints'][name]
+                assert 0<=j['zero_deg']+j['direction']*math.degrees(q)<=240
+    assert standing_pose(config)==standing_pose(json.loads((ROOT/'configs/robot-forward120-v1.json').read_text()))
+
+
+@pytest.mark.parametrize('bad',[float('nan'),float('inf'),True])
+def test_coordinate_helpers_reject_nonfinite_and_boolean(bad):
+    with pytest.raises(ValueError):planar_ik(bad,.2)
+    with pytest.raises(ValueError):planar_fk(0,bad)
+
+
+def test_migration_archives_prior_model_uploaded_files(tmp_path):
+    (tmp_path/'configs').mkdir();(tmp_path/'gaits').mkdir()
+    for folder in ('cad-clearance','forward120'):shutil.copytree(ROOT/'gaits'/folder,tmp_path/'gaits'/folder)
+    (tmp_path/'configs/robot.local.json').write_bytes((ROOT/'configs/robot-cad-clearance.json').read_bytes())
+    obsolete=tmp_path/'gaits/forward120/old-upload-hash.json'
+    original=(ROOT/'gaits/archive-forward120-global-x/four-leg-fast.json').read_bytes()
+    obsolete.write_bytes(original)
+    module.migrate(tmp_path)
+    assert not obsolete.exists()
+    archived=list((tmp_path/'gaits/archive-uploaded-prior-conventions').glob('*old-upload-hash.json'))
+    assert len(archived)==1 and archived[0].read_bytes()==original

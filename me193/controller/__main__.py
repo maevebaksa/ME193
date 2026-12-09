@@ -71,11 +71,11 @@ def main():
         args.robot, args.robot_port, token = startup_connection(state_dir,args.robot,args.robot_port,token)
         try: profile = json.loads((state_dir/'hardware-profile.json').read_text(encoding='utf-8'))
         except (OSError,ValueError): profile = {}
-        if isinstance(profile,dict) and profile.get('host')==args.robot and profile.get('model_id')=='me193-hardware-forward120-v1':
+        if isinstance(profile,dict) and profile.get('host')==args.robot and profile.get('model_id') in ('me193-hardware-forward120-v1','me193-hardware-outward120-v2'):
             repo=Path(__file__).resolve().parents[2]
-            config_path=repo/'configs/robot-forward120.json'
+            config_path=repo/('configs/robot-forward120-v1.json' if profile['model_id']=='me193-hardware-forward120-v1' else 'configs/robot-forward120.json')
             config=json.loads(config_path.read_text(encoding='utf-8'))
-            args.config=str(config_path);args.gaits=str(repo/'gaits/forward120')
+            args.config=str(config_path);args.gaits=str(repo/('gaits/archive-forward120-global-x' if profile['model_id']=='me193-hardware-forward120-v1' else 'gaits/forward120'))
 
     if args.demo:
         setup_config_path = state_dir/'demo-robot.local.json'

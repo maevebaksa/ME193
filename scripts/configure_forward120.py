@@ -1,4 +1,4 @@
-"""Opt-in forward-at-120 profile migration. Never starts a robot or service."""
+"""Opt-in local-outward-at-120 profile migration. Never starts a robot or service."""
 import argparse
 import copy
 from datetime import datetime,timezone
@@ -10,6 +10,7 @@ import tempfile
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from me193.robot.standing import FORWARD120_MODEL,forward120_ik,standing_pose
+from me193.leg_coordinates import robot_to_local_x,planar_ik
 from me193.robot.hardware import validate_config
 from me193.shared import LOGICAL_SERVO_IDS,validate_gait
 
@@ -21,10 +22,10 @@ def make_gaits(repo):
     for choice in ('four-leg-fast','four-leg-speed','manual-baseline'):
         source=json.loads((repo/f'gaits/cad-clearance/{choice}.json').read_text(encoding='utf-8'))
         gait=copy.deepcopy(source)
-        gait['id']='hardware-forward120-'+choice
-        gait['name']=source['name'][:95]+' (corrected 120 reference)'
+        gait['id']='hardware-outward120-'+choice
+        gait['name']=source['name'][:95]+' (outward 120 reference)'
         gait['model_id']=FORWARD120_MODEL
-        gait['metadata']={'allow_turning':False,'target_slew_rad_s':source.get('metadata',{}).get('target_slew_rad_s',5.),'source_gait_id':source['id'],'verification':'Retargeted foot path only; old simulated speed, reserve and clearance results do NOT certify this elbow branch.'}
+        gait['metadata']={'allow_turning':False,'target_slew_rad_s':source.get('metadata',{}).get('target_slew_rad_s',5.),'source_gait_id':source['id'],'coordinate_convention':'local-outward120-v2','front_outward_robot_x':1,'rear_outward_robot_x':-1,'verification':'Retargeted foot path only; old simulated speed, reserve and clearance results do NOT certify this elbow branch.'}
         for frame in gait['trajectory']['frames']:
             for leg,item in profile['legs'].items():
                 h=frame['positions'][leg+'_hip'];k=frame['positions'][leg+'_knee']
@@ -32,10 +33,7 @@ def make_gaits(repo):
                 x=u[0]*math.cos(h)+u[2]*math.sin(h)+v[0]*math.cos(h+k)+v[2]*math.sin(h+k)
                 down=u[0]*math.sin(h)-u[2]*math.cos(h)+v[0]*math.sin(h+k)-v[2]*math.cos(h+k)
                 a=math.hypot(u[0],u[2]);b=math.hypot(v[0],v[2])
-                cosine=(x*x+down*down-a*a-b*b)/(2*a*b)
-                if abs(cosine)>1+1e-10:raise ValueError('Unreachable source foot path')
-                knee=math.acos(max(-1.,min(1.,cosine)))
-                hip=math.atan2(down,x)-math.atan2(b*math.sin(knee),a+b*math.cos(knee))
+                hip,knee=planar_ik(robot_to_local_x(leg,x),down,a,b)
                 frame['positions'][leg+'_hip']=hip;frame['positions'][leg+'_knee']=knee
         for name in gait['joints']:
             values=[f['positions'][name] for f in gait['trajectory']['frames']]
@@ -60,9 +58,9 @@ def convert_config(source, gaits=None):
                 joint[field]=math.nextafter(joint[field],0.)
     config['model_id']=FORWARD120_MODEL
     config.setdefault('gait_speed_scale',.25)
-    config['default_gait']='hardware-forward120-four-leg-fast'
+    config['default_gait']='hardware-outward120-four-leg-fast'
     config['gait_slew_rad_s']=max(1.,config.get('gait_slew_rad_s',1.))
-    config['calibration_note']='Owner-confirmed: at electrical center both links point robot-forward. Existing calibrated directions and trims preserved. Limits are electrical travel only, NOT measured mechanical clearance.'
+    config['calibration_note']='Owner-confirmed: at electrical center both links point locally outward (front +robotX, rear -robotX). Positive hip rotates locally down; positive knee bends further locally down. Existing calibrated directions and trims preserved. Limits are electrical travel only, NOT measured mechanical clearance.'
     pose=standing_pose(config);config['home']=pose
     for kind in ('home','startup'):
         config.setdefault('scripts',{})[kind]=[{'command':'pose','positions':dict(pose),'duration_s':5.}]
@@ -82,6 +80,18 @@ def migrate(repo):
     for choice,gait in gaits.items():
         supplied=validate_gait(json.loads((repo/f'gaits/forward120/{choice}.json').read_text(encoding='utf-8')))
         if not equivalent(supplied,gait):raise ValueError('Forward-120 gait bundle does not match this migration')
+    # Earlier Deck uploads can leave hashed v1 files beside the tracked bundle.
+    # Keep them in an archive, never load them as outward-v2 trajectories.
+    obsolete=[]
+    for candidate in (repo/'gaits/forward120').glob('*.json'):
+        if candidate.is_symlink():raise ValueError('Active gait files must not be symlinks')
+        data=json.loads(candidate.read_text(encoding='utf-8'))
+        if data.get('model_id')!=FORWARD120_MODEL:obsolete.append(candidate)
+    if obsolete:
+        archive=repo/'gaits/archive-uploaded-prior-conventions'
+        archive.mkdir(exist_ok=True)
+        stamp=datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
+        for candidate in obsolete:candidate.rename(archive/(stamp+'-'+candidate.name))
     if updated==source:return {'changed':False,'config':str(path),'gaits':str(repo/'gaits/forward120')}
     stamp=datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
     backup=path.with_name(path.name+'.backup-forward120-'+stamp)

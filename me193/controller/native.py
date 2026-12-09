@@ -339,7 +339,7 @@ class MissionControl(QWidget):
     def telemetry_dialog(self):
         d,box=self.dialog('Robot telemetry');text=QPlainTextEdit();text.setReadOnly(True);text.setPlainText(json.dumps(getattr(self,'telemetry',{}),indent=2));text.setMinimumHeight(250);box.addWidget(text);d.open()
     def diagnostics_dialog(self):
-        electrical=self.config.get('model_id')=='me193-hardware-forward120-v1'
+        electrical=self.config.get('model_id') in ('me193-hardware-forward120-v1','me193-hardware-outward120-v2')
         d,box=self.dialog('Individual servo positioning');enable=QCheckBox('Enable manual positioning');box.addWidget(enable)
         hint=label('Servo degrees: 0–240. The robot must be armed.' if electrical else 'The robot must be armed. Positions are radians around the configured neutral.','muted');hint.setWordWrap(True);box.addWidget(hint)
         for joint,settings in self.config['joints'].items():
@@ -446,7 +446,7 @@ class MissionControl(QWidget):
             self.ssh_busy=False
             try:
                 self.remember_ssh_credentials()
-                self.save('hardware-profile.json',{'host':result['host'],'model_id':'me193-hardware-forward120-v1'})
+                self.save('hardware-profile.json',{'host':result['host'],'model_id':'me193-hardware-outward120-v2'})
             except OSError:
                 self.on_failed('pi_update','Pi updated, but the Deck could not save its matching profile. Check local folder permissions and retry.');return
             if getattr(self,'ssh_panel',None):self.ssh_panel.accept()

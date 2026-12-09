@@ -1,0 +1,1219 @@
+{
+  "source_model": "models\\cad_clearance\\robot.xml",
+  "mode": "static mj_forward only; no dynamics or live hardware",
+  "runtime_audit_config": {
+    "model_id": "me193-hardware-outward120-v2",
+    "gait_speed_scale": 0.25,
+    "directions": {
+      "fl_hip": -1,
+      "fl_knee": 1,
+      "fr_hip": -1,
+      "fr_knee": 1,
+      "rl_hip": -1,
+      "rl_knee": 1,
+      "rr_hip": -1,
+      "rr_knee": 1,
+      "arm_l": 1,
+      "arm_r": 1
+    }
+  },
+  "source_sha256": {
+    "models\\cad_clearance\\robot.xml": "df42ef54e868ea4437944e65d798ee1f63ea842b1b2eef753a1bff0af79add2c",
+    "models\\cad_clearance\\profile.json": "411070a6f01de6e96801b7db61e777b9ec36311d371ce087f3d254405fabf92d",
+    "me193\\robot\\runtime.py": "f8e06be72f995e4e445489f946b76d6f0356c812e7fce23a1c710adb750c8db3",
+    "gaits\\archive-forward120-global-x\\four-leg-fast.json": "88c97c02a2e50240847c0f0144544d6e75e9645d49e18a8352dc1d4297d333d1",
+    "gaits\\forward120\\four-leg-fast.json": "ee5ffa226b9ebf6337eebff35d3fa4bda1105257a3d16a0d4329e9f9ed3d90c3"
+  },
+  "hypotheses": {
+    "A": "All legs use chassis-forward +X; positive knee folds farther downward",
+    "B": "Front reference +X, rear reference -X (locally outward); knees fold underneath",
+    "C": "Outward hip reference, opposite knee bending sign"
+  },
+  "limitations": [
+    "Original CAD geometry/limits retained; exceeding them is explicitly reported.",
+    "Knee/bracket validity means the precomputed CAD joint-stop intervals; no new exact BRep collision scan was performed. MuJoCo collision proxies are reported separately.",
+    "Passive feet set ideally sole-down without torque; foot-stop violations mean this orientation is not reachable in the CAD bracket.",
+    "No physical stability/torque/contact-force claim; v4 mass is historical and not used for dynamics.",
+    "Floor translated by root height to put the lowest foot mesh on z=0; belly penetration remains visible."
+  ],
+  "poses": {
+    "stand_A": {
+      "hypothesis": "A",
+      "physical_joint_degrees": {
+        "fl_hip": 36.6183241718341,
+        "fl_knee": 97.73667865302572,
+        "fr_hip": 36.6183241718341,
+        "fr_knee": 97.73667865302572,
+        "rl_hip": 36.6183241718341,
+        "rl_knee": 97.73667865302572,
+        "rr_hip": 36.6183241718341,
+        "rr_knee": 97.73667865302572,
+        "arm_l": 0.0,
+        "arm_r": 0.0
+      },
+      "cad_joint_degrees": {
+        "arm_l": 0.0,
+        "arm_r": 0.0,
+        "fl_hip": 33.96296157937722,
+        "fl_knee": 36.57639996795632,
+        "fl_foot_pin": -70.53936154733354,
+        "fr_hip": 33.85252761949612,
+        "fr_knee": 35.03619193524855,
+        "fr_foot_pin": -68.88871955474468,
+        "rl_hip": -140.56486940235862,
+        "rl_knee": 173.95950560631746,
+        "rl_foot_pin": -33.39463620395884,
+        "rr_hip": -141.54343532141738,
+        "rr_knee": 171.2313089904929,
+        "rr_foot_pin": -29.6878736690755
+      },
+      "joint_or_bracket_limit_violations": [
+        {
+          "joint": "rl_hip",
+          "degrees": -140.56486940235862,
+          "allowed_degrees": [
+            -45.836623610465864,
+            45.836623610465864
+          ]
+        },
+        {
+          "joint": "rl_knee",
+          "degrees": 173.95950560631746,
+          "allowed_degrees": [
+            -26.23911699478511,
+            57.29577951308232
+          ]
+        },
+        {
+          "joint": "rr_hip",
+          "degrees": -141.54343532141738,
+          "allowed_degrees": [
+            -45.836623610465864,
+            45.836623610465864
+          ]
+        },
+        {
+          "joint": "rr_knee",
+          "degrees": 171.2313089904929,
+          "allowed_degrees": [
+            -28.967520753078087,
+            57.29577951308232
+          ]
+        }
+      ],
+      "lowest_foot_mesh_z_m": {
+        "fl": 3.8876522695519e-09,
+        "fr": 1.5612511283791264e-17,
+        "rl": 5.3515154061628545e-09,
+        "rr": 5.652834604921719e-09
+      },
+      "body_visual_mesh_bottom_z_m": 0.20099999887067754,
+      "base_origin_height_m": 0.20100000238823956,
+      "foot_pin_world_m": {
+        "fl": [
+          0.08504687500983642,
+          0.08999999984444092,
+          0.018500002398260135
+        ],
+        "fr": [
+          0.08504687500930633,
+          -0.08925001503758104,
+          0.018500002398615045
+        ],
+        "rl": [
+          -0.08504687497843995,
+          0.09000000015554813,
+          0.018500002304678534
+        ],
+        "rr": [
+          -0.0850468750393341,
+          -0.09074999984443365,
+          0.018500002451366113
+        ]
+      },
+      "collision_proxy_penetrations": [],
+      "validity": "NOT validated; static rendering only"
+    },
+    "stand_B": {
+      "hypothesis": "B",
+      "physical_joint_degrees": {
+        "fl_hip": 36.6183241718341,
+        "fl_knee": 97.73667865302572,
+        "fr_hip": 36.6183241718341,
+        "fr_knee": 97.73667865302572,
+        "rl_hip": 36.6183241718341,
+        "rl_knee": 97.73667865302572,
+        "rr_hip": 36.6183241718341,
+        "rr_knee": 97.73667865302572,
+        "arm_l": 0.0,
+        "arm_r": 0.0
+      },
+      "cad_joint_degrees": {
+        "arm_l": 0.0,
+        "arm_r": 0.0,
+        "fl_hip": 33.96296157937722,
+        "fl_knee": 36.57639996795632,
+        "fl_foot_pin": -70.53936154733354,
+        "fr_hip": 33.85252761949612,
+        "fr_knee": 35.03619193524855,
+        "fr_foot_pin": -68.88871955474468,
+        "rl_hip": -33.80151774602681,
+        "rl_knee": -21.51385169973396,
+        "rl_foot_pin": 55.315369445760794,
+        "rr_hip": -34.780083665085584,
+        "rr_knee": -24.242048315558527,
+        "rr_foot_pin": 59.02213198064408
+      },
+      "joint_or_bracket_limit_violations": [],
+      "lowest_foot_mesh_z_m": {
+        "fl": 3.8876522695519e-09,
+        "fr": 1.5612511283791264e-17,
+        "rl": 5.351564249037044e-09,
+        "rr": 5.6529464859123024e-09
+      },
+      "body_visual_mesh_bottom_z_m": 0.20099999887067754,
+      "base_origin_height_m": 0.20100000238823956,
+      "foot_pin_world_m": {
+        "fl": [
+          0.08504687500983642,
+          0.08999999984444092,
+          0.018500002398260135
+        ],
+        "fr": [
+          0.08504687500930633,
+          -0.08925001503758104,
+          0.018500002398615045
+        ],
+        "rl": [
+          -0.08504687502153432,
+          0.09000000015554813,
+          0.01850000230472737
+        ],
+        "rr": [
+          -0.08504687496054567,
+          -0.09074999984443365,
+          0.01850000245147798
+        ]
+      },
+      "collision_proxy_penetrations": [],
+      "validity": "NOT validated; static rendering only"
+    },
+    "stand_C": {
+      "hypothesis": "C",
+      "physical_joint_degrees": {
+        "fl_hip": 36.6183241718341,
+        "fl_knee": 97.73667865302572,
+        "fr_hip": 36.6183241718341,
+        "fr_knee": 97.73667865302572,
+        "rl_hip": 36.6183241718341,
+        "rl_knee": 97.73667865302572,
+        "rr_hip": 36.6183241718341,
+        "rr_knee": 97.73667865302572,
+        "arm_l": 0.0,
+        "arm_r": 0.0
+      },
+      "cad_joint_degrees": {
+        "arm_l": 0.0,
+        "arm_r": 0.0,
+        "fl_hip": 33.96296157937722,
+        "fl_knee": -158.89695733809515,
+        "fl_foot_pin": 124.93399575871793,
+        "fr_hip": 33.85252761949612,
+        "fr_knee": -160.43716537080292,
+        "fr_foot_pin": 126.58463775130681,
+        "rl_hip": -33.80151774602681,
+        "rl_knee": 173.95950560631746,
+        "rl_foot_pin": -140.15798786029063,
+        "rr_hip": -34.780083665085584,
+        "rr_knee": 171.2313089904929,
+        "rr_foot_pin": -136.4512253254073
+      },
+      "joint_or_bracket_limit_violations": [
+        {
+          "joint": "fl_knee",
+          "degrees": -158.89695733809515,
+          "allowed_degrees": [
+            -57.29577951308232,
+            41.3023396921982
+          ]
+        },
+        {
+          "joint": "fl_foot_pin",
+          "degrees": 124.93399575871793,
+          "allowed_degrees": [
+            -116.18438720676345,
+            63.815612793248405
+          ]
+        },
+        {
+          "joint": "fr_knee",
+          "degrees": -160.43716537080292,
+          "allowed_degrees": [
+            -57.29577951308232,
+            39.76153644190768
+          ]
+        },
+        {
+          "joint": "fr_foot_pin",
+          "degrees": 126.58463775130681,
+          "allowed_degrees": [
+            -114.53369140612413,
+            65.46630859388772
+          ]
+        },
+        {
+          "joint": "rl_knee",
+          "degrees": 173.95950560631746,
+          "allowed_degrees": [
+            -26.23911699478511,
+            57.29577951308232
+          ]
+        },
+        {
+          "joint": "rl_foot_pin",
+          "degrees": -140.15798786029063,
+          "allowed_degrees": [
+            -79.03961181614814,
+            100.96038818386371
+          ]
+        },
+        {
+          "joint": "rr_knee",
+          "degrees": 171.2313089904929,
+          "allowed_degrees": [
+            -28.967520753078087,
+            57.29577951308232
+          ]
+        },
+        {
+          "joint": "rr_foot_pin",
+          "degrees": -136.4512253254073,
+          "allowed_degrees": [
+            -75.33294677709738,
+            104.66705322291448
+          ]
+        }
+      ],
+      "lowest_foot_mesh_z_m": {
+        "fl": 3.88765024339488e-09,
+        "fr": -5.204170427930421e-18,
+        "rl": 5.460643411406285e-09,
+        "rr": 5.631273888168087e-09
+      },
+      "body_visual_mesh_bottom_z_m": -0.05668388180910307,
+      "base_origin_height_m": -0.056683878291541034,
+      "foot_pin_world_m": {
+        "fl": [
+          0.27654771025787017,
+          0.08999999984444092,
+          0.01850000239825811
+        ],
+        "fr": [
+          0.27654771025735203,
+          -0.08925001503758104,
+          0.01850000239861503
+        ],
+        "rl": [
+          -0.2765477103511693,
+          0.09000000015554813,
+          0.018500002413806546
+        ],
+        "rr": [
+          -0.27654771019315233,
+          -0.09074999984443365,
+          0.0185000024298054
+        ]
+      },
+      "collision_proxy_penetrations": [
+        {
+          "geom1": "ground",
+          "geom2": "base_collision",
+          "penetration_m": 0.056683878291541034
+        },
+        {
+          "geom1": "ground",
+          "geom2": "base_collision",
+          "penetration_m": 0.056683878291541034
+        },
+        {
+          "geom1": "ground",
+          "geom2": "base_collision",
+          "penetration_m": 0.056683878291541034
+        },
+        {
+          "geom1": "ground",
+          "geom2": "base_collision",
+          "penetration_m": 0.056683878291541034
+        },
+        {
+          "geom1": "ground",
+          "geom2": "fl_upper_collision",
+          "penetration_m": 0.12810396658909617
+        },
+        {
+          "geom1": "ground",
+          "geom2": "fl_upper_collision",
+          "penetration_m": 0.12810396658909617
+        },
+        {
+          "geom1": "ground",
+          "geom2": "fl_upper_collision",
+          "penetration_m": 0.11317478665361853
+        },
+        {
+          "geom1": "ground",
+          "geom2": "fl_upper_collision",
+          "penetration_m": 0.11317478665361853
+        },
+        {
+          "geom1": "ground",
+          "geom2": "rl_upper_collision",
+          "penetration_m": 0.12794796356245308
+        },
+        {
+          "geom1": "ground",
+          "geom2": "rl_upper_collision",
+          "penetration_m": 0.12794796356245308
+        },
+        {
+          "geom1": "ground",
+          "geom2": "rl_upper_collision",
+          "penetration_m": 0.11299050837028776
+        },
+        {
+          "geom1": "ground",
+          "geom2": "rl_upper_collision",
+          "penetration_m": 0.11299050837028776
+        },
+        {
+          "geom1": "ground",
+          "geom2": "rr_upper_collision",
+          "penetration_m": 0.12888360307208357
+        },
+        {
+          "geom1": "ground",
+          "geom2": "rr_upper_collision",
+          "penetration_m": 0.12888360307208357
+        },
+        {
+          "geom1": "ground",
+          "geom2": "rr_upper_collision",
+          "penetration_m": 0.11409934730234617
+        },
+        {
+          "geom1": "ground",
+          "geom2": "rr_upper_collision",
+          "penetration_m": 0.11409934730234617
+        },
+        {
+          "geom1": "ground",
+          "geom2": "fr_upper_collision",
+          "penetration_m": 0.1279973233202159
+        },
+        {
+          "geom1": "ground",
+          "geom2": "fr_upper_collision",
+          "penetration_m": 0.1279973233202159
+        },
+        {
+          "geom1": "ground",
+          "geom2": "fr_upper_collision",
+          "penetration_m": 0.11304878916944644
+        },
+        {
+          "geom1": "ground",
+          "geom2": "fr_upper_collision",
+          "penetration_m": 0.11304878916944644
+        },
+        {
+          "geom1": "ground",
+          "geom2": "arm_upper_collision",
+          "penetration_m": 0.04489945672022103
+        },
+        {
+          "geom1": "ground",
+          "geom2": "arm_upper_collision",
+          "penetration_m": 0.04489945672022103
+        },
+        {
+          "geom1": "ground",
+          "geom2": "arm_upper_collision",
+          "penetration_m": 0.04489945672022103
+        },
+        {
+          "geom1": "ground",
+          "geom2": "arm_upper_collision",
+          "penetration_m": 0.04489945672022103
+        },
+        {
+          "geom1": "ground",
+          "geom2": "arm_collision",
+          "penetration_m": 0.052615035148901035
+        },
+        {
+          "geom1": "ground",
+          "geom2": "arm_collision",
+          "penetration_m": 0.052615035148901035
+        },
+        {
+          "geom1": "ground",
+          "geom2": "arm_collision",
+          "penetration_m": 0.052615035148901035
+        },
+        {
+          "geom1": "ground",
+          "geom2": "arm_collision",
+          "penetration_m": 0.052615035148901035
+        }
+      ],
+      "validity": "NOT validated; static rendering only"
+    },
+    "gait_B_00": {
+      "hypothesis": "B",
+      "physical_joint_degrees": {
+        "fl_hip": 28.97053719949587,
+        "fl_knee": 50.274758115949005,
+        "rl_hip": 91.12959886062448,
+        "rl_knee": 56.63001002043187,
+        "rr_hip": 51.187955163089,
+        "rr_knee": 82.29170688925134,
+        "fr_hip": 36.78245663330724,
+        "fr_knee": 81.23866375267971,
+        "arm_l": 0.0,
+        "arm_r": 0.0
+      },
+      "cad_joint_degrees": {
+        "arm_l": 0.0,
+        "arm_r": 0.0,
+        "fl_hip": 26.31517460703898,
+        "fl_knee": -10.885520569120393,
+        "fl_foot_pin": -15.429654037918587,
+        "fr_hip": 34.01666008096926,
+        "fr_knee": 18.538177034902528,
+        "fr_foot_pin": -52.554837115871784,
+        "rl_hip": -88.3127924348172,
+        "rl_knee": 19.592816932859886,
+        "rl_foot_pin": 68.71997550195731,
+        "rr_hip": -49.34971465634048,
+        "rr_knee": -8.797076551784155,
+        "rr_foot_pin": 58.14679120812466
+      },
+      "joint_or_bracket_limit_violations": [
+        {
+          "joint": "rl_hip",
+          "degrees": -88.3127924348172,
+          "allowed_degrees": [
+            -45.836623610465864,
+            45.836623610465864
+          ]
+        },
+        {
+          "joint": "rr_hip",
+          "degrees": -49.34971465634048,
+          "allowed_degrees": [
+            -45.836623610465864,
+            45.836623610465864
+          ]
+        }
+      ],
+      "lowest_foot_mesh_z_m": {
+        "fl": 3.887876784403055e-09,
+        "fr": -1.214306433183765e-17,
+        "rl": 5.444918621880235e-09,
+        "rr": 5.599629877839352e-09
+      },
+      "body_visual_mesh_bottom_z_m": 0.22849999888065375,
+      "base_origin_height_m": 0.22850000239821583,
+      "foot_pin_world_m": {
+        "fl": [
+          0.2387250801325872,
+          0.08999999984444092,
+          0.01850000239848465
+        ],
+        "fr": [
+          0.12195271489683508,
+          -0.08925001503758104,
+          0.018500002398615017
+        ],
+        "rl": [
+          0.05475726057001554,
+          0.09000000015554813,
+          0.01850000239808175
+        ],
+        "rr": [
+          -0.06201510466525828,
+          -0.09074999984443365,
+          0.018500002398161408
+        ]
+      },
+      "collision_proxy_penetrations": [],
+      "validity": "NOT validated; static rendering only"
+    },
+    "gait_B_01": {
+      "hypothesis": "B",
+      "physical_joint_degrees": {
+        "fl_hip": 28.810026375714514,
+        "fl_knee": 71.26762645847715,
+        "rl_hip": 82.21502777307005,
+        "rl_knee": 75.74107112235447,
+        "rr_hip": 69.44991807382793,
+        "rr_knee": 74.48314631726672,
+        "fr_hip": 25.48759223549748,
+        "fr_knee": 94.80120309123,
+        "arm_l": 0.0,
+        "arm_r": 0.0
+      },
+      "cad_joint_degrees": {
+        "arm_l": 0.0,
+        "arm_r": 0.0,
+        "fl_hip": 26.154663783257636,
+        "fl_knee": 10.107347773407747,
+        "fl_foot_pin": -36.262011556665385,
+        "fr_hip": 22.721795683159492,
+        "fr_knee": 32.10071637345281,
+        "fr_foot_pin": -54.822512056612304,
+        "rl_hip": -79.39822134726276,
+        "rl_knee": 0.48175583093727764,
+        "rl_foot_pin": 78.91646551632546,
+        "rr_hip": -67.61167756707941,
+        "rr_knee": -0.9885159797995331,
+        "rr_foot_pin": 68.60019354687896
+      },
+      "joint_or_bracket_limit_violations": [
+        {
+          "joint": "rl_hip",
+          "degrees": -79.39822134726276,
+          "allowed_degrees": [
+            -45.836623610465864,
+            45.836623610465864
+          ]
+        },
+        {
+          "joint": "rr_hip",
+          "degrees": -67.61167756707941,
+          "allowed_degrees": [
+            -45.836623610465864,
+            45.836623610465864
+          ]
+        }
+      ],
+      "lowest_foot_mesh_z_m": {
+        "fl": -1.0408340855860843e-17,
+        "fr": 0.026894314561495256,
+        "rl": 0.026894320006449503,
+        "rr": 1.7118443364216862e-09
+      },
+      "body_visual_mesh_bottom_z_m": 0.22849999499284424,
+      "base_origin_height_m": 0.2284999985104063,
+      "foot_pin_world_m": {
+        "fl": [
+          0.18033889751501647,
+          0.08999999984444092,
+          0.01849999851060785
+        ],
+        "fr": [
+          0.1307130665466041,
+          -0.08925001503758104,
+          0.04539431696011029
+        ],
+        "rl": [
+          0.04599690892020136,
+          0.09000000015554813,
+          0.04539431695961264
+        ],
+        "rr": [
+          -0.0036289220475132222,
+          -0.09074999984443365,
+          0.018499998510375856
+        ]
+      },
+      "collision_proxy_penetrations": [],
+      "validity": "NOT validated; static rendering only"
+    },
+    "gait_B_02": {
+      "hypothesis": "B",
+      "physical_joint_degrees": {
+        "fl_hip": 36.782456633307916,
+        "fl_knee": 81.23866375267917,
+        "rl_hip": 51.18795512124252,
+        "rl_knee": 82.29170698761722,
+        "rr_hip": 91.12959894006902,
+        "rr_knee": 56.63000985941399,
+        "fr_hip": 28.970537199494913,
+        "fr_knee": 50.27475811595048,
+        "arm_l": 0.0,
+        "arm_r": 0.0
+      },
+      "cad_joint_degrees": {
+        "arm_l": 0.0,
+        "arm_r": 0.0,
+        "fl_hip": 34.12709404085104,
+        "fl_knee": 20.078385067609762,
+        "fl_foot_pin": -54.20547910846081,
+        "fr_hip": 26.20474064715694,
+        "fr_knee": -12.425728601826687,
+        "fr_foot_pin": -13.779012045330251,
+        "rl_hip": -48.37114869543523,
+        "rl_knee": -6.068880034325465,
+        "rl_foot_pin": 54.4400287297607,
+        "rr_hip": -89.29135843332051,
+        "rr_knee": 16.86462047805321,
+        "rr_foot_pin": 72.4267379552673
+      },
+      "joint_or_bracket_limit_violations": [
+        {
+          "joint": "rl_hip",
+          "degrees": -48.37114869543523,
+          "allowed_degrees": [
+            -45.836623610465864,
+            45.836623610465864
+          ]
+        },
+        {
+          "joint": "rr_hip",
+          "degrees": -89.29135843332051,
+          "allowed_degrees": [
+            -45.836623610465864,
+            45.836623610465864
+          ]
+        }
+      ],
+      "lowest_foot_mesh_z_m": {
+        "fl": 3.887502809246657e-09,
+        "fr": -3.9898639947466563e-17,
+        "rl": 5.444831651518767e-09,
+        "rr": 5.59951448403373e-09
+      },
+      "body_visual_mesh_bottom_z_m": 0.22849999888050532,
+      "base_origin_height_m": 0.22850000239806736,
+      "foot_pin_world_m": {
+        "fl": [
+          0.12195271489736248,
+          0.08999999984444092,
+          0.01850000239811067
+        ],
+        "fr": [
+          0.238725080132017,
+          -0.08925001503758104,
+          0.01850000239861499
+        ],
+        "rl": [
+          -0.06201510466556179,
+          0.09000000015554813,
+          0.018500002397994778
+        ],
+        "rr": [
+          0.05475726057023003,
+          -0.09074999984443365,
+          0.018500002398046
+        ]
+      },
+      "collision_proxy_penetrations": [],
+      "validity": "NOT validated; static rendering only"
+    },
+    "gait_B_03": {
+      "hypothesis": "B",
+      "physical_joint_degrees": {
+        "fl_hip": 25.487592235498425,
+        "fl_knee": 94.80120309122937,
+        "rl_hip": 69.44991802251005,
+        "rl_knee": 74.48314643074475,
+        "rr_hip": 82.21502782277983,
+        "rr_knee": 75.74107101148408,
+        "fr_hip": 28.810026375713726,
+        "fr_knee": 71.26762645847803,
+        "arm_l": 0.0,
+        "arm_r": 0.0
+      },
+      "cad_joint_degrees": {
+        "arm_l": 0.0,
+        "arm_r": 0.0,
+        "fl_hip": 22.832229643041558,
+        "fl_knee": 33.64092440615997,
+        "fl_foot_pin": -56.473154049201526,
+        "fr_hip": 26.04422982337575,
+        "fr_knee": 8.567139740700842,
+        "fr_foot_pin": -34.61136956407659,
+        "rl_hip": -66.63311159670276,
+        "rl_knee": 1.7396805225469927,
+        "rl_foot_pin": 64.89343107415577,
+        "rr_hip": -80.37678731603131,
+        "rr_knee": -2.2464406740168705,
+        "rr_foot_pin": 82.62322799004816
+      },
+      "joint_or_bracket_limit_violations": [
+        {
+          "joint": "rl_hip",
+          "degrees": -66.63311159670276,
+          "allowed_degrees": [
+            -45.836623610465864,
+            45.836623610465864
+          ]
+        },
+        {
+          "joint": "rr_hip",
+          "degrees": -80.37678731603131,
+          "allowed_degrees": [
+            -45.836623610465864,
+            45.836623610465864
+          ]
+        }
+      ],
+      "lowest_foot_mesh_z_m": {
+        "fl": 0.026894322336983596,
+        "fr": -3.469446951953614e-17,
+        "rl": 5.444856914296747e-09,
+        "rr": 0.026894324048956864
+      },
+      "body_visual_mesh_bottom_z_m": 0.22849999888057265,
+      "base_origin_height_m": 0.2285000023981347,
+      "foot_pin_world_m": {
+        "fl": [
+          0.13071306654719073,
+          0.08999999984444092,
+          0.04539432084759146
+        ],
+        "fr": [
+          0.18033889751444493,
+          -0.08925001503758104,
+          0.01850000239861499
+        ],
+        "rl": [
+          -0.003628922047787364,
+          0.09000000015554813,
+          0.01850000239802005
+        ],
+        "rr": [
+          0.04599690892045101,
+          -0.09074999984443365,
+          0.04539432084748837
+        ]
+      },
+      "collision_proxy_penetrations": [],
+      "validity": "NOT validated; static rendering only"
+    },
+    "corrected_B_00": {
+      "hypothesis": "B",
+      "physical_joint_degrees": {
+        "fl_hip": 28.97053719949587,
+        "fl_knee": 50.274758115949005,
+        "rl_hip": 27.986179767338513,
+        "rl_knee": 56.63001002043187,
+        "rr_hip": 39.62626393003824,
+        "rr_knee": 82.29170688925134,
+        "fr_hip": 36.78245663330724,
+        "fr_knee": 81.23866375267971,
+        "arm_l": 0.0,
+        "arm_r": 0.0
+      },
+      "cad_joint_degrees": {
+        "arm_l": 0.0,
+        "arm_r": 0.0,
+        "fl_hip": 26.31517460703898,
+        "fl_knee": -10.885520569120393,
+        "fl_foot_pin": -15.429654037918587,
+        "fr_hip": 34.01666008096926,
+        "fr_knee": 18.538177034902528,
+        "fr_foot_pin": -52.554837115871784,
+        "rl_hip": -25.16937334153122,
+        "rl_knee": 19.592816932859886,
+        "rl_foot_pin": 5.576556408671332,
+        "rr_hip": -37.78802342328973,
+        "rr_knee": -8.797076551784155,
+        "rr_foot_pin": 46.58509997507388
+      },
+      "joint_or_bracket_limit_violations": [],
+      "lowest_foot_mesh_z_m": {
+        "fl": 3.887876784403055e-09,
+        "fr": -1.214306433183765e-17,
+        "rl": 5.445046991417457e-09,
+        "rr": 5.59960436005702e-09
+      },
+      "body_visual_mesh_bottom_z_m": 0.22849999888065375,
+      "base_origin_height_m": 0.22850000239821583,
+      "foot_pin_world_m": {
+        "fl": [
+          0.2387250801325872,
+          0.08999999984444092,
+          0.01850000239848465
+        ],
+        "fr": [
+          0.12195271489683508,
+          -0.08925001503758104,
+          0.018500002398615017
+        ],
+        "rl": [
+          -0.22485101057022436,
+          0.09000000015554813,
+          0.01850000239821012
+        ],
+        "rr": [
+          -0.10807864533448967,
+          -0.09074999984443365,
+          0.018500002398135873
+        ]
+      },
+      "collision_proxy_penetrations": [],
+      "validity": "NOT validated; static rendering only"
+    },
+    "corrected_B_01": {
+      "hypothesis": "B",
+      "physical_joint_degrees": {
+        "fl_hip": 28.810026375714514,
+        "fl_knee": 71.26762645847715,
+        "rl_hip": 15.906624583884899,
+        "rl_knee": 75.74107112235447,
+        "rr_hip": 30.06725962994842,
+        "rr_knee": 74.48314631726672,
+        "fr_hip": 25.48759223549748,
+        "fr_knee": 94.80120309123,
+        "arm_l": 0.0,
+        "arm_r": 0.0
+      },
+      "cad_joint_degrees": {
+        "arm_l": 0.0,
+        "arm_r": 0.0,
+        "fl_hip": 26.154663783257636,
+        "fl_knee": 10.107347773407747,
+        "fl_foot_pin": -36.262011556665385,
+        "fr_hip": 22.721795683159492,
+        "fr_knee": 32.10071637345281,
+        "fr_foot_pin": -54.822512056612304,
+        "rl_hip": -13.089818158077605,
+        "rl_knee": 0.48175583093727764,
+        "rl_foot_pin": 12.60806232714033,
+        "rr_hip": -28.22901912319992,
+        "rr_knee": -0.9885159797995331,
+        "rr_foot_pin": 29.217535102999452
+      },
+      "joint_or_bracket_limit_violations": [],
+      "lowest_foot_mesh_z_m": {
+        "fl": -1.0408340855860843e-17,
+        "fr": 0.026894314561495256,
+        "rl": 0.026894320006628857,
+        "rr": 1.71176014682195e-09
+      },
+      "body_visual_mesh_bottom_z_m": 0.22849999499284424,
+      "base_origin_height_m": 0.2284999985104063,
+      "foot_pin_world_m": {
+        "fl": [
+          0.18033889751501647,
+          0.08999999984444092,
+          0.01849999851060785
+        ],
+        "fr": [
+          0.1307130665466041,
+          -0.08925001503758104,
+          0.04539431696011029
+        ],
+        "rl": [
+          -0.216090658920476,
+          0.09000000015554813,
+          0.045394316959791986
+        ],
+        "rr": [
+          -0.16646482795225148,
+          -0.09074999984443365,
+          0.01849999851029166
+        ]
+      },
+      "collision_proxy_penetrations": [],
+      "validity": "NOT validated; static rendering only"
+    },
+    "corrected_B_02": {
+      "hypothesis": "B",
+      "physical_joint_degrees": {
+        "fl_hip": 36.782456633307916,
+        "fl_knee": 81.23866375267917,
+        "rl_hip": 39.62626388819179,
+        "rl_knee": 82.29170698761722,
+        "rr_hip": 27.98617984678296,
+        "rr_knee": 56.63000985941399,
+        "fr_hip": 28.970537199494913,
+        "fr_knee": 50.27475811595048,
+        "arm_l": 0.0,
+        "arm_r": 0.0
+      },
+      "cad_joint_degrees": {
+        "arm_l": 0.0,
+        "arm_r": 0.0,
+        "fl_hip": 34.12709404085104,
+        "fl_knee": 20.078385067609762,
+        "fl_foot_pin": -54.20547910846081,
+        "fr_hip": 26.20474064715694,
+        "fr_knee": -12.425728601826687,
+        "fr_foot_pin": -13.779012045330251,
+        "rl_hip": -36.8094574623845,
+        "rl_knee": -6.068880034325465,
+        "rl_foot_pin": 42.87833749670997,
+        "rr_hip": -26.147939340034444,
+        "rr_knee": 16.86462047805321,
+        "rr_foot_pin": 9.28331886198123
+      },
+      "joint_or_bracket_limit_violations": [],
+      "lowest_foot_mesh_z_m": {
+        "fl": 3.887502809246657e-09,
+        "fr": -3.9898639947466563e-17,
+        "rl": 5.4448673052903684e-09,
+        "rr": 5.599389925683984e-09
+      },
+      "body_visual_mesh_bottom_z_m": 0.22849999888050532,
+      "base_origin_height_m": 0.22850000239806736,
+      "foot_pin_world_m": {
+        "fl": [
+          0.12195271489736248,
+          0.08999999984444092,
+          0.01850000239811067
+        ],
+        "fr": [
+          0.238725080132017,
+          -0.08925001503758104,
+          0.01850000239861499
+        ],
+        "rl": [
+          -0.10807864533479056,
+          0.09000000015554813,
+          0.01850000239803043
+        ],
+        "rr": [
+          -0.22485101057002724,
+          -0.09074999984443365,
+          0.018500002397921433
+        ]
+      },
+      "collision_proxy_penetrations": [],
+      "validity": "NOT validated; static rendering only"
+    },
+    "corrected_B_03": {
+      "hypothesis": "B",
+      "physical_joint_degrees": {
+        "fl_hip": 25.487592235498425,
+        "fl_knee": 94.80120309122937,
+        "rl_hip": 30.06725957863065,
+        "rl_knee": 74.48314643074475,
+        "rr_hip": 15.906624633594532,
+        "rr_knee": 75.74107101148408,
+        "fr_hip": 28.810026375713726,
+        "fr_knee": 71.26762645847803,
+        "arm_l": 0.0,
+        "arm_r": 0.0
+      },
+      "cad_joint_degrees": {
+        "arm_l": 0.0,
+        "arm_r": 0.0,
+        "fl_hip": 22.832229643041558,
+        "fl_knee": 33.64092440615997,
+        "fl_foot_pin": -56.473154049201526,
+        "fr_hip": 26.04422982337575,
+        "fr_knee": 8.567139740700842,
+        "fr_foot_pin": -34.61136956407659,
+        "rl_hip": -27.250453152823358,
+        "rl_knee": 1.7396805225469927,
+        "rl_foot_pin": 25.510772630276364,
+        "rr_hip": -14.068384126846029,
+        "rr_knee": -2.2464406740168705,
+        "rr_foot_pin": 16.3148248008629
+      },
+      "joint_or_bracket_limit_violations": [],
+      "lowest_foot_mesh_z_m": {
+        "fl": 0.026894322336983596,
+        "fr": -3.469446951953614e-17,
+        "rl": 5.444965605130858e-09,
+        "rr": 0.0268943240488198
+      },
+      "body_visual_mesh_bottom_z_m": 0.22849999888057265,
+      "base_origin_height_m": 0.2285000023981347,
+      "foot_pin_world_m": {
+        "fl": [
+          0.13071306654719073,
+          0.08999999984444092,
+          0.04539432084759146
+        ],
+        "fr": [
+          0.18033889751444493,
+          -0.08925001503758104,
+          0.01850000239861499
+        ],
+        "rl": [
+          -0.1664648279525164,
+          0.09000000015554813,
+          0.01850000239812874
+        ],
+        "rr": [
+          -0.2160906589202412,
+          -0.09074999984443365,
+          0.045394320847351316
+        ]
+      },
+      "collision_proxy_penetrations": [],
+      "validity": "NOT validated; static rendering only"
+    }
+  },
+  "rear_reference_error": {
+    "0": {
+      "rl": {
+        "intended_relative_x_m": -0.1398041355700771,
+        "if_rear_reference_is_outward_actual_relative_x_m": 0.1398041355700771,
+        "signed_error_m": 0.2796082711401542
+      },
+      "rr": {
+        "intended_relative_x_m": -0.02303177033460889,
+        "if_rear_reference_is_outward_actual_relative_x_m": 0.02303177033460889,
+        "signed_error_m": 0.04606354066921778
+      }
+    },
+    "0.25": {
+      "rl": {
+        "intended_relative_x_m": -0.13104378392030452,
+        "if_rear_reference_is_outward_actual_relative_x_m": 0.13104378392030452,
+        "signed_error_m": 0.26208756784060905
+      },
+      "rr": {
+        "intended_relative_x_m": -0.08141795295234304,
+        "if_rear_reference_is_outward_actual_relative_x_m": 0.08141795295234304,
+        "signed_error_m": 0.16283590590468608
+      }
+    },
+    "0.5": {
+      "rl": {
+        "intended_relative_x_m": -0.023031770334608834,
+        "if_rear_reference_is_outward_actual_relative_x_m": 0.023031770334608834,
+        "signed_error_m": 0.04606354066921767
+      },
+      "rr": {
+        "intended_relative_x_m": -0.1398041355700771,
+        "if_rear_reference_is_outward_actual_relative_x_m": 0.1398041355700771,
+        "signed_error_m": 0.2796082711401542
+      }
+    },
+    "0.75": {
+      "rl": {
+        "intended_relative_x_m": -0.08141795295234304,
+        "if_rear_reference_is_outward_actual_relative_x_m": 0.08141795295234304,
+        "signed_error_m": 0.16283590590468608
+      },
+      "rr": {
+        "intended_relative_x_m": -0.13104378392030458,
+        "if_rear_reference_is_outward_actual_relative_x_m": 0.13104378392030458,
+        "signed_error_m": 0.26208756784060916
+      }
+    }
+  },
+  "offline_corrected_B_max_CAD_angle_error_rad_vs_original_gait": 8.881784197001252e-16,
+  "all_gait_audit": {
+    "four-leg-fast": {
+      "old_rear_max_foot_position_error_m": 0.33828727897064437,
+      "corrected_max_foot_position_error_m": 1.2412670766236366e-16,
+      "old_frames_with_CAD_limit_violations": 1000,
+      "corrected_frames_with_CAD_limit_violations": 0,
+      "samples": 1000,
+      "corrected_runtime_first_5s_from_Home_pin_z_range_m": {
+        "fl": [
+          -0.21000571168346793,
+          -0.17663531867828436
+        ],
+        "fr": [
+          -0.2100057777758436,
+          -0.176632578001968
+        ],
+        "rl": [
+          -0.21000611322903995,
+          -0.17771766006872725
+        ],
+        "rr": [
+          -0.2100061994935571,
+          -0.17802925373050715
+        ]
+      },
+      "whole_cycle_target_min_pin_z_m": {
+        "fl": -0.2100058516892397,
+        "fr": -0.21000585168923966,
+        "rl": -0.21000687428003773,
+        "rr": -0.21000687428007936
+      },
+      "extra_transition_depth_beyond_target_envelope_mm": {
+        "fl": 0.0,
+        "fr": 0.0,
+        "rl": 0.0,
+        "rr": 0.0
+      },
+      "transition_note": "Actual outward-v2 config at .25 speed, hips direction -1 and knees +1; waits for Stand guard to finish, then executes actual current runtime foot-space slew. No physical contact/dynamics."
+    },
+    "four-leg-speed": {
+      "old_rear_max_foot_position_error_m": 0.33609398141677443,
+      "corrected_max_foot_position_error_m": 1.3092278833360675e-16,
+      "old_frames_with_CAD_limit_violations": 1000,
+      "corrected_frames_with_CAD_limit_violations": 0,
+      "samples": 1000,
+      "corrected_runtime_first_5s_from_Home_pin_z_range_m": {
+        "fl": [
+          -0.21000623253512465,
+          -0.177077165865789
+        ],
+        "fr": [
+          -0.21000562615819227,
+          -0.17703717746309725
+        ],
+        "rl": [
+          -0.21000619590126685,
+          -0.17709975227896807
+        ],
+        "rr": [
+          -0.2100071985616963,
+          -0.17712236452495994
+        ]
+      },
+      "whole_cycle_target_min_pin_z_m": {
+        "fl": -0.21000622261555246,
+        "fr": -0.21000622261555243,
+        "rl": -0.21000725168234263,
+        "rr": -0.2100072516823836
+      },
+      "extra_transition_depth_beyond_target_envelope_mm": {
+        "fl": 9.919572191430248e-06,
+        "fr": 0.0,
+        "rl": 0.0,
+        "rr": 0.0
+      },
+      "transition_note": "Actual outward-v2 config at .25 speed, hips direction -1 and knees +1; waits for Stand guard to finish, then executes actual current runtime foot-space slew. No physical contact/dynamics."
+    },
+    "manual-baseline": {
+      "old_rear_max_foot_position_error_m": 0.32429782767542215,
+      "corrected_max_foot_position_error_m": 1.415262216750919e-16,
+      "old_frames_with_CAD_limit_violations": 1000,
+      "corrected_frames_with_CAD_limit_violations": 0,
+      "samples": 1000,
+      "corrected_runtime_first_5s_from_Home_pin_z_range_m": {
+        "fl": [
+          -0.20023405882295175,
+          -0.1834676957671236
+        ],
+        "fr": [
+          -0.200891338681532,
+          -0.16098331549200082
+        ],
+        "rl": [
+          -0.20023405882376055,
+          -0.18346116922611122
+        ],
+        "rr": [
+          -0.20090452653416768,
+          -0.1610686597016358
+        ]
+      },
+      "whole_cycle_target_min_pin_z_m": {
+        "fl": -0.20089878601294878,
+        "fr": -0.20089133868153194,
+        "rl": -0.20089719261110145,
+        "rr": -0.2009046377638894
+      },
+      "extra_transition_depth_beyond_target_envelope_mm": {
+        "fl": 0.0,
+        "fr": 5.551115123125783e-14,
+        "rl": 0.0,
+        "rr": 0.0
+      },
+      "transition_note": "Actual outward-v2 config at .25 speed, hips direction -1 and knees +1; waits for Stand guard to finish, then executes actual current runtime foot-space slew. No physical contact/dynamics."
+    }
+  }
+}
