@@ -1,5 +1,7 @@
 # ME193 · Robot and gait laboratory
 
+**Pi boot installation:** [one-script installer and service controls](docs/pi-boot-install.md). Starts the real robot in normal, disarmed command mode at boot, with the preserved older CAD-clearance gaits available. No SSH session or setup wizard is required after installation.
+
 **Servo alignment:** use **System → Servo center trim** to correct each motor's 120° midpoint in software. See the [trim guide](docs/servo-center-trim.md). Saving while disarmed does not move a motor.
 
 **Separate 6 V tracking/reserve update:** [study and assumptions](docs/timed-command-study.md), [Milestone 9 appendix](Milestone%209/timed_command_6v/START_HERE.md), [Milestone 10 appendix](Milestone%2010/timed_command_6v/START_HERE.md), and [Steam Deck experimental import](docs/timed-gait-deck-import.md). The original controller, gait library and speed-only results below remain intact. New timed-reference candidates use stricter torque-reserve/tracking screening; the old fast results do not establish compliance with those constraints.
