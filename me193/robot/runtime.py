@@ -425,10 +425,12 @@ class RobotRuntime:
             forward = {'forward': 1, 'backward': -1}.get(self.step_command, 0)
             turn = {'left': -1, 'right': 1}.get(self.step_command, 0)
         if gait and (forward or turn):
-            self.phase_time += dt * self.gait_speed_scale
+            trajectory = 'trajectory' in gait
+            drive_rate = min(1.,abs(forward)+abs(turn)) if trajectory else 1.
+            self.phase_time += dt * self.gait_speed_scale * drive_rate
             moving = sample_gait(gait, self.phase_time, command='forward' if forward >= 0 else 'backward')
             turning = sample_gait(gait, self.phase_time, command='right' if turn >= 0 else 'left')
-            denominator = max(1., abs(forward) + abs(turn))
+            denominator = (abs(forward) + abs(turn)) if trajectory else max(1., abs(forward) + abs(turn))
             targets = {}
             for name, value in moving.items():
                 if name in self.config.get('arm_joints', []):
@@ -438,7 +440,7 @@ class RobotRuntime:
             if 'paddle' in gait or 'trajectory' in gait:
                 # Use the verified gait rate within the configured robot ceiling.
                 rate=finite(gait.get('metadata',{}).get('target_slew_rad_s',self.config.get('gait_slew_rad_s',1.0)),.05,5.)
-                rate *= self.gait_speed_scale
+                rate *= self.gait_speed_scale * drive_rate
                 for name,value in targets.items():
                     current=self.hardware.positions[name]
                     targets[name]=current+max(-rate*dt,min(rate*dt,value-current))

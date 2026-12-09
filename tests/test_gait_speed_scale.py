@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import pytest
 from me193.robot.runtime import RobotRuntime
+from me193.shared import sample_gait
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -35,3 +36,13 @@ def test_script_cycles_take_four_times_longer_but_wait_is_unchanged():
     runtime.dispatch('script',{'steps':[{'command':'wait','cycles':2}]})
     runtime.tick()
     assert runtime.step_remaining==2
+
+
+def test_half_stick_slows_trajectory_instead_of_shrinking_leg_pose():
+    runtime,clock,gait=make(.25)
+    expected=sample_gait(gait,.0025,command='forward')
+    runtime.hardware.positions.update(expected)
+    runtime.dispatch('manual',{'forward':.5})
+    clock[0]=.02;runtime.tick()
+    assert runtime.phase_time==pytest.approx(.0025)
+    assert runtime.hardware.positions==pytest.approx(expected)
