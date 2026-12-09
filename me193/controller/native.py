@@ -130,14 +130,14 @@ class MissionControl(QWidget):
         root.addLayout(navigation);self.pages=QStackedWidget();root.addWidget(self.pages,1)
         self.build_drive();self.build_paths();self.build_beacons();self.build_system()
         self.notice=label('','notice');self.notice.setMinimumHeight(24);self.notice.setWordWrap(True)
-        self.input_hint=label('L1 Hold to move    A Grab    X Release    B Stop','muted');footer=row(self.notice);footer.addStretch();footer.addWidget(self.input_hint);root.addLayout(footer)
+        self.input_hint=label('L1 Hold to move    Y Grab    X Release    B Stop','muted');footer=row(self.notice);footer.addStretch();footer.addWidget(self.input_hint);root.addLayout(footer)
     def build_drive(self):
         page=QWidget();layout=QVBoxLayout(page);layout.setContentsMargins(0,0,0,0);layout.setSpacing(16)
         layout.addLayout(row(button('Arm',lambda:self.send('arm'),'primary'),button('Home',lambda:self.send('home')),button('Stand',lambda:self.send('startup')),button('Shutdown',lambda:self.send('shutdown')),button('Disarm',lambda:self.send('disarm'))))
         content=QHBoxLayout();content.setSpacing(16);controls,box=card();controls.setMaximumWidth(390);box.setSpacing(8)
         self.state_label=label('Motion '+chr(8212),'muted');box.addWidget(self.state_label);self.gait_choice=InlineChoice(self);box.addWidget(self.gait_choice);box.addWidget(button('Upload && select',self.select_gait))
         box.addStretch();self.hold_button=button('L1  Hold to move',role='primary');self.hold_button.setMinimumHeight(60);self.hold_button.pressed.connect(lambda:self.set_hold(True));self.hold_button.released.connect(lambda:self.set_hold(False));box.addWidget(self.hold_button)
-        box.addLayout(row(button('A  Grab',lambda:self.send('grip',{'closed':True})),button('X  Release',lambda:self.send('grip',{'closed':False}))))
+        box.addLayout(row(button('Y  Grab',lambda:self.send('grip',{'closed':True})),button('X  Release',lambda:self.send('grip',{'closed':False}))))
         box.addLayout(row(button('Pump on',lambda:self.send('pump',{'enabled':True})),button('Pump off',lambda:self.send('pump',{'enabled':False}))))
         box.addLayout(row(button('Valve on',lambda:self.send('valve',{'enabled':True})),button('Valve off',lambda:self.send('valve',{'enabled':False}))))
         self.output_label=label('Pump off · Valve off','muted');box.addWidget(self.output_label);content.addWidget(controls,2)
@@ -509,8 +509,8 @@ class MissionControl(QWidget):
         driving=not self.updating and self.connected and self.active and self.page==0 and not self.overlays and enabled
         if self.active:
             if 'a' in edges:
-                if self.page==0 and not self.overlays:self.send('grip',{'closed':True})
-                elif isinstance(QApplication.focusWidget(),QPushButton):QApplication.focusWidget().click()
+                if isinstance(QApplication.focusWidget(),QPushButton):QApplication.focusWidget().click()
+            if 'y' in edges and self.page==0 and not self.overlays:self.send('grip',{'closed':True})
             if 'x' in edges and self.page==0 and not self.overlays:self.send('grip',{'closed':False})
             if 'down' in edges or 'right' in edges:self.focusNextChild()
             if 'up' in edges or 'left' in edges:self.focusPreviousChild()

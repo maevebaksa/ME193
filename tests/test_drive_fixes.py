@@ -61,3 +61,21 @@ def test_forward120_diagnostics_uses_full_servo_degrees(window):
         assert command=='servo'
         physical=spec['zero_deg']+spec['direction']*math.degrees(payload['position_rad'])
         assert physical==pytest.approx(target)
+
+
+def test_y_grabs_and_a_activates_focused_control(window):
+    widget,backend=window
+    widget.preview=False;widget.active=True;widget.page=0
+    widget.gamepad=SimpleNamespace(poll=lambda:((0,0,0,0),{'y'},True))
+    widget.tick()
+    assert backend.calls[-1]==('grip',{'closed':True})
+    backend.calls.clear();widget.previous=set()
+    selected=[]
+    focus=QPushButton('Menu action',widget);focus.clicked.connect(lambda:selected.append(True));focus.show();focus.setFocus()
+    from PySide6.QtWidgets import QApplication
+    QApplication.processEvents()
+    widget.gamepad=SimpleNamespace(poll=lambda:((0,0,0,0),{'a'},True))
+    widget.tick()
+    assert selected==[True]
+    assert not any(kind=='grip' for kind,payload in backend.calls)
+    widget.preview=True
