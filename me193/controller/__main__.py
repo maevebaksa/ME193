@@ -1,5 +1,6 @@
 """Native Python controller. Use --web only for the legacy browser interface."""
 import argparse
+import copy
 import json
 import os
 from pathlib import Path
@@ -7,6 +8,24 @@ import secrets
 import socket
 import subprocess
 import sys
+
+
+def write_demo_drive_config(config, path):
+    """Keep center trims across demo restarts, only for an otherwise identical profile."""
+    from me193.robot.hardware import validate_config
+    updated = copy.deepcopy(config)
+    if path.exists():
+        previous = json.loads(path.read_text(encoding='utf-8'))
+        original_shape = copy.deepcopy(config)
+        previous_shape = copy.deepcopy(previous)
+        for value in (original_shape, previous_shape):
+            for joint in value.get('joints', {}).values():
+                joint.pop('zero_deg', None)
+        if original_shape == previous_shape:
+            for name in updated['joints']:
+                updated['joints'][name]['zero_deg'] = previous['joints'][name]['zero_deg']
+    validate_config(updated)
+    path.write_text(json.dumps(updated, indent=2), encoding='utf-8')
 
 
 def main():
@@ -42,7 +61,7 @@ def main():
         setup_config_path = state_dir/'demo-robot.local.json'
         if not setup_config_path.exists(): setup_config_path.write_text(json.dumps(config, indent=2), encoding='utf-8')
         config_path = setup_config_path if args.setup else state_dir/'demo-drive.local.json'
-        if not args.setup: config_path.write_text(json.dumps(config, indent=2), encoding='utf-8')
+        if not args.setup: write_demo_drive_config(config, config_path)
         config = json.loads(config_path.read_text(encoding='utf-8'))
         with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as reservation:
             reservation.bind(('127.0.0.1', 0)); args.robot_port = reservation.getsockname()[1]
@@ -69,7 +88,7 @@ def main():
             # calibration may deliberately narrow them and invalidate demonstration gaits.
             drive_config = state_dir/'demo-drive.local.json'
             if not setup:
-                drive_config.write_text(Path(args.config).read_text(encoding='utf-8'),encoding='utf-8')
+                write_demo_drive_config(json.loads(Path(args.config).read_text(encoding='utf-8')), drive_config)
             launch = list(base_command)
             launch[launch.index('--config')+1] = str(setup_config_path if setup else drive_config)
             if setup: launch.append('--setup')

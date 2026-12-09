@@ -317,3 +317,23 @@ def test_native_panels_remain_inside_deck_viewport(window):
         assert panel.scroll.widget().width()<=panel.scroll.viewport().width()
         assert panel.scroll.verticalScrollBar().maximum()>0
         panel.reject();QTest.qWait(10)
+
+
+def test_center_trim_uses_live_robot_zero_and_explicit_save(window):
+    widget,backend=window
+    assignments=copy.deepcopy(widget.config['joints']);assignments['fl_hip']['zero_deg']=121.5
+    widget.on_telemetry({'armed':False,'setup':{'assignments':assignments}})
+    widget.center_trim_dialog()
+    before=list(backend.calls)
+    assert widget.trim_offset.value()==1.5
+    widget.trim_offset.setValue(2)
+    assert backend.calls==before
+    widget.save_center_trim()
+    assert backend.calls[-1]==('servo_center',{'joint':'fl_hip','zero_deg':122.,'expected_zero_deg':121.5})
+    widget.telemetry['armed']=True
+    before=list(backend.calls);widget.save_center_trim();assert backend.calls==before
+
+
+def test_center_trim_requires_live_status(window):
+    widget,backend=window;widget.center_trim_dialog()
+    before=list(backend.calls);widget.save_center_trim();assert backend.calls==before

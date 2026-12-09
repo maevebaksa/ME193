@@ -236,7 +236,7 @@ class MissionControl(QWidget):
         d.actions.addWidget(button('Remove',remove));d.actions.addWidget(button('Save',save,'primary'));d.open()
     def build_system(self):
         page=QWidget();body=QHBoxLayout(page);body.setContentsMargins(0,0,0,0);body.setSpacing(16)
-        left,box=card();box.addWidget(label('Robot','heading'));self.ip=QLineEdit(getattr(self.backend,'host',self.prefs.get('ip','127.0.0.1')));self.port=number(getattr(self.backend,'port',self.prefs.get('port',19300)),1,65535);box.addLayout(row(self.ip,self.port));self.token=QLineEdit(getattr(self.backend,'token',os.environ.get('ME193_TOKEN','')));self.token.setEchoMode(QLineEdit.Password);self.token.setPlaceholderText('Pairing token · ME193_TOKEN');box.addWidget(self.token);box.addWidget(button('Connect',self.connect_robot,'primary'));self.demo_mode_button=button('Switch demo to motor setup',self.switch_demo_mode);self.demo_mode_button.setVisible(bool(self.config.get('_demo')));box.addWidget(self.demo_mode_button);box.addLayout(row(button('Reset E-stop',lambda:self.send('reset_estop')),button('Disarm',lambda:self.send('disarm'))));box.addStretch();box.addWidget(button('Assign motors',self.setup_dialog));box.addWidget(button('Servo diagnostics',self.diagnostics_dialog));box.addWidget(button('Telemetry',self.telemetry_dialog));body.addWidget(left,1)
+        left,box=card();box.addWidget(label('Robot','heading'));self.ip=QLineEdit(getattr(self.backend,'host',self.prefs.get('ip','127.0.0.1')));self.port=number(getattr(self.backend,'port',self.prefs.get('port',19300)),1,65535);box.addLayout(row(self.ip,self.port));self.token=QLineEdit(getattr(self.backend,'token',os.environ.get('ME193_TOKEN','')));self.token.setEchoMode(QLineEdit.Password);self.token.setPlaceholderText('Pairing token · ME193_TOKEN');box.addWidget(self.token);box.addWidget(button('Connect',self.connect_robot,'primary'));self.demo_mode_button=button('Switch demo to motor setup',self.switch_demo_mode);self.demo_mode_button.setVisible(bool(self.config.get('_demo')));box.addWidget(self.demo_mode_button);box.addLayout(row(button('Reset E-stop',lambda:self.send('reset_estop')),button('Disarm',lambda:self.send('disarm'))));box.addStretch();box.addWidget(button('Assign motors',self.setup_dialog));box.addWidget(button('Servo center trim',self.center_trim_dialog));box.addWidget(button('Servo diagnostics',self.diagnostics_dialog));box.addWidget(button('Telemetry',self.telemetry_dialog));body.addWidget(left,1)
         right,box=card();box.addWidget(label('Updates','heading'));self.repository=QLineEdit(self.prefs.get('repository','maevebaksa/ME193'));box.addWidget(self.repository);box.addWidget(button('Download latest gaits',self.download_gaits,'primary'));self.auto_gaits=QCheckBox('Check gaits every 10 minutes');self.auto_gaits.setChecked(bool(self.prefs.get('auto_gaits',False)));box.addWidget(self.auto_gaits);box.addWidget(button('Reload gait library',self.reload_gaits));hint=label('New gait downloads never activate automatically. Select a compatible gait while disarmed.','muted');hint.setWordWrap(True);box.addWidget(hint);box.addStretch();box.addWidget(button('Update application',self.application_update));box.addWidget(button('Exit',self.close));body.addWidget(right,1);self.pages.addWidget(page)
     def connect_robot(self):
         self.stop_motion();self.backend.connect_robot(self.ip.text().strip(),self.port.value(),self.token.text());self.save('native.json',dict(ip=self.ip.text().strip(),port=self.port.value(),repository=self.repository.text().strip(),auto_gaits=self.auto_gaits.isChecked()))
@@ -273,6 +273,35 @@ class MissionControl(QWidget):
                 else:self.message('Enable manual positioning first')
             box.addLayout(row(label(joint_title(joint)),value,button('Send',move)))
         d.open()
+    def center_trim_dialog(self):
+        d,box=self.dialog('Servo center trim');self.trim_panel=d
+        hint=label('Correct hub alignment without changing motor IDs. Disarm first. Saving changes the software center only; it does not move a motor.','muted');hint.setWordWrap(True);box.addWidget(hint)
+        self.trim_joint=InlineChoice(self)
+        for name in self.config['joints']:self.trim_joint.addItem(joint_title(name),name)
+        box.addWidget(self.trim_joint)
+        self.trim_offset=number(0,-120,120,1);self.trim_offset.setSingleStep(.1)
+        box.addLayout(row(label('Offset from 120°'),self.trim_offset))
+        self.trim_center_label=label('','muted');box.addWidget(self.trim_center_label)
+        hint=label('Example: +2° makes joint zero command 122°. The sign follows servo angle, even for reversed joints. Existing custom centers are preserved until you save.','muted');hint.setWordWrap(True);box.addWidget(hint)
+        box.addWidget(button('Reload current center',self.load_center_trim))
+        box.addWidget(button('Reset offset to 0°',lambda:self.trim_offset.setValue(0)))
+        box.addWidget(button('Save center — no movement',self.save_center_trim,'primary'))
+        hint=label('Then use Servo diagnostics: arm and explicitly Send 0 radians to check alignment. Support the robot with the legs clear. Disarm before adjusting again.','muted');hint.setWordWrap(True);box.addWidget(hint)
+        self.trim_joint.currentIndexChanged.connect(self.load_center_trim)
+        self.trim_offset.valueChanged.connect(lambda value:self.trim_center_label.setText(f'New center: {120+value:.1f}°'))
+        self.load_center_trim();d.open()
+    def load_center_trim(self, _index=None):
+        assignments=getattr(self,'telemetry',{}).get('setup',{}).get('assignments')
+        name=self.trim_joint.currentData()
+        if not assignments or name not in assignments:
+            self.trim_expected=None;self.trim_center_label.setText('Connect and receive robot status before editing.');return
+        self.trim_expected=assignments[name]['zero_deg']
+        self.trim_offset.setValue(self.trim_expected-120)
+        self.trim_center_label.setText(f'Current saved center: {self.trim_expected:.1f}°')
+    def save_center_trim(self):
+        if self.trim_expected is None:self.message('Connect, then reload the current center');return
+        if getattr(self,'telemetry',{}).get('armed'):self.message('Disarm before changing a servo center');return
+        self.send('servo_center',{'joint':self.trim_joint.currentData(),'zero_deg':120+self.trim_offset.value(),'expected_zero_deg':self.trim_expected})
     def setup_dialog(self):
         d,box=self.dialog('Assign motors');self.setup_panel=d
         hint=label('Support the robot. Scan, identify one motor, then assign its physical joint. Start the Pi service with --hardware --setup.','muted');hint.setWordWrap(True);box.addWidget(hint)
@@ -331,6 +360,9 @@ class MissionControl(QWidget):
             self.drive_status.setText(self.drive_status.text()+'\nTurning disabled: this gait failed turn validation.')
         ble=telemetry.get('ble',{});devices=ble.get('devices',[]);self.beacons=devices if isinstance(devices,list) else list(devices.values());self.ble_status.setText(str(ble.get('error') or ('BLE '+str(ble.get('mode','off')))));self.beacon_page=min(self.beacon_page,max(0,(len(self.beacons)-1)//6));self.render_beacons();self.render_setup(telemetry.get('setup',{}))
     def on_completed(self,kind,result):
+        if kind=='servo_center':
+            self.message('Servo center saved on robot. No motor moved. Reload before editing again; Home before gait playback.')
+            return
         if kind=='gait_upload' and self.pending_gait:
             identity=self.pending_gait;self.pending_gait=None;self.send('gait_select',{'id':identity})
         if kind in ('download_gaits','gait_update','updates'):self.reload_gaits()

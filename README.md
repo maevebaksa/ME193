@@ -1,5 +1,7 @@
 # ME193 · Robot and gait laboratory
 
+**Servo alignment:** use **System → Servo center trim** to correct each motor's 120° midpoint in software. See the [trim guide](docs/servo-center-trim.md). Saving while disarmed does not move a motor.
+
 **Separate 6 V tracking/reserve update:** [study and assumptions](docs/timed-command-study.md), [Milestone 9 appendix](Milestone%209/timed_command_6v/START_HERE.md), [Milestone 10 appendix](Milestone%2010/timed_command_6v/START_HERE.md), and [Steam Deck experimental import](docs/timed-gait-deck-import.md). The original controller, gait library and speed-only results below remain intact. New timed-reference candidates use stricter torque-reserve/tracking screening; the old fast results do not establish compliance with those constraints.
 
 **Model correction:** exact solid checks found upper/lower leg interference in the v3 gait paths, including the previously published 4.679 cm/s crawl. Those speeds remain historical simulations. V4 added CAD-derived knee restrictions and four passive, bracket-limited feet; v5 retains that geometry and revises mass/COM/inertias. See [geometry corrections](docs/clearance-model-v4.md) and [mass audit](docs/mass-audit-2026-12-08.md).

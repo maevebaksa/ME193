@@ -12,7 +12,7 @@ from collections import OrderedDict
 
 from me193.shared import sample_gait, validate_gait, LOGICAL_SERVO_IDS
 from .ble import BeaconScanner
-from .hardware import DryRunHardware, LX16Hardware, ReaddressUncertain, servo_id
+from .hardware import DryRunHardware, LX16Hardware, ReaddressUncertain, servo_id, validate_config
 
 
 def finite(value, low, high):
@@ -140,6 +140,29 @@ class RobotRuntime:
         return reply
 
     def dispatch(self, kind, payload):
+        if kind == 'servo_center':
+            if self.armed:
+                raise ValueError('Disarm before changing a servo center')
+            if self.config_path is None:
+                raise ValueError('Servo center changes require a persistent robot configuration path')
+            name = payload['joint']
+            if name not in self.config['joints']:
+                raise ValueError('Unknown joint')
+            joint = self.config['joints'][name]
+            previous = finite(payload['expected_zero_deg'], 0, 240)
+            if abs(previous - joint['zero_deg']) > 1e-9:
+                raise ValueError('Servo center changed; reload the current center and try again')
+            center = finite(payload['zero_deg'], 0, 240)
+            updated = copy.deepcopy(self.config)
+            updated['joints'][name]['zero_deg'] = center
+            validate_config(updated)
+            # Persist first: a failed disk write must not change the live mapping.
+            self.save_config(updated)
+            self.config['joints'][name]['zero_deg'] = center
+            self.hardware.config['joints'][name]['zero_deg'] = center
+            # Changing the coordinate origin does not physically move the servo.
+            self.hardware.positions[name] += math.radians(previous - center) / joint['direction']
+            return
         if isinstance(kind, str) and kind.startswith('setup_'):
             if not self.setup or self.armed:
                 raise ValueError('Start service with --setup and keep it disarmed for setup commands')
