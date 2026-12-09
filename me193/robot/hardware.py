@@ -61,6 +61,13 @@ class DryRunHardware:
                 raise ValueError(f'{name}: target outside configured joint limits')
             checked[name] = value
         self.positions.update(checked)
+        for name, value in checked.items():
+            joint = self.config['joints'][name]
+            self.bus[joint['id']] = joint['zero_deg']+joint['direction']*math.degrees(value)
+
+    def read_physical_angle(self, name):
+        """Read the independent simulated bus, not the last logical target."""
+        return self.bus[self.config['joints'][name]['id']]
 
     def output(self, name, enabled):
         if enabled and not self.armed:
@@ -129,6 +136,10 @@ class LX16Hardware(DryRunHardware):
         for servo in self.servos.values():
             servo.enable_torque()
         super().arm()
+
+    def read_physical_angle(self, name):
+        # This driver method always sends POS_READ; it has no cached/poll flag.
+        return self.servos[name].get_physical_angle()
 
     def scan(self, max_id):
         from lx16a import LX16A

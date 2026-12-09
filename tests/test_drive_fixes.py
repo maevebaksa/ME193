@@ -126,3 +126,41 @@ def test_gait_selection_must_be_confirmed_by_robot(window):
     widget.on_completed('gait_select',{'telemetry':{'gait':'different'}})
     assert widget.pending_gait is None and widget.inhibit
     assert 'did not confirm' in widget.notice.text()
+
+
+@pytest.mark.parametrize('scale',[.25,.5,.75,1.])
+def test_speed_change_waits_for_stop_and_robot_confirmation(window,scale):
+    widget,backend=window
+    widget.on_telemetry({'gait_speed_scale':.25,'armed':True})
+    widget.speed_choice.setCurrentIndex(widget.speed_choice.findData(scale))
+    widget.apply_speed()
+    assert backend.calls[-1]==('manual',dict(forward=0,turn=0,arm_x=0,arm_y=0))
+    count=len(backend.calls);widget.select_gait();widget.apply_speed()
+    assert len(backend.calls)==count
+    widget.on_completed('stop_motion',{})
+    assert backend.calls[-1]==('gait_speed',{'scale':scale})
+    assert widget.speed_label.text()=='Speed: 25%'
+    assert widget.send('manual',{'forward':1}) is False
+    widget.on_completed('gait_speed',{'telemetry':{'gait_speed_scale':scale,'armed':True}})
+    assert widget.speed_label.text()==f'Speed: {scale*100:g}%'
+    assert not widget.motion_change_pending() and widget.inhibit
+    assert widget.telemetry['armed']
+    assert not any(kind=='disarm' for kind,_ in backend.calls)
+
+
+def test_speed_change_rejected_or_unconfirmed_keeps_actual_value(window):
+    widget,backend=window
+    widget.on_telemetry({'gait_speed_scale':.25})
+    widget.speed_choice.setCurrentIndex(widget.speed_choice.findData(1.))
+    widget.apply_speed();widget.on_completed('stop_motion',{})
+    widget.on_completed('gait_speed',{'telemetry':{'gait_speed_scale':.25}})
+    assert 'did not confirm' in widget.notice.text()
+    assert widget.speed_label.text()=='Speed: 25%'
+    assert not widget.motion_change_pending() and widget.inhibit
+    assert widget.select_gait_button.isEnabled() and widget.apply_speed_button.isEnabled()
+
+
+def test_gait_switch_blocks_speed_change(window):
+    widget,backend=window
+    widget.select_gait();count=len(backend.calls);widget.apply_speed()
+    assert len(backend.calls)==count and widget.pending_speed is None

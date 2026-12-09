@@ -41,7 +41,7 @@ def test_persistence_failure_leaves_live_configuration_cache_and_original_file_u
  runtime,path,calls=robot;payload=request(runtime);config=copy.deepcopy(runtime.config);positions=copy.deepcopy(runtime.hardware.positions);original=path.read_bytes()
  def fail(*a,**k):raise OSError('injected persistence failure')
  monkeypatch.setattr(Path,method,fail)
- with pytest.raises(OSError,match='injected'):runtime.dispatch('servo_center',payload)
+ with pytest.raises(ValueError,match='Could not save servo center'):runtime.dispatch('servo_center',payload)
  assert runtime.config==config and runtime.hardware.config==config
  assert runtime.hardware.positions==positions and path.read_bytes()==original and not calls
 
@@ -52,8 +52,8 @@ def test_bad_or_unsafe_trim_rejected_without_changes(robot,case):
  elif case=='stale':payload['expected_zero_deg']-=1
  elif case=='missing_expected':payload.pop('expected_zero_deg')
  elif case=='unknown_joint':payload['joint']='not_a_servo'
- elif case=='low_electrical':payload['zero_deg']=0
- elif case=='high_electrical':payload['zero_deg']=240
+ elif case=='low_electrical':payload['zero_deg']=-1
+ elif case=='high_electrical':payload['zero_deg']=241
  elif case=='nan':payload['zero_deg']=float('nan')
  elif case=='inf':payload['zero_deg']=float('inf')
  else:payload['zero_deg']=True
@@ -76,7 +76,7 @@ def test_trim_at_logical_limit_preserves_angle_without_clamping_or_moving(robot,
  joint['direction']=direction;runtime.hardware.positions[name]=joint['min_rad']
  before=joint['zero_deg']+direction*math.degrees(runtime.hardware.positions[name])
  runtime.dispatch('servo_center',request(runtime,name,delta))
- assert runtime.hardware.positions[name]<joint['min_rad']
+ assert runtime.hardware.positions[name]==pytest.approx(joint['min_rad'])
  assert joint['zero_deg']+direction*math.degrees(runtime.hardware.positions[name])==pytest.approx(before)
  assert not runtime.armed and not calls
 

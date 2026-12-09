@@ -4,6 +4,7 @@ import copy
 import json
 from pathlib import Path
 import tempfile
+import socket
 import threading
 import time
 import unittest
@@ -104,8 +105,31 @@ class IntegratedSystemTests(unittest.TestCase):
         with self.assertRaises(urllib.error.HTTPError) as error:
             self.post('arm',headers={'Content-Type':'application/json','X-ME193':'1','Origin':'https://untrusted.invalid'})
         self.assertEqual(error.exception.code,403)
+        with self.assertRaises(urllib.error.HTTPError) as missing:
+            self.post('arm',headers={'Content-Type':'application/json'})
+        self.assertEqual(missing.exception.code,403)
+        self.assertIn(b'Local controller header required',missing.exception.read())
+        self.assertFalse(self.runtime.armed)
         wrong=RobotClient('127.0.0.1',self.udp_port,'wrong',timeout=.5)
         with self.assertRaisesRegex(ValueError,'Authentication'):wrong.command('arm')
+        self.assertFalse(self.runtime.armed)
+
+    def test_rejected_http_body_can_arrive_after_headers_without_reset(self):
+        body=b'{"type":"arm"}'
+        with socket.create_connection(('127.0.0.1',self.server.server_port),timeout=3) as connection:
+            headers=(f'POST /api/command HTTP/1.0\r\nHost: localhost\r\n'
+                     f'Content-Length: {len(body)}\r\nX-ME193: 1\r\n'
+                     'Origin: https://untrusted.invalid\r\n\r\n')
+            connection.sendall(headers.encode())
+            time.sleep(.03)
+            connection.sendall(body)
+            response=b''
+            while True:
+                chunk=connection.recv(4096)
+                if not chunk:break
+                response+=chunk
+        self.assertIn(b'403 Forbidden',response)
+        self.assertIn(b'Foreign origin rejected',response)
         self.assertFalse(self.runtime.armed)
 
     def test_urgent_estop_bypasses_controller_normal_command_lock(self):

@@ -128,13 +128,35 @@ class Handler(BaseHTTPRequestHandler):
             return self.respond(gaits)
         self.respond({"error": "Not found"}, 404)
 
+    def reject_post(self, message):
+        # Closing with unread POST bytes can reset the connection on Windows,
+        # discarding the 403 response. Drain only a bounded, declared body;
+        # never parse rejected input or wait indefinitely for a hostile sender.
+        previous_timeout = self.connection.gettimeout()
+        try:
+            size = int(self.headers.get("Content-Length", "0"))
+            if 0 < size <= 100000 and not self.headers.get("Transfer-Encoding"):
+                deadline = time.monotonic() + 1.0
+                while size and time.monotonic() < deadline:
+                    self.connection.settimeout(max(.001, deadline - time.monotonic()))
+                    chunk = self.rfile.read1(min(size, 16384))
+                    if not chunk:
+                        break
+                    size -= len(chunk)
+        except (ValueError, OSError):
+            pass
+        finally:
+            self.connection.settimeout(previous_timeout)
+        self.close_connection = True
+        return self.respond({"error": message}, 403)
+
     def do_POST(self):
         # Custom header blocks drive-by cross-origin forms; no CORS is enabled.
         if self.headers.get("X-ME193") != "1":
-            return self.respond({"error": "Local controller header required"}, 403)
+            return self.reject_post("Local controller header required")
         origin = self.headers.get("Origin")
         if origin and origin not in (f"http://127.0.0.1:{self.server.server_port}", f"http://localhost:{self.server.server_port}"):
-            return self.respond({"error": "Foreign origin rejected"}, 403)
+            return self.reject_post("Foreign origin rejected")
         try:
             size = int(self.headers.get("Content-Length", "0"))
             if not 0 < size <= 100000:

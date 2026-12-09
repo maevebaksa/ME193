@@ -1,0 +1,56 @@
+{
+  "roll_convention": "Negative body roll means robot left side (+Y) down; COM drift is translation, not lean.",
+  "signed_com_y_displacement_m": -0.0022744451737517625,
+  "body_roll_min_deg": -3.5579272410568126,
+  "body_roll_max_deg": 2.959251227457429,
+  "per_swing": {
+    "fl": {
+      "samples": 208,
+      "min_roll_deg": -3.5579272410568126,
+      "max_roll_deg": 0.07549758489611605,
+      "min_swing_normal_N": 0.9157479371901425,
+      "min_other_contact_count": 2,
+      "other_unloaded_fraction": {
+        "fr": 0.0,
+        "rl": 0.0,
+        "rr": 0.17307692307692307
+      }
+    },
+    "fr": {
+      "samples": 208,
+      "min_roll_deg": -0.27701659457534433,
+      "max_roll_deg": 2.959251227457429,
+      "min_swing_normal_N": 0.19791445009871186,
+      "min_other_contact_count": 2,
+      "other_unloaded_fraction": {
+        "fl": 0.0,
+        "rl": 0.0625,
+        "rr": 0.0
+      }
+    },
+    "rl": {
+      "samples": 206,
+      "min_roll_deg": -2.568350427964792,
+      "max_roll_deg": -0.15560672228491465,
+      "min_swing_normal_N": 0.0,
+      "min_other_contact_count": 3,
+      "other_unloaded_fraction": {
+        "fl": 0.0,
+        "fr": 0.0,
+        "rr": 0.0
+      }
+    },
+    "rr": {
+      "samples": 206,
+      "min_roll_deg": 0.0194242219368868,
+      "max_roll_deg": 1.8593158468985662,
+      "min_swing_normal_N": 0.0,
+      "min_other_contact_count": 3,
+      "other_unloaded_fraction": {
+        "fl": 0.0,
+        "fr": 0.0,
+        "rl": 0.0
+      }
+    }
+  }
+}

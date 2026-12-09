@@ -55,6 +55,8 @@ class RobotRuntime:
         self.output_started = {}
         self.last_identify = None
         self.last_readdress = None
+        self.calibration_reading = {}
+        self.calibration_move_until = 0.0
 
     def check_gait(self, value):
         gait = validate_gait(value)
@@ -85,6 +87,7 @@ class RobotRuntime:
         self.steps.clear()
         self.step_command = None
         self.stand_in_progress = False
+        self.calibration_move_until = 0.0
         self.manual = dict.fromkeys(self.manual, 0.)
         self.hardware.stop()
         self.output_started.clear()
@@ -100,8 +103,11 @@ class RobotRuntime:
     def telemetry(self):
         return {'state': self.state, 'armed': self.armed, 'estop': self.estop,
                 'positions': dict(self.hardware.positions), 'outputs': dict(self.hardware.outputs),
-                'gait': self.gait_id, 'gaits': list(self.gaits),
+                'gait': self.gait_id, 'gaits': list(self.gaits), 'gait_speed_scale': self.gait_speed_scale,
                 'script': {'active': self.step_command, 'remaining': len(self.steps)},
+                'calibration': dict(self.calibration_reading,
+                                    busy=self.clock() < self.calibration_move_until,
+                                    move_remaining_s=max(0., self.calibration_move_until-self.clock())),
                 'ble': {'mode': self.ble.mode, 'devices': self.ble.snapshot(), 'error': self.ble.error},
                 'setup': {'enabled': self.setup, 'detected': self.detected, 'assignments': self.config['joints'], 'assigned': sorted(self.assigned),
                           'logical_ids': LOGICAL_SERVO_IDS, 'last_identify': self.last_identify, 'last_readdress': self.last_readdress}}
@@ -150,7 +156,122 @@ class RobotRuntime:
                 self.cache.popitem(last=False)
         return reply
 
+    def calibration_stationary(self):
+        if not self.armed:
+            raise ValueError('Arm the robot before calibration moves or capture')
+        if self.setup:
+            raise ValueError('Restart without --setup for straight-position calibration')
+        if self.stand_in_progress or self.step_command or self.steps or any(self.manual.values()):
+            raise ValueError('Pause motion and finish Stand before calibration')
+        if self.clock() < self.calibration_move_until:
+            raise ValueError('Wait for the calibration move to finish')
+
+    def read_calibration_angle(self, name):
+        if name not in self.config['joints']:
+            raise ValueError('Unknown joint')
+        try:
+            return finite(self.hardware.read_physical_angle(name), 0., 240.)
+        except Exception as exc:
+            raise ValueError(f'Could not read a valid physical angle for {name}; retry the read') from exc
+
+    def persist_servo_center(self, name, center, expected, measured=None):
+        if self.config_path is None:
+            raise ValueError('Servo center changes require a persistent robot configuration path')
+        joint = self.config['joints'][name]
+        if abs(finite(expected, 0, 240)-joint['zero_deg']) > 1e-9:
+            raise ValueError('Servo center changed; reload the current center and try again')
+        center = finite(center, 0, 240)
+        updated = copy.deepcopy(self.config)
+        new_joint = updated['joints'][name]
+        shift = math.radians(joint['zero_deg']-center)/joint['direction']
+        new_joint.update(zero_deg=center, min_rad=joint['min_rad']+shift, max_rad=joint['max_rad']+shift)
+        # Round endpoints inward by ULPs only; the hardware validator is strict.
+        for field, opposite in (('min_rad','max_rad'),('max_rad','min_rad')):
+            for _ in range(32):
+                raw = center+new_joint['direction']*math.degrees(new_joint[field])
+                if 0 <= raw <= 240:
+                    break
+                new_joint[field] = math.nextafter(new_joint[field], new_joint[opposite])
+        validate_config(updated)
+        for gait in self.gaits.values():
+            wave = gait['joints'].get(name)
+            if wave and (wave['offset_rad']-abs(wave['amplitude_rad']) < new_joint['min_rad']-1e-10
+                         or wave['offset_rad']+abs(wave['amplitude_rad']) > new_joint['max_rad']+1e-10):
+                raise ValueError('Center would put stored gait '+gait['id']+' outside servo travel; center was not changed')
+        try:
+            self.save_config(updated)
+        except OSError as exc:
+            raise ValueError('Could not save servo center; calibration is unchanged') from exc
+        position = (self.hardware.positions[name]+shift if measured is None
+                    else math.radians(measured-center)/joint['direction'])
+        joint.update(new_joint)
+        self.hardware.config['joints'][name].update(new_joint)
+        self.hardware.positions[name] = position
+
     def dispatch(self, kind, payload):
+        if kind == 'servo_calibration_read':
+            name = payload['joint']; angle = self.read_calibration_angle(name)
+            self.calibration_reading = dict(joint=name, raw_deg=angle,
+                zero_deg=self.config['joints'][name]['zero_deg'], read_at=self.clock())
+            return
+        if kind == 'servo_calibration_capture':
+            self.calibration_stationary()
+            name = payload['joint']
+            if name not in self.config['joints']:
+                raise ValueError('Unknown joint')
+            expected = finite(payload['expected_zero_deg'], 0, 240)
+            if abs(expected-self.config['joints'][name]['zero_deg']) > 1e-9:
+                raise ValueError('Servo center changed; reload the current center and try again')
+            angle = self.read_calibration_angle(name)
+            self.persist_servo_center(name, angle, expected, measured=angle)
+            self.calibration_reading = dict(joint=name, raw_deg=angle, zero_deg=angle, read_at=self.clock())
+            return
+        if kind == 'servo_calibration_move':
+            self.calibration_stationary()
+            names = payload.get('joints')
+            if not isinstance(names, list) or not names or any(not isinstance(n,str) or n not in self.config['joints'] for n in names) or len(set(names)) != len(names):
+                raise ValueError('Select valid distinct joints to calibrate')
+            if ('raw_deg' in payload) == ('delta_deg' in payload):
+                raise ValueError('Specify one raw angle or one small jog')
+            if 'delta_deg' in payload:
+                if len(names) != 1:
+                    raise ValueError('Jog one joint at a time')
+                delta = finite(payload['delta_deg'], -1., 1.)
+                raw = finite(self.read_calibration_angle(names[0])+delta, 0., 240.)
+            else:
+                raw = finite(payload['raw_deg'], 0., 240.)
+            targets = {}
+            for name in names:
+                joint = self.config['joints'][name]
+                target = math.radians(raw-joint['zero_deg'])/joint['direction']
+                if not joint['min_rad']-1e-10 <= target <= joint['max_rad']+1e-10:
+                    raise ValueError('Calibration target exceeds configured physical travel')
+                targets[name] = max(joint['min_rad'], min(joint['max_rad'], target))
+            duration = 3000 if len(names)>1 else 1000
+            self.hardware.move(targets, duration_ms=duration)
+            self.calibration_move_until = self.clock()+duration/1000
+            self.calibration_reading = dict(joint=names[0] if len(names)==1 else None,
+                raw_deg=None, zero_deg=self.config['joints'][names[0]]['zero_deg'] if len(names)==1 else None,
+                read_at=None)
+            return
+        if self.clock() < self.calibration_move_until and kind in ('manual','servo','grip','home','startup','shutdown','script','gait_upload','gait_select','gait_speed'):
+            if kind == 'manual' and not any(finite(payload.get(k,0),-1,1) for k in self.manual):
+                self.manual = dict.fromkeys(self.manual, 0.)
+                return
+            raise ValueError('Wait for the calibration move to finish')
+        if kind == 'gait_speed':
+            scale = finite(payload['scale'], .05, 1.)
+            if self.stand_in_progress or self.step_command or self.steps or any(self.manual.values()):
+                raise ValueError('Pause motion before changing speed; no disarm needed')
+            updated = copy.deepcopy(self.config)
+            updated['gait_speed_scale'] = scale
+            try:
+                self.save_config(updated)
+            except OSError as exc:
+                raise ValueError('Could not save speed; previous speed is unchanged') from exc
+            self.config['gait_speed_scale'] = scale
+            self.gait_speed_scale = scale
+            return
         if kind == 'servo_center':
             if self.armed:
                 raise ValueError('Disarm before changing a servo center')
@@ -163,16 +284,7 @@ class RobotRuntime:
             previous = finite(payload['expected_zero_deg'], 0, 240)
             if abs(previous - joint['zero_deg']) > 1e-9:
                 raise ValueError('Servo center changed; reload the current center and try again')
-            center = finite(payload['zero_deg'], 0, 240)
-            updated = copy.deepcopy(self.config)
-            updated['joints'][name]['zero_deg'] = center
-            validate_config(updated)
-            # Persist first: a failed disk write must not change the live mapping.
-            self.save_config(updated)
-            self.config['joints'][name]['zero_deg'] = center
-            self.hardware.config['joints'][name]['zero_deg'] = center
-            # Changing the coordinate origin does not physically move the servo.
-            self.hardware.positions[name] += math.radians(previous - center) / joint['direction']
+            self.persist_servo_center(name, payload['zero_deg'], previous)
             return
         if isinstance(kind, str) and kind.startswith('setup_'):
             if not self.setup or self.armed:

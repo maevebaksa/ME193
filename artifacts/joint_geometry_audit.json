@@ -1,0 +1,133 @@
+{
+  "scope": "Read-only software/CAD consistency audit. No physical dimensions or servo feedback measured. Photo without scale cannot verify real joint centers.",
+  "legs": {
+    "fl": {
+      "hip_origin_mm": [
+        85.0468749999975,
+        89.78508468344582,
+        17.5000000000003
+      ],
+      "upper_length_mm": 141.10484878244674,
+      "lower_length_mm": 161.99999999999548,
+      "runtime_CAD_FK_max_error_mm": 1.4210799028524529e-08,
+      "ids": {
+        "hip": 11,
+        "knee": 12
+      },
+      "pin_to_foot_centroid_mm": [
+        1.384625192279998e-07,
+        0.0,
+        -10.547133414166797
+      ]
+    },
+    "rl": {
+      "hip_origin_mm": [
+        -85.04687500000001,
+        90.21491531655427,
+        17.500000000000224
+      ],
+      "upper_length_mm": 141.10484885736042,
+      "lower_length_mm": 162.0000000683678,
+      "runtime_CAD_FK_max_error_mm": 1.2843315990512362e-07,
+      "ids": {
+        "hip": 31,
+        "knee": 32
+      },
+      "pin_to_foot_centroid_mm": [
+        -1.384625192279998e-07,
+        0.0,
+        -10.547133414166797
+      ]
+    },
+    "rr": {
+      "hip_origin_mm": [
+        -85.046875,
+        -90.53508468344577,
+        17.499999999999723
+      ],
+      "upper_length_mm": 141.10484871004712,
+      "lower_length_mm": 161.99999998600057,
+      "runtime_CAD_FK_max_error_mm": 1.0021738303825205e-07,
+      "ids": {
+        "hip": 41,
+        "knee": 42
+      },
+      "pin_to_foot_centroid_mm": [
+        -1.3846257473915102e-07,
+        0.0,
+        -10.547133414166797
+      ]
+    },
+    "fr": {
+      "hip_origin_mm": [
+        85.04687499999986,
+        -89.46491531656854,
+        17.499999999999766
+      ],
+      "upper_length_mm": 141.1048487824437,
+      "lower_length_mm": 161.99999999999824,
+      "runtime_CAD_FK_max_error_mm": 1.421111146279914e-08,
+      "ids": {
+        "hip": 21,
+        "knee": 22
+      },
+      "pin_to_foot_centroid_mm": [
+        1.384625192279998e-07,
+        0.0,
+        -10.547133414166854
+      ]
+    }
+  },
+  "runtime_link_lengths_mm": [
+    141.1048487830745,
+    162.00000001359052
+  ],
+  "cad_massv5_matches_clearance_leg_geometry": true,
+  "endpoint": "foot pin center, not ground contact or sole centroid",
+  "angular_sensitivity_at_stand": {
+    "hip_plus2deg_delta_mm": [
+      -6.979877466030765,
+      -0.12181739076394527
+    ],
+    "knee_plus2deg_delta_mm": [
+      -3.973541341528386,
+      -4.023088444743916
+    ]
+  },
+  "findings": [
+    "No material CAD/runtime link-length mismatch found; x/z FK transformation agrees below 1e-6 mm for sampled poses.",
+    "Hip axes are extracted from CAD horn cylindrical centers; lateral anchor coordinates use servo COM plane along the hinge axis. These are not physical measurements.",
+    "All hinge axes use robot +Y; per-leg outward-to-CAD transform accounts for front/rear sign, independently of electrical direction configuration.",
+    "Pin-to-foot-centroid offset is 10.547mm downward in imported CAD pose. The actual sole contact depends on the passive hinge angle; straight calibration cannot fix contact geometry.",
+    "Electrical 120deg is assumed physical straight, not measured; a few degrees zero error can cause several millimeters foot position error.",
+    "No changes to motor locations, directions, trims, gaits, or hardware made."
+  ],
+  "arm_posture_mismatch": {
+    "source": "Parent readonly Pi cached commanded positions; NOT measured encoder angles",
+    "reported_logical_deg": {
+      "arm_l": 86.22,
+      "arm_r": -113.45
+    },
+    "simulation_logical_deg": {
+      "arm_l": 0,
+      "arm_r": 0
+    },
+    "model_arm_limits_deg": {
+      "arm_l": [
+        -40.10704565915762,
+        40.10704565915762
+      ],
+      "arm_r": [
+        -40.10704565915762,
+        40.10704565915762
+      ]
+    },
+    "model_limit_status": {
+      "arm_l": "assumed_conservative_about_CAD_pose_not_hardware_verified",
+      "arm_r": "assumed_conservative_about_CAD_pose_not_hardware_verified"
+    },
+    "validity": "Reported angles exceed existing assumed CAD arm bounds. Static support evaluator rejected this posture. No physically admissible support/COM conclusion computed. Direct logical-to-CAD arm pass-through has not been calibrated against hardware.",
+    "runtime_behavior": "Runtime excludes arm_joints from gait targets, so manually set arm pose persists while legs walk. Simulated gait arm zero does not reflect a commanded real arm reset.",
+    "action": "Calibrate angular references, read actual held arm angles, and validate physical arm-to-model transform before using arm posture in balance analysis. Do not auto-move arm or infer fixed motor position error."
+  }
+}
