@@ -61,7 +61,7 @@ cd ~/ME193
 bash scripts/launch-robot-controller.sh --robot YOUR_PI_IP
 ```
 
-This is the **live robot controller**, not a demo. It opens the matching v4 profile and the preserved old library. Enter your shared token in System. While disarmed, choose a gait and press **Upload & select**. Then **Arm → Home**, and play Forward cycles or use the hold-to-drive control. Home applies the selected gait's starting leg and arm pose; it does not necessarily put every servo at 120 degrees.
+This is the **live robot controller**, not a demo. It opens the matching v4 profile and the preserved old library. Enter your shared token in System. While disarmed, choose a gait and press **Upload & select**. Then **Arm → Home**, and play Forward cycles or use the hold-to-drive control. Home puts every servo at its calibrated center over three seconds, preserving each trim. Gait stance explicitly applies the selected gait starting pose instead. Neither pose guarantees physical balance; support the robot for the first test after changing direction mappings.
 
 The two fast trots still reject turning commands because their turning tests failed. The older fast gaits are available for your physical trials, but they did not meet the newer estimated torque-reserve/tracking criteria. Their original behavior is retained rather than being silently slowed or rewritten. Model compatibility and configured joint limits remain enforced; a narrowed calibration may legitimately reject a gait.
 

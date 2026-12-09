@@ -25,8 +25,7 @@ def robot():
     return runtime,clock,baseline,tucked
 
 
-@pytest.mark.parametrize('command',['home','startup'])
-def test_selected_setup_includes_arms_and_legs_with_explicit_duration(robot,command,monkeypatch):
+def test_selected_startup_includes_arms_and_legs_with_explicit_duration(robot,monkeypatch):
     runtime,clock,baseline,tucked=robot;before=dict(runtime.hardware.positions)
     calls=[];original=runtime.hardware.move
     def capture(positions,duration_ms=50):
@@ -35,7 +34,7 @@ def test_selected_setup_includes_arms_and_legs_with_explicit_duration(robot,comm
     runtime.dispatch('gait_select',{'id':tucked['id']})
     assert runtime.hardware.positions==before and not calls
     runtime.dispatch('arm',{})
-    runtime.dispatch(command,{})
+    runtime.dispatch('startup',{})
     assert not calls
     clock[0]=.02;runtime.tick()
     assert calls==[(sample_gait(tucked,0.),3000)]
@@ -47,7 +46,7 @@ def test_selected_setup_includes_arms_and_legs_with_explicit_duration(robot,comm
 
 def test_manual_arm_remains_independent_during_tucked_gait_motion(robot):
     runtime,clock,_,tucked=robot
-    runtime.dispatch('gait_select',{'id':tucked['id']});runtime.dispatch('arm',{});runtime.dispatch('home',{})
+    runtime.dispatch('gait_select',{'id':tucked['id']});runtime.dispatch('arm',{});runtime.dispatch('startup',{})
     clock[0]=.02;runtime.tick()
     runtime.dispatch('manual',{'forward':1,'arm_x':1,'arm_y':-1})
     clock[0]+=.02;runtime.tick()
@@ -57,6 +56,19 @@ def test_manual_arm_remains_independent_during_tucked_gait_motion(robot):
     clock[0]+=.02;runtime.tick()
     assert runtime.hardware.positions['arm_l']==pytest.approx(-.59)
     assert runtime.hardware.positions['arm_r']==pytest.approx(-.61)
+
+
+def test_home_ignores_selected_gait_and_old_script_preserves_servo_calibration(robot,monkeypatch):
+    runtime,clock,_,tucked=robot
+    runtime.config['joints']['arm_l']['zero_deg']=117
+    runtime.config['joints']['arm_l']['direction']=-1
+    before=copy.deepcopy(runtime.config['joints'])
+    calls=[]
+    monkeypatch.setattr(runtime.hardware,'move',lambda positions,duration_ms=50:calls.append((dict(positions),duration_ms)))
+    runtime.dispatch('gait_select',{'id':tucked['id']});runtime.dispatch('arm',{})
+    runtime.dispatch('home',{});clock[0]=.02;runtime.tick()
+    assert calls==[({name:0. for name in before},3000)]
+    assert runtime.config['joints']==before
 
 
 @pytest.mark.parametrize('selected',[False,True])

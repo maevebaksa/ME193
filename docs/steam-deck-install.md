@@ -37,7 +37,7 @@ The launcher opens the live robot controller in fullscreen, with the matching CA
 
 The older straight-priority trot, tucked-arm speed trot and hand-coded crawl are available. While disarmed, select a gait and **Upload & select**, then **Arm → Home** and drive. The fast trots keep their turning restriction. Starting the app does not arm or command the robot.
 
-Hold **LB** for manual motion. The left stick moves the robot; the right stick moves the arm. **A** grabs, **X** releases, and **B** stops. Backgrounding the app stops control heartbeats; the Pi watchdog remains responsible for stopping motion on a lost connection.
+Hold **L1** for manual motion. The left stick moves the robot; the right stick moves the arm. **A** grabs, **X** releases, and **B** stops. Backgrounding the app stops control heartbeats; the Pi watchdog remains responsible for stopping motion on a lost connection.
 
 For an isolated dry run instead of the live robot, launch from Konsole:
 

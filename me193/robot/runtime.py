@@ -294,11 +294,7 @@ class RobotRuntime:
         if kind == 'manual':
             values = {key: finite(payload.get(key, 0), -1, 1) for key in self.manual}
             if values['turn'] and not self.turning_allowed():
-                self.steps.clear()
-                self.step_command = None
-                self.manual = dict.fromkeys(self.manual, 0.)
-                self.state = 'turn_blocked'
-                raise ValueError('Turning is disabled for this gait: its turn trials failed. Servo targets are held; select a separately qualified turning gait.')
+                values['turn'] = 0.
             self.steps.clear()
             self.step_command = None
             self.manual = values
@@ -316,7 +312,11 @@ class RobotRuntime:
                 raise ValueError('enabled must be boolean')
             self.set_output(kind, payload['enabled'])
         elif kind in ('script', 'home', 'startup', 'shutdown'):
-            steps = payload.get('steps') if kind == 'script' else self.config.get('scripts', {}).get(kind)
+            if kind == 'home':
+                # Home is the calibrated midpoint, independent of gait phase.
+                steps = [{'command': 'pose', 'positions': dict.fromkeys(self.config['joints'], 0.), 'duration_s': 3.0}]
+            else:
+                steps = payload.get('steps') if kind == 'script' else self.config.get('scripts', {}).get(kind)
             if steps is None:
                 if kind in ('home', 'startup'):
                     steps = [{'command': 'pose', 'positions': self.config.get('home', {})}]

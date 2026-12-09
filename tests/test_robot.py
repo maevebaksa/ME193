@@ -102,13 +102,13 @@ class RuntimeTests(unittest.TestCase):
         self.assertFalse(self.runtime.armed)
         self.assertEqual(self.runtime.hardware.outputs, {'pump': False, 'valve': False})
 
-    def test_home_and_startup_nonzero_pose(self):
+    def test_home_zeros_but_startup_keeps_configured_pose(self):
         self.config['scripts'] = {key: [{'command': 'pose', 'positions': {'hip': .65}, 'duration_s': .2}] for key in ('home', 'startup')}
         self.send('arm')
-        for kind in ('home', 'startup'):
+        for kind, expected in (('home', 0.), ('startup', .65)):
             self.assertTrue(self.send(kind)['ok'])
             self.runtime.tick()
-            self.assertEqual(self.runtime.hardware.positions['hip'], .65)
+            self.assertEqual(self.runtime.hardware.positions['hip'], expected)
 
     def test_pressure_outputs_have_bounded_pulse(self):
         self.config['pump_max_on_s'] = .3

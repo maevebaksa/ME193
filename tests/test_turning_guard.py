@@ -11,7 +11,7 @@ ROOT=Path(__file__).resolve().parents[1]
 
 @pytest.mark.parametrize('choice',['four-leg-fast','four-leg-speed'])
 @pytest.mark.parametrize('direction',[-1,1])
-def test_failed_turn_is_rejected_and_previous_motion_is_held(choice,direction,monkeypatch):
+def test_unsupported_manual_turn_is_masked_preserving_forward_and_arms(choice,direction,monkeypatch):
     config=json.loads((ROOT/'configs/robot-cad-clearance.json').read_text())
     gait=json.loads((ROOT/f'gaits/cad-clearance/{choice}.json').read_text())
     clock=[0.];runtime=RobotRuntime(config,[gait],clock=lambda:clock[0]);calls=[]
@@ -19,11 +19,10 @@ def test_failed_turn_is_rejected_and_previous_motion_is_held(choice,direction,mo
     runtime.dispatch('arm',{});runtime.dispatch('manual',{'forward':1})
     clock[0]=.02;runtime.tick();assert calls
     count=len(calls)
-    with pytest.raises(ValueError,match='Turning is disabled'):
-        runtime.dispatch('manual',{'forward':1,'turn':direction})
-    assert runtime.armed and runtime.state=='turn_blocked'
-    assert not any(runtime.manual.values()) and not runtime.steps and runtime.step_command is None
-    clock[0]=.04;runtime.tick();assert len(calls)==count
+    runtime.dispatch('manual',{'forward':1,'turn':direction,'arm_x':.4,'arm_y':-.3})
+    assert runtime.armed
+    assert runtime.manual=={'forward':1,'turn':0,'arm_x':.4,'arm_y':-.3}
+    clock[0]=.04;runtime.tick();assert len(calls)>count
 
 
 @pytest.mark.parametrize('direction',['left','right'])

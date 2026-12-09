@@ -96,6 +96,10 @@ class MissionControl(QWidget):
     def send(self,kind,payload=None):
         if self.updating and kind not in ('estop','disarm'):return
         if not self.connected and kind!='estop':self.message('Connect to the robot in System first.');return
+        if kind=='manual' and payload:
+            gait=next((g for g in self.gaits if g['id']==getattr(self,'telemetry',{}).get('gait')),None)
+            if gait and gait.get('metadata',{}).get('allow_turning') is False:
+                payload=dict(payload,turn=0.)
         self.backend.command(kind,payload or {})
     def dialog(self,title):
         panel=InlinePanel(self,title);return panel,panel.content
@@ -123,13 +127,13 @@ class MissionControl(QWidget):
         root.addLayout(navigation);self.pages=QStackedWidget();root.addWidget(self.pages,1)
         self.build_drive();self.build_paths();self.build_beacons();self.build_system()
         self.notice=label('','notice');self.notice.setMinimumHeight(24);self.notice.setWordWrap(True)
-        self.input_hint=label('LB Hold to move    A Grab    X Release    B Stop','muted');footer=row(self.notice);footer.addStretch();footer.addWidget(self.input_hint);root.addLayout(footer)
+        self.input_hint=label('L1 Hold to move    A Grab    X Release    B Stop','muted');footer=row(self.notice);footer.addStretch();footer.addWidget(self.input_hint);root.addLayout(footer)
     def build_drive(self):
         page=QWidget();layout=QVBoxLayout(page);layout.setContentsMargins(0,0,0,0);layout.setSpacing(16)
-        layout.addLayout(row(button('Arm',lambda:self.send('arm'),'primary'),button('Home',lambda:self.send('home')),button('Startup',lambda:self.send('startup')),button('Shutdown',lambda:self.send('shutdown')),button('Disarm',lambda:self.send('disarm'))))
+        layout.addLayout(row(button('Arm',lambda:self.send('arm'),'primary'),button('Home',lambda:self.send('home')),button('Gait stance',lambda:self.send('startup')),button('Shutdown',lambda:self.send('shutdown')),button('Disarm',lambda:self.send('disarm'))))
         content=QHBoxLayout();content.setSpacing(16);controls,box=card();controls.setMaximumWidth(390);box.setSpacing(8)
         self.state_label=label('Motion '+chr(8212),'muted');box.addLayout(row(label('Gait','heading'),self.state_label));self.gait_choice=InlineChoice(self);box.addWidget(self.gait_choice);box.addWidget(button('Upload && select',self.select_gait))
-        box.addStretch();self.hold_button=button('LB  Hold to move',role='primary');self.hold_button.setMinimumHeight(60);self.hold_button.pressed.connect(lambda:self.set_hold(True));self.hold_button.released.connect(lambda:self.set_hold(False));box.addWidget(self.hold_button)
+        box.addStretch();self.hold_button=button('L1  Hold to move',role='primary');self.hold_button.setMinimumHeight(60);self.hold_button.pressed.connect(lambda:self.set_hold(True));self.hold_button.released.connect(lambda:self.set_hold(False));box.addWidget(self.hold_button)
         box.addLayout(row(button('A  Grab',lambda:self.send('grip',{'closed':True})),button('X  Release',lambda:self.send('grip',{'closed':False}))))
         box.addWidget(label('Pneumatics','heading'));box.addLayout(row(button('Pump on',lambda:self.send('pump',{'enabled':True})),button('Pump off',lambda:self.send('pump',{'enabled':False}))))
         box.addLayout(row(button('Valve on',lambda:self.send('valve',{'enabled':True})),button('Valve off',lambda:self.send('valve',{'enabled':False}))))
@@ -137,7 +141,7 @@ class MissionControl(QWidget):
         visual,box=card();box.addLayout(row(label('Movement','heading'),label('Arm','heading')));pads=QHBoxLayout();pads.setSpacing(12)
         self.move_pad=Pad();self.arm_pad=Pad();self.move_pad.changed.connect(lambda x,y,h:self.pad_changed('move',x,y,h));self.arm_pad.changed.connect(lambda x,y,h:self.pad_changed('arm',x,y,h));pads.addWidget(self.move_pad);pads.addWidget(self.arm_pad);box.addLayout(pads,1)
         self.gamepad_label=label('Left stick · move / turn     Right stick · arm','muted');self.gamepad_label.setWordWrap(True);box.addWidget(self.gamepad_label)
-        self.drive_status=label('Select a gait, arm, then hold LB to move.','muted');self.drive_status.setWordWrap(True);box.addWidget(self.drive_status);content.addWidget(visual,3);layout.addLayout(content,1);self.pages.addWidget(page)
+        self.drive_status=label('Select a gait, arm, then hold L1 to move.','muted');self.drive_status.setWordWrap(True);box.addWidget(self.drive_status);content.addWidget(visual,3);layout.addLayout(content,1);self.pages.addWidget(page)
     def set_hold(self,held):
         self.held=held
         if held:self.inhibit=False
@@ -393,14 +397,14 @@ class MissionControl(QWidget):
         if assignments:self.config['joints']=assignments
     def on_connected(self,connected):self.connected=connected;self.connection.setText('Connected' if connected else 'Offline')
     def on_telemetry(self,telemetry):
-        self.telemetry=telemetry;self.demo_mode_button.setText('Switch demo to Drive' if telemetry.get('setup',{}).get('enabled') else 'Switch demo to motor setup');self.connection.setText(('DEMO · ' if self.config.get('_demo') else '')+('SETUP · ' if telemetry.get('setup',{}).get('enabled') else '')+('Armed' if telemetry.get('armed') else 'Disarmed')+' · '+self.ip.text());self.state_label.setText('Motion '+str(telemetry.get('state','—')));outputs=telemetry.get('outputs',{});self.output_label.setText('Pump '+('on' if outputs.get('pump') else 'off')+' · Valve '+('on' if outputs.get('valve') else 'off'));self.drive_status.setText('Gait '+str(telemetry.get('gait') or 'none')+' · '+('E-STOP LATCHED' if telemetry.get('estop') else 'LB / hold button enables manual motion'))
+        self.telemetry=telemetry;self.demo_mode_button.setText('Switch demo to Drive' if telemetry.get('setup',{}).get('enabled') else 'Switch demo to motor setup');self.connection.setText(('DEMO · ' if self.config.get('_demo') else '')+('SETUP · ' if telemetry.get('setup',{}).get('enabled') else '')+('Armed' if telemetry.get('armed') else 'Disarmed')+' · '+self.ip.text());self.state_label.setText('Motion '+str(telemetry.get('state','—')));outputs=telemetry.get('outputs',{});self.output_label.setText('Pump '+('on' if outputs.get('pump') else 'off')+' · Valve '+('on' if outputs.get('valve') else 'off'));self.drive_status.setText('Gait '+str(telemetry.get('gait') or 'none')+' · '+('E-STOP LATCHED' if telemetry.get('estop') else 'L1 / hold button enables manual motion'))
         active_gait=next((g for g in self.gaits if g['id']==telemetry.get('gait')),None)
         pad_setup=(active_gait or {}).get('metadata',{}).get('pad_setup','')
         if isinstance(pad_setup,str) and pad_setup:self.drive_status.setText(self.drive_status.text()+'\n'+pad_setup)
         arm_note=(active_gait or {}).get('metadata',{}).get('arm_pose_note','')
         if isinstance(arm_note,str) and arm_note:self.drive_status.setText(self.drive_status.text()+'\n'+arm_note)
         if (active_gait or {}).get('metadata',{}).get('allow_turning') is False:
-            self.drive_status.setText(self.drive_status.text()+'\nTurning disabled: this gait failed turn validation.')
+            self.drive_status.setText(self.drive_status.text()+'\nTurning input ignored for this gait; forward/backward walking remains available.')
         ble=telemetry.get('ble',{});devices=ble.get('devices',[]);self.beacons=devices if isinstance(devices,list) else list(devices.values());self.ble_status.setText(str(ble.get('error') or ('BLE '+str(ble.get('mode','off')))));self.beacon_page=min(self.beacon_page,max(0,(len(self.beacons)-1)//6));self.render_beacons();self.render_setup(telemetry.get('setup',{}))
     def on_completed(self,kind,result):
         if kind=='software_update':
