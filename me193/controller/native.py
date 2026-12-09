@@ -387,33 +387,27 @@ class MissionControl(QWidget):
         d.open()
     def calibration_dialog(self):
         d,box=self.dialog('Calibrate straight joints');self.calibration_panel=d
-        hint=label('Support the body with all feet clear. Raw 120° is a reference, not a standing pose. Jog until the selected links are physically straight, then capture.','muted');hint.setWordWrap(True);box.addWidget(hint)
-        self.calibration_supported=QCheckBox('Body supported; legs clear');box.addWidget(self.calibration_supported)
-        box.addLayout(row(button('Arm',lambda:self.send('arm')),button('Disarm',lambda:self.send('disarm'))))
+        hint=label('Arm from Drive. Support the robot with legs and arm clear; 120° straightens the joints.','muted');hint.setWordWrap(True);box.addWidget(hint)
+        self.calibration_supported=QCheckBox('Robot supported; legs and arm clear');box.addWidget(self.calibration_supported)
+        self.calibration_supported.toggled.connect(lambda _:self.render_calibration(getattr(self,'telemetry',{})))
+        box.addWidget(button('All 10 motors → 120°',lambda:self.calibration_move('all'),'primary'))
         self.calibration_joint=InlineChoice(self)
         for name in self.config['joints']:self.calibration_joint.addItem(joint_title(name),name)
         box.addWidget(self.calibration_joint)
-        self.calibration_feedback=label('Read the actual servo angle to begin.','muted');self.calibration_feedback.setWordWrap(True);box.addWidget(self.calibration_feedback)
-        box.addWidget(button('Read actual angle',self.calibration_read))
-        box.addLayout(row(button('Selected joint → 120°',lambda:self.calibration_move('joint')),button('Selected leg → 120°',lambda:self.calibration_move('leg'))))
-        box.addWidget(button('All eight leg joints → 120°',lambda:self.calibration_move('legs')))
-        box.addLayout(row(button('Jog −1°',lambda:self.calibration_move('joint',-1)),button('Jog +1°',lambda:self.calibration_move('joint',1))))
-        self.calibration_capture_button=button('Capture current as straight',self.calibration_capture,'primary');self.calibration_capture_button.setEnabled(False);box.addWidget(self.calibration_capture_button)
-        box.addWidget(button('Advanced numeric trim',self.center_trim_dialog))
+        self.calibration_feedback=label('','muted');box.addWidget(self.calibration_feedback)
+        box.addLayout(row(button('−1°',lambda:self.calibration_move('joint',-1)),button('+1°',lambda:self.calibration_move('joint',1))))
+        self.calibration_capture_button=button('Save straight',self.calibration_capture,'primary');self.calibration_capture_button.setEnabled(False);box.addWidget(self.calibration_capture_button)
         self.calibration_joint.currentIndexChanged.connect(self.calibration_selected)
         self.calibration_selected();d.open()
     def calibration_selected(self,_index=None):
-        self.calibration_feedback.setText('Read the actual servo angle to begin.')
-        self.calibration_capture_button.setEnabled(False)
+        self.render_calibration(getattr(self,'telemetry',{}))
     def calibration_read(self):
         self.send('servo_calibration_read',{'joint':self.calibration_joint.currentData()})
     def calibration_move(self,scope,delta=None):
         if not self.calibration_supported.isChecked():self.message('Support the body and confirm the legs are clear first.');return
         if not getattr(self,'telemetry',{}).get('armed'):self.message('Arm the supported robot before jogging.');return
-        name=self.calibration_joint.currentData();leg=name.split('_')[0]
-        legs=('fl','fr','rl','rr')
-        if scope=='leg' and leg not in legs:self.message('Select a leg joint first.');return
-        joints=[name] if scope=='joint' else [n for n in self.config['joints'] if n.split('_')[0] in (legs if scope=='legs' else (leg,)) and n.endswith(('_hip','_knee'))]
+        name=self.calibration_joint.currentData()
+        joints=list(self.config['joints']) if scope=='all' else [name]
         payload={'joints':joints}
         payload['raw_deg' if delta is None else 'delta_deg']=120 if delta is None else delta
         self.calibration_capture_button.setEnabled(False)
@@ -422,16 +416,16 @@ class MissionControl(QWidget):
         name=self.calibration_joint.currentData()
         assignments=getattr(self,'telemetry',{}).get('setup',{}).get('assignments',{})
         if not self.calibration_capture_button.isEnabled() or name not in assignments:
-            self.message('Read the actual angle after motion finishes before capturing.');return
+            self.message('Arm the supported robot and wait for movement to finish.');return
         self.calibration_capture_button.setEnabled(False)
         self.send('servo_calibration_capture',{'joint':name,'expected_zero_deg':assignments[name]['zero_deg']})
     def render_calibration(self,telemetry):
         if not hasattr(self,'calibration_panel') or self.calibration_panel.closed:return
         feedback=telemetry.get('calibration',{});name=self.calibration_joint.currentData()
-        if feedback.get('joint')!=name:return
-        raw=feedback.get('raw_deg');saved=self.config['joints'][name]['zero_deg'];busy=feedback.get('busy',False)
-        self.calibration_feedback.setText((f'Actual: {raw:.2f}° · Saved straight: {saved:.2f}°' if isinstance(raw,(int,float)) else 'Actual angle unavailable')+(' · Moving' if busy else ''))
-        self.calibration_capture_button.setEnabled(isinstance(raw,(int,float)) and not busy)
+        saved=self.config['joints'][name]['zero_deg'];busy=feedback.get('busy',False)
+        self.calibration_feedback.setText(f'Saved straight: {saved:.2f}°'+(' · Moving' if busy else ''))
+        # Capture itself performs a fresh encoder read; no separate Read step.
+        self.calibration_capture_button.setEnabled(bool(telemetry.get('armed')) and self.calibration_supported.isChecked() and not busy)
     def center_trim_dialog(self):
         d,box=self.dialog('Servo center trim');self.trim_panel=d
         hint=label('Correct hub alignment without changing motor IDs. Disarm first. Saving changes the software center only; it does not move a motor.','muted');hint.setWordWrap(True);box.addWidget(hint)
