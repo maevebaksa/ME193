@@ -24,7 +24,7 @@ On Windows double-click `scripts/launch-controller.cmd` to open the native demo,
 
 ## Main Drive screen
 
-Choose/upload a gait while disarmed, then explicitly Arm. The left stick moves and turns; the right stick moves the two arm axes. Hold L1 to enable manual input. Touch pads use the Hold to move button. A grabs, X releases and B emergency-stops. **Pump on/off and Valve on/off are directly on Drive**, with live output state. The robot still enforces its maximum output pulse duration. Home moves all joints to their calibrated centers over three seconds (logical zero, normally 120 degrees plus individual trim). It does not use a gait phase. Gait stance is the former Startup action and explicitly applies the configured startup pose; Shutdown and Disarm retain their configured behaviors. L1 is the Deck left shoulder button above L2. For straight-only gaits, sideways stick input is ignored while forward/backward and arm control continue.
+Choose/upload a gait while disarmed, then explicitly Arm. The left stick moves and turns; the right stick moves the two arm axes. Hold L1 to enable manual input. Touch pads use the Hold to move button. A grabs, X releases and B emergency-stops. **Pump on/off and Valve on/off are directly on Drive**, with live output state. The robot still enforces its maximum output pulse duration. Home and Stand use the hardware standing pose described below for v4. Shutdown and Disarm retain their configured behavior. L1 is the Deck left shoulder button above L2. For straight-only gaits, sideways stick input is ignored while forward/backward and arm control continue.
 
 Releasing the hold input sends a priority zero-motion command. Switching pages or losing focus clears manual input; backgrounding also stops heartbeats. The robot watchdog remains authoritative. Emergency stop cancels queued commands and bypasses normal transport work. Closing the app requests disarm and, in demo mode, terminates its own simulated robot.
 
@@ -50,3 +50,6 @@ Preferences, paths and anchors are UTF-8 JSON files under `~/.config/me193` by d
 
 
 **Application updates:** System → Update application performs a verified fast-forward from the official repository, synchronizes controller dependencies in the running virtual environment, and automatically restarts after success. It confirms disarm before installation and blocks motion during the update. Saved local pairing reconnects automatically after restart, without arming. Errors leave the app open for retry. Source edits are never reset or cleaned.
+
+
+For the physical v4 robot, **Home** and **Stand** now command the same hardware standing reference over five seconds: all hips -25 degrees and all knees +20 degrees relative to their calibrated centers, using each motor's saved direction. Arms return to their calibrated centers. This uses the owner's reported correctly oriented RL leg as an approximate reference, not CAD assembly offsets or a sampled walking phase. It preserves trims and joint limits. Symmetry is in direction-corrected joint offsets; raw servo readings can differ. This is an unverified hardware pose, not proof of balance.

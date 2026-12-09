@@ -61,7 +61,7 @@ cd ~/ME193
 bash scripts/launch-robot-controller.sh --robot YOUR_PI_IP
 ```
 
-This is the **live robot controller**, not a demo. It opens the matching v4 profile and the preserved old library. Enter your shared token in System. While disarmed, choose a gait and press **Upload & select**. Then **Arm → Home**, and play Forward cycles or use the hold-to-drive control. Home puts every servo at its calibrated center over three seconds, preserving each trim. Gait stance explicitly applies the selected gait starting pose instead. Neither pose guarantees physical balance; support the robot for the first test after changing direction mappings.
+This is the **live robot controller**, not a demo. It opens the matching v4 profile and the preserved old library. Enter your shared token in System. While disarmed, choose a gait and press **Upload & select**. Then **Arm → Home**, and play Forward cycles or use the hold-to-drive control. Home and Stand use the same symmetrical hardware standing reference described below; support the robot for the first test after changing its direction mapping or stance.
 
 The two fast trots still reject turning commands because their turning tests failed. The older fast gaits are available for your physical trials, but they did not meet the newer estimated torque-reserve/tracking criteria. Their original behavior is retained rather than being silently slowed or rewritten. Model compatibility and configured joint limits remain enforced; a narrowed calibration may legitimately reject a gait.
 
@@ -97,3 +97,6 @@ systemctl status me193-robot.service --no-pager -l
 ```
 
 This preserves the existing token and calibration. The corrected installer writes unquoted single-path values for both directives; `ExecStart` arguments and `Environment` assignments retain their own quoting rules. If the unit still fails, inspect `journalctl -u me193-robot -n 50 --no-pager` for the next startup error. SSH login alone does not imply that the robot UDP service is running.
+
+
+For the physical v4 robot, **Home** and **Stand** now command the same hardware standing reference over five seconds: all hips -25 degrees and all knees +20 degrees relative to their calibrated centers, using each motor's saved direction. Arms return to their calibrated centers. This uses the owner's reported correctly oriented RL leg as an approximate reference, not CAD assembly offsets or a sampled walking phase. It preserves trims and joint limits. Symmetry is in direction-corrected joint offsets; raw servo readings can differ. This is an unverified hardware pose, not proof of balance.

@@ -130,7 +130,7 @@ class MissionControl(QWidget):
         self.input_hint=label('L1 Hold to move    A Grab    X Release    B Stop','muted');footer=row(self.notice);footer.addStretch();footer.addWidget(self.input_hint);root.addLayout(footer)
     def build_drive(self):
         page=QWidget();layout=QVBoxLayout(page);layout.setContentsMargins(0,0,0,0);layout.setSpacing(16)
-        layout.addLayout(row(button('Arm',lambda:self.send('arm'),'primary'),button('Home',lambda:self.send('home')),button('Gait stance',lambda:self.send('startup')),button('Shutdown',lambda:self.send('shutdown')),button('Disarm',lambda:self.send('disarm'))))
+        layout.addLayout(row(button('Arm',lambda:self.send('arm'),'primary'),button('Home',lambda:self.send('home')),button('Stand',lambda:self.send('startup')),button('Shutdown',lambda:self.send('shutdown')),button('Disarm',lambda:self.send('disarm'))))
         content=QHBoxLayout();content.setSpacing(16);controls,box=card();controls.setMaximumWidth(390);box.setSpacing(8)
         self.state_label=label('Motion '+chr(8212),'muted');box.addLayout(row(label('Gait','heading'),self.state_label));self.gait_choice=InlineChoice(self);box.addWidget(self.gait_choice);box.addWidget(button('Upload && select',self.select_gait))
         box.addStretch();self.hold_button=button('L1  Hold to move',role='primary');self.hold_button.setMinimumHeight(60);self.hold_button.pressed.connect(lambda:self.set_hold(True));self.hold_button.released.connect(lambda:self.set_hold(False));box.addWidget(self.hold_button)

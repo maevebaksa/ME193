@@ -3,6 +3,7 @@ import copy
 from types import SimpleNamespace
 import pytest
 from test_native_controller import app,window
+from PySide6.QtWidgets import QPushButton
 
 
 @pytest.mark.parametrize('allowed',[False,True])
@@ -29,3 +30,12 @@ def test_l1_label_retains_left_shoulder_gamepad_mapping(window):
     widget.tick()
     assert backend.calls[-1]==('manual',{'forward':0,'turn':0,'arm_x':0,'arm_y':0})
     widget.preview=True
+
+
+def test_home_and_stand_buttons_send_real_robot_commands(window):
+    widget,backend=window
+    for label,command in [('Home','home'),('Stand','startup')]:
+        buttons=[b for b in widget.findChildren(QPushButton) if b.text()==label]
+        assert len(buttons)==1
+        buttons[0].click()
+        assert backend.calls[-1]==(command,{})

@@ -312,7 +312,10 @@ class RobotRuntime:
                 raise ValueError('enabled must be boolean')
             self.set_output(kind, payload['enabled'])
         elif kind in ('script', 'home', 'startup', 'shutdown'):
-            if kind == 'home':
+            if kind in ('home','startup') and self.config.get('model_id') == 'me193-cad-clearance-v4':
+                from .standing import standing_pose
+                steps = [{'command': 'pose', 'positions': standing_pose(self.config), 'duration_s': 5.0}]
+            elif kind == 'home':
                 # Home is the calibrated midpoint, independent of gait phase.
                 steps = [{'command': 'pose', 'positions': dict.fromkeys(self.config['joints'], 0.), 'duration_s': 3.0}]
             else:
