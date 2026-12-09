@@ -1,0 +1,80 @@
+{
+  "comparison": "Matched four-leg-fast gait, scale0.25,14seconds incl3settle, estimated high friction1.8, low0.25, trim4mmbothends, no artificial push",
+  "scope": "Reproduces floor-induced toe/edge tipping, NOT actual bracket mechanical latch. None of these gaits is qualified for hardware based on tracking/torque. Estimated friction, damping and pad coverage remain hypotheses.",
+  "cases": [
+    {
+      "mode": "full",
+      "metrics_path": "artifacts/foot_catch_research/visual_baseline_full/metrics.json",
+      "loaded_tilt_peak_deg": 162.70855020644797,
+      "loaded_tilt_time_s": {
+        "30": 4.779999999999986,
+        "60": 4.479999999999992,
+        "80": 4.299999999999996
+      },
+      "body_tilt_peak_deg": 94.284172200074,
+      "fallen": true,
+      "speed_m_s": 0.0403673858704019,
+      "torque_utilization_peak": 16.747066054407316,
+      "tracking_peak_deg": 52.53596278618005,
+      "first_loaded_tilt_events": {
+        "30": {
+          "first_time_s": 3.819999999999801,
+          "body_tilt_deg": 2.846021964305841
+        },
+        "60": {
+          "first_time_s": 3.9399999999997877,
+          "body_tilt_deg": 2.420549813373415
+        },
+        "80": {
+          "first_time_s": 9.359999999999795,
+          "body_tilt_deg": 5.291711544766132
+        }
+      }
+    },
+    {
+      "mode": "sole",
+      "metrics_path": "artifacts/foot_catch_research/visual_baseline_sole/metrics.json",
+      "loaded_tilt_peak_deg": 163.93726561935392,
+      "loaded_tilt_time_s": {
+        "30": 5.1799999999999775,
+        "60": 4.59999999999999,
+        "80": 4.539999999999991
+      },
+      "body_tilt_peak_deg": 19.593494476706447,
+      "fallen": false,
+      "speed_m_s": 0.03638812835092089,
+      "torque_utilization_peak": 14.06880050851478,
+      "tracking_peak_deg": 52.98350113791615,
+      "first_loaded_tilt_events": {
+        "30": {
+          "first_time_s": 3.819999999999801,
+          "body_tilt_deg": 2.846021964305841
+        },
+        "60": {
+          "first_time_s": 3.9399999999997877,
+          "body_tilt_deg": 2.420549813373415
+        },
+        "80": {
+          "first_time_s": 9.359999999999795,
+          "body_tilt_deg": 5.291711544766132
+        }
+      }
+    },
+    {
+      "mode": "trimmed",
+      "metrics_path": "artifacts/foot_catch_research/visual_baseline_trimmed/metrics.json",
+      "loaded_tilt_peak_deg": 25.982056881085622,
+      "loaded_tilt_time_s": {
+        "30": 0.0,
+        "60": 0.0,
+        "80": 0.0
+      },
+      "body_tilt_peak_deg": 10.485236721924682,
+      "fallen": false,
+      "speed_m_s": 0.06594275181784619,
+      "torque_utilization_peak": 2.1409697553387748,
+      "tracking_peak_deg": 8.551848231415907,
+      "first_loaded_tilt_events": {}
+    }
+  ]
+}
