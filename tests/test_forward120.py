@@ -91,13 +91,15 @@ def test_all_active_gaits_have_new_model_and_match_generated_bundle():
     expected['four-leg-high-clearance']=build(ROOT)
     from scripts.build_passive_foot_crawl import build as build_crawl
     expected['passive-foot-crawl']=build_crawl()
+    from scripts.build_recovered_crawl import build as build_recovered
+    expected['recovered-crawl']=build_recovered()
     assert set(p.stem for p in (ROOT/'gaits/forward120').glob('*.json'))==set(expected)
     for choice,gait in expected.items():
         assert gait['model_id']==MODEL_ID
         assert gait['id']=='hardware-outward120-'+choice
         saved=json.loads((ROOT/f'gaits/forward120/{choice}.json').read_text())
         assert module.equivalent(saved,gait)
-        if choice not in ('four-leg-high-clearance','passive-foot-crawl'):
+        if choice not in ('four-leg-high-clearance','passive-foot-crawl','recovered-crawl'):
             assert json.loads((ROOT/f'gaits/archive-forward120-global-x/{choice}.json').read_text())['model_id']=='me193-hardware-forward120-v1'
 
 
