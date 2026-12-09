@@ -4,7 +4,19 @@ The installed driver is for LewanSoul LX-16A serial bus **servos**, not stepper 
 
 ## GPIO and pneumatic board
 
-Use BCM GPIO **17** (physical pin 11) for pump and BCM GPIO **27** (physical pin 13) for valve. Both outputs are active LOW: low activates, high deactivates. The software starts and stops them OFF. A Pi produces **3.3 V logic and is not 5 V tolerant**; active LOW does not make 5 V safe. Use a suitable non-inverting 3.3-to-5 V level shifter or isolated interface rated for your board. Provide external bias that keeps both board inputs HIGH/OFF during boot, reset, power loss and before GPIO initialization. Share ground only as required by the selected interface. Verify board OFF state with the pump supply disconnected before attaching pneumatics.
+Use BCM GPIO **14** (physical pin **8**) for pump and BCM GPIO **15** (physical pin **10**) for valve. **LOW = ON; HIGH = OFF** at the Pi. The driver retains `active_high=False` and starts/stops both outputs OFF. The board itself is described as active high across its input terminals; pulling its return low creates the activating differential. That does not change the required software polarity.
+
+A direct connection between a 5 V-referenced input and a Pi output is not automatically safe: Pi GPIO is 3.3 V, not 5 V tolerant, and HIGH leaves approximately 1.7 V across a 5 V-to-GPIO input. Without the board's input circuit, neither safe pin voltage/current nor reliable OFF is established. Use a suitable buffer or isolated interface that protects the Pi and preserves LOW-at-Pi = ON. Ensure the interface defaults to OFF during boot/reset and power loss. See [Raspberry Pi electrical specifications](https://www.raspberrypi.com/documentation/computers/raspberry-pi.html).
+
+GPIO 14/15 also serve the header UART. Disable the serial console and any UART function using those pins before connecting the pneumatic controls; use the USB servo-bus adapter rather than that header UART. See [Raspberry Pi UART configuration](https://www.raspberrypi.com/documentation/computers/configuration.html). No Pi boot settings are changed automatically by this repository.
+
+Existing installations keep their local calibration. Update only the `gpio` object in the configuration passed to the Pi service, then restart while disarmed:
+
+```json
+"gpio": {"pump": 14, "valve": 15}
+```
+
+Use BCM numbers, not header pin numbers. Previously published experiment bundles retain their original configuration snapshots; apply the same GPIO edit to any such bundle before commissioning it on hardware.
 
 The example pneumatic mapping assumes valve ON vents and valve OFF closes the vent. Grab closes the valve then powers the pump; release turns off the pump and opens the valve. Confirm your valve plumbing and board polarity before enabling. Stop turns both outputs OFF; whether this retains or vents pressure depends on the valve. A physical pressure limit and hardware power cutoff remain necessary for testing.
 

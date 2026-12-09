@@ -113,7 +113,8 @@ class LX16Hardware(DryRunHardware):
         self.pins = {}
         try:
             for name in ('pump', 'valve'):
-                # High means OFF at the active-low board. Never connect 5 V to Pi GPIO.
+                # Pi LOW means ON with the user's sinking-input wiring; HIGH means OFF.
+                # Board input polarity is separate. Keep 5 V off Pi GPIO through an interface.
                 self.pins[name] = OutputDevice(config['gpio'][name], active_high=False, initial_value=False)
             LX16A.initialize(config.get('serial_port', '/dev/ttyUSB0'), timeout=0.05)
             for name, joint in ({} if setup else config['joints']).items():
