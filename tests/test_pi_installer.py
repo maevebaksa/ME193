@@ -2,7 +2,7 @@
 import copy,json,re,shutil
 from pathlib import Path
 import pytest
-from scripts.install_pi_config import prepare_config,ensure_environment,render_service,unit_quote,MANAGED_MARKER
+from scripts.install_pi_config import prepare_config,ensure_environment,render_service,unit_quote,unit_path,MANAGED_MARKER
 ROOT=Path(__file__).resolve().parents[1]
 
 @pytest.fixture
@@ -87,6 +87,26 @@ def test_service_is_nonroot_normal_hardware_disarmed_and_quoted(tmp_path):
  assert 'KillSignal=SIGINT'in text and 'SupplementaryGroups=dialout gpio'in text
  assert '$$x%% name'in text and 'EnvironmentFile='in text and 'UMask=0077'in text
  assert 'enable_torque'not in text and 'gait_play'not in text
+
+
+def test_service_path_directives_are_raw_not_shell_quoted(tmp_path):
+ repo=tmp_path/'robot $x% name';home=tmp_path/'home space'
+ lines=render_service(repo,home,'maeve').splitlines()
+ assert 'WorkingDirectory='+str(repo).replace('%','%%') in lines
+ assert 'EnvironmentFile='+str(home/'.config/me193/environment') in lines
+ assert not any(line.startswith(('WorkingDirectory="','EnvironmentFile="')) for line in lines)
+ assert any(line.startswith('ExecStart="') for line in lines)
+ exec_line=next(line for line in lines if line.startswith('ExecStart='))
+ assert exec_line.startswith('ExecStart='+unit_quote(repo/'.venv/bin/python'))
+ assert '$$x%% name' in exec_line  # Non-executable arguments still escape $.
+ assert any(line.startswith('Environment="HOME=') for line in lines)
+
+
+def test_raw_path_only_escapes_systemd_specifiers():
+ assert unit_path('/home/robot $x% space')=='/home/robot $x%% space'
+ assert unit_path('/home/a"b')=='/home/a"b'
+ with pytest.raises(ValueError):unit_path('/home/a\nExecStart=evil')
+ with pytest.raises(ValueError):unit_path('/home/trailing ')
 
 @pytest.mark.parametrize('user',['root','bad\nExecStart=evil','bad user'])
 def test_invalid_service_user_rejected(tmp_path,user):

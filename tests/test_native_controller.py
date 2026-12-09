@@ -350,7 +350,10 @@ def test_pairing_saved_after_connection_and_restored(app, tmp_path):
     assert load_pairing(tmp_path)['token']=='remember-me'
     assert 'remember-me' not in (tmp_path/'native.json').read_text() if (tmp_path/'native.json').exists() else True
     widget.close();widget.deleteLater();app.processEvents()
-    restored=MissionControl(FakeBackend(),config,ROOT/'gaits',config_dir=tmp_path,preview=True)
+    from me193.controller.__main__ import startup_connection
+    restored_backend=FakeBackend()
+    restored_backend.host,restored_backend.port,restored_backend.token=startup_connection(tmp_path)
+    restored=MissionControl(restored_backend,config,ROOT/'gaits',config_dir=tmp_path,preview=True)
     try:
         assert restored.ip.text()=='robot.local'
         assert restored.token.text()=='remember-me'
@@ -406,3 +409,13 @@ def test_ssh_result_survives_udp_stop_generation(app,monkeypatch,tmp_path):
         release.set()
         until(lambda:any(kind=='ssh_pair' for kind,result in results))
     finally:release.set();backend.shutdown()
+
+
+def test_connection_refused_explains_robot_service_without_exposing_token(monkeypatch):
+    from me193.controller.server import RobotClient
+    client=RobotClient('pi.local',19300,'secret-token')
+    def refused(*args):raise ConnectionRefusedError(111,'Connection refused')
+    monkeypatch.setattr(client,'_command',refused)
+    with pytest.raises(ConnectionError) as error:client.command('status')
+    assert 'pi.local:19300' in str(error.value) and 'me193-robot.service' in str(error.value)
+    assert 'secret-token' not in str(error.value)

@@ -105,13 +105,26 @@ def unit_quote(value, exec_argument=False):
     return '"' + value + '"'
 
 
+def unit_path(value):
+    """WorkingDirectory/EnvironmentFile consume a raw path, not shell words.
+
+    systemd's config_parse_working_directory and config_parse_unit_env_file
+    expand specifiers but do not remove surrounding quotes or C escapes.
+    """
+    value = str(value)
+    if any(ord(c) < 32 for c in value) or value != value.strip():
+        raise ValueError('Service paths cannot contain control characters or surrounding whitespace')
+    return value.replace('%', '%%')
+
+
 def render_service(repo, home, user):
     if not re.fullmatch(r'[a-zA-Z_][a-zA-Z0-9_.-]*\$?', user) or user == 'root':
         raise ValueError('A non-root invoking account is required')
     repo, home = Path(repo), Path(home)
     args = [repo/'.venv/bin/python', '-m', 'me193.robot', '--hardware', '--config',
             repo/'configs/robot.local.json', '--gaits', repo/'gaits/cad-clearance']
-    command = ' '.join(unit_quote(a, True) for a in args)
+    # systemd does not expand environment variables in the executable name.
+    command = unit_quote(args[0]) + ' ' + ' '.join(unit_quote(a, True) for a in args[1:])
     return f'''{MANAGED_MARKER}
 [Unit]
 Description=ME193 hardware robot (starts disarmed)
@@ -123,10 +136,10 @@ StartLimitIntervalSec=0
 Type=simple
 User={user}
 SupplementaryGroups=dialout gpio
-WorkingDirectory={unit_quote(repo)}
+WorkingDirectory={unit_path(repo)}
 Environment={unit_quote('HOME=' + str(home))}
 Environment=PYTHONUNBUFFERED=1
-EnvironmentFile={unit_quote(home/'.config/me193/environment')}
+EnvironmentFile={unit_path(home/'.config/me193/environment')}
 ExecStart={command}
 Restart=on-failure
 RestartSec=5

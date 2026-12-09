@@ -11,7 +11,7 @@ from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, 
     QPlainTextEdit, QPushButton)
 from .theme import STYLE, label, button, row, card, number, InlinePanel, InlineChoice, Pad, MaterialSlider
 from me193.shared import validate_gait, LOGICAL_SERVO_IDS
-from .pairing import load_pairing, save_pairing, forget_pairing
+from .pairing import save_pairing, forget_pairing
 
 
 def clear_layout(layout):
@@ -86,10 +86,6 @@ class MissionControl(QWidget):
         self.update_timer=QTimer(self);self.update_timer.timeout.connect(self.auto_update);self.update_timer.start(600000)
         QApplication.instance().applicationStateChanged.connect(self.app_state)
         self.reload_gaits();self.render_steps();self.render_saved();self.set_page(0,initial=True)
-        if not self.config.get('_demo') and not getattr(self.backend,'token',''):
-            pairing=load_pairing(self.config_dir)
-            if pairing:
-                self.ip.setText(pairing['host']);self.port.setValue(pairing['port']);self.token.setText(pairing['token'])
 
     def load(self,name,fallback):
         try:return json.loads((self.config_dir/name).read_text(encoding='utf-8'))
@@ -417,7 +413,11 @@ class MissionControl(QWidget):
                 self.ssh_status.setText('First connection to '+result['host']+'. Confirm this is your Pi before trusting its SSH key:\n'+result['fingerprint'])
                 self.ssh_trust.show();self.ssh_trust.setEnabled(True)
                 return
-            self.ip.setText(result['host']);self.token.setText(result['token']);self.ssh_password.clear();self.ssh_panel.accept()
+            self.ip.setText(result['host']);self.token.setText(result['token']);self.ssh_password.clear()
+            try:save_pairing(self.config_dir,result['host'],self.port.value(),result['token'])
+            except OSError:
+                self.on_failed('ssh_pair','Token retrieved, but could not save it. Check local folder permissions.');return
+            self.ssh_panel.accept()
             self.connect_robot();return
         if kind=='connect' and not self.config.get('_demo') and self.backend.token:
             try:save_pairing(self.config_dir,self.backend.host,self.backend.port,self.backend.token)

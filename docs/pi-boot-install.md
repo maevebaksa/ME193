@@ -83,3 +83,17 @@ sudo systemctl disable --now me193-robot.service
 ```
 
 Updates never require replacing your private calibration with a new template. Rerunning the bootstrap stops the managed runtime before updating source. Unknown system services, custom service drop-ins, incompatible model profiles, or a separately running manual robot process are reported rather than overwritten or run concurrently.
+
+
+### Repair an older service with quoted paths
+
+If the journal reports `WorkingDirectory= path is not absolute` for a quoted `/home/...` path, the old installer quoted single-path directives incorrectly. On the Pi, remove only those wrapper quotes (keeping a backup), then reload and start the service:
+
+```bash
+sudo sed -i.bak -E '/^(WorkingDirectory|EnvironmentFile)=/s/="(.*)"$/=\1/' /etc/systemd/system/me193-robot.service
+sudo systemctl daemon-reload
+sudo systemctl restart me193-robot.service
+systemctl status me193-robot.service --no-pager -l
+```
+
+This preserves the existing token and calibration. The corrected installer writes unquoted single-path values for both directives; `ExecStart` arguments and `Environment` assignments retain their own quoting rules. If the unit still fails, inspect `journalctl -u me193-robot -n 50 --no-pager` for the next startup error. SSH login alone does not imply that the robot UDP service is running.

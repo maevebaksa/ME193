@@ -10,6 +10,16 @@ import subprocess
 import sys
 
 
+def startup_connection(state_dir, host=None, port=None, token=''):
+    """Restore pairing unless an explicit endpoint selects a different robot."""
+    from .pairing import load_pairing
+    saved = load_pairing(state_dir)
+    selected_host = host if host is not None else saved.get('host', '127.0.0.1')
+    selected_port = port if port is not None else saved.get('port', 19300)
+    same_endpoint = selected_host == saved.get('host') and selected_port == saved.get('port')
+    return selected_host, selected_port, token or (saved.get('token', '') if same_endpoint else '')
+
+
 def write_demo_drive_config(config, path):
     """Keep center trims across demo restarts, only for an otherwise identical profile."""
     from me193.robot.hardware import validate_config
@@ -34,8 +44,8 @@ def main():
         from .server import main as web_main
         return web_main()
     parser = argparse.ArgumentParser(description='ME193 native Qt controller')
-    parser.add_argument('--robot', default='127.0.0.1')
-    parser.add_argument('--robot-port', type=int, default=19300)
+    parser.add_argument('--robot')
+    parser.add_argument('--robot-port', type=int)
     parser.add_argument('--config', default='configs/robot.json')
     parser.add_argument('--gaits', default='gaits')
     parser.add_argument('--state-dir', default=str(Path.home()/'.config/me193'))
@@ -57,6 +67,8 @@ def main():
     state_dir.mkdir(parents=True, exist_ok=True)
     child, log = None, None
     token = os.environ.get('ME193_TOKEN', '')
+    if not args.demo:
+        args.robot, args.robot_port, token = startup_connection(state_dir,args.robot,args.robot_port,token)
     if args.demo:
         setup_config_path = state_dir/'demo-robot.local.json'
         if not setup_config_path.exists(): setup_config_path.write_text(json.dumps(config, indent=2), encoding='utf-8')

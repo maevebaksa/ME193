@@ -31,10 +31,17 @@ class RobotClient:
         # A slow setup scan or lost normal request must not delay a stop packet.
         # Its later sequence safely makes a subsequently retried older command stale.
         neutral = kind == 'manual' and all((payload or {}).get(axis, 0) == 0 for axis in ('forward','turn','arm_x','arm_y'))
-        if kind in ("estop", "disarm") or neutral:
-            return self._command(kind, payload)
-        with self.wire_lock:
-            return self._command(kind, payload)
+        try:
+            if kind in ("estop", "disarm") or neutral:
+                return self._command(kind, payload)
+            with self.wire_lock:
+                return self._command(kind, payload)
+        except ConnectionRefusedError:
+            raise ConnectionError(
+                f'Robot UDP connection refused at {self.host}:{self.port}. '
+                'SSH and token retrieval can still work while the robot service is stopped. '
+                'Check me193-robot.service on the Pi and use UDP port 19300 (not SSH port 22).'
+            ) from None
 
     def _command(self, kind, payload=None):
         with self.lock:
