@@ -1,0 +1,61 @@
+{
+  "seed": 1931210,
+  "budget": 12,
+  "bounds": {
+    "stroke": [
+      0.02,
+      0.07
+    ],
+    "lift": [
+      0.01,
+      0.03
+    ],
+    "down": [
+      0.205,
+      0.235
+    ],
+    "center": [
+      0.02,
+      0.07
+    ],
+    "duty": [
+      0.8,
+      0.88
+    ],
+    "frequency": [
+      0.05,
+      0.35
+    ],
+    "shift": [
+      0.0,
+      0.04
+    ]
+  },
+  "gates": {
+    "torque_utilization_max": 0.85,
+    "tracking_deg_max": 10.0,
+    "body_tilt_deg_max": 15.0,
+    "absolute_roll_deg_max": 5.0,
+    "absolute_rl_swing_roll_deg_max": 5.0,
+    "drift_m_max": 0.04,
+    "stop_overtravel_deg_max": 0.1,
+    "min_speed_m_s": 0.0001,
+    "unintended_ground_contact_time_s_max": 0.02,
+    "self_collision_time_s_max": 0.02
+  },
+  "methods": [
+    "seeded random search",
+    "hill climber"
+  ],
+  "screen_timestep_s": 0.001,
+  "final_timestep_s": 0.0005,
+  "optimization_playback_scale": 1.0,
+  "optimization_nominal_bare_mu": 0.6,
+  "hashes": {
+    "scripts\\optimize_bare_leg.py": "768488407dd3371b4e651346548f1aedfe219bedd55f791b51ec1bd7af588db9",
+    "scripts\\bare_leg_sim.py": "6d097eafa86e2ec8e51b76df91955bf2ff658296a7c663394a1caad998125c4e",
+    "models\\cad_mass_v5\\robot.xml": "eb80ca8ab5a7aec150a3f8eb5be278672497e1a55c0cae50b962ee983e48ed03",
+    "models\\cad_mass_v5\\profile.json": "a462128d49bc5d21c0bb8f4eb4607c5809c4e127a6feff065f80fa6774adbe7a"
+  },
+  "assumptions": "Actual CAD lower-leg end, no fixed cap or sphere. All arms at logical0; hardware arm mapping/posture unresolved. CAD mass estimates and 6V torque-speed approximation. Bare plastic friction unmeasured. Screens start in gait phase0, not from real Stand."
+}

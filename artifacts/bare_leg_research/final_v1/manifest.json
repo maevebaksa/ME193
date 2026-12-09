@@ -1,0 +1,65 @@
+{
+  "method": "Continuation of finite seeded searches; no new optimizer iterations",
+  "tasks": [
+    [
+      "fast_bare_mu06",
+      "artifacts/bare_leg_research/support_stage_v1/search/hill_03_0/gait.json",
+      "bare",
+      0.6,
+      1.0
+    ],
+    [
+      "lowerlean_bare_mu06",
+      "artifacts/bare_leg_research/support_cadence_v1/cadence90/gait.json",
+      "bare",
+      0.6,
+      1.0
+    ],
+    [
+      "supported_hinged_pads_mu18",
+      "gaits/forward120/supported-crawl.json",
+      "hinged",
+      1.8,
+      0.25
+    ],
+    [
+      "fast_bare_mu035",
+      "artifacts/bare_leg_research/support_stage_v1/search/hill_03_0/gait.json",
+      "bare",
+      0.35,
+      1.0
+    ],
+    [
+      "fast_bare_mu08",
+      "artifacts/bare_leg_research/support_stage_v1/search/hill_03_0/gait.json",
+      "bare",
+      0.8,
+      1.0
+    ],
+    [
+      "fast_hinged_mu06",
+      "artifacts/bare_leg_research/support_stage_v1/search/hill_03_0/gait.json",
+      "hinged",
+      0.6,
+      1.0
+    ],
+    [
+      "slow_bare_mu06",
+      "artifacts/bare_leg_research/run_v2/search/hill_009_0/gait.json",
+      "bare",
+      0.6,
+      1.0
+    ]
+  ],
+  "hashes": {
+    "artifacts\\bare_leg_research\\resume_comparisons.py": "666ae8bb7cb4cb0a9584af86a4ab995b90d90051f620e08ae2b238c368424d4c",
+    "scripts\\bare_leg_sim.py": "6d097eafa86e2ec8e51b76df91955bf2ff658296a7c663394a1caad998125c4e",
+    "scripts\\optimize_bare_leg.py": "768488407dd3371b4e651346548f1aedfe219bedd55f791b51ec1bd7af588db9"
+  },
+  "previous_matched_pairs": [
+    "artifacts/bare_leg_research/run_v2/comparison/supported_hinged_mu06",
+    "artifacts/bare_leg_research/run_v2/comparison/supported_bare_mu06"
+  ],
+  "reason": "Concurrent rendering jobs interrupted before metrics; only completed nonvideo results reused. All listed final comparisons rerun four cycles at0.5ms without rendering.",
+  "assumptions": "Same frozen runner and nominal CADmass arm0; bareCADshanknotroundcap. Frictions unmeasured. Actualfeedback calibration not yet reflected in model."
+}

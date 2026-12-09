@@ -1,0 +1,41 @@
+FOOT-REMOVAL STUDY — FINAL COMPARISON
+
+Bare means removing the four hinged foot assemblies, not adding a rounded cap or ball joint.
+Both models include identical CAD shank collision. Bare model mass:2.471719kg; hinged:2.534465kg.
+Nominal mass includes the estimated350g canopy. Arm pose is logicalzero, not the unverified real arm posture.
+Convex lower-leg collision closes fork gaps. Friction and6V actuator behavior are assumptions, not measurements.
+Search used seeded random sampling and hill climbing; no real robot commands were issued.
+Videos show one cycle with a camera following the body. Centroid plots show forward progress; four-cycle traces determine speed.
+Final comparisons cover4cycles at0.5ms timestep. Simulation qualification is not hardware validation.
+
+supported_hinged_mu06: 0.529cm/s; minroll -3.63deg; utilization 0.825; tracking 3.78deg; qualified=True
+supported_bare_mu06: 0.506cm/s; minroll -4.55deg; utilization 0.904; tracking 4.10deg; qualified=False
+supported_hinged_pads_mu18: 0.417cm/s; minroll -3.56deg; utilization 0.819; tracking 3.84deg; qualified=True
+fast_hinged_mu06: 0.509cm/s; minroll -4.00deg; utilization 0.770; tracking 3.57deg; qualified=True
+fast_bare_mu06: 0.558cm/s; minroll -4.19deg; utilization 0.806; tracking 3.71deg; qualified=True
+lowerlean_bare_mu06: 0.473cm/s; minroll -3.20deg; utilization 0.835; tracking 3.84deg; qualified=True
+slow_bare_mu06: 0.136cm/s; minroll -3.15deg; utilization 0.816; tracking 3.79deg; qualified=True
+fast_bare_mu035: 0.596cm/s; minroll -4.09deg; utilization 0.756; tracking 3.54deg; qualified=True
+fast_bare_mu08: 0.567cm/s; minroll -4.15deg; utilization 0.861; tracking 3.86deg; qualified=False
+
+Selected nominal label: fast_bare_mu06
+Fast candidate friction holdouts passed: False
+Same-gait/same-friction pairs isolate geometry. Pad cases and separately retuned gaits change additional variables.
+Depth-based RL swing attribution is confounded by intentional depth sway. Use planned-phase or actual-unloaded sidecar readings (50Hz), not inherited depth-mask metrics.
+Contact-motion/slip proxy includes rolling; it is not a measured grip-loss distance.
+Interrupted render runs are archived as incomplete; final_v1 contains the completed physics continuation.
+
+REAR-LEFT LOAD AUDIT (50Hz samples; unloaded means less than 1N):
+fast_bare_mu035: minimum roll while RL unloaded -1.91deg; another leg also below 1N during 25.4% of RL-unloaded samples.
+fast_bare_mu06: minimum roll while RL unloaded -1.78deg; another leg also below 1N during 24.2% of RL-unloaded samples.
+lowerlean_bare_mu06: minimum roll while RL unloaded -0.82deg; another leg also below 1N during 40.1% of RL-unloaded samples.
+fast_bare_mu08: minimum roll while RL unloaded -1.82deg; another leg also below 1N during 27.8% of RL-unloaded samples.
+supported_hinged_pads_mu18: minimum roll while RL unloaded -2.57deg; another leg also below 1N during 12.8% of RL-unloaded samples.
+fast_hinged_mu06: minimum roll while RL unloaded -1.79deg; another leg also below 1N during 37.3% of RL-unloaded samples.
+slow_bare_mu06: minimum roll while RL unloaded -1.39deg; another leg also below 1N during 0.4% of RL-unloaded samples.
+
+DECISION:
+Removing the hinge eliminates its toe-folding mechanism, but does not eliminate body lean or contact instability.
+The fastest bare candidate passes nominal limits but fails the 15% torque-reserve requirement at friction coefficient 0.8.
+The lower-lean candidate reduces roll but spends more RL-unloaded time with another lightly loaded leg. It is not an unqualified stability improvement.
+These results do not establish that bare legs will work reliably on the physical robot. No gait was deployed.

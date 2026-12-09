@@ -1,0 +1,32 @@
+{
+  "seed": 1931211,
+  "bounds": {
+    "frequency": [
+      0.06,
+      0.16
+    ],
+    "transfer": [
+      -0.015,
+      0.025
+    ],
+    "sway": [
+      -0.004,
+      0.008
+    ],
+    "stride": [
+      0.65,
+      1.1
+    ]
+  },
+  "methods": [
+    "direct supported gait seed",
+    "seeded random search",
+    "hill climber"
+  ],
+  "source_gait": "gaits/forward120/supported-crawl.json",
+  "nominal_bare_mu": 0.6,
+  "scale": 1.0,
+  "source_sha256": "bf10d7c0c76cf8e20a74fe57eabef383356d96cbbeafec057ba6fb410dce664b",
+  "runner_sha256": "6d097eafa86e2ec8e51b76df91955bf2ff658296a7c663394a1caad998125c4e",
+  "assumptions": "Corrected shankcollision bothmodels. No fixed roundedcap. Arm0. Same reserve/tracking/roll gates as run_v2. Additional bilateraldepthphasevariation is a gait, not calibration trim."
+}

@@ -1,0 +1,2168 @@
+{
+  "purpose": "Independent correction for depth-based RL swing misclassification under bilateral depth sway.",
+  "method": "Postprocess frozen trace.csv only. Nominal planned cycle ((time-settle)*frequency*scale + .75)%1 >= duty. Actual unloaded criterion RL normal force <1N.",
+  "limitations": "These are 50Hz sampled signed roll values, not every-physics-step peaks. Nominal schedule is not observed lift; unloaded force mask is separate. No source metrics/gaits or qualification edited. Global roll qualification unaffected.",
+  "trials": [
+    {
+      "trial": "artifacts/bare_leg_research/run_v2/comparison/supported_bare_mu06",
+      "gait_sha256": "5e435c01107e69e1150564dc7190746712e0eba19dd126e5feeeae65d013f9a2",
+      "trace_sha256": "fdbb95f76c7360c7b8a82ed3f5c38f89ae7f7ab13e764e960de8461f61243dc9",
+      "duty": 0.8,
+      "rl_offset_cycles": 0.75,
+      "frequency_hz": 0.32349053570984665,
+      "scale": 0.25,
+      "schedule_source": "Gait duty when present; otherwise original supported-crawl duty=.8. Original RLoffset=.75 preserved by transfer/sway transform.",
+      "legacy_reported_every_step_rl_min_deg": -1.9941132857049588,
+      "legacy_false_positive_trace_samples": 0,
+      "legacy_missed_planned_trace_samples": 81,
+      "total_measured_samples": 2477,
+      "masks": {
+        "nominal_planned_rl_swing": {
+          "samples": 495,
+          "sampled_duration_s": 9.899999999999379,
+          "roll_min_deg": -1.992807200293553,
+          "roll_max_deg": 0.12532646387767907,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 4.293598398686616,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.3000000000001535,
+          "any_other_below_1N_fraction": 0.030303030303047707
+        },
+        "actual_rl_unloaded": {
+          "samples": 711,
+          "sampled_duration_s": 14.22000000001011,
+          "roll_min_deg": -1.992807200293553,
+          "roll_max_deg": 3.6286170993731184,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.9905114034355783,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 3.2200000000046813,
+          "any_other_below_1N_fraction": 0.22644163150509086
+        },
+        "planned_swing_and_actual_unloaded": {
+          "samples": 388,
+          "sampled_duration_s": 7.759999999999199,
+          "roll_min_deg": -1.992807200293553,
+          "roll_max_deg": -0.40969276283789174,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.9440176430989019,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.3000000000001535,
+          "any_other_below_1N_fraction": 0.03865979381445676
+        },
+        "legacy_depth_swing": {
+          "samples": 414,
+          "sampled_duration_s": 8.279999999999283,
+          "roll_min_deg": -1.992807200293553,
+          "roll_max_deg": -0.16520502171205953,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 3.8658917812475226,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.3000000000001535,
+          "any_other_below_1N_fraction": 0.036231884057992686
+        }
+      }
+    },
+    {
+      "trial": "artifacts/bare_leg_research/run_v2/comparison/supported_hinged_mu06",
+      "gait_sha256": "5e435c01107e69e1150564dc7190746712e0eba19dd126e5feeeae65d013f9a2",
+      "trace_sha256": "445b15a289857a0deb8d0b0ea4edbb391bda5e7b78187a6a021f930557459a14",
+      "duty": 0.8,
+      "rl_offset_cycles": 0.75,
+      "frequency_hz": 0.32349053570984665,
+      "scale": 0.25,
+      "schedule_source": "Gait duty when present; otherwise original supported-crawl duty=.8. Original RLoffset=.75 preserved by transfer/sway transform.",
+      "legacy_reported_every_step_rl_min_deg": -1.5870096360912989,
+      "legacy_false_positive_trace_samples": 0,
+      "legacy_missed_planned_trace_samples": 81,
+      "total_measured_samples": 2477,
+      "masks": {
+        "nominal_planned_rl_swing": {
+          "samples": 495,
+          "sampled_duration_s": 9.899999999999379,
+          "roll_min_deg": -1.58699917235453,
+          "roll_max_deg": 0.027146650090366774,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 4.44764429235212,
+          "min_other_contact_count": 3,
+          "any_other_below_1N_time_s": 0,
+          "any_other_below_1N_fraction": 0.0
+        },
+        "actual_rl_unloaded": {
+          "samples": 553,
+          "sampled_duration_s": 11.060000000004614,
+          "roll_min_deg": -1.58699917235453,
+          "roll_max_deg": 1.9352080382306716,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.9946111431950414,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 2.760000000004542,
+          "any_other_below_1N_fraction": 0.24954792043430293
+        },
+        "planned_swing_and_actual_unloaded": {
+          "samples": 396,
+          "sampled_duration_s": 7.919999999999181,
+          "roll_min_deg": -1.58699917235453,
+          "roll_max_deg": -0.2728051348358773,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.9234175257168783,
+          "min_other_contact_count": 3,
+          "any_other_below_1N_time_s": 0,
+          "any_other_below_1N_fraction": 0.0
+        },
+        "legacy_depth_swing": {
+          "samples": 414,
+          "sampled_duration_s": 8.279999999999283,
+          "roll_min_deg": -1.58699917235453,
+          "roll_max_deg": -0.1727387459159692,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 3.6083360213190723,
+          "min_other_contact_count": 3,
+          "any_other_below_1N_time_s": 0,
+          "any_other_below_1N_fraction": 0.0
+        }
+      }
+    },
+    {
+      "trial": "artifacts/bare_leg_research/run_v2/search/hill_001_0",
+      "gait_sha256": "6555a375c371c2c06d021c9cd39495d2f588a3863cf15abf7a2d9028d5c0e8f3",
+      "trace_sha256": "142eda23f53f66c6bb944b8d0b22bc6b1ee762d3c9bd2ff5ed875cd69c321a40",
+      "duty": 0.8319305293810623,
+      "rl_offset_cycles": 0.75,
+      "frequency_hz": 0.05,
+      "scale": 1.0,
+      "schedule_source": "Gait duty when present; otherwise original supported-crawl duty=.8. Original RLoffset=.75 preserved by transfer/sway transform.",
+      "legacy_reported_every_step_rl_min_deg": -1.1170761716453144,
+      "legacy_false_positive_trace_samples": 0,
+      "legacy_missed_planned_trace_samples": 62,
+      "total_measured_samples": 2000,
+      "masks": {
+        "nominal_planned_rl_swing": {
+          "samples": 336,
+          "sampled_duration_s": 6.7200000000052285,
+          "roll_min_deg": -1.1162139024714126,
+          "roll_max_deg": 0.01972306747122847,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 3.423476322048496,
+          "min_other_contact_count": 3,
+          "any_other_below_1N_time_s": 0,
+          "any_other_below_1N_fraction": 0.0
+        },
+        "actual_rl_unloaded": {
+          "samples": 512,
+          "sampled_duration_s": 10.240000000003896,
+          "roll_min_deg": -1.1162139024714126,
+          "roll_max_deg": 2.880927053024875,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.9404130432881707,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.07999999999995566,
+          "any_other_below_1N_fraction": 0.007812499999992698
+        },
+        "planned_swing_and_actual_unloaded": {
+          "samples": 273,
+          "sampled_duration_s": 5.460000000004239,
+          "roll_min_deg": -1.1162139024714126,
+          "roll_max_deg": -0.17948256376024938,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.9404130432881707,
+          "min_other_contact_count": 3,
+          "any_other_below_1N_time_s": 0,
+          "any_other_below_1N_fraction": 0.0
+        },
+        "legacy_depth_swing": {
+          "samples": 274,
+          "sampled_duration_s": 5.480000000004264,
+          "roll_min_deg": -1.1162139024714126,
+          "roll_max_deg": -0.3084783478147554,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 2.202801899875932,
+          "min_other_contact_count": 3,
+          "any_other_below_1N_time_s": 0,
+          "any_other_below_1N_fraction": 0.0
+        }
+      }
+    },
+    {
+      "trial": "artifacts/bare_leg_research/run_v2/search/hill_003_0",
+      "gait_sha256": "9de4a413462b8a0b0b1e4db6a2ff2500d51d6c35d001ac607ae94af98512a9ed",
+      "trace_sha256": "fa37023aef9b020764c5903cc9b957b14be0005a14db35a9cbe988d3ba97eaf1",
+      "duty": 0.8296440585322911,
+      "rl_offset_cycles": 0.75,
+      "frequency_hz": 0.15834168496615808,
+      "scale": 1.0,
+      "schedule_source": "Gait duty when present; otherwise original supported-crawl duty=.8. Original RLoffset=.75 preserved by transfer/sway transform.",
+      "legacy_reported_every_step_rl_min_deg": -1.1656259312201271,
+      "legacy_false_positive_trace_samples": 0,
+      "legacy_missed_planned_trace_samples": 17,
+      "total_measured_samples": 631,
+      "masks": {
+        "nominal_planned_rl_swing": {
+          "samples": 107,
+          "sampled_duration_s": 2.1399999999995334,
+          "roll_min_deg": -1.1646495246508293,
+          "roll_max_deg": -0.01735854973828789,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 5.562952491767514,
+          "min_other_contact_count": 3,
+          "any_other_below_1N_time_s": 0,
+          "any_other_below_1N_fraction": 0.0
+        },
+        "actual_rl_unloaded": {
+          "samples": 166,
+          "sampled_duration_s": 3.319999999999421,
+          "roll_min_deg": -1.1646495246508293,
+          "roll_max_deg": 3.6481840639670136,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.8815528614635989,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.6199999999999051,
+          "any_other_below_1N_fraction": 0.1867469879518112
+        },
+        "planned_swing_and_actual_unloaded": {
+          "samples": 95,
+          "sampled_duration_s": 1.8999999999996042,
+          "roll_min_deg": -1.1646495246508293,
+          "roll_max_deg": -0.033761098176947966,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.7442072851957212,
+          "min_other_contact_count": 3,
+          "any_other_below_1N_time_s": 0,
+          "any_other_below_1N_fraction": 0.0
+        },
+        "legacy_depth_swing": {
+          "samples": 90,
+          "sampled_duration_s": 1.7999999999996241,
+          "roll_min_deg": -1.1646495246508293,
+          "roll_max_deg": -0.10275598998441363,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.0,
+          "min_other_contact_count": 3,
+          "any_other_below_1N_time_s": 0,
+          "any_other_below_1N_fraction": 0.0
+        }
+      }
+    },
+    {
+      "trial": "artifacts/bare_leg_research/run_v2/search/hill_005_0",
+      "gait_sha256": "929a152b514af4630b9864cc93b338b02bc576f8a2b129b00f0f900a01ea9f6d",
+      "trace_sha256": "9e90370b645c9057743d3275f4fdcebdd0a8e76ae2a3ddfaf50af5067a2e7c94",
+      "duty": 0.8225980273202075,
+      "rl_offset_cycles": 0.75,
+      "frequency_hz": 0.05,
+      "scale": 1.0,
+      "schedule_source": "Gait duty when present; otherwise original supported-crawl duty=.8. Original RLoffset=.75 preserved by transfer/sway transform.",
+      "legacy_reported_every_step_rl_min_deg": -0.9482979887468231,
+      "legacy_false_positive_trace_samples": 0,
+      "legacy_missed_planned_trace_samples": 66,
+      "total_measured_samples": 2000,
+      "masks": {
+        "nominal_planned_rl_swing": {
+          "samples": 354,
+          "sampled_duration_s": 7.0800000000055086,
+          "roll_min_deg": -0.9465750184997225,
+          "roll_max_deg": 0.039699781879050586,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 3.3715467014231812,
+          "min_other_contact_count": 3,
+          "any_other_below_1N_time_s": 0,
+          "any_other_below_1N_fraction": 0.0
+        },
+        "actual_rl_unloaded": {
+          "samples": 530,
+          "sampled_duration_s": 10.600000000004442,
+          "roll_min_deg": -0.9319734994244875,
+          "roll_max_deg": 2.009519340041231,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.9990676778898877,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.08000000000002672,
+          "any_other_below_1N_fraction": 0.007547169811320112
+        },
+        "planned_swing_and_actual_unloaded": {
+          "samples": 290,
+          "sampled_duration_s": 5.800000000004477,
+          "roll_min_deg": -0.9319734994244875,
+          "roll_max_deg": -0.008818300065786301,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.9933239257993832,
+          "min_other_contact_count": 3,
+          "any_other_below_1N_time_s": 0,
+          "any_other_below_1N_fraction": 0.0
+        },
+        "legacy_depth_swing": {
+          "samples": 288,
+          "sampled_duration_s": 5.7600000000044815,
+          "roll_min_deg": -0.9465750184997225,
+          "roll_max_deg": -0.22299347027566246,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 1.9507499726378499,
+          "min_other_contact_count": 3,
+          "any_other_below_1N_time_s": 0,
+          "any_other_below_1N_fraction": 0.0
+        }
+      }
+    },
+    {
+      "trial": "artifacts/bare_leg_research/run_v2/search/hill_007_0",
+      "gait_sha256": "f1eb1d8e5936a440422d5e1957dee25d1099ed05be294fbf8b0664c447f36710",
+      "trace_sha256": "4ed32f2230aacec70c73bd0c3421f0a253a06334fce0d2410e6ca53a5bb6fb54",
+      "duty": 0.8248330291802798,
+      "rl_offset_cycles": 0.75,
+      "frequency_hz": 0.05,
+      "scale": 1.0,
+      "schedule_source": "Gait duty when present; otherwise original supported-crawl duty=.8. Original RLoffset=.75 preserved by transfer/sway transform.",
+      "legacy_reported_every_step_rl_min_deg": -1.3348479071585126,
+      "legacy_false_positive_trace_samples": 0,
+      "legacy_missed_planned_trace_samples": 68,
+      "total_measured_samples": 2000,
+      "masks": {
+        "nominal_planned_rl_swing": {
+          "samples": 350,
+          "sampled_duration_s": 7.000000000005446,
+          "roll_min_deg": -1.3347939992286983,
+          "roll_max_deg": -0.009176581947918431,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 3.947126997926431,
+          "min_other_contact_count": 3,
+          "any_other_below_1N_time_s": 0,
+          "any_other_below_1N_fraction": 0.0
+        },
+        "actual_rl_unloaded": {
+          "samples": 503,
+          "sampled_duration_s": 10.060000000004138,
+          "roll_min_deg": -1.3347939992286983,
+          "roll_max_deg": 1.9035843360480398,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.9987760028483884,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.08000000000002672,
+          "any_other_below_1N_fraction": 0.007952286282305548
+        },
+        "planned_swing_and_actual_unloaded": {
+          "samples": 265,
+          "sampled_duration_s": 5.300000000004115,
+          "roll_min_deg": -1.3347939992286983,
+          "roll_max_deg": -0.38129285621798886,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.9987760028483884,
+          "min_other_contact_count": 3,
+          "any_other_below_1N_time_s": 0,
+          "any_other_below_1N_fraction": 0.0
+        },
+        "legacy_depth_swing": {
+          "samples": 282,
+          "sampled_duration_s": 5.640000000004388,
+          "roll_min_deg": -1.3347939992286983,
+          "roll_max_deg": -0.32746738223218946,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 1.9682571037507022,
+          "min_other_contact_count": 3,
+          "any_other_below_1N_time_s": 0,
+          "any_other_below_1N_fraction": 0.0
+        }
+      }
+    },
+    {
+      "trial": "artifacts/bare_leg_research/run_v2/search/hill_009_0",
+      "gait_sha256": "65d0cec12ba99ffb85787314462dac3db1d4ec7c18aa46cb75a29f08c702d78a",
+      "trace_sha256": "f4f5f08f8f0b68313d8582ce7e42412a27db00c5e7ea0a250a86ed07daa3be13",
+      "duty": 0.8190233867565048,
+      "rl_offset_cycles": 0.75,
+      "frequency_hz": 0.05,
+      "scale": 1.0,
+      "schedule_source": "Gait duty when present; otherwise original supported-crawl duty=.8. Original RLoffset=.75 preserved by transfer/sway transform.",
+      "legacy_reported_every_step_rl_min_deg": -1.3883998059861609,
+      "legacy_false_positive_trace_samples": 0,
+      "legacy_missed_planned_trace_samples": 68,
+      "total_measured_samples": 2000,
+      "masks": {
+        "nominal_planned_rl_swing": {
+          "samples": 360,
+          "sampled_duration_s": 7.200000000005602,
+          "roll_min_deg": -1.38838795690152,
+          "roll_max_deg": 0.024813501072841426,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 3.688231964042344,
+          "min_other_contact_count": 3,
+          "any_other_below_1N_time_s": 0,
+          "any_other_below_1N_fraction": 0.0
+        },
+        "actual_rl_unloaded": {
+          "samples": 530,
+          "sampled_duration_s": 10.600000000004407,
+          "roll_min_deg": -1.38838795690152,
+          "roll_max_deg": 2.528961761836451,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.9703085788633666,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.040000000000048885,
+          "any_other_below_1N_fraction": 0.0037735849056634205
+        },
+        "planned_swing_and_actual_unloaded": {
+          "samples": 276,
+          "sampled_duration_s": 5.520000000004277,
+          "roll_min_deg": -1.38838795690152,
+          "roll_max_deg": -0.2968247239431647,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.9686619926551626,
+          "min_other_contact_count": 3,
+          "any_other_below_1N_time_s": 0,
+          "any_other_below_1N_fraction": 0.0
+        },
+        "legacy_depth_swing": {
+          "samples": 292,
+          "sampled_duration_s": 5.840000000004544,
+          "roll_min_deg": -1.38838795690152,
+          "roll_max_deg": -0.2968247239431647,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 1.9843359957986855,
+          "min_other_contact_count": 3,
+          "any_other_below_1N_time_s": 0,
+          "any_other_below_1N_fraction": 0.0
+        }
+      }
+    },
+    {
+      "trial": "artifacts/bare_leg_research/run_v2/search/hill_011_0",
+      "gait_sha256": "5663fa2ab7ec5c896bd19a8de92ce040ecdaf283ad0a208b0e1d5af6e89d4ea4",
+      "trace_sha256": "46bc953766bc9ef2b1af54324024e3eda82264493f296dfea24ca1f0a4c17bec",
+      "duty": 0.8233602253255023,
+      "rl_offset_cycles": 0.75,
+      "frequency_hz": 0.05,
+      "scale": 1.0,
+      "schedule_source": "Gait duty when present; otherwise original supported-crawl duty=.8. Original RLoffset=.75 preserved by transfer/sway transform.",
+      "legacy_reported_every_step_rl_min_deg": -1.2588069637975903,
+      "legacy_false_positive_trace_samples": 0,
+      "legacy_missed_planned_trace_samples": 56,
+      "total_measured_samples": 2000,
+      "masks": {
+        "nominal_planned_rl_swing": {
+          "samples": 352,
+          "sampled_duration_s": 7.040000000005477,
+          "roll_min_deg": -1.2587933022303885,
+          "roll_max_deg": 0.01698350033618189,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 3.330102351337602,
+          "min_other_contact_count": 3,
+          "any_other_below_1N_time_s": 0,
+          "any_other_below_1N_fraction": 0.0
+        },
+        "actual_rl_unloaded": {
+          "samples": 558,
+          "sampled_duration_s": 11.160000000004167,
+          "roll_min_deg": -1.2587933022303885,
+          "roll_max_deg": 4.410331479397584,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.9380331542666639,
+          "min_other_contact_count": 3,
+          "any_other_below_1N_time_s": 0,
+          "any_other_below_1N_fraction": 0.0
+        },
+        "planned_swing_and_actual_unloaded": {
+          "samples": 292,
+          "sampled_duration_s": 5.840000000004526,
+          "roll_min_deg": -1.2587933022303885,
+          "roll_max_deg": -0.0850130779495857,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.9380331542666639,
+          "min_other_contact_count": 3,
+          "any_other_below_1N_time_s": 0,
+          "any_other_below_1N_fraction": 0.0
+        },
+        "legacy_depth_swing": {
+          "samples": 296,
+          "sampled_duration_s": 5.920000000004606,
+          "roll_min_deg": -1.2587933022303885,
+          "roll_max_deg": -0.24074284742508495,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 2.334375346524885,
+          "min_other_contact_count": 3,
+          "any_other_below_1N_time_s": 0,
+          "any_other_below_1N_fraction": 0.0
+        }
+      }
+    },
+    {
+      "trial": "artifacts/bare_leg_research/run_v2/search/random_000_0",
+      "gait_sha256": "2eeb88c85d53d6238efffb52162bcc97e566c2e937d8f493ae5f383c3907987a",
+      "trace_sha256": "3a5326b4402ef9698554021088441dff2691d878db35d8dad295ef100a33fed9",
+      "duty": 0.8793692329879157,
+      "rl_offset_cycles": 0.75,
+      "frequency_hz": 0.21845913804574385,
+      "scale": 1.0,
+      "schedule_source": "Gait duty when present; otherwise original supported-crawl duty=.8. Original RLoffset=.75 preserved by transfer/sway transform.",
+      "legacy_reported_every_step_rl_min_deg": -2.3801465621131332,
+      "legacy_false_positive_trace_samples": 0,
+      "legacy_missed_planned_trace_samples": 9,
+      "total_measured_samples": 457,
+      "masks": {
+        "nominal_planned_rl_swing": {
+          "samples": 56,
+          "sampled_duration_s": 1.1199999999996901,
+          "roll_min_deg": -2.3794391002744226,
+          "roll_max_deg": 0.2173711861636417,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 9.186598039878282,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.3599999999999337,
+          "any_other_below_1N_fraction": 0.32142857142860115
+        },
+        "actual_rl_unloaded": {
+          "samples": 123,
+          "sampled_duration_s": 2.459999999999596,
+          "roll_min_deg": -10.181838862254384,
+          "roll_max_deg": 9.051438677704093,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.0,
+          "min_other_contact_count": 1,
+          "any_other_below_1N_time_s": 0.6399999999999029,
+          "any_other_below_1N_fraction": 0.2601626016260195
+        },
+        "planned_swing_and_actual_unloaded": {
+          "samples": 48,
+          "sampled_duration_s": 0.9599999999997344,
+          "roll_min_deg": -2.3794391002744226,
+          "roll_max_deg": 0.15388880445178704,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.0,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.3599999999999337,
+          "any_other_below_1N_fraction": 0.3750000000000347
+        },
+        "legacy_depth_swing": {
+          "samples": 47,
+          "sampled_duration_s": 0.9399999999997455,
+          "roll_min_deg": -2.3794391002744226,
+          "roll_max_deg": 0.15388880445178704,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.0,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.3599999999999337,
+          "any_other_below_1N_fraction": 0.3829787234042885
+        }
+      }
+    },
+    {
+      "trial": "artifacts/bare_leg_research/run_v2/search/random_002_1",
+      "gait_sha256": "e486f1d6636c19217b9e98ef502f13c4d744aa2ab6ddada2cd3c77fa37728f6b",
+      "trace_sha256": "fa5fd42c2014a0df1a248ff16feaf9931c3b61011af8b12102430ee423a1a6ce",
+      "duty": 0.8606209333401271,
+      "rl_offset_cycles": 0.75,
+      "frequency_hz": 0.31138962842146695,
+      "scale": 1.0,
+      "schedule_source": "Gait duty when present; otherwise original supported-crawl duty=.8. Original RLoffset=.75 preserved by transfer/sway transform.",
+      "legacy_reported_every_step_rl_min_deg": -11.690603994232077,
+      "legacy_false_positive_trace_samples": 0,
+      "legacy_missed_planned_trace_samples": 8,
+      "total_measured_samples": 321,
+      "masks": {
+        "nominal_planned_rl_swing": {
+          "samples": 45,
+          "sampled_duration_s": 0.9000000000000963,
+          "roll_min_deg": -11.798326519793692,
+          "roll_max_deg": -0.12893990089733,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 10.316145271230111,
+          "min_other_contact_count": 1,
+          "any_other_below_1N_time_s": 0.7200000000001161,
+          "any_other_below_1N_fraction": 0.8000000000000435
+        },
+        "actual_rl_unloaded": {
+          "samples": 86,
+          "sampled_duration_s": 1.7200000000002627,
+          "roll_min_deg": -8.231641119155308,
+          "roll_max_deg": 7.71095815947077,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.8187241033218098,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.5400000000000915,
+          "any_other_below_1N_fraction": 0.3139534883720983
+        },
+        "planned_swing_and_actual_unloaded": {
+          "samples": 17,
+          "sampled_duration_s": 0.33999999999997144,
+          "roll_min_deg": -8.231641119155308,
+          "roll_max_deg": -0.17996484997352372,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.0,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.21999999999998465,
+          "any_other_below_1N_fraction": 0.647058823529421
+        },
+        "legacy_depth_swing": {
+          "samples": 37,
+          "sampled_duration_s": 0.7400000000000784,
+          "roll_min_deg": -11.661489529810188,
+          "roll_max_deg": -0.17996484997352372,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 9.711097173779775,
+          "min_other_contact_count": 1,
+          "any_other_below_1N_time_s": 0.6200000000000916,
+          "any_other_below_1N_fraction": 0.8378378378378729
+        }
+      }
+    },
+    {
+      "trial": "artifacts/bare_leg_research/run_v2/search/random_004_0",
+      "gait_sha256": "e70cacb382df33b6432b0a73b70ab76bfa08f4ce7c21f16460141f58c59409f7",
+      "trace_sha256": "4370a584c197407b0e18ea8486b1aff93795e11c1b050c069b60cb651706ee28",
+      "duty": 0.8127615942983641,
+      "rl_offset_cycles": 0.75,
+      "frequency_hz": 0.23940847141164628,
+      "scale": 1.0,
+      "schedule_source": "Gait duty when present; otherwise original supported-crawl duty=.8. Original RLoffset=.75 preserved by transfer/sway transform.",
+      "legacy_reported_every_step_rl_min_deg": -1.6410370675942056,
+      "legacy_false_positive_trace_samples": 0,
+      "legacy_missed_planned_trace_samples": 11,
+      "total_measured_samples": 417,
+      "masks": {
+        "nominal_planned_rl_swing": {
+          "samples": 79,
+          "sampled_duration_s": 1.5800000000000027,
+          "roll_min_deg": -1.640271772151667,
+          "roll_max_deg": 13.6507322647498,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 2.901878681272602,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.8000000000000709,
+          "any_other_below_1N_fraction": 0.5063291139240946
+        },
+        "actual_rl_unloaded": {
+          "samples": 381,
+          "sampled_duration_s": 7.619999999999275,
+          "roll_min_deg": -1.640271772151667,
+          "roll_max_deg": 27.979507474400705,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.0,
+          "min_other_contact_count": 1,
+          "any_other_below_1N_time_s": 6.479999999999197,
+          "any_other_below_1N_fraction": 0.850393700787377
+        },
+        "planned_swing_and_actual_unloaded": {
+          "samples": 76,
+          "sampled_duration_s": 1.5200000000000093,
+          "roll_min_deg": -1.640271772151667,
+          "roll_max_deg": 13.6507322647498,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.0,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.8000000000000709,
+          "any_other_below_1N_fraction": 0.5263157894737276
+        },
+        "legacy_depth_swing": {
+          "samples": 68,
+          "sampled_duration_s": 1.3599999999999914,
+          "roll_min_deg": -1.640271772151667,
+          "roll_max_deg": 12.976848161498229,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.0,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.6800000000000663,
+          "any_other_below_1N_fraction": 0.500000000000052
+        }
+      }
+    },
+    {
+      "trial": "artifacts/bare_leg_research/run_v2/search/random_006_0",
+      "gait_sha256": "55315e1091f4352846f192613a5fa98322dc4037dcd1089afad8bdb255e60c1e",
+      "trace_sha256": "81b3cc2fa2e3837aa66cd50f07eebf5a90c8e119c11ee510b14a27d84ae28c9b",
+      "duty": 0.832462503113777,
+      "rl_offset_cycles": 0.75,
+      "frequency_hz": 0.16478786214146351,
+      "scale": 1.0,
+      "schedule_source": "Gait duty when present; otherwise original supported-crawl duty=.8. Original RLoffset=.75 preserved by transfer/sway transform.",
+      "legacy_reported_every_step_rl_min_deg": -15.487009867071254,
+      "legacy_false_positive_trace_samples": 0,
+      "legacy_missed_planned_trace_samples": 16,
+      "total_measured_samples": 606,
+      "masks": {
+        "nominal_planned_rl_swing": {
+          "samples": 101,
+          "sampled_duration_s": 2.0199999999995466,
+          "roll_min_deg": -15.514611226908945,
+          "roll_max_deg": 0.04728026627480369,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 4.991995643993143,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 1.0199999999994347,
+          "any_other_below_1N_fraction": 0.5049504950493384
+        },
+        "actual_rl_unloaded": {
+          "samples": 542,
+          "sampled_duration_s": 10.839999999997108,
+          "roll_min_deg": -26.71518731036446,
+          "roll_max_deg": 13.587418949878876,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.9602756422411812,
+          "min_other_contact_count": 1,
+          "any_other_below_1N_time_s": 9.159999999996735,
+          "any_other_below_1N_fraction": 0.8450184501844261
+        },
+        "planned_swing_and_actual_unloaded": {
+          "samples": 96,
+          "sampled_duration_s": 1.9199999999995487,
+          "roll_min_deg": -15.514611226908945,
+          "roll_max_deg": -0.014316887641163921,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.9602756422411812,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 1.0199999999994347,
+          "any_other_below_1N_fraction": 0.5312499999998305
+        },
+        "legacy_depth_swing": {
+          "samples": 85,
+          "sampled_duration_s": 1.6999999999996263,
+          "roll_min_deg": -15.487009867071254,
+          "roll_max_deg": -0.08576275853678612,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.0,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.8599999999995234,
+          "any_other_below_1N_fraction": 0.5058823529410074
+        }
+      }
+    },
+    {
+      "trial": "artifacts/bare_leg_research/run_v2/search/random_008_0",
+      "gait_sha256": "53cc9f7ebd196b8f2100a3a716f51159a5b7961656c940b40115eb188fe8abbc",
+      "trace_sha256": "4510e5bfbd2d2363bcf711ece837b8fb17e29e98600112dca5dfd57cbd1d0acd",
+      "duty": 0.8515586535616355,
+      "rl_offset_cycles": 0.75,
+      "frequency_hz": 0.10432692232026053,
+      "scale": 1.0,
+      "schedule_source": "Gait duty when present; otherwise original supported-crawl duty=.8. Original RLoffset=.75 preserved by transfer/sway transform.",
+      "legacy_reported_every_step_rl_min_deg": -0.9843897637486844,
+      "legacy_false_positive_trace_samples": 0,
+      "legacy_missed_planned_trace_samples": 19,
+      "total_measured_samples": 958,
+      "masks": {
+        "nominal_planned_rl_swing": {
+          "samples": 143,
+          "sampled_duration_s": 2.8599999999996584,
+          "roll_min_deg": -0.9843626855103254,
+          "roll_max_deg": 0.10105969565595208,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 4.704812547138166,
+          "min_other_contact_count": 3,
+          "any_other_below_1N_time_s": 0,
+          "any_other_below_1N_fraction": 0.0
+        },
+        "actual_rl_unloaded": {
+          "samples": 244,
+          "sampled_duration_s": 4.88000000000147,
+          "roll_min_deg": -0.9843626855103254,
+          "roll_max_deg": 8.319773444304797,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.9203860076563948,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.9600000000007292,
+          "any_other_below_1N_fraction": 0.1967213114755
+        },
+        "planned_swing_and_actual_unloaded": {
+          "samples": 131,
+          "sampled_duration_s": 2.6199999999997203,
+          "roll_min_deg": -0.9843626855103254,
+          "roll_max_deg": 0.10105969565595208,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.8198386281140169,
+          "min_other_contact_count": 3,
+          "any_other_below_1N_time_s": 0,
+          "any_other_below_1N_fraction": 0.0
+        },
+        "legacy_depth_swing": {
+          "samples": 124,
+          "sampled_duration_s": 2.479999999999727,
+          "roll_min_deg": -0.9843626855103254,
+          "roll_max_deg": 0.04020055603347752,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.0,
+          "min_other_contact_count": 3,
+          "any_other_below_1N_time_s": 0,
+          "any_other_below_1N_fraction": 0.0
+        }
+      }
+    },
+    {
+      "trial": "artifacts/bare_leg_research/run_v2/search/random_010_0",
+      "gait_sha256": "0ee46cf939b9f588dff1d53f05d624d9e29c9d4ef6b20e95382f94eb41d38168",
+      "trace_sha256": "0efa85d6d0b0d951a06ec548a8a6e639911f5aff7865cbcd7dc2ef45b380b793",
+      "duty": 0.8791041040894835,
+      "rl_offset_cycles": 0.75,
+      "frequency_hz": 0.21572555027087423,
+      "scale": 1.0,
+      "schedule_source": "Gait duty when present; otherwise original supported-crawl duty=.8. Original RLoffset=.75 preserved by transfer/sway transform.",
+      "legacy_reported_every_step_rl_min_deg": -1.5919599060457397,
+      "legacy_false_positive_trace_samples": 0,
+      "legacy_missed_planned_trace_samples": 8,
+      "total_measured_samples": 463,
+      "masks": {
+        "nominal_planned_rl_swing": {
+          "samples": 56,
+          "sampled_duration_s": 1.1199999999996901,
+          "roll_min_deg": -1.5911266024946973,
+          "roll_max_deg": -0.005987255172592214,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 2.2566455805137333,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.03999999999997783,
+          "any_other_below_1N_fraction": 0.035714285714275804
+        },
+        "actual_rl_unloaded": {
+          "samples": 110,
+          "sampled_duration_s": 2.199999999999589,
+          "roll_min_deg": -1.5911266024946973,
+          "roll_max_deg": 6.758099220172112,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.9192366394303382,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.41999999999994486,
+          "any_other_below_1N_fraction": 0.19090909090910152
+        },
+        "planned_swing_and_actual_unloaded": {
+          "samples": 51,
+          "sampled_duration_s": 1.019999999999719,
+          "roll_min_deg": -1.5911266024946973,
+          "roll_max_deg": -0.034632312159023224,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.9192366394303382,
+          "min_other_contact_count": 3,
+          "any_other_below_1N_time_s": 0,
+          "any_other_below_1N_fraction": 0.0
+        },
+        "legacy_depth_swing": {
+          "samples": 48,
+          "sampled_duration_s": 0.9599999999997344,
+          "roll_min_deg": -1.5911266024946973,
+          "roll_max_deg": -0.034632312159023224,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.0,
+          "min_other_contact_count": 3,
+          "any_other_below_1N_time_s": 0,
+          "any_other_below_1N_fraction": 0.0
+        }
+      }
+    },
+    {
+      "trial": "artifacts/bare_leg_research/run_v2/search/seed_00",
+      "gait_sha256": "b852503e88f736f2e00304f9654d1c4b9efacc4fb601ddea82ffbd03ff0baa2e",
+      "trace_sha256": "3997758450a04811af9f7c7b1d7d93fa7abbaf6df362cba76a31f36671ac4c83",
+      "duty": 0.8,
+      "rl_offset_cycles": 0.75,
+      "frequency_hz": 0.08087263392746166,
+      "scale": 1.0,
+      "schedule_source": "Gait duty when present; otherwise original supported-crawl duty=.8. Original RLoffset=.75 preserved by transfer/sway transform.",
+      "legacy_reported_every_step_rl_min_deg": -1.770776691755102,
+      "legacy_false_positive_trace_samples": 0,
+      "legacy_missed_planned_trace_samples": 41,
+      "total_measured_samples": 1236,
+      "masks": {
+        "nominal_planned_rl_swing": {
+          "samples": 247,
+          "sampled_duration_s": 4.9400000000036215,
+          "roll_min_deg": -1.769914211594388,
+          "roll_max_deg": 0.09575191387556252,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 3.7385802805559223,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.020000000000024443,
+          "any_other_below_1N_fraction": 0.004048582995953397
+        },
+        "actual_rl_unloaded": {
+          "samples": 387,
+          "sampled_duration_s": 7.74000000000516,
+          "roll_min_deg": -1.769914211594388,
+          "roll_max_deg": 6.072303926638157,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.895215457032248,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.10000000000006892,
+          "any_other_below_1N_fraction": 0.012919896640827166
+        },
+        "planned_swing_and_actual_unloaded": {
+          "samples": 197,
+          "sampled_duration_s": 3.940000000003021,
+          "roll_min_deg": -1.769914211594388,
+          "roll_max_deg": -0.32315306372729014,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.895215457032248,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.020000000000024443,
+          "any_other_below_1N_fraction": 0.0050761421319820066
+        },
+        "legacy_depth_swing": {
+          "samples": 206,
+          "sampled_duration_s": 4.1200000000031345,
+          "roll_min_deg": -1.769914211594388,
+          "roll_max_deg": -0.22912260099118745,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 3.540981545372333,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.020000000000024443,
+          "any_other_below_1N_fraction": 0.004854368932041074
+        }
+      }
+    },
+    {
+      "trial": "artifacts/bare_leg_research/run_v2/search/seed_01",
+      "gait_sha256": "f3061c4759ea161553efe39ce2aaca46e4ab1e83b826f7b0fcc655436b47052f",
+      "trace_sha256": "b3841e598baed7320377aca57948b6dca5159f32089de42ec1f5b81d8f1cbad4",
+      "duty": 0.84,
+      "rl_offset_cycles": 0.75,
+      "frequency_hz": 0.12,
+      "scale": 1.0,
+      "schedule_source": "Gait duty when present; otherwise original supported-crawl duty=.8. Original RLoffset=.75 preserved by transfer/sway transform.",
+      "legacy_reported_every_step_rl_min_deg": -1.212309799955815,
+      "legacy_false_positive_trace_samples": 0,
+      "legacy_missed_planned_trace_samples": 21,
+      "total_measured_samples": 833,
+      "masks": {
+        "nominal_planned_rl_swing": {
+          "samples": 133,
+          "sampled_duration_s": 2.6599999999996005,
+          "roll_min_deg": -1.2115354377149017,
+          "roll_max_deg": 0.0026902829415109287,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 4.956378990776036,
+          "min_other_contact_count": 3,
+          "any_other_below_1N_time_s": 0,
+          "any_other_below_1N_fraction": 0.0
+        },
+        "actual_rl_unloaded": {
+          "samples": 222,
+          "sampled_duration_s": 4.43999999999944,
+          "roll_min_deg": -1.2115354377149017,
+          "roll_max_deg": 5.4089213196889006,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.8824816233559203,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.7199999999999207,
+          "any_other_below_1N_fraction": 0.16216216216216475
+        },
+        "planned_swing_and_actual_unloaded": {
+          "samples": 115,
+          "sampled_duration_s": 2.2999999999996845,
+          "roll_min_deg": -1.2115354377149017,
+          "roll_max_deg": -0.05276252497140666,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.5081714952370722,
+          "min_other_contact_count": 3,
+          "any_other_below_1N_time_s": 0,
+          "any_other_below_1N_fraction": 0.0
+        },
+        "legacy_depth_swing": {
+          "samples": 112,
+          "sampled_duration_s": 2.239999999999691,
+          "roll_min_deg": -1.2115354377149017,
+          "roll_max_deg": -0.10605477617776266,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.0,
+          "min_other_contact_count": 3,
+          "any_other_below_1N_time_s": 0,
+          "any_other_below_1N_fraction": 0.0
+        }
+      }
+    },
+    {
+      "trial": "artifacts/bare_leg_research/run_v2/search/seed_02",
+      "gait_sha256": "9dc9c6e91ccaa95b50664dc47849671d5b4850e55bda9b28b28af4baae5a2a00",
+      "trace_sha256": "a11393c24fb05346c87d6b131c8890dbe0b472357042a1d8a02a80c208d69c7d",
+      "duty": 0.82,
+      "rl_offset_cycles": 0.75,
+      "frequency_hz": 0.18,
+      "scale": 1.0,
+      "schedule_source": "Gait duty when present; otherwise original supported-crawl duty=.8. Original RLoffset=.75 preserved by transfer/sway transform.",
+      "legacy_reported_every_step_rl_min_deg": -13.62884650886742,
+      "legacy_false_positive_trace_samples": 0,
+      "legacy_missed_planned_trace_samples": 15,
+      "total_measured_samples": 555,
+      "masks": {
+        "nominal_planned_rl_swing": {
+          "samples": 100,
+          "sampled_duration_s": 1.9999999999995044,
+          "roll_min_deg": -14.079008663718131,
+          "roll_max_deg": 0.01701549263888451,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 5.2884393634208955,
+          "min_other_contact_count": 1,
+          "any_other_below_1N_time_s": 0.9999999999994458,
+          "any_other_below_1N_fraction": 0.4999999999998468
+        },
+        "actual_rl_unloaded": {
+          "samples": 364,
+          "sampled_duration_s": 7.27999999999736,
+          "roll_min_deg": -27.45645972059689,
+          "roll_max_deg": 8.820564122806093,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.8715326478998956,
+          "min_other_contact_count": 1,
+          "any_other_below_1N_time_s": 5.619999999997045,
+          "any_other_below_1N_fraction": 0.7719780219778961
+        },
+        "planned_swing_and_actual_unloaded": {
+          "samples": 95,
+          "sampled_duration_s": 1.8999999999995065,
+          "roll_min_deg": -14.079008663718131,
+          "roll_max_deg": -0.032202933363683316,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.8715326478998956,
+          "min_other_contact_count": 1,
+          "any_other_below_1N_time_s": 0.9999999999994458,
+          "any_other_below_1N_fraction": 0.5263157894735292
+        },
+        "legacy_depth_swing": {
+          "samples": 85,
+          "sampled_duration_s": 1.699999999999573,
+          "roll_min_deg": -13.62884650886742,
+          "roll_max_deg": -0.09407202566841444,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.0,
+          "min_other_contact_count": 1,
+          "any_other_below_1N_time_s": 0.8599999999995234,
+          "any_other_below_1N_fraction": 0.5058823529410231
+        }
+      }
+    },
+    {
+      "trial": "artifacts/bare_leg_research/support_stage_v1/search/hill_01_0",
+      "gait_sha256": "f4e2583327648a5d92ac19696ba663c5c79e639fef665339a5be1345d8f29f05",
+      "trace_sha256": "40448829a8133710a99d9747c59473d47d9a2c99d8ae8f0649b1a3771bef1fdb",
+      "duty": 0.8,
+      "rl_offset_cycles": 0.75,
+      "frequency_hz": 0.09034601672750014,
+      "scale": 1.0,
+      "schedule_source": "Gait duty when present; otherwise original supported-crawl duty=.8. Original RLoffset=.75 preserved by transfer/sway transform.",
+      "legacy_reported_every_step_rl_min_deg": -3.495719906255883,
+      "legacy_false_positive_trace_samples": 639,
+      "legacy_missed_planned_trace_samples": 19,
+      "total_measured_samples": 1109,
+      "masks": {
+        "nominal_planned_rl_swing": {
+          "samples": 221,
+          "sampled_duration_s": 4.420000000000774,
+          "roll_min_deg": -0.4608577013082802,
+          "roll_max_deg": 3.0867692542598575,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 4.4873266398589085,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.23999999999999133,
+          "any_other_below_1N_fraction": 0.054298642533925176
+        },
+        "actual_rl_unloaded": {
+          "samples": 314,
+          "sampled_duration_s": 6.280000000002514,
+          "roll_min_deg": -1.1028353724857691,
+          "roll_max_deg": 2.4989359848002457,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.9844762090981702,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 2.3200000000016088,
+          "any_other_below_1N_fraction": 0.36942675159246496
+        },
+        "planned_swing_and_actual_unloaded": {
+          "samples": 177,
+          "sampled_duration_s": 3.540000000000605,
+          "roll_min_deg": -0.4056693956445875,
+          "roll_max_deg": 2.4989359848002457,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.9844762090981702,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.23999999999999133,
+          "any_other_below_1N_fraction": 0.0677966101694775
+        },
+        "legacy_depth_swing": {
+          "samples": 841,
+          "sampled_duration_s": 16.82000000000717,
+          "roll_min_deg": -3.495568883869231,
+          "roll_max_deg": 2.7426107705141067,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 10.566338603713206,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 6.500000000003236,
+          "any_other_below_1N_fraction": 0.38644470868017033
+        }
+      }
+    },
+    {
+      "trial": "artifacts/bare_leg_research/support_stage_v1/search/hill_03_0",
+      "gait_sha256": "c3b4ef773aceab16a12953c1d58fc43eb95fa1f24e42e77a377da1c231a20ffc",
+      "trace_sha256": "b0d8112cf69ac496b3b1b36a715979ac395bfbe041dbf566e457e4622e9121fc",
+      "duty": 0.8,
+      "rl_offset_cycles": 0.75,
+      "frequency_hz": 0.08379761245581979,
+      "scale": 1.0,
+      "schedule_source": "Gait duty when present; otherwise original supported-crawl duty=.8. Original RLoffset=.75 preserved by transfer/sway transform.",
+      "legacy_reported_every_step_rl_min_deg": -4.178288037577895,
+      "legacy_false_positive_trace_samples": 717,
+      "legacy_missed_planned_trace_samples": 21,
+      "total_measured_samples": 1196,
+      "masks": {
+        "nominal_planned_rl_swing": {
+          "samples": 239,
+          "sampled_duration_s": 4.780000000002671,
+          "roll_min_deg": -0.2623649779589276,
+          "roll_max_deg": 3.8186793872389484,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 4.331464770746673,
+          "min_other_contact_count": 3,
+          "any_other_below_1N_time_s": 0,
+          "any_other_below_1N_fraction": 0.0
+        },
+        "actual_rl_unloaded": {
+          "samples": 361,
+          "sampled_duration_s": 7.220000000004515,
+          "roll_min_deg": -1.7580897541037421,
+          "roll_max_deg": 3.336944372754204,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.9908675418398744,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 1.7400000000012028,
+          "any_other_below_1N_fraction": 0.24099722991691339
+        },
+        "planned_swing_and_actual_unloaded": {
+          "samples": 193,
+          "sampled_duration_s": 3.8600000000024703,
+          "roll_min_deg": -0.22470098917195588,
+          "roll_max_deg": 3.336944372754204,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.9527259548229238,
+          "min_other_contact_count": 3,
+          "any_other_below_1N_time_s": 0,
+          "any_other_below_1N_fraction": 0.0
+        },
+        "legacy_depth_swing": {
+          "samples": 935,
+          "sampled_duration_s": 18.700000000009407,
+          "roll_min_deg": -4.178277845609834,
+          "roll_max_deg": 3.4436011060204996,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 11.387315442326823,
+          "min_other_contact_count": 1,
+          "any_other_below_1N_time_s": 6.380000000002788,
+          "any_other_below_1N_fraction": 0.34117647058821277
+        }
+      }
+    },
+    {
+      "trial": "artifacts/bare_leg_research/support_stage_v1/search/hill_05_0",
+      "gait_sha256": "cdeb3bd3dd555f567139ee144045e62b30a8fb7245eae8a7fa25d101e35edafe",
+      "trace_sha256": "2d20fae5e3eec6109ffb034b227fe177faff7649424b5f2c415c94c0ac268cc2",
+      "duty": 0.8,
+      "rl_offset_cycles": 0.75,
+      "frequency_hz": 0.07582969129930038,
+      "scale": 1.0,
+      "schedule_source": "Gait duty when present; otherwise original supported-crawl duty=.8. Original RLoffset=.75 preserved by transfer/sway transform.",
+      "legacy_reported_every_step_rl_min_deg": -3.429071316599278,
+      "legacy_false_positive_trace_samples": 763,
+      "legacy_missed_planned_trace_samples": 23,
+      "total_measured_samples": 1322,
+      "masks": {
+        "nominal_planned_rl_swing": {
+          "samples": 264,
+          "sampled_duration_s": 5.280000000003948,
+          "roll_min_deg": -0.4083784826157334,
+          "roll_max_deg": 3.0782974007292303,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 4.30152523475239,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.0600000000000378,
+          "any_other_below_1N_fraction": 0.011363636363635025
+        },
+        "actual_rl_unloaded": {
+          "samples": 405,
+          "sampled_duration_s": 8.100000000005164,
+          "roll_min_deg": -1.314519670203872,
+          "roll_max_deg": 2.7267311395913065,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.9766914457093421,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 1.6600000000006956,
+          "any_other_below_1N_fraction": 0.2049382716048935
+        },
+        "planned_swing_and_actual_unloaded": {
+          "samples": 211,
+          "sampled_duration_s": 4.220000000003266,
+          "roll_min_deg": -0.39023814210167296,
+          "roll_max_deg": 2.465008928822658,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.9766914457093421,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.0600000000000378,
+          "any_other_below_1N_fraction": 0.014218009478670942
+        },
+        "legacy_depth_swing": {
+          "samples": 1004,
+          "sampled_duration_s": 20.080000000010312,
+          "roll_min_deg": -3.4282603334212154,
+          "roll_max_deg": 2.7267311395913065,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 10.222717559611459,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 6.140000000002192,
+          "any_other_below_1N_fraction": 0.305776892430231
+        }
+      }
+    },
+    {
+      "trial": "artifacts/bare_leg_research/support_stage_v1/search/hill_07_0",
+      "gait_sha256": "5dcb0f45852987b0ee0c4a16a8bc5199e48ed13ba41a09922ed95a9136940ea0",
+      "trace_sha256": "54af8f53d9d646f11f067f9e48e3b1231495fdb9c3a57b552e23d6cd430f7e01",
+      "duty": 0.8,
+      "rl_offset_cycles": 0.75,
+      "frequency_hz": 0.06007845441922491,
+      "scale": 1.0,
+      "schedule_source": "Gait duty when present; otherwise original supported-crawl duty=.8. Original RLoffset=.75 preserved by transfer/sway transform.",
+      "legacy_reported_every_step_rl_min_deg": -3.4256903987293965,
+      "legacy_false_positive_trace_samples": 964,
+      "legacy_missed_planned_trace_samples": 29,
+      "total_measured_samples": 1668,
+      "masks": {
+        "nominal_planned_rl_swing": {
+          "samples": 334,
+          "sampled_duration_s": 6.680000000005117,
+          "roll_min_deg": -0.4241206171338844,
+          "roll_max_deg": 3.0934036901282376,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 4.686510777107722,
+          "min_other_contact_count": 3,
+          "any_other_below_1N_time_s": 0,
+          "any_other_below_1N_fraction": 0.0
+        },
+        "actual_rl_unloaded": {
+          "samples": 505,
+          "sampled_duration_s": 10.100000000005736,
+          "roll_min_deg": -1.3182317636498229,
+          "roll_max_deg": 2.69539124550905,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.969751607497211,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 1.8400000000006145,
+          "any_other_below_1N_fraction": 0.18217821782173957
+        },
+        "planned_swing_and_actual_unloaded": {
+          "samples": 262,
+          "sampled_duration_s": 5.240000000004095,
+          "roll_min_deg": -0.38957652284491384,
+          "roll_max_deg": 2.2910309681149665,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.969751607497211,
+          "min_other_contact_count": 3,
+          "any_other_below_1N_time_s": 0,
+          "any_other_below_1N_fraction": 0.0
+        },
+        "legacy_depth_swing": {
+          "samples": 1269,
+          "sampled_duration_s": 25.380000000008224,
+          "roll_min_deg": -3.4254452340507835,
+          "roll_max_deg": 2.69539124550905,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 10.256602111747567,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 7.420000000002318,
+          "any_other_below_1N_fraction": 0.29235618597320384
+        }
+      }
+    },
+    {
+      "trial": "artifacts/bare_leg_research/support_stage_v1/search/random_00_0",
+      "gait_sha256": "21d8a5769afb0d184086d93bd60cf2f253a1277726a0d71dddb9e8821bb53de7",
+      "trace_sha256": "ecca63776015b52613441f3a1b3bde6533e477e5dd3e8188392f2af844ee633e",
+      "duty": 0.8,
+      "rl_offset_cycles": 0.75,
+      "frequency_hz": 0.15853848039380403,
+      "scale": 1.0,
+      "schedule_source": "Gait duty when present; otherwise original supported-crawl duty=.8. Original RLoffset=.75 preserved by transfer/sway transform.",
+      "legacy_reported_every_step_rl_min_deg": -2.2356120175416225,
+      "legacy_false_positive_trace_samples": 0,
+      "legacy_missed_planned_trace_samples": 19,
+      "total_measured_samples": 632,
+      "masks": {
+        "nominal_planned_rl_swing": {
+          "samples": 126,
+          "sampled_duration_s": 2.5199999999994116,
+          "roll_min_deg": -2.235601223110037,
+          "roll_max_deg": 0.03488594991376209,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 6.41085304242479,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.27999999999993364,
+          "any_other_below_1N_fraction": 0.11111111111111072
+        },
+        "actual_rl_unloaded": {
+          "samples": 176,
+          "sampled_duration_s": 3.519999999999346,
+          "roll_min_deg": -2.235601223110037,
+          "roll_max_deg": 3.798968565134329,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.8409853067760382,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.9999999999998188,
+          "any_other_below_1N_fraction": 0.2840909090909104
+        },
+        "planned_swing_and_actual_unloaded": {
+          "samples": 103,
+          "sampled_duration_s": 2.0599999999995156,
+          "roll_min_deg": -2.235601223110037,
+          "roll_max_deg": -0.1824668358139534,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.5015307417140671,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.27999999999993364,
+          "any_other_below_1N_fraction": 0.13592233009708712
+        },
+        "legacy_depth_swing": {
+          "samples": 107,
+          "sampled_duration_s": 2.139999999999498,
+          "roll_min_deg": -2.235601223110037,
+          "roll_max_deg": -0.08739420869074813,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 5.8526760145399175,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.27999999999993364,
+          "any_other_below_1N_fraction": 0.13084112149532678
+        }
+      }
+    },
+    {
+      "trial": "artifacts/bare_leg_research/support_stage_v1/search/random_02_1",
+      "gait_sha256": "44ab5e384beb667b33c87e6f9504d4c8aa37dd80910e396072a6afdd76a61209",
+      "trace_sha256": "24e36702a2ef6793fdb52dd14af1e9fc26a709d104aee32582004ca17f2a3ad4",
+      "duty": 0.8,
+      "rl_offset_cycles": 0.75,
+      "frequency_hz": 0.08878611403829909,
+      "scale": 1.0,
+      "schedule_source": "Gait duty when present; otherwise original supported-crawl duty=.8. Original RLoffset=.75 preserved by transfer/sway transform.",
+      "legacy_reported_every_step_rl_min_deg": -2.5803775728318943,
+      "legacy_false_positive_trace_samples": 0,
+      "legacy_missed_planned_trace_samples": 26,
+      "total_measured_samples": 1129,
+      "masks": {
+        "nominal_planned_rl_swing": {
+          "samples": 224,
+          "sampled_duration_s": 4.480000000001194,
+          "roll_min_deg": -2.5790753290590938,
+          "roll_max_deg": -0.11613402038861408,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 4.093165446105981,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.37999999999994927,
+          "any_other_below_1N_fraction": 0.08482142857139464
+        },
+        "actual_rl_unloaded": {
+          "samples": 345,
+          "sampled_duration_s": 6.900000000003289,
+          "roll_min_deg": -2.5790753290590938,
+          "roll_max_deg": 5.099982004479134,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.9640437198910896,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 1.0000000000004405,
+          "any_other_below_1N_fraction": 0.14492753623187882
+        },
+        "planned_swing_and_actual_unloaded": {
+          "samples": 177,
+          "sampled_duration_s": 3.5400000000010134,
+          "roll_min_deg": -2.5790753290590938,
+          "roll_max_deg": -0.9052400189029357,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.9640437198910896,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.37999999999994927,
+          "any_other_below_1N_fraction": 0.10734463276831652
+        },
+        "legacy_depth_swing": {
+          "samples": 198,
+          "sampled_duration_s": 3.9600000000011004,
+          "roll_min_deg": -2.5790753290590938,
+          "roll_max_deg": -0.4488503328873927,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 4.093165446105981,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.37999999999994927,
+          "any_other_below_1N_fraction": 0.09595959595955648
+        }
+      }
+    },
+    {
+      "trial": "artifacts/bare_leg_research/support_stage_v1/search/random_04_0",
+      "gait_sha256": "8af1917eb3e25d883cc35acd703d6d9b72ff547dbde640c8b330f36047cd55d8",
+      "trace_sha256": "831fca57c23e184cbce8ad3e3e77f0c6dec5827b5c0c1fabef1935a85ada6c21",
+      "duty": 0.8,
+      "rl_offset_cycles": 0.75,
+      "frequency_hz": 0.10995644205654193,
+      "scale": 1.0,
+      "schedule_source": "Gait duty when present; otherwise original supported-crawl duty=.8. Original RLoffset=.75 preserved by transfer/sway transform.",
+      "legacy_reported_every_step_rl_min_deg": -4.357140767634053,
+      "legacy_false_positive_trace_samples": 137,
+      "legacy_missed_planned_trace_samples": 6,
+      "total_measured_samples": 911,
+      "masks": {
+        "nominal_planned_rl_swing": {
+          "samples": 182,
+          "sampled_duration_s": 3.6399999999993504,
+          "roll_min_deg": -3.242504218725245,
+          "roll_max_deg": -0.40208186948136654,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 4.805809292175729,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.4399999999998627,
+          "any_other_below_1N_fraction": 0.12087912087910474
+        },
+        "actual_rl_unloaded": {
+          "samples": 282,
+          "sampled_duration_s": 5.640000000000027,
+          "roll_min_deg": -3.242504218725245,
+          "roll_max_deg": 5.704617103611442,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.8887287744064943,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 1.339999999999808,
+          "any_other_below_1N_fraction": 0.23758865248223432
+        },
+        "planned_swing_and_actual_unloaded": {
+          "samples": 146,
+          "sampled_duration_s": 2.9199999999995097,
+          "roll_min_deg": -3.242504218725245,
+          "roll_max_deg": -1.3268647304813503,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.8887287744064943,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.4399999999998627,
+          "any_other_below_1N_fraction": 0.1506849315068276
+        },
+        "legacy_depth_swing": {
+          "samples": 313,
+          "sampled_duration_s": 6.239999999999712,
+          "roll_min_deg": -4.292593488632395,
+          "roll_max_deg": -0.6718964213467847,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 13.156783354724839,
+          "min_other_contact_count": 1,
+          "any_other_below_1N_time_s": 1.940000000000346,
+          "any_other_below_1N_fraction": 0.3108974358975057
+        }
+      }
+    },
+    {
+      "trial": "artifacts/bare_leg_research/support_stage_v1/search/random_06_0",
+      "gait_sha256": "cf4083c46f2255a4cfea982003e032185abaaed78505eabe27028ed4b646e42f",
+      "trace_sha256": "e39a84cdc74dc87f371e4451034643500e1e581756a7f7aeb7b89d765b460aa2",
+      "duty": 0.8,
+      "rl_offset_cycles": 0.75,
+      "frequency_hz": 0.1404275675380193,
+      "scale": 1.0,
+      "schedule_source": "Gait duty when present; otherwise original supported-crawl duty=.8. Original RLoffset=.75 preserved by transfer/sway transform.",
+      "legacy_reported_every_step_rl_min_deg": -5.387448670438173,
+      "legacy_false_positive_trace_samples": 446,
+      "legacy_missed_planned_trace_samples": 14,
+      "total_measured_samples": 713,
+      "masks": {
+        "nominal_planned_rl_swing": {
+          "samples": 144,
+          "sampled_duration_s": 2.8799999999993897,
+          "roll_min_deg": -0.059245499429793076,
+          "roll_max_deg": 5.053963523688231,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 5.65213666626802,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.019999999999988916,
+          "any_other_below_1N_fraction": 0.0069444444444420675
+        },
+        "actual_rl_unloaded": {
+          "samples": 196,
+          "sampled_duration_s": 3.9199999999993196,
+          "roll_min_deg": -2.799236517086201,
+          "roll_max_deg": 4.861042870061621,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.9815480290758651,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 1.19999999999985,
+          "any_other_below_1N_fraction": 0.3061224489796067
+        },
+        "planned_swing_and_actual_unloaded": {
+          "samples": 117,
+          "sampled_duration_s": 2.3399999999995025,
+          "roll_min_deg": 0.01204328550904284,
+          "roll_max_deg": 4.861042870061621,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.9815480290758651,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.019999999999988916,
+          "any_other_below_1N_fraction": 0.008547008547005627
+        },
+        "legacy_depth_swing": {
+          "samples": 576,
+          "sampled_duration_s": 11.519999999998038,
+          "roll_min_deg": -5.387099195671406,
+          "roll_max_deg": 4.755821786071839,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 11.991878815914891,
+          "min_other_contact_count": 1,
+          "any_other_below_1N_time_s": 4.819999999999566,
+          "any_other_below_1N_fraction": 0.4184027777778113
+        }
+      }
+    },
+    {
+      "trial": "artifacts/bare_leg_research/support_stage_v1/search/seed_supported",
+      "gait_sha256": "ce45a1a443d257829f8e98dff82910300344f84d0a483d3fbb25f628fedb44e0",
+      "trace_sha256": "fbe5bf7ab31e1fe8cfd4908b200299dad88694310ba6650048c2fadeda611c0e",
+      "duty": 0.8,
+      "rl_offset_cycles": 0.75,
+      "frequency_hz": 0.08087263392746166,
+      "scale": 1.0,
+      "schedule_source": "Gait duty when present; otherwise original supported-crawl duty=.8. Original RLoffset=.75 preserved by transfer/sway transform.",
+      "legacy_reported_every_step_rl_min_deg": -1.9941408328791785,
+      "legacy_false_positive_trace_samples": 0,
+      "legacy_missed_planned_trace_samples": 41,
+      "total_measured_samples": 1239,
+      "masks": {
+        "nominal_planned_rl_swing": {
+          "samples": 247,
+          "sampled_duration_s": 4.9400000000036215,
+          "roll_min_deg": -1.9929608304482873,
+          "roll_max_deg": 0.12474621088200251,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 4.275546675393049,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.18000000000007788,
+          "any_other_below_1N_fraction": 0.03643724696355181
+        },
+        "actual_rl_unloaded": {
+          "samples": 356,
+          "sampled_duration_s": 7.120000000004766,
+          "roll_min_deg": -1.9929608304482873,
+          "roll_max_deg": 3.624086076432817,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.9850517894548265,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 1.780000000000931,
+          "any_other_below_1N_fraction": 0.24999999999996342
+        },
+        "planned_swing_and_actual_unloaded": {
+          "samples": 194,
+          "sampled_duration_s": 3.880000000002992,
+          "roll_min_deg": -1.9929608304482873,
+          "roll_max_deg": -0.4082053653151242,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.9342678736128776,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.18000000000007788,
+          "any_other_below_1N_fraction": 0.04639175257730388
+        },
+        "legacy_depth_swing": {
+          "samples": 206,
+          "sampled_duration_s": 4.1200000000031345,
+          "roll_min_deg": -1.9929608304482873,
+          "roll_max_deg": -0.20570512255782897,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 3.8617867813909315,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.18000000000007788,
+          "any_other_below_1N_fraction": 0.04368932038833518
+        }
+      }
+    },
+    {
+      "trial": "artifacts/bare_leg_research/support_stage_v1/search/seed_sway",
+      "gait_sha256": "c9cab1f42def63d5144fe0feddddd196504b66e56973056bb43befd0ead01948",
+      "trace_sha256": "dc50217ba97a273a6f4a8258d7dc8124ea12e0b333160aada06320374b9aeccb",
+      "duty": 0.8,
+      "rl_offset_cycles": 0.75,
+      "frequency_hz": 0.08087263392746166,
+      "scale": 1.0,
+      "schedule_source": "Gait duty when present; otherwise original supported-crawl duty=.8. Original RLoffset=.75 preserved by transfer/sway transform.",
+      "legacy_reported_every_step_rl_min_deg": -3.214310354561228,
+      "legacy_false_positive_trace_samples": 702,
+      "legacy_missed_planned_trace_samples": 22,
+      "total_measured_samples": 1239,
+      "masks": {
+        "nominal_planned_rl_swing": {
+          "samples": 247,
+          "sampled_duration_s": 4.9400000000036215,
+          "roll_min_deg": -0.5422961587789479,
+          "roll_max_deg": 2.8098586825785534,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 4.5446368305836575,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.220000000000109,
+          "any_other_below_1N_fraction": 0.044534412955455
+        },
+        "actual_rl_unloaded": {
+          "samples": 351,
+          "sampled_duration_s": 7.020000000004679,
+          "roll_min_deg": -0.8026603490850256,
+          "roll_max_deg": 2.0994357628997915,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.9234479559654947,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 2.5600000000014225,
+          "any_other_below_1N_fraction": 0.3646723646723242
+        },
+        "planned_swing_and_actual_unloaded": {
+          "samples": 195,
+          "sampled_duration_s": 3.900000000002999,
+          "roll_min_deg": -0.5066264068512676,
+          "roll_max_deg": 2.0994357628997915,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.873880393107404,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.220000000000109,
+          "any_other_below_1N_fraction": 0.056410256410240986
+        },
+        "legacy_depth_swing": {
+          "samples": 927,
+          "sampled_duration_s": 18.540000000009805,
+          "roll_min_deg": -3.21394447899726,
+          "roll_max_deg": 2.351668322718501,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 9.432982186296105,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 7.1000000000031696,
+          "any_other_below_1N_fraction": 0.3829557713052543
+        }
+      }
+    },
+    {
+      "trial": "artifacts/bare_leg_research/support_cadence_v1/cadence80",
+      "gait_sha256": "e4387dfcd6bb72e3c8a225508da68d3d7b2fb81a2967b6f954fe16301c744a63",
+      "trace_sha256": "a3f8af96ad00a68e3e284c8bb662060450ae2450a0e7c231a12090319b8ba40b",
+      "duty": 0.8,
+      "rl_offset_cycles": 0.75,
+      "frequency_hz": 0.06469810714196933,
+      "scale": 1.0,
+      "schedule_source": "Gait duty when present; otherwise original supported-crawl duty=.8. Original RLoffset=.75 preserved by transfer/sway transform.",
+      "legacy_reported_every_step_rl_min_deg": -3.175560295573967,
+      "legacy_false_positive_trace_samples": 875,
+      "legacy_missed_planned_trace_samples": 26,
+      "total_measured_samples": 1549,
+      "masks": {
+        "nominal_planned_rl_swing": {
+          "samples": 310,
+          "sampled_duration_s": 6.200000000004717,
+          "roll_min_deg": -0.5687294014486501,
+          "roll_max_deg": 2.779764081380101,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 4.902115534679401,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.24000000000016897,
+          "any_other_below_1N_fraction": 0.03870967741935264
+        },
+        "actual_rl_unloaded": {
+          "samples": 441,
+          "sampled_duration_s": 8.82000000000513,
+          "roll_min_deg": -0.8302004485835235,
+          "roll_max_deg": 1.9331153325667425,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.9869173049278278,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 3.5200000000012643,
+          "any_other_below_1N_fraction": 0.39909297052145315
+        },
+        "planned_swing_and_actual_unloaded": {
+          "samples": 242,
+          "sampled_duration_s": 4.8400000000037835,
+          "roll_min_deg": -0.5505424190488752,
+          "roll_max_deg": 1.9331153325667425,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.9869173049278278,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.24000000000016897,
+          "any_other_below_1N_fraction": 0.04958677685950028
+        },
+        "legacy_depth_swing": {
+          "samples": 1159,
+          "sampled_duration_s": 23.18000000001126,
+          "roll_min_deg": -3.1755278256892643,
+          "roll_max_deg": 2.3532765075104485,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 9.402753438364027,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 9.000000000003059,
+          "any_other_below_1N_fraction": 0.3882657463329891
+        }
+      }
+    },
+    {
+      "trial": "artifacts/bare_leg_research/support_cadence_v1/cadence90",
+      "gait_sha256": "26ca3003101e218af7c34b0a39e7f970c72e4163843b90c0c1f0cad87b9bbbd9",
+      "trace_sha256": "9d9a319a4a002b74a0d6d35fdd5eb915f7601adae389fdb5d2bd94baac2b5ca4",
+      "duty": 0.8,
+      "rl_offset_cycles": 0.75,
+      "frequency_hz": 0.0727853705347155,
+      "scale": 1.0,
+      "schedule_source": "Gait duty when present; otherwise original supported-crawl duty=.8. Original RLoffset=.75 preserved by transfer/sway transform.",
+      "legacy_reported_every_step_rl_min_deg": -3.19588839512391,
+      "legacy_false_positive_trace_samples": 779,
+      "legacy_missed_planned_trace_samples": 24,
+      "total_measured_samples": 1377,
+      "masks": {
+        "nominal_planned_rl_swing": {
+          "samples": 274,
+          "sampled_duration_s": 5.480000000004122,
+          "roll_min_deg": -0.5554806701058064,
+          "roll_max_deg": 2.795945377397392,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 4.664613568868801,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.22000000000012676,
+          "any_other_below_1N_fraction": 0.04014598540145279
+        },
+        "actual_rl_unloaded": {
+          "samples": 389,
+          "sampled_duration_s": 7.780000000004924,
+          "roll_min_deg": -0.8098321613204336,
+          "roll_max_deg": 1.98807967350384,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.9902886079693969,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 3.1200000000015207,
+          "any_other_below_1N_fraction": 0.40102827763490306
+        },
+        "planned_swing_and_actual_unloaded": {
+          "samples": 215,
+          "sampled_duration_s": 4.3000000000033545,
+          "roll_min_deg": -0.5093159100849878,
+          "roll_max_deg": 1.98807967350384,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.9902886079693969,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.22000000000012676,
+          "any_other_below_1N_fraction": 0.05116279069766399
+        },
+        "legacy_depth_swing": {
+          "samples": 1029,
+          "sampled_duration_s": 20.580000000010443,
+          "roll_min_deg": -3.195348652108241,
+          "roll_max_deg": 2.342117381878144,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 9.430759216158968,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 8.080000000003214,
+          "any_other_below_1N_fraction": 0.3926141885325128
+        }
+      }
+    },
+    {
+      "trial": "artifacts/bare_leg_research/final_v1/comparison/fast_bare_mu035",
+      "gait_sha256": "c3b4ef773aceab16a12953c1d58fc43eb95fa1f24e42e77a377da1c231a20ffc",
+      "trace_sha256": "08d1e0c709acb01891c95b8e2a06776a0389b702026b9d6929d23efc3df08862",
+      "duty": 0.8,
+      "rl_offset_cycles": 0.75,
+      "frequency_hz": 0.08379761245581979,
+      "scale": 1.0,
+      "schedule_source": "Gait duty when present; otherwise supported source duty=.8. RLoffset=.75 retained by transfer/sway.",
+      "legacy_reported_every_step_rl_min_deg": -4.086255739657831,
+      "legacy_false_positive_trace_samples": 1433,
+      "legacy_missed_planned_trace_samples": 42,
+      "total_measured_samples": 2390,
+      "masks": {
+        "nominal_planned_rl_swing": {
+          "samples": 478,
+          "sampled_duration_s": 9.560000000001112,
+          "roll_min_deg": -0.16737131014969378,
+          "roll_max_deg": 3.7346193664454157,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 4.480947023478098,
+          "min_other_contact_count": 3,
+          "any_other_below_1N_time_s": 0,
+          "any_other_below_1N_fraction": 0.0
+        },
+        "actual_rl_unloaded": {
+          "samples": 732,
+          "sampled_duration_s": 14.640000000004457,
+          "roll_min_deg": -1.9083450094832284,
+          "roll_max_deg": 3.2300651469011012,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.9459412772367237,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 3.7199999999998212,
+          "any_other_below_1N_fraction": 0.2540983606556481
+        },
+        "planned_swing_and_actual_unloaded": {
+          "samples": 385,
+          "sampled_duration_s": 7.700000000000207,
+          "roll_min_deg": -0.14481627990992785,
+          "roll_max_deg": 3.2300651469011012,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.9159867405689261,
+          "min_other_contact_count": 3,
+          "any_other_below_1N_time_s": 0,
+          "any_other_below_1N_fraction": 0.0
+        },
+        "legacy_depth_swing": {
+          "samples": 1869,
+          "sampled_duration_s": 37.38000000004166,
+          "roll_min_deg": -4.085972859126087,
+          "roll_max_deg": 3.3751782156278067,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 11.450442087593398,
+          "min_other_contact_count": 1,
+          "any_other_below_1N_time_s": 12.76000000001872,
+          "any_other_below_1N_fraction": 0.34135901551643927
+        }
+      }
+    },
+    {
+      "trial": "artifacts/bare_leg_research/final_v1/comparison/fast_bare_mu06",
+      "gait_sha256": "c3b4ef773aceab16a12953c1d58fc43eb95fa1f24e42e77a377da1c231a20ffc",
+      "trace_sha256": "69d1dbad307d2493095642f900ea6851590604475324746b1290c460d78526d3",
+      "duty": 0.8,
+      "rl_offset_cycles": 0.75,
+      "frequency_hz": 0.08379761245581979,
+      "scale": 1.0,
+      "schedule_source": "Gait duty when present; otherwise supported source duty=.8. RLoffset=.75 retained by transfer/sway.",
+      "legacy_reported_every_step_rl_min_deg": -4.188391223110287,
+      "legacy_false_positive_trace_samples": 1433,
+      "legacy_missed_planned_trace_samples": 42,
+      "total_measured_samples": 2390,
+      "masks": {
+        "nominal_planned_rl_swing": {
+          "samples": 478,
+          "sampled_duration_s": 9.560000000001112,
+          "roll_min_deg": -0.26288081186863255,
+          "roll_max_deg": 3.824659600606386,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 4.328208292359256,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.06000000000021544,
+          "any_other_below_1N_fraction": 0.006276150627636867
+        },
+        "actual_rl_unloaded": {
+          "samples": 723,
+          "sampled_duration_s": 14.460000000004024,
+          "roll_min_deg": -1.7790445620977413,
+          "roll_max_deg": 3.3371544822865724,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.9848858905316593,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 3.500000000000579,
+          "any_other_below_1N_fraction": 0.2420470262793641
+        },
+        "planned_swing_and_actual_unloaded": {
+          "samples": 385,
+          "sampled_duration_s": 7.700000000000136,
+          "roll_min_deg": -0.22561132237536613,
+          "roll_max_deg": 3.3371544822865724,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.9460301457568643,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.06000000000021544,
+          "any_other_below_1N_fraction": 0.007792207792235634
+        },
+        "legacy_depth_swing": {
+          "samples": 1869,
+          "sampled_duration_s": 37.38000000004166,
+          "roll_min_deg": -4.188391223110287,
+          "roll_max_deg": 3.4440639133376005,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 11.388686578893791,
+          "min_other_contact_count": 1,
+          "any_other_below_1N_time_s": 12.740000000019936,
+          "any_other_below_1N_fraction": 0.34082397003760667
+        }
+      }
+    },
+    {
+      "trial": "artifacts/bare_leg_research/final_v1/comparison/lowerlean_bare_mu06",
+      "gait_sha256": "26ca3003101e218af7c34b0a39e7f970c72e4163843b90c0c1f0cad87b9bbbd9",
+      "trace_sha256": "294561a21571da8255f7517881a5f28cc051cd6f4e09d8add81158ea904d56c5",
+      "duty": 0.8,
+      "rl_offset_cycles": 0.75,
+      "frequency_hz": 0.0727853705347155,
+      "scale": 1.0,
+      "schedule_source": "Gait duty when present; otherwise supported source duty=.8. RLoffset=.75 retained by transfer/sway.",
+      "legacy_reported_every_step_rl_min_deg": -3.19765303298862,
+      "legacy_false_positive_trace_samples": 1557,
+      "legacy_missed_planned_trace_samples": 48,
+      "total_measured_samples": 2752,
+      "masks": {
+        "nominal_planned_rl_swing": {
+          "samples": 548,
+          "sampled_duration_s": 10.960000000012574,
+          "roll_min_deg": -0.5540927062326464,
+          "roll_max_deg": 2.7965122559815963,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 4.667790386958333,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.4399999999996851,
+          "any_other_below_1N_fraction": 0.040145985401385066
+        },
+        "actual_rl_unloaded": {
+          "samples": 779,
+          "sampled_duration_s": 15.580000000024437,
+          "roll_min_deg": -0.823452189991123,
+          "roll_max_deg": 1.986504811813272,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.9902629922860282,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 6.240000000011001,
+          "any_other_below_1N_fraction": 0.4005134788190766
+        },
+        "planned_swing_and_actual_unloaded": {
+          "samples": 431,
+          "sampled_duration_s": 8.620000000010567,
+          "roll_min_deg": -0.5100669900951859,
+          "roll_max_deg": 1.986504811813272,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.9902629922860282,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.4399999999996851,
+          "any_other_below_1N_fraction": 0.05104408352658303
+        },
+        "legacy_depth_swing": {
+          "samples": 2057,
+          "sampled_duration_s": 41.140000000075354,
+          "roll_min_deg": -3.197169832182678,
+          "roll_max_deg": 2.3410130693148377,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 9.426799431316132,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 16.160000000031864,
+          "any_other_below_1N_fraction": 0.3928050559067152
+        }
+      }
+    },
+    {
+      "trial": "artifacts/bare_leg_research/final_v1/comparison/fast_bare_mu08",
+      "gait_sha256": "c3b4ef773aceab16a12953c1d58fc43eb95fa1f24e42e77a377da1c231a20ffc",
+      "trace_sha256": "f88f39ba6346801ba877d12f53e797f1b9c5ad285ebe3f354c42e15676ba1fe4",
+      "duty": 0.8,
+      "rl_offset_cycles": 0.75,
+      "frequency_hz": 0.08379761245581979,
+      "scale": 1.0,
+      "schedule_source": "Gait duty when present; otherwise supported source duty=.8. RLoffset=.75 retained by transfer/sway.",
+      "legacy_reported_every_step_rl_min_deg": -4.146710377153836,
+      "legacy_false_positive_trace_samples": 1433,
+      "legacy_missed_planned_trace_samples": 42,
+      "total_measured_samples": 2390,
+      "masks": {
+        "nominal_planned_rl_swing": {
+          "samples": 478,
+          "sampled_duration_s": 9.560000000001112,
+          "roll_min_deg": -0.3076969843716271,
+          "roll_max_deg": 3.83463745924924,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 4.233076898076268,
+          "min_other_contact_count": 3,
+          "any_other_below_1N_time_s": 0,
+          "any_other_below_1N_fraction": 0.0
+        },
+        "actual_rl_unloaded": {
+          "samples": 713,
+          "sampled_duration_s": 14.260000000004473,
+          "roll_min_deg": -1.8182693714671736,
+          "roll_max_deg": 3.3534686939476,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.9882986672962408,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 3.9600000000023137,
+          "any_other_below_1N_fraction": 0.27769985974762074
+        },
+        "planned_swing_and_actual_unloaded": {
+          "samples": 385,
+          "sampled_duration_s": 7.700000000000189,
+          "roll_min_deg": -0.2669407323319008,
+          "roll_max_deg": 3.3534686939476,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.9882986672962408,
+          "min_other_contact_count": 3,
+          "any_other_below_1N_time_s": 0,
+          "any_other_below_1N_fraction": 0.0
+        },
+        "legacy_depth_swing": {
+          "samples": 1869,
+          "sampled_duration_s": 37.38000000004166,
+          "roll_min_deg": -4.146576549592759,
+          "roll_max_deg": 3.4609534556901393,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 11.375471318859692,
+          "min_other_contact_count": 1,
+          "any_other_below_1N_time_s": 13.560000000021507,
+          "any_other_below_1N_fraction": 0.3627608346711181
+        }
+      }
+    },
+    {
+      "trial": "artifacts/bare_leg_research/final_v1/comparison/supported_hinged_pads_mu18",
+      "gait_sha256": "5e435c01107e69e1150564dc7190746712e0eba19dd126e5feeeae65d013f9a2",
+      "trace_sha256": "db196bd52994e4789a962a983e11b050545528b977999b6b76fa682e6890d267",
+      "duty": 0.8,
+      "rl_offset_cycles": 0.75,
+      "frequency_hz": 0.32349053570984665,
+      "scale": 0.25,
+      "schedule_source": "Gait duty when present; otherwise supported source duty=.8. RLoffset=.75 retained by transfer/sway.",
+      "legacy_reported_every_step_rl_min_deg": -2.5695381860881925,
+      "legacy_false_positive_trace_samples": 0,
+      "legacy_missed_planned_trace_samples": 81,
+      "total_measured_samples": 2477,
+      "masks": {
+        "nominal_planned_rl_swing": {
+          "samples": 495,
+          "sampled_duration_s": 9.899999999999379,
+          "roll_min_deg": -2.568350427964792,
+          "roll_max_deg": 0.11329356031997806,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 4.4131073179814555,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.5399999999999849,
+          "any_other_below_1N_fraction": 0.054545454545456444
+        },
+        "actual_rl_unloaded": {
+          "samples": 477,
+          "sampled_duration_s": 9.540000000002099,
+          "roll_min_deg": -2.568350427964792,
+          "roll_max_deg": 2.961633625856764,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.9987007710697289,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 1.220000000000816,
+          "any_other_below_1N_fraction": 0.1278825995807702
+        },
+        "planned_swing_and_actual_unloaded": {
+          "samples": 368,
+          "sampled_duration_s": 7.359999999999189,
+          "roll_min_deg": -2.568350427964792,
+          "roll_max_deg": -0.8669684946820733,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.9828637088283684,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.5399999999999849,
+          "any_other_below_1N_fraction": 0.07336956521739733
+        },
+        "legacy_depth_swing": {
+          "samples": 414,
+          "sampled_duration_s": 8.279999999999283,
+          "roll_min_deg": -2.568350427964792,
+          "roll_max_deg": -0.19558399338214977,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 3.531008410689761,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.5399999999999849,
+          "any_other_below_1N_fraction": 0.06521739130435165
+        }
+      }
+    },
+    {
+      "trial": "artifacts/bare_leg_research/final_v1/comparison/fast_hinged_mu06",
+      "gait_sha256": "c3b4ef773aceab16a12953c1d58fc43eb95fa1f24e42e77a377da1c231a20ffc",
+      "trace_sha256": "c9bdbc790b27ee3347f726ba96faa6f840e4c0746388bcce9634f3716c91761e",
+      "duty": 0.8,
+      "rl_offset_cycles": 0.75,
+      "frequency_hz": 0.08379761245581979,
+      "scale": 1.0,
+      "schedule_source": "Gait duty when present; otherwise supported source duty=.8. RLoffset=.75 retained by transfer/sway.",
+      "legacy_reported_every_step_rl_min_deg": -4.00016818190985,
+      "legacy_false_positive_trace_samples": 1433,
+      "legacy_missed_planned_trace_samples": 42,
+      "total_measured_samples": 2390,
+      "masks": {
+        "nominal_planned_rl_swing": {
+          "samples": 478,
+          "sampled_duration_s": 9.560000000001112,
+          "roll_min_deg": -0.14350645280618524,
+          "roll_max_deg": 3.609952951474624,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 5.390248888821799,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 1.500000000000108,
+          "any_other_below_1N_fraction": 0.1569037656903696
+        },
+        "actual_rl_unloaded": {
+          "samples": 713,
+          "sampled_duration_s": 14.260000000004206,
+          "roll_min_deg": -1.7935578688316829,
+          "roll_max_deg": 2.783256731063607,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.9933764632995711,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 5.319999999999942,
+          "any_other_below_1N_fraction": 0.373071528751639
+        },
+        "planned_swing_and_actual_unloaded": {
+          "samples": 375,
+          "sampled_duration_s": 7.499999999999998,
+          "roll_min_deg": -0.12981504924475676,
+          "roll_max_deg": 2.783256731063607,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.9775002582959356,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 1.500000000000108,
+          "any_other_below_1N_fraction": 0.20000000000001444
+        },
+        "legacy_depth_swing": {
+          "samples": 1869,
+          "sampled_duration_s": 37.38000000004166,
+          "roll_min_deg": -4.00016818190985,
+          "roll_max_deg": 3.2528448041081934,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 11.971663255303383,
+          "min_other_contact_count": 1,
+          "any_other_below_1N_time_s": 14.340000000018355,
+          "any_other_below_1N_fraction": 0.38362760834677295
+        }
+      }
+    },
+    {
+      "trial": "artifacts/bare_leg_research/final_v1/comparison/slow_bare_mu06",
+      "gait_sha256": "65d0cec12ba99ffb85787314462dac3db1d4ec7c18aa46cb75a29f08c702d78a",
+      "trace_sha256": "9af2647cccf8219385a1976a83a9e431486a2f8d72ecd0141cccf0c79764b405",
+      "duty": 0.8190233867565048,
+      "rl_offset_cycles": 0.75,
+      "frequency_hz": 0.05,
+      "scale": 1.0,
+      "schedule_source": "Gait duty when present; otherwise supported source duty=.8. RLoffset=.75 retained by transfer/sway.",
+      "legacy_reported_every_step_rl_min_deg": -1.3907496574583982,
+      "legacy_false_positive_trace_samples": 0,
+      "legacy_missed_planned_trace_samples": 138,
+      "total_measured_samples": 4006,
+      "masks": {
+        "nominal_planned_rl_swing": {
+          "samples": 722,
+          "sampled_duration_s": 14.440000000023936,
+          "roll_min_deg": -1.3907303220644707,
+          "roll_max_deg": 0.024804726614683532,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 3.744968370590585,
+          "min_other_contact_count": 3,
+          "any_other_below_1N_time_s": 0,
+          "any_other_below_1N_fraction": 0.0
+        },
+        "actual_rl_unloaded": {
+          "samples": 1055,
+          "sampled_duration_s": 21.10000000004266,
+          "roll_min_deg": -1.3907303220644707,
+          "roll_max_deg": 2.52896609781212,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.9654973578899801,
+          "min_other_contact_count": 2,
+          "any_other_below_1N_time_s": 0.08000000000016882,
+          "any_other_below_1N_fraction": 0.003791469194313132
+        },
+        "planned_swing_and_actual_unloaded": {
+          "samples": 547,
+          "sampled_duration_s": 10.940000000018095,
+          "roll_min_deg": -1.3907303220644707,
+          "roll_max_deg": -0.29786954011044964,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 0.9654973578899801,
+          "min_other_contact_count": 3,
+          "any_other_below_1N_time_s": 0,
+          "any_other_below_1N_fraction": 0.0
+        },
+        "legacy_depth_swing": {
+          "samples": 584,
+          "sampled_duration_s": 11.680000000019461,
+          "roll_min_deg": -1.3907303220644707,
+          "roll_max_deg": -0.29786954011044964,
+          "min_rl_normal_N": 0.0,
+          "max_rl_normal_N": 1.986333829891151,
+          "min_other_contact_count": 3,
+          "any_other_below_1N_time_s": 0,
+          "any_other_below_1N_fraction": 0.0
+        }
+      }
+    }
+  ],
+  "support_loss_correction": "Legacy rl_swing_support_loss_time_s also uses confounded depth mask. Sidecar any_other_below_1N_time_s/fraction uses specified corrected mask; loaded threshold 1N is a criterion, not proof of zero contact."
+}
