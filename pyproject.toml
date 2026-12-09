@@ -10,7 +10,7 @@ requires-python = ">=3.10"
 dependencies = ["truststore>=0.10"]
 
 [project.optional-dependencies]
-controller = ["PySide6>=6.7,<7", "pygame>=2.5,<3"]
+controller = ["PySide6>=6.7,<7", "pygame>=2.5,<3", "paramiko>=3.4,<5"]
 robot = ["pyserial>=3.5", "bleak>=0.22", "gpiozero>=2.0", "lgpio>=0.2; platform_system == 'Linux'"]
 sim = ["mujoco>=3.2", "numpy>=1.26", "matplotlib>=3.8", "imageio>=2.34", "imageio-ffmpeg>=0.5"]
 cad = ["cadquery-ocp>=8.0", "trimesh>=4", "shapely>=2", "numpy>=1.26", "matplotlib>=3.8"]

@@ -33,7 +33,7 @@ If the application is not listed yet, close and reopen the Add a Non-Steam Game 
 
 ## Connect and drive
 
-The launcher opens the live robot controller in fullscreen, with the matching CAD-clearance profile and original gait library. In **System**, enter your Pi's Wi-Fi address, port **19300**, and shared token from the Pi's `~/.config/me193/environment`, then Connect. Tokens are not saved in the Steam shortcut or controller preferences.
+The launcher opens the live robot controller in fullscreen, with the matching CAD-clearance profile and original gait library. In **System**, enter your Pi's Wi-Fi address, port **19300**, and shared token from the Pi's `~/.config/me193/environment`, then Connect. After a successful connection, the address, port, and token are remembered in `~/.config/me193-hardware/pairing.json` (owner-only permissions on SteamOS). The SSH password is never saved. Tokens are not placed in Steam shortcuts or ordinary controller preferences. Use **Forget token** to remove the saved pairing; this does not disconnect an active session.
 
 The older straight-priority trot, tucked-arm speed trot and hand-coded crawl are available. While disarmed, select a gait and **Upload & select**, then **Arm → Home** and drive. The fast trots keep their turning restriction. Starting the app does not arm or command the robot.
 
@@ -59,3 +59,10 @@ tail -n 80 ~/.config/me193-hardware/controller.log
 ```
 
 The installer checks that Qt and pygame import successfully, but that is not a complete test of the Deck's display or Steam Input environment. This package has not been exercised on your physical Deck by the installer author. Report an import/display error rather than disabling SteamOS protection or installing random system packages.
+
+
+### Pair without copying the token
+
+Update by rerunning the Deck bootstrap installer, which also installs the SSH dependency. In **System → Pair over SSH**, enter the Pi address, the SSH username used to install the robot, and its SSH password. SSH port defaults to 22. Press **Get token**. On first use, confirm the Pi's SSH key fingerprint with **Trust this Pi & pair**. Known keys are checked on later connections; a changed key is rejected.
+
+The controller reads `~/.config/me193/environment` from that Pi account, connects to the robot over UDP, and saves the token after a successful connection. Future launches restore the address, UDP port, and masked token; press **Connect**. Pairing never arms or moves the robot. SSH must be enabled on the Pi. The token file is private local storage, not encrypted storage.

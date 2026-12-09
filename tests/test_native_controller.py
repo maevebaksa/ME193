@@ -337,3 +337,72 @@ def test_center_trim_uses_live_robot_zero_and_explicit_save(window):
 def test_center_trim_requires_live_status(window):
     widget,backend=window;widget.center_trim_dialog()
     before=list(backend.calls);widget.save_center_trim();assert backend.calls==before
+
+
+def test_pairing_saved_after_connection_and_restored(app, tmp_path):
+    from me193.controller.native import MissionControl
+    from me193.controller.pairing import load_pairing
+    config=json.loads((ROOT/'configs/robot.json').read_text())
+    backend=FakeBackend()
+    widget=MissionControl(backend,config,ROOT/'gaits',config_dir=tmp_path,preview=True)
+    backend.host='robot.local';backend.port=19300;backend.token='remember-me'
+    widget.on_completed('connect',{})
+    assert load_pairing(tmp_path)['token']=='remember-me'
+    assert 'remember-me' not in (tmp_path/'native.json').read_text() if (tmp_path/'native.json').exists() else True
+    widget.close();widget.deleteLater();app.processEvents()
+    restored=MissionControl(FakeBackend(),config,ROOT/'gaits',config_dir=tmp_path,preview=True)
+    try:
+        assert restored.ip.text()=='robot.local'
+        assert restored.token.text()=='remember-me'
+        restored.forget_token()
+        assert not load_pairing(tmp_path) and not restored.token.text()
+    finally:restored.close();restored.deleteLater();app.processEvents()
+
+
+def test_ssh_pairing_confirmation_and_closed_dialog(window):
+    widget,backend=window;widget.connected=False
+    attempts=[]
+    backend.pair_ssh=lambda *args: attempts.append(args) or True
+    widget.ssh_pair_dialog()
+    widget.ssh_host.setText('pi.local');widget.ssh_user.setText('maeve');widget.ssh_password.setText('ssh-secret')
+    widget.start_ssh_pair()
+    assert attempts[-1][-1] is None
+    widget.on_completed('ssh_pair',{'host_key_required':True,'host':'pi.local','fingerprint':'SHA256:test'})
+    assert widget.ssh_trust.isVisible()
+    widget.start_ssh_pair('SHA256:test')
+    assert attempts[-1][-1]=='SHA256:test'
+    widget.on_completed('ssh_pair',{'host':'pi.local','token':'robot-secret'})
+    assert widget.token.text()=='robot-secret'
+    assert widget.ssh_panel is None
+    assert ('connect',('pi.local',19300,'robot-secret')) in backend.calls
+    widget.ssh_pair_dialog();widget.ssh_user.setText('maeve');widget.ssh_password.setText('secret')
+    widget.start_ssh_pair();widget.ssh_panel.reject()
+    widget.on_completed('ssh_pair',{'host':'other.local','token':'discard'})
+    assert widget.token.text()=='robot-secret'
+
+
+def test_demo_does_not_replace_saved_pairing(window,tmp_path):
+    from me193.controller.pairing import save_pairing,load_pairing
+    widget,backend=window
+    save_pairing(tmp_path,'real.local',19300,'real-token')
+    widget.config['_demo']=True;backend.token='demo-token'
+    widget.on_completed('connect',{})
+    assert load_pairing(tmp_path)['token']=='real-token'
+
+
+def test_ssh_result_survives_udp_stop_generation(app,monkeypatch,tmp_path):
+    from me193.controller import pairing
+    started=threading.Event();release=threading.Event()
+    def fetch(*args):
+        started.set();release.wait(2)
+        return {'host':'pi.local','token':'test'}
+    monkeypatch.setattr(pairing,'fetch_token',fetch)
+    backend=Backend();results=[]
+    backend.completed.connect(lambda kind,result:results.append((kind,result)))
+    try:
+        assert backend.pair_ssh('pi.local','user','password',tmp_path)
+        assert started.wait(1)
+        with backend._lock:backend._generation+=1
+        release.set()
+        until(lambda:any(kind=='ssh_pair' for kind,result in results))
+    finally:release.set();backend.shutdown()

@@ -61,7 +61,7 @@ class Backend(QObject):
         kind, work, generation = item
         result, error = None, ''
         with self._lock:
-            cancelled = self._closed or generation != self._generation
+            cancelled = self._closed or (kind != 'ssh_pair' and generation != self._generation)
         if not cancelled:
             try: result = work()
             except Exception as exc: error = str(exc) or type(exc).__name__
@@ -71,7 +71,7 @@ class Backend(QObject):
 
     @Slot(str, object, str, int)
     def _deliver(self, kind, result, error, generation):
-        if self._closed or generation != self._generation: return
+        if self._closed or (kind != 'ssh_pair' and generation != self._generation): return
         if error:
             if kind in ('connect', 'heartbeat'):
                 self.connected = False
@@ -130,6 +130,11 @@ class Backend(QObject):
             paths = download_gaits(repo, Path(gait_dir), model_id)
             return {'tag':release['tag'], 'files':[str(p) for p in paths]}
         return self._enqueue('updates', download, urgent=True)
+
+    def pair_ssh(self, host, username, password, state_dir, ssh_port=22, trusted_fingerprint=None):
+        from .pairing import fetch_token
+        return self._enqueue('ssh_pair', lambda: fetch_token(
+            host, username, password, state_dir, ssh_port, trusted_fingerprint), urgent=True)
 
     def switch_demo_mode(self, setup):
         if self.demo_mode_handler is None:

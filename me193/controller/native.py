@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, 
     QPlainTextEdit, QPushButton)
 from .theme import STYLE, label, button, row, card, number, InlinePanel, InlineChoice, Pad, MaterialSlider
 from me193.shared import validate_gait, LOGICAL_SERVO_IDS
+from .pairing import load_pairing, save_pairing, forget_pairing
 
 
 def clear_layout(layout):
@@ -84,6 +85,10 @@ class MissionControl(QWidget):
         self.update_timer=QTimer(self);self.update_timer.timeout.connect(self.auto_update);self.update_timer.start(600000)
         QApplication.instance().applicationStateChanged.connect(self.app_state)
         self.reload_gaits();self.render_steps();self.render_saved();self.set_page(0,initial=True)
+        if not self.config.get('_demo') and not getattr(self.backend,'token',''):
+            pairing=load_pairing(self.config_dir)
+            if pairing:
+                self.ip.setText(pairing['host']);self.port.setValue(pairing['port']);self.token.setText(pairing['token'])
 
     def load(self,name,fallback):
         try:return json.loads((self.config_dir/name).read_text(encoding='utf-8'))
@@ -237,9 +242,41 @@ class MissionControl(QWidget):
     def build_system(self):
         page=QWidget();body=QHBoxLayout(page);body.setContentsMargins(0,0,0,0);body.setSpacing(16)
         left,box=card();box.addWidget(label('Robot','heading'));self.ip=QLineEdit(getattr(self.backend,'host',self.prefs.get('ip','127.0.0.1')));self.port=number(getattr(self.backend,'port',self.prefs.get('port',19300)),1,65535);box.addLayout(row(self.ip,self.port));self.token=QLineEdit(getattr(self.backend,'token',os.environ.get('ME193_TOKEN','')));self.token.setEchoMode(QLineEdit.Password);self.token.setPlaceholderText('Pairing token · ME193_TOKEN');box.addWidget(self.token);box.addWidget(button('Connect',self.connect_robot,'primary'));self.demo_mode_button=button('Switch demo to motor setup',self.switch_demo_mode);self.demo_mode_button.setVisible(bool(self.config.get('_demo')));box.addWidget(self.demo_mode_button);box.addLayout(row(button('Reset E-stop',lambda:self.send('reset_estop')),button('Disarm',lambda:self.send('disarm'))));box.addStretch();box.addWidget(button('Assign motors',self.setup_dialog));box.addWidget(button('Servo center trim',self.center_trim_dialog));box.addWidget(button('Servo diagnostics',self.diagnostics_dialog));box.addWidget(button('Telemetry',self.telemetry_dialog));body.addWidget(left,1)
+        box.addLayout(row(button('Pair over SSH',self.ssh_pair_dialog),button('Forget token',self.forget_token)))
         right,box=card();box.addWidget(label('Updates','heading'));self.repository=QLineEdit(self.prefs.get('repository','maevebaksa/ME193'));box.addWidget(self.repository);box.addWidget(button('Download latest gaits',self.download_gaits,'primary'));self.auto_gaits=QCheckBox('Check gaits every 10 minutes');self.auto_gaits.setChecked(bool(self.prefs.get('auto_gaits',False)));box.addWidget(self.auto_gaits);box.addWidget(button('Reload gait library',self.reload_gaits));hint=label('New gait downloads never activate automatically. Select a compatible gait while disarmed.','muted');hint.setWordWrap(True);box.addWidget(hint);box.addStretch();box.addWidget(button('Update application',self.application_update));box.addWidget(button('Exit',self.close));body.addWidget(right,1);self.pages.addWidget(page)
     def connect_robot(self):
         self.stop_motion();self.backend.connect_robot(self.ip.text().strip(),self.port.value(),self.token.text());self.save('native.json',dict(ip=self.ip.text().strip(),port=self.port.value(),repository=self.repository.text().strip(),auto_gaits=self.auto_gaits.isChecked()))
+    def forget_token(self):
+        try:forget_pairing(self.config_dir)
+        except OSError:self.message('Could not remove saved pairing. Check the state folder permissions.');return
+        self.token.clear();self.message('Saved pairing removed. Current connection remains active until disconnected or the app closes.')
+    def ssh_pair_dialog(self):
+        if getattr(self,'ssh_busy',False):self.message('Wait for the current SSH pairing attempt to finish.');return
+        if self.config.get('_demo'):self.message('SSH pairing is for the real robot.');return
+        if self.connected:self.message('Restart the controller before pairing a different robot.');return
+        d,box=self.dialog('Pair with Raspberry Pi over SSH');self.ssh_panel=d
+        self.ssh_host=QLineEdit(self.ip.text());self.ssh_user=QLineEdit();self.ssh_user.setPlaceholderText('Pi SSH username')
+        self.ssh_password=QLineEdit();self.ssh_password.setEchoMode(QLineEdit.Password);self.ssh_password.setPlaceholderText('Pi SSH password (not saved)')
+        self.ssh_port=number(22,1,65535)
+        box.addWidget(label('Pi address and SSH port'));box.addLayout(row(self.ssh_host,self.ssh_port));box.addWidget(self.ssh_user);box.addWidget(self.ssh_password)
+        self.ssh_status=label('The robot token will be saved only on this computer.','muted');self.ssh_status.setWordWrap(True);box.addWidget(self.ssh_status)
+        self.ssh_trust=button('Trust this Pi & pair',lambda:self.start_ssh_pair(self.ssh_fingerprint),'primary');self.ssh_trust.hide()
+        self.ssh_fetch=button('Get token',self.start_ssh_pair,'primary');d.actions.addWidget(self.ssh_fetch);d.actions.addWidget(self.ssh_trust)
+        password_field=self.ssh_password
+        def closed(_):
+            password_field.clear();self.ssh_panel=None
+        d.finished.connect(closed);d.open()
+    def start_ssh_pair(self,fingerprint=None):
+        # Qt clicked(bool) may supply False; only an explicit fingerprint is trusted.
+        fingerprint=fingerprint if isinstance(fingerprint,str) else None
+        host=self.ssh_host.text().strip();user=self.ssh_user.text().strip()
+        if not host or not user:self.ssh_status.setText('Enter the Pi address and SSH username.');return
+        self.ssh_fetch.setEnabled(False);self.ssh_trust.setEnabled(False)
+        self.ssh_host.setEnabled(False);self.ssh_user.setEnabled(False);self.ssh_port.setEnabled(False)
+        self.ssh_status.setText('Connecting securely to the Pi...')
+        self.ssh_busy=True
+        if not self.backend.pair_ssh(host,user,self.ssh_password.text(),self.config_dir,self.ssh_port.value(),fingerprint):
+            self.on_failed('ssh_pair','Pairing is busy. Try again.')
     def switch_demo_mode(self):
         if not self.config.get('_demo'):return
         self.stop_motion()
@@ -360,6 +397,19 @@ class MissionControl(QWidget):
             self.drive_status.setText(self.drive_status.text()+'\nTurning disabled: this gait failed turn validation.')
         ble=telemetry.get('ble',{});devices=ble.get('devices',[]);self.beacons=devices if isinstance(devices,list) else list(devices.values());self.ble_status.setText(str(ble.get('error') or ('BLE '+str(ble.get('mode','off')))));self.beacon_page=min(self.beacon_page,max(0,(len(self.beacons)-1)//6));self.render_beacons();self.render_setup(telemetry.get('setup',{}))
     def on_completed(self,kind,result):
+        if kind=='ssh_pair':
+            self.ssh_busy=False
+            if not getattr(self,'ssh_panel',None) or not self.ssh_panel.isVisible():return
+            if result.get('host_key_required'):
+                self.ssh_fingerprint=result['fingerprint']
+                self.ssh_status.setText('First connection to '+result['host']+'. Confirm this is your Pi before trusting its SSH key:\n'+result['fingerprint'])
+                self.ssh_trust.show();self.ssh_trust.setEnabled(True)
+                return
+            self.ip.setText(result['host']);self.token.setText(result['token']);self.ssh_password.clear();self.ssh_panel.accept()
+            self.connect_robot();return
+        if kind=='connect' and not self.config.get('_demo'):
+            try:save_pairing(self.config_dir,self.backend.host,self.backend.port,self.backend.token)
+            except OSError:self.message('Connected, but could not save pairing. Check the state folder permissions.');return
         if kind=='servo_center':
             self.message('Servo center saved on robot. No motor moved. Reload before editing again; Home before gait playback.')
             return
@@ -368,6 +418,10 @@ class MissionControl(QWidget):
         if kind in ('download_gaits','gait_update','updates'):self.reload_gaits()
         if kind not in ('heartbeat','manual','status'):self.message(kind.replace('_',' ')+' acknowledged')
     def on_failed(self,kind,error):
+        if kind=='ssh_pair':self.ssh_busy=False
+        if kind=='ssh_pair' and getattr(self,'ssh_panel',None):
+            self.ssh_password.clear();self.ssh_status.setText(str(error));self.ssh_fetch.setEnabled(True);self.ssh_trust.hide()
+            self.ssh_host.setEnabled(True);self.ssh_user.setEnabled(True);self.ssh_port.setEnabled(True)
         if kind=='gait_upload':self.pending_gait=None
         self.message(str(error))
         if kind=='manual':self.reset_input()
