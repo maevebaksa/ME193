@@ -68,9 +68,9 @@ def test_native_backend_direct_udp_lifecycle_and_outputs(app,udp_robot):
         until(lambda:backend.connected)
         assert backend.command('arm');until(lambda:'arm' in completed)
         assert backend.command('pump',{'enabled':True});until(lambda:'pump' in completed)
-        assert runtime.hardware.outputs['pump']
+        assert runtime.hardware.outputs=={'pump':True,'valve':True}
         assert backend.command('grip',{'closed':False});until(lambda:'grip' in completed)
-        assert runtime.hardware.outputs=={'pump':False,'valve':True}
+        assert runtime.hardware.outputs=={'pump':False,'valve':False}
         assert backend.command('estop');until(lambda:'estop' in completed)
         assert not runtime.armed and runtime.estop
         assert telemetry[-1]['estop']

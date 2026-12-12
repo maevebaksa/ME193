@@ -72,7 +72,7 @@ The earlier browser controller remains available only through `python -m me193.c
 
 | Component | Features | Guide |
 |---|---|---|
-| Pi runtime | LX16A adapter, GPIO 14/15, pneumatic pulses, scripts, watchdog, E-stop, ME134 BLE parsing | [Hardware and commissioning](docs/hardware.md) |
+| Pi runtime | LX16A adapter, GPIO 14/15, continuous grab and timed manual pulses, scripts, watchdog, E-stop, ME134 BLE parsing | [Hardware and commissioning](docs/hardware.md) |
 | Native Steam Deck UI | Paths, gamepad/touch movement and arm, Drive pump/valve, diagnostics, servo ID programming | [Native controller](docs/native-controller.md) |
 | MuJoCo | URDF/MJCF generation, mass/inertia/contact/limits, FK/IK, footage and telemetry | [Simulation and optimization](docs/simulation.md) |
 | Optimization | Random search, hill climber, cross-entropy, repeated seeds, learning curves, data-only gait export | [Simulation and optimization](docs/simulation.md) |
@@ -86,7 +86,7 @@ The native UI reuses the exact colors, stylesheet, card/button geometry, touch c
 
 Copy `configs/robot-cad-clearance.json` to `configs/robot.local.json`, preserving any previous measured calibration separately. Set the serial port. Start `python -m me193.robot --hardware --setup --config configs/robot.local.json --gaits gaits/cad-clearance`, then use the System motor wizard to scan IDs, identify one motor with a small nudge, and assign all FL/FR/BL/BR hips/knees and two arm axes. Use **Program servo ID** to write the suggested logical bus ID, then save the assignment. Target-ID conflicts are rejected and the write is verified. Measure limits, direction, and neutral positions. Completing the wizard saves calibration; restart without `--setup` for operation. Read the hardware guide before enabling physical outputs.
 
-BCM GPIO 14 is pump control; BCM GPIO 15 is valve control. LOW means ON and HIGH means OFF at the Pi. The board is described as active high across its input, with the GPIO sinking the return. This still requires an interface that keeps 5 V off the Pi GPIO; the Pi uses **3.3 V GPIO**. Reserve these pins for pneumatics rather than the header UART. The default pneumatic sequence assumes pump-on inflates and valve-on vents; verify your board and plumbing. A configurable pulse timeout bounds both outputs. Emergency stop disables torque, so support the mechanism during setup.
+BCM GPIO 14 is pump control; BCM GPIO 15 is valve control. LOW means ON and HIGH means OFF at the Pi. The board is described as active high across its input, with the GPIO sinking the return. This still requires an interface that keeps 5 V off the Pi GPIO; the Pi uses **3.3 V GPIO**. Reserve these pins for pneumatics rather than the header UART. Grab energizes the valve before starting the pump. Release stops the pump before switching the valve off. Verify that the gripper vents with the valve off. Grab keeps both outputs fully on until Release, either output is switched off, or the robot stops. Only manual pulses time out. Emergency stop disables torque, so support the mechanism during setup.
 
 Internal joint names `rl`/`rr` correspond to BL/BR. The extra motors are two arm axes; gripper inflation uses the pneumatic board. Movement counts are **gait cycles**, not measured centimetres or turn degrees.
 

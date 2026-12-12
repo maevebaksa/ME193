@@ -151,14 +151,15 @@ class IntegratedSystemTests(unittest.TestCase):
             self.assertEqual(error.exception.code,400)
         self.assertTrue(self.post('status')['ok'])
 
-    def test_watchdog_and_bounded_pump_through_transport(self):
+    def test_watchdog_and_continuous_grab_through_transport(self):
         self.post('arm');self.post('grip',{'closed':True})
         self.assertTrue(self.runtime.hardware.outputs['pump'])
         time.sleep(.15);self.tick()
-        self.assertFalse(self.runtime.hardware.outputs['pump'])
+        self.assertEqual(self.runtime.hardware.outputs, {'pump':True, 'valve':True})
         self.assertTrue(self.runtime.armed)
         time.sleep(.2);self.tick()
         self.assertEqual(self.post('status')['telemetry']['state'],'watchdog_timeout')
+        self.assertEqual(self.runtime.hardware.outputs, {'pump':False, 'valve':False})
         self.post('heartbeat');self.assertFalse(self.runtime.armed)
 
     def test_release_bundle_download_upload_select_and_motion(self):

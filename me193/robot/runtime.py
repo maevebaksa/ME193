@@ -53,6 +53,7 @@ class RobotRuntime:
         self.detected = []
         self.assigned = set()
         self.output_started = {}
+        self.grip_active = False
         self.last_identify = None
         self.last_readdress = None
         self.calibration_released = False
@@ -76,6 +77,18 @@ class RobotRuntime:
         return gait
 
     def set_output(self, name, enabled):
+        if not enabled:
+            self.grip_active = False
+        # Route air before starting the pump. Stop the pump before venting.
+        if name == 'pump' and enabled:
+            self._write_output('valve', True)
+        if not enabled and (name == 'pump' or self.hardware.outputs['pump']):
+            self._write_output('pump', False)
+            self._write_output('valve', False)
+            return
+        self._write_output(name, enabled)
+
+    def _write_output(self, name, enabled):
         if enabled and not self.hardware.outputs[name]:
             self.output_started[name] = self.clock()
         elif not enabled:
@@ -93,6 +106,7 @@ class RobotRuntime:
         self.manual = dict.fromkeys(self.manual, 0.)
         self.hardware.stop()
         self.output_started.clear()
+        self.grip_active = False
 
     def hold_for_gait_change(self):
         """Cancel playback without releasing torque or commanding a new pose."""
@@ -538,12 +552,8 @@ class RobotRuntime:
     def grip(self, closed):
         poses = self.config.get('gripper', {})
         if poses.get('type') == 'pneumatic':
-            if closed:
-                self.set_output('valve', False)
-                self.set_output('pump', True)
-            else:
-                self.set_output('pump', False)
-                self.set_output('valve', True)
+            self.set_output('pump', closed)
+            self.grip_active = closed
             return
         positions = poses.get('closed' if closed else 'open', {})
         if not positions:
@@ -559,10 +569,12 @@ class RobotRuntime:
         if now - self.last_seen > self.config.get('watchdog_s', 0.75):
             self.stop('watchdog_timeout')
             return
-        for name in ('pump', 'valve'):
-            limit = finite(self.config.get(f'{name}_max_on_s', 3.0), 0.05, 30)
-            if self.hardware.outputs[name] and now - self.output_started.get(name, now) >= limit:
-                self.set_output(name, False)
+        # Grab holds both digital outputs continuously. Manual pulses remain timed.
+        if not self.grip_active:
+            for name in ('pump', 'valve'):
+                limit = finite(self.config.get(f'{name}_max_on_s', 3.0), 0.05, 30)
+                if self.hardware.outputs[name] and now - self.output_started.get(name, now) >= limit:
+                    self.set_output(name, False)
         gait = self.gaits.get(self.gait_id)
         forward, turn = self.manual['forward'], self.manual['turn']
         if self.step_command:

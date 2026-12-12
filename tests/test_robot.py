@@ -94,9 +94,9 @@ class RuntimeTests(unittest.TestCase):
         self.config['scripts'] = {'shutdown': [{'command': 'disarm'}]}
         self.send('arm')
         self.send('grip', {'closed': True})
-        self.assertEqual(self.runtime.hardware.outputs, {'pump': True, 'valve': False})
+        self.assertEqual(self.runtime.hardware.outputs, {'pump': True, 'valve': True})
         self.send('grip', {'closed': False})
-        self.assertEqual(self.runtime.hardware.outputs, {'pump': False, 'valve': True})
+        self.assertEqual(self.runtime.hardware.outputs, {'pump': False, 'valve': False})
         self.send('shutdown')
         self.runtime.tick()
         self.assertFalse(self.runtime.armed)
@@ -110,13 +110,60 @@ class RuntimeTests(unittest.TestCase):
             self.runtime.tick()
             self.assertEqual(self.runtime.hardware.positions['hip'], expected)
 
+    def test_manual_pump_and_valve_order(self):
+        self.send('arm')
+        hw = self.runtime.hardware
+        with patch.object(hw, 'output', wraps=hw.output) as write:
+            self.send('pump', {'enabled': True})
+            self.send('valve', {'enabled': False})
+            self.assertEqual([c.args for c in write.call_args_list], [
+                ('valve', True), ('pump', True), ('pump', False), ('valve', False)])
+
+    def test_grab_holds_until_release_without_pulsing(self):
+        self.send('arm')
+        hw = self.runtime.hardware
+        with patch.object(hw, 'output', wraps=hw.output) as write:
+            self.send('grip', {'closed': True})
+            for i in range(1, 121):
+                self.now = i * .5
+                self.send('heartbeat')
+                self.runtime.tick()
+                self.assertEqual(hw.outputs, {'pump': True, 'valve': True})
+            self.send('grip', {'closed': False})
+            self.assertEqual([c.args for c in write.call_args_list], [
+                ('valve', True), ('pump', True), ('pump', False), ('valve', False)])
+
+    def test_grab_stop_restores_manual_limits(self):
+        for command, payload in [('estop', {}), ('disarm', {}), ('valve', {'enabled': False}),
+                                 ('pump', {'enabled': False}), ('grip', {'closed': False})]:
+            with self.subTest(command=command):
+                self.send('arm')
+                self.send('grip', {'closed': True})
+                self.assertTrue(self.runtime.grip_active)
+                self.send(command, payload)
+                self.assertFalse(self.runtime.grip_active)
+                self.assertEqual(self.runtime.hardware.outputs, {'pump': False, 'valve': False})
+                if command == 'estop':
+                    self.send('reset_estop')
+                self.send('disarm')
+
+    def test_valve_timeout_stops_manual_pump_even_after_repeated_on(self):
+        self.config['valve_max_on_s'] = .3
+        self.send('arm')
+        self.send('pump', {'enabled': True})
+        self.now = .2
+        self.send('pump', {'enabled': True})
+        self.now = .4
+        self.runtime.tick()
+        self.assertEqual(self.runtime.hardware.outputs, {'pump': False, 'valve': False})
+
     def test_pressure_outputs_have_bounded_pulse(self):
         self.config['pump_max_on_s'] = .3
         self.send('arm')
         self.send('pump', {'enabled': True})
         self.now = .4
         self.runtime.tick()
-        self.assertFalse(self.runtime.hardware.outputs['pump'])
+        self.assertEqual(self.runtime.hardware.outputs, {'pump': False, 'valve': False})
         self.assertTrue(self.runtime.armed)
 
     def test_physical_config_rejects_invalid_servo_mapping(self):
