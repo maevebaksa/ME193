@@ -119,6 +119,39 @@ class RuntimeTests(unittest.TestCase):
             self.assertEqual([c.args for c in write.call_args_list], [
                 ('valve', True), ('pump', True), ('pump', False), ('valve', False)])
 
+    def test_deck_pump_hold_top_up_and_release(self):
+        self.assertFalse(self.send('grip_pump')['ok'])
+        self.send('arm')
+        hw = self.runtime.hardware
+        with patch.object(hw, 'output', wraps=hw.output) as write:
+            for i in range(40):
+                self.now = i * .15
+                self.assertTrue(self.send('grip_pump')['ok'])
+                self.runtime.tick()
+            self.assertEqual(write.call_count, 2)
+            self.send('grip_hold')
+            for _ in range(10):
+                self.now += .5
+                self.send('heartbeat')
+                self.runtime.tick()
+                self.assertEqual(hw.outputs, {'pump': False, 'valve': True})
+            self.send('grip_pump')
+            self.assertEqual(hw.outputs, {'pump': True, 'valve': True})
+            self.send('grip', {'closed': False})
+            self.send('grip_hold')
+            self.assertEqual(hw.outputs, {'pump': False, 'valve': False})
+
+    def test_missing_x_up_pauses_pump_then_watchdog_drops_valve(self):
+        self.send('arm')
+        self.send('grip_pump')
+        self.now = .51
+        self.send('heartbeat')
+        self.runtime.tick()
+        self.assertEqual(self.runtime.hardware.outputs, {'pump': False, 'valve': True})
+        self.now = 1.5
+        self.runtime.tick()
+        self.assertEqual(self.runtime.hardware.outputs, {'pump': False, 'valve': False})
+
     def test_grab_holds_until_release_without_pulsing(self):
         self.send('arm')
         hw = self.runtime.hardware

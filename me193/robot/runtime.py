@@ -54,6 +54,7 @@ class RobotRuntime:
         self.assigned = set()
         self.output_started = {}
         self.grip_active = False
+        self.pump_deadline = None
         self.last_identify = None
         self.last_readdress = None
         self.calibration_released = False
@@ -79,6 +80,7 @@ class RobotRuntime:
     def set_output(self, name, enabled):
         if not enabled:
             self.grip_active = False
+            self.pump_deadline = None
         # Route air before starting the pump. Stop the pump before venting.
         if name == 'pump' and enabled:
             self._write_output('valve', True)
@@ -107,6 +109,7 @@ class RobotRuntime:
         self.hardware.stop()
         self.output_started.clear()
         self.grip_active = False
+        self.pump_deadline = None
 
     def hold_for_gait_change(self):
         """Cancel playback without releasing torque or commanding a new pose."""
@@ -482,6 +485,14 @@ class RobotRuntime:
             self.step_command = None
             self.manual = dict.fromkeys(self.manual, 0.)
             self.hardware.move({payload['joint']: float(payload['position_rad'])})
+        elif kind == 'grip_pump':
+            if self.config.get('gripper', {}).get('type') != 'pneumatic':
+                raise ValueError('Hold-to-pump requires a pneumatic gripper')
+            if self.pump_deadline is None:
+                self.grip(True)
+            self.pump_deadline = self.clock() + .5
+        elif kind == 'grip_hold':
+            self.hold_grip()
         elif kind == 'grip':
             if not isinstance(payload.get('closed'), bool):
                 raise ValueError('closed must be boolean')
@@ -489,6 +500,8 @@ class RobotRuntime:
         elif kind in ('pump', 'valve'):
             if not isinstance(payload.get('enabled'), bool):
                 raise ValueError('enabled must be boolean')
+            if self.grip_active and payload['enabled']:
+                raise ValueError('Release the gripper before starting a manual pulse')
             self.set_output(kind, payload['enabled'])
         elif kind in ('script', 'home', 'startup', 'shutdown'):
             if self.stand_in_progress and kind == 'script':raise ValueError('Wait for Stand to finish before starting a path')
@@ -549,11 +562,19 @@ class RobotRuntime:
             temp.write_text(json.dumps(self.config if config is None else config, indent=2), encoding='utf-8')
             temp.replace(self.config_path)
 
+    def hold_grip(self):
+        # Only a live Deck pump command can enter hold. A late X-up must
+        # never re-energize the valve after release or interrupt a script.
+        if self.pump_deadline is not None:
+            self._write_output('pump', False)
+            self.pump_deadline = None
+
     def grip(self, closed):
         poses = self.config.get('gripper', {})
         if poses.get('type') == 'pneumatic':
             self.set_output('pump', closed)
             self.grip_active = closed
+            self.pump_deadline = None
             return
         positions = poses.get('closed' if closed else 'open', {})
         if not positions:
@@ -569,7 +590,9 @@ class RobotRuntime:
         if now - self.last_seen > self.config.get('watchdog_s', 0.75):
             self.stop('watchdog_timeout')
             return
-        # Grab holds both digital outputs continuously. Manual pulses remain timed.
+        if self.pump_deadline is not None and now >= self.pump_deadline:
+            self.hold_grip()
+        # A grab keeps the valve energized even while the pump is paused.
         if not self.grip_active:
             for name in ('pump', 'valve'):
                 limit = finite(self.config.get(f'{name}_max_on_s', 3.0), 0.05, 30)

@@ -74,6 +74,9 @@ class MissionControl(QWidget):
         self.config_dir=Path(config_dir or Path.home()/'.config/me193');self.connected=False;self.active=True;self.page=0;self.overlays=[]
         self.held=False;self.touch_move=(0.,0.);self.touch_arm=(0.,0.);self.previous=set();self.inhibit=True;self.was_driving=False;self.last_drive=0.;self.beacons=[];self.beacon_page=0;self.gaits=[];self.pending_gait=None;self.pending_speed=None;self.gait_switch_stage=None;self.gait_switch_deadline=0.
         self.paths=self.load('paths.json',{});self.anchors=self.load('anchors.json',{});self.prefs=self.load('native.json',{})
+        self.pump_source=None
+        self.next_pump_refresh=0.
+        self.release_until=0.
         self.steps=[{'command':'forward','cycles':10},{'command':'left','cycles':10},{'command':'forward','cycles':10},{'command':'grab','cycles':1}]
         self.setWindowTitle('ME193');self.resize(1280,800);self.setMinimumSize(1000,680);self.setStyleSheet(STYLE)
         self.build();self.backend.telemetry.connect(self.on_telemetry);self.backend.completed.connect(self.on_completed);self.backend.failed.connect(self.on_failed);self.backend.connected_changed.connect(self.on_connected)
@@ -96,6 +99,9 @@ class MissionControl(QWidget):
     def message(self,text):self.notice.setText(str(text)[:400]);self.notice.setToolTip(str(text))
     def motion_change_pending(self):return self.pending_gait is not None or self.pending_speed is not None
     def send(self,kind,payload=None):
+        if kind in ('estop','disarm','servo_calibration_release','pump','valve'):
+            self.pump_source=None
+            self.release_until=0.
         if self.motion_change_pending() and kind in ('estop','disarm','servo_calibration_release'):self.finish_gait_switch()
         if self.motion_change_pending() and kind=='manual' and any((payload or {}).get(axis,0) for axis in ('forward','turn','arm_x','arm_y')):return False
         if self.updating and kind not in ('estop','disarm'):return
@@ -145,7 +151,10 @@ class MissionControl(QWidget):
         for percent in (25,50,75,100):self.speed_choice.addItem(str(percent)+'%',percent/100)
         self.apply_speed_button=button('Apply speed',self.apply_speed);box.addLayout(row(self.speed_choice,self.apply_speed_button))
         box.addStretch();self.hold_button=button('L1  Hold to move',role='primary');self.hold_button.setMinimumHeight(60);self.hold_button.pressed.connect(lambda:self.set_hold(True));self.hold_button.released.connect(lambda:self.set_hold(False));box.addWidget(self.hold_button)
-        box.addLayout(row(button('Y  Grab',lambda:self.send('grip',{'closed':True})),button('X  Release',lambda:self.send('grip',{'closed':False}))))
+        pump_button=button('X  Hold to pump')
+        pump_button.pressed.connect(lambda:self.start_pump('touch'))
+        pump_button.released.connect(lambda:self.pause_pump('touch'))
+        box.addLayout(row(pump_button,button('Y  Release',self.release_grip)))
         box.addLayout(row(button('Pump on',lambda:self.send('pump',{'enabled':True})),button('Pump off',lambda:self.send('pump',{'enabled':False}))))
         box.addLayout(row(button('Valve on',lambda:self.send('valve',{'enabled':True})),button('Valve off',lambda:self.send('valve',{'enabled':False}))))
         self.output_label=label('Pump off · Valve off','muted');box.addWidget(self.output_label);content.addWidget(controls,2)
@@ -492,8 +501,15 @@ class MissionControl(QWidget):
         if index>=0:self.motor_choice.setCurrentIndex(index)
         assignments=setup.get('assignments',{});self.assignment_status.setText(' · '.join(f'{joint_title(j)} = {v["id"]}' for j,v in assignments.items()))
         if assignments:self.config['joints']=assignments
-    def on_connected(self,connected):self.connected=connected;self.connection.setText('Connected' if connected else 'Offline')
+    def on_connected(self,connected):
+        self.connected=connected
+        self.pump_source=None
+        self.release_until=0.
+        self.connection.setText('Connected' if connected else 'Offline')
     def on_telemetry(self,telemetry):
+        if telemetry.get('armed') is False:
+            self.pump_source=None
+            self.release_until=0.
         assignments=telemetry.get('setup',{}).get('assignments')
         if assignments:self.config['joints']=assignments
         self.render_calibration(telemetry)
@@ -510,6 +526,7 @@ class MissionControl(QWidget):
             self.drive_status.setText(self.drive_status.text()+'\nTurning input ignored for this gait; forward/backward walking remains available.')
         ble=telemetry.get('ble',{});devices=ble.get('devices',[]);self.beacons=devices if isinstance(devices,list) else list(devices.values());self.ble_status.setText(str(ble.get('error') or ('BLE '+str(ble.get('mode','off')))));self.beacon_page=min(self.beacon_page,max(0,(len(self.beacons)-1)//6));self.render_beacons();self.render_setup(telemetry.get('setup',{}))
     def on_completed(self,kind,result):
+        if kind=='grip':self.release_until=0.
         if kind=='pi_update':
             self.ssh_busy=False
             try:
@@ -580,7 +597,7 @@ class MissionControl(QWidget):
                 self.on_telemetry(telemetry);self.finish_gait_switch()
                 self.message('Gait selected. Release L1, then hold it to move.');return
         if kind in ('download_gaits','gait_update','updates'):self.reload_gaits()
-        if kind not in ('heartbeat','manual','status'):self.message(kind.replace('_',' ')+' acknowledged')
+        if kind not in ('heartbeat','manual','status','grip_pump'):self.message(kind.replace('_',' ')+' acknowledged')
     def on_failed(self,kind,error):
         if kind in ('servo_calibration_release','servo_calibration_capture_all'):
             self.calibration_pending=False;self.render_calibration(getattr(self,'telemetry',{}))
@@ -598,6 +615,25 @@ class MissionControl(QWidget):
         if kind in ('gait_upload','gait_select','gait_speed','stop_motion') and self.motion_change_pending():self.finish_gait_switch()
         self.message(str(error))
         if kind=='manual':self.reset_input()
+    def start_pump(self,source):
+        if not self.connected or not self.active or self.updating or self.page or self.overlays:return
+        if getattr(self,'telemetry',{}).get('armed') is False:
+            self.message('Arm before pumping.')
+            return
+        self.release_until=0.
+        self.pump_source=source
+        self.refresh_pump()
+    def refresh_pump(self):
+        self.send('grip_pump')
+        self.next_pump_refresh=time.monotonic()+.15
+    def pause_pump(self,source):
+        if self.pump_source==source:
+            self.pump_source=None
+            self.send('grip_hold')
+    def release_grip(self):
+        self.pump_source=None
+        self.release_until=time.monotonic()+1.
+        self.send('grip',{'closed':False})
     def send_heartbeat(self):
         if self.connected and self.active and not self.preview:self.backend.command('heartbeat',{})
     def tick(self):
@@ -616,8 +652,6 @@ class MissionControl(QWidget):
         if self.active:
             if 'a' in edges:
                 if isinstance(QApplication.focusWidget(),QPushButton):QApplication.focusWidget().click()
-            if 'y' in edges and self.page==0 and not self.overlays:self.send('grip',{'closed':True})
-            if 'x' in edges and self.page==0 and not self.overlays:self.send('grip',{'closed':False})
             if 'down' in edges or 'right' in edges:self.focusNextChild()
             if 'up' in edges or 'left' in edges:self.focusPreviousChild()
         driving=driving and not self.motion_change_pending()
@@ -629,9 +663,21 @@ class MissionControl(QWidget):
             self.send('manual',dict(forward=-y,turn=x,arm_x=rx,arm_y=-ry))
         if self.was_driving and not driving:self.stop_motion()
         self.was_driving=driving
+        if 'b' in pressed:return
+        if not self.active or self.page or self.overlays or self.updating or not self.connected:
+            if self.pump_source:self.pause_pump(self.pump_source)
+            return
+        if 'y' in edges:self.release_grip()
+        elif 'x' in edges and 'y' not in pressed:self.start_pump('pad')
+        elif self.pump_source=='pad' and 'x' not in pressed:self.pause_pump('pad')
+        elif self.pump_source and time.monotonic()>=self.next_pump_refresh:self.refresh_pump()
+        elif self.release_until>time.monotonic():
+            # A simultaneous neutral-stick command can cancel queued work.
+            self.send('grip',{'closed':False})
     def app_state(self,state):
         self.active=state==Qt.ApplicationActive
         if not self.active:self.stop_motion()
+        if not self.active and self.pump_source:self.pause_pump(self.pump_source)
     def keyPressEvent(self,event):
         if event.key()==Qt.Key_Space and not isinstance(QApplication.focusWidget(),QLineEdit):self.stop();event.accept()
         elif event.key()==Qt.Key_Escape and self.overlays:self.overlays[-1].reject();event.accept()

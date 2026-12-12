@@ -138,6 +138,23 @@ def test_native_neutral_release_bypasses_wire_lock(app,udp_robot):
         finally:backend.client.wire_lock.release()
     finally:backend.shutdown()
 
+def test_deck_pump_hold_release_over_udp(app,udp_robot):
+    runtime,port=udp_robot
+    backend=Backend(port=port,token='native-test')
+    try:
+        backend.connect_robot('127.0.0.1',port,'native-test')
+        until(lambda:backend.connected)
+        backend.command('arm')
+        until(lambda:runtime.armed)
+        assert backend.command('grip_pump')
+        until(lambda:runtime.hardware.outputs=={'pump':True,'valve':True})
+        assert backend.command('grip_hold')
+        until(lambda:runtime.hardware.outputs=={'pump':False,'valve':True})
+        assert backend.command('grip',{'closed':False})
+        until(lambda:runtime.hardware.outputs=={'pump':False,'valve':False})
+        assert runtime.armed
+    finally:backend.shutdown()
+
 def test_native_demo_mode_switch_disarms_before_handler_and_reconnects(app,udp_robot):
     runtime,port=udp_robot;backend=Backend(port=port,token='native-test');calls=[]
     def switch(setup):
@@ -289,8 +306,27 @@ def test_native_gamepad_deadman_and_two_stick_mapping(window):
     assert backend.calls[-1]==('manual',{'forward':.6,'turn':.4,'arm_x':.3,'arm_y':.2})
     pad.buttons=set();widget.tick()
     assert backend.calls[-1]==('manual',{'forward':0,'turn':0,'arm_x':0,'arm_y':0})
-    pad.buttons={'y'};widget.tick();assert backend.calls[-1]==('grip',{'closed':True})
-    pad.buttons={'x'};widget.tick();assert backend.calls[-1]==('grip',{'closed':False})
+    pad.buttons={'x'};widget.tick();assert backend.calls[-1]==('grip_pump',{})
+    widget.next_pump_refresh=0;widget.tick();assert backend.calls[-1]==('grip_pump',{})
+    pad.buttons=set();widget.tick();assert backend.calls[-1]==('grip_hold',{})
+    pad.buttons={'x'};widget.tick();assert backend.calls[-1]==('grip_pump',{})
+    pad.buttons={'x','y'};widget.tick();assert backend.calls[-1]==('grip',{'closed':False})
+    widget.on_completed('grip',{})
+    before=len(backend.calls)
+    pad.buttons={'x'};widget.tick()
+    pad.buttons=set();widget.tick()
+    assert len(backend.calls)==before
+
+def test_touch_pump_and_hold(window):
+    widget,backend=window
+    widget.active=True
+    control=find_button(widget,'X  Hold to pump')
+    QTest.mousePress(control,Qt.LeftButton)
+    assert backend.calls[-1]==('grip_pump',{})
+    QTest.mouseRelease(control,Qt.LeftButton)
+    assert backend.calls[-1]==('grip_hold',{})
+    find_button(widget,'Y  Release').click()
+    assert backend.calls[-1]==('grip',{'closed':False})
 
 def test_native_gait_selection_waits_for_upload_ack(window):
     widget,backend=window;widget.select_gait()
