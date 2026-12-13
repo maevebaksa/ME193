@@ -15,6 +15,7 @@ PROFILES = Path('/etc/NetworkManager/system-connections')
 STATE = Path('/var/lib/me193-wifi')
 REQUEST = Path('/run/me193-wifi/join')
 GRACE = 25
+HOTSPOT_RETRY = 60
 AP = 'ME193-direct'
 DEVICE = 'wlan0'
 
@@ -89,11 +90,26 @@ def activate(name):
     nm('connection', 'up', 'id', name, 'ifname', DEVICE)
 
 
+def hotspot_idle():
+    """Only interrupt the AP if the driver confirms that no station is associated."""
+    try:
+        result = subprocess.run(['iw', 'dev', DEVICE, 'station', 'dump'],
+                                capture_output=True, text=True, timeout=5)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    # Unknown driver state is not permission to interrupt the controller.
+    return result.returncode == 0 and not result.stdout.strip()
+
+
 def leave_hotspot():
     if nm('-g', 'GENERAL.CONNECTION', 'device', 'show', DEVICE) == AP:
         nm('connection', 'down', 'id', AP)
         nm('device', 'set', DEVICE, 'autoconnect', 'yes')
-        nm('device', 'wifi', 'list', 'ifname', DEVICE, '--rescan', 'yes')
+        try:
+            nm('device', 'wifi', 'list', 'ifname', DEVICE, '--rescan', 'yes')
+        except (RuntimeError, subprocess.TimeoutExpired):
+            # NetworkManager can still autoconnect after a failed explicit scan.
+            print('ME193: Wi-Fi rescan failed; allowing normal autoconnect.', flush=True)
 
 
 def join(ssid, key):
@@ -122,6 +138,7 @@ def watch():
     # NetworkManager scans and attempts its saved autoconnect profiles at boot.
     # Each service start gets a fresh grace period, including after AP use.
     offline = time.monotonic()
+    next_retry = offline + HOTSPOT_RETRY
     while True:
         if REQUEST.exists():
             request = json.loads(REQUEST.read_text())
@@ -132,13 +149,24 @@ def watch():
             else:
                 join(**request)
             offline = time.monotonic()
+            next_retry = offline + HOTSPOT_RETRY
         elif connected():
             offline = time.monotonic()
+            if offline >= next_retry:
+                if (nm('-g', 'GENERAL.CONNECTION', 'device', 'show', DEVICE) == AP
+                        and hotspot_idle()):
+                    # Single radio: AP must stop before scanning as a client.
+                    print('ME193: idle hotspot; retrying saved Wi-Fi.', flush=True)
+                    leave_hotspot()
+                    offline = time.monotonic()
+                next_retry = offline + HOTSPOT_RETRY
         elif time.monotonic() - offline >= GRACE:
             # Avoid interrupting a connection which just obtained a lease.
             if not connected():
                 activate(AP)
+                print('ME193: no saved Wi-Fi connection; fallback hotspot active.', flush=True)
             offline = time.monotonic()
+            next_retry = offline + HOTSPOT_RETRY
         time.sleep(1)
 
 
