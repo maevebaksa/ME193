@@ -88,7 +88,7 @@ def collision_floor(model,data):
 
 
 def run_trial(gait,foot_mode='bare',duration=30.,scale=.25,mu=None,timestep=.001,
-              record_dir=None,video=False,settle=3.,tip_dir=None):
+              record_dir=None,video=False,settle=3.,tip_dir=None,controller=None):
     wall=time.monotonic();gait=validate_gait(gait)
     if gait['model_id']!=MODEL_ID:raise ValueError('Requires outward-v2 gait')
     if not duration>settle>=0 or not 0<scale<=1:raise ValueError('Invalid timing')
@@ -144,8 +144,15 @@ def run_trial(gait,foot_mode='bare',duration=30.,scale=.25,mu=None,timestep=.001
         for _ in range(math.ceil(duration/dt)):
             t=float(data.time)
             if t+1e-10>=next_control:
-                desired=sample_gait(gait,max(0.,t-settle)*scale)
-                target=slew_foot_targets(config,target,desired,control_dt,rate);cad=to_cad(profile,target)
+                if controller is None or t < settle:
+                    desired=sample_gait(gait,max(0.,t-settle)*scale)
+                    target=slew_foot_targets(config,target,desired,control_dt,rate)
+                else:
+                    # Inverse of the signed joint increments in to_cad().
+                    actual={n:target[n]+wrap(data.qpos[q]-cad[n])*(-1 if n.startswith('r') else 1)
+                            for n,q in zip(names,qids)}
+                    target=controller(t-settle,actual)
+                cad=to_cad(profile,target)
                 reference.command([cad[n] for n in names],t,control_dt,data.qpos[qids]);next_control+=control_dt
             data.ctrl[aids]=reference.value(t)
             limits=stall*np.maximum(0.,1.-np.abs(data.qvel[vids])/speed)
@@ -197,7 +204,9 @@ def run_trial(gait,foot_mode='bare',duration=30.,scale=.25,mu=None,timestep=.001
                 if data.time>=settle:
                     com=data.subtree_com[base].copy()
                     sample_dt=0. if start is None else float(data.time)-end_time
-                    if start is None:start=com;start_time=float(data.time)
+                    if start is None:
+                        start=com;start_time=float(data.time)
+                        heading=math.atan2(data.xmat[base,3],data.xmat[base,0])
                     end=com;end_time=float(data.time)
                     unintended+=sample_dt*(unexpected_force>=1.)
                     self_contact_time+=sample_dt*(self_force>=1.);self_contact_peak=max(self_contact_peak,self_force)
@@ -226,6 +235,7 @@ def run_trial(gait,foot_mode='bare',duration=30.,scale=.25,mu=None,timestep=.001
         duration_s=float(data.time),settle_s=settle,measured_duration_s=elapsed,scale=scale,mu=mu,timestep_s=dt,
         speed_m_s=float(displacement[0]/elapsed),signed_drift_m=float(displacement[1]),drift_m=abs(float(displacement[1])),
         distance_m=float(displacement[0]),complete_cycles=elapsed*gait['frequency_hz']*scale,
+        heading_change_deg=math.degrees(wrap(math.atan2(data.xmat[base,3],data.xmat[base,0])-heading)),
         body_tilt_peak_deg=peak_tilt,roll_min_deg=roll_min,roll_max_deg=roll_max,
         rl_swing_roll_min_deg=rl_min,rl_swing_roll_max_deg=rl_max,rl_swing_samples=rl_samples,
         tracking_peak_deg=tracking_peak,torque_utilization_peak=util_peak,fallen=bool(fallen),
@@ -242,6 +252,9 @@ def run_trial(gait,foot_mode='bare',duration=30.,scale=.25,mu=None,timestep=.001
         intended_contact_definition='Hinged pad or retained shank contact within 40mm of distal pin. Ground contact on other robot geoms or proximal shank counts as unintended.')
     if tip_dir is not None:
         result['caveat']='Estimated fixed-tip inertia, torque-speed envelope and friction. No physical validation.'
+        result['intended_contact_definition']='Rigid shank mesh contact within 40 mm of the distal reference site. No pad or pin joint.'
+    if controller is not None:
+        result['complete_cycles']=controller.runtime.phase_time*gait['frequency_hz']
     if path:
         (path/'metrics.json').write_text(json.dumps(result,indent=2)+'\n')
         with (path/'trace.csv').open('w',newline='') as f:

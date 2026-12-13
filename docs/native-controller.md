@@ -126,3 +126,25 @@ At 50% over 20 seconds from the planted pose, four fixed-tip MuJoCo trials (left
 When FR and RL lift, RR extends down by up to 2 mm. When FL and RR lift, RL does the same. The extension starts 0.13 cycles after scheduled liftoff, follows a smooth squared sine for 0.25 cycles and ends before touchdown. The front legs get no extra extension. The original 06 cadence is unchanged. Stride is 80% and vertical swing is 32% of the original, about 17 mm of lift at a planted depth of 238.72 mm. The original front knee targets exceeded the simulator's limits by about 1.3 degrees.
 
 In 30-second fixed-tip MuJoCo trials at 50% from the planted pose with 50 Hz target slew and no watchdog intervention, peak-to-peak roll was 9.36 degrees on both surfaces. At friction 1.2 the model drifted 3.8 cm over 1.54 m forward. At 0.8 it drifted 31.8 cm over 2.05 m and yawed 15.2 degrees. Peak tracking errors reached 33.4 degrees. With the same geometry and the extension disabled, a 20-second high-grip trial fell, while lower-grip roll changed very little. These comparisons do not establish hardware stability.
+
+## 14 Low roll
+
+08 Quick trot stays unchanged. After updating both devices, select 14 while disarmed. Support the robot, arm, use Trot Stand and wait five seconds. Start with a single cycle at 50% and Adaptive before holding L1 and pushing forward. Selecting a gait while armed runs a cycle. The menu keeps its arrows in place on the last page. If the available list changes while open, reopen the chooser to confirm the new list.
+
+14 keeps the 80 mm nominal travel and cadence of 08. The horizontal path leads the vertical path by 4 of 96 frames (about 55 ms at half speed). The outward travel range moves from 52-132 to 38-118 mm and nominal lift drops from 14 to 13 mm. A smooth alternating depth correction peaks at about 0.87 mm per side and goes to zero at the level start. It follows gait phase without sensing roll or heading.
+
+### Simulation comparison
+
+Each row compares 30 seconds of forward walking from the corresponding planted Trot Stand. The 50 Hz Pi runtime used Adaptive with simulated joint feedback. The model has rigid lower legs with no foot bodies or pin joints. Friction and added tip mass are estimates. Slip is summed over the four rigid contacts carrying at least 1 N and divided by forward distance. It is a simulation metric, not a fraction of steps that slip.
+
+| Friction | Roll range 08 / 14 (deg) | Slip 08 / 14 (m per m) | Speed 08 / 14 (cm/s) | Absolute drift 08 / 14 (cm) |
+| --- | --- | --- | --- | --- |
+| 0.6 | 5.71 / 4.11 | 0.384 / 0.220 | 7.98 / 9.40 | 12.0 / 1.0 |
+| 0.8 | 5.89 / 3.98 | 0.204 / 0.164 | 8.47 / 9.36 | 14.2 / 9.5 |
+| 1.0 | 8.67 / 3.50 | 0.426 / 0.145 | 6.25 / 9.40 | 18.0 / 14.1 |
+| 1.2 | 9.85 / 3.88 | 0.367 / 0.118 | 6.77 / 9.24 | 18.5 / 8.0 |
+| 1.4 | 11.19 / 4.11 | 0.326 / 0.148 | 6.52 / 8.98 | 11.7 / 9.0 |
+
+The 60-second trials at friction 0.8 and 1.2 held the same peak-to-peak roll, but accumulated 35.5 and 29.3 cm of lateral drift. Heading still needs operator correction. Peak contact force was slightly higher than 08 on some surfaces. Simulation assumes ideal feedback transport and healthy motors.
+
+Regenerate 14 with `python -m scripts.optimize_roll build`. The optional `screen` and `compare` commands require MuJoCo and the four local replacement shank meshes under `artifacts/tonight`. Screening uses fixed target slew and short runs. The comparison replays finalists with Adaptive for 30 seconds at each grip setting. Trial 237 had lower worst-case roll than 243, which favored lower slip.

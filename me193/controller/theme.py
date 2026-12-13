@@ -184,19 +184,47 @@ class InlineChoice(TouchButton):
         if self is getattr(self.owner,'gait_choice',None) and self.owner.config.get('model_id')=='me193-hardware-outward120-v2':
             title='Run one cycle' if getattr(self.owner,'telemetry',{}).get('armed') else 'Select gait'
         d,box = self.owner.dialog(title)
-        page = [max(0,self.index)//6]
+        page = max(0,self.index)//6
+        items = self.items.copy()
         choices = []
-        for n in range(6):
-            def choose(n=n): self.setCurrentIndex(page[0]*6+n); d.accept()
-            b = button('',choose); box.addWidget(b); choices.append(b)
+        for n in range(min(6,len(items))):
+            def choose(n=n):
+                i = page*6+n
+                # A telemetry refresh must never run a different gait by index.
+                if items != self.items or i >= len(items):
+                    d.reject()
+                    return
+                self.setCurrentIndex(i)
+                d.accept()
+            b = button(items[n][0],choose)
+            # Reserve every slot even when opening on a partial last page.
+            policy = b.sizePolicy()
+            policy.setRetainSizeWhenHidden(True)
+            b.setSizePolicy(policy)
+            box.addWidget(b)
+            choices.append(b)
         def render():
             for n,b in enumerate(choices):
-                i=page[0]*6+n; b.setVisible(i<len(self.items))
-                if i<len(self.items): b.setText(self.items[i][0])
-            previous.setEnabled(page[0]>0); following.setEnabled((page[0]+1)*6<len(self.items))
-        def turn(delta): page[0]+=delta; render()
-        previous=button('‹',lambda:turn(-1)); following=button('›',lambda:turn(1))
-        box.addLayout(row(previous,following)); render(); d.open()
+                i=page*6+n
+                if i<len(items): b.setText(items[i][0])
+                b.setVisible(i<len(items))
+            if len(items)>6:
+                previous.setEnabled(page>0)
+                following.setEnabled((page+1)*6<len(items))
+            d.scroll.verticalScrollBar().setValue(0)
+        def turn(delta):
+            nonlocal page
+            page=max(0,min(page+delta,(len(items)-1)//6))
+            render()
+            d.fit_below_navigation()
+        if len(items)>6:
+            previous=button('<',lambda:turn(-1))
+            following=button('>',lambda:turn(1))
+            d.actions.addWidget(previous)
+            d.actions.addWidget(following)
+        render()
+        d.open()
+
 
 class MaterialSlider(QSlider):
     def paintEvent(self, _):

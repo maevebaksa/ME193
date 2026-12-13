@@ -5,7 +5,7 @@ from me193.leg_coordinates import planar_fk, planar_ik
 from me193.foot_diagnostics import apply_trims
 
 TALL_ID = 'hardware-outward120-tall-trot'
-STAGED_IDS = (TALL_ID, 'hardware-outward120-quick-trot')
+STAGED_IDS = (TALL_ID, 'hardware-outward120-quick-trot', 'hardware-outward120-low-roll')
 DURATION = 1.6
 ORDER = ('fl', 'rr', 'fr', 'rl')
 

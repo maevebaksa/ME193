@@ -106,3 +106,53 @@ def test_deck_tracking_selector_confirms_pi_mode(window):
     assert w.tracking_choice.currentData()=='adaptive'
     assert '50%' in w.tracking_warning.text() and 'FR_KNEE' in w.tracking_warning.text()
     assert len(b.calls)==1
+
+
+def test_short_last_page_back_to_full_page(window, app):
+    from PySide6.QtWidgets import QPushButton
+    w,b=window
+    w.resize(1280,800)
+    w.config=config()
+    w.gait_dir=DIRECTORY
+    w.reload_gaits()
+    r=RobotRuntime(config(),w.gaits)
+    r.dispatch('gait_select',{'id':'hardware-outward120-low-roll'})
+    r.dispatch('arm',{})
+    w.active=True
+    w.on_telemetry(r.telemetry())
+    assert w.gait_choice.text().startswith('14')
+    w.gait_choice.click()
+    app.processEvents()
+    dialog=w.overlays[-1]
+    def arrow(label):
+        return next(x for x in dialog.findChildren(QPushButton) if x.text()==label)
+    def rows():
+        return [dialog.content.itemAt(i).widget() for i in range(6)
+                if dialog.content.itemAt(i).widget().isVisible()]
+    assert len(rows())==2
+    for step in ('<','>','<'):
+        arrow(step).click()
+        app.processEvents()
+        assert len(rows())==(6 if step=='<' else 2)
+        assert dialog.scroll.verticalScrollBar().value()==0
+        assert dialog.scroll.verticalScrollBar().maximum()==0
+    assert [x.text()[:2] for x in rows()]==['07','08','09','10','11','12']
+    assert not any(k=='gait_run' for k,p in b.calls)
+    rows()[1].click()
+    assert [p['id'] for k,p in b.calls if k=='gait_run']==['hardware-outward120-quick-trot']
+
+
+def test_gait_list_refresh_cannot_run_another_row(window, app):
+    w,b=window
+    w.config=config()
+    w.gait_dir=DIRECTORY
+    w.reload_gaits()
+    w.active=True
+    w.gait_choice.click()
+    app.processEvents()
+    dialog=w.overlays[-1]
+    w.available_gaits={g['id'] for g in w.gaits[1:]}
+    w.reload_gaits()
+    dialog.content.itemAt(0).widget().click()
+    assert not w.overlays
+    assert not any(k=='gait_run' for k,p in b.calls)

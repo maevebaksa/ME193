@@ -20,6 +20,7 @@ WALKS = {
     'bank-left': '11  Bank left',
     'bank-right': '12  Bank right',
     'banked-pivot': '13  Banked pivot',
+    'low-roll': '14  Low roll',
 }
 
 
