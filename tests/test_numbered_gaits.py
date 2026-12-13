@@ -1,0 +1,94 @@
+import json
+from pathlib import Path
+
+import pytest
+from test_native_controller import app, window
+from me193.gait_catalog import fingerprint, fixed_foot_catalog
+from me193.robot.runtime import RobotRuntime
+from me193.robot.standing import standing_pose
+
+ROOT=Path(__file__).resolve().parents[1]
+DIRECTORY=ROOT/'gaits/forward120'
+
+
+def config():
+    return json.loads((ROOT/'configs/robot-forward120.json').read_text())
+
+
+def test_catalog_excludes_old_copies_and_bad_files(tmp_path):
+    source=(DIRECTORY/'supported-crawl.json').read_bytes()
+    (tmp_path/'supported-crawl.json').write_bytes(source)
+    (tmp_path/'cached.json').write_bytes(source)
+    (tmp_path/'manual-baseline.json').write_bytes(source)
+    (tmp_path/'four-leg-speed.json').write_text('broken')
+    (tmp_path/'passive-foot-crawl.json').write_bytes((DIRECTORY/'passive-foot-crawl.json').read_bytes())
+    assert [label[:2] for label,g in fixed_foot_catalog(tmp_path,config())]==['01','11','12','13','14']
+
+
+def test_pi_switch_and_one_cycle():
+    c=config()
+    now=[0.]
+    gaits=[g for _,g in fixed_foot_catalog(DIRECTORY,c)]
+    r=RobotRuntime(c,gaits,clock=lambda:now[0])
+    gait=gaits[6]
+    payload=dict(id=gait['id'],fingerprint=fingerprint(gait),run=False)
+    r.dispatch('gait_run',payload)
+    assert not r.armed and not r.steps and r.gait_id=='stationary-lift-fr'
+    r.dispatch('arm',{})
+    r.hardware.move(standing_pose(c))
+    r.dispatch('manual',{'forward':1})
+    r.dispatch('gait_run',dict(payload,run=True))
+    assert not any(r.manual.values())
+    for i in range(1210):
+        now[0]+=.02
+        r.last_seen=now[0]
+        r.tick()
+        if i==700:
+            assert r.step_command=='forward'
+            assert r.hardware.positions['fr_knee']>standing_pose(c)['fr_knee']
+    assert r.step_command is None and not r.steps
+    assert r.hardware.positions==pytest.approx(standing_pose(c),abs=1e-5)
+    with pytest.raises(ValueError):
+        r.dispatch('gait_run',dict(payload,run=True,fingerprint='wrong'))
+    assert not r.steps
+    r.dispatch('gait_run',dict(payload,run=True))
+    r.dispatch('manual',{})
+    assert not r.steps
+    r.dispatch('estop',{})
+    with pytest.raises(ValueError):
+        r.dispatch('gait_run',dict(payload,run=True))
+
+
+def test_deck_tap_and_telemetry(window):
+    from PySide6.QtWidgets import QPushButton
+    w,b=window
+    w.config=config()
+    w.gait_dir=DIRECTORY
+    w.reload_gaits()
+    r=RobotRuntime(config(),w.gaits)
+    r.dispatch('arm',{})
+    w.active=True
+    w.on_telemetry(r.telemetry())
+    assert w.gait_choice.text().startswith('04')
+    assert len(w.gaits)==10
+    assert not b.calls
+    for _ in range(2):
+        w.gait_choice.click()
+        panel=w.overlays[-1]
+        next(x for x in panel.findChildren(QPushButton) if x.text().startswith('01 ')).click()
+        kind,payload=b.calls[-1]
+        assert kind=='gait_run' and payload['run'] and payload['id'].endswith('supported-crawl')
+        r.dispatch(kind,payload)
+        w.on_completed(kind,dict(telemetry=r.telemetry()))
+        assert w.gait_choice.text().startswith('01') and w.pause_cycle.isVisible()
+        b.calls.clear()
+        w.reload_gaits()
+        w.on_telemetry(r.telemetry())
+        assert not b.calls
+    w.gait_choice.setCurrentIndex(1)
+    w.on_failed('gait_run','mismatch')
+    assert w.gait_choice.text().startswith('01')
+    r.dispatch('disarm',{})
+    w.on_telemetry(r.telemetry())
+    w.gait_choice.setCurrentIndex(6)
+    assert b.calls[-1][1]['run'] is False

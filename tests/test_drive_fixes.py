@@ -63,12 +63,13 @@ def test_forward120_diagnostics_uses_full_servo_degrees(window):
         assert physical==pytest.approx(target)
 
 
-def test_y_grabs_and_a_activates_focused_control(window):
+def test_y_releases_and_a_activates_focused_control(window):
     widget,backend=window
     widget.preview=False;widget.active=True;widget.page=0
     widget.gamepad=SimpleNamespace(poll=lambda:((0,0,0,0),{'y'},True))
     widget.tick()
-    assert backend.calls[-1]==('grip',{'closed':True})
+    assert backend.calls[-1]==('grip',{'closed':False})
+    widget.on_completed('grip',{})
     backend.calls.clear();widget.previous=set()
     selected=[]
     focus=QPushButton('Menu action',widget);focus.clicked.connect(lambda:selected.append(True));focus.show();focus.setFocus()
@@ -86,7 +87,7 @@ def test_gait_switch_pauses_then_uploads_selects_and_requires_l1_release(window)
     widget.preview=False;widget.active=True;widget.page=0;widget.inhibit=False
     widget.gamepad=SimpleNamespace(poll=lambda:((0,-1,0,0),{'lb'},True))
     widget.on_telemetry({'gait':'previous','armed':True})
-    widget.select_gait()
+    widget.gait_choice.setCurrentIndex(0)
     requested=widget.pending_gait
     assert backend.calls[-1]==('manual',dict(forward=0,turn=0,arm_x=0,arm_y=0))
     assert not any(kind=='gait_upload' for kind,_ in backend.calls)
@@ -96,11 +97,11 @@ def test_gait_switch_pauses_then_uploads_selects_and_requires_l1_release(window)
     widget.on_completed('gait_upload',{})
     assert widget.pending_gait==requested
     assert backend.calls[-1]==('gait_select',{'id':requested})
-    assert widget.active_gait_label.text()=='Active gait: previous'
+    assert widget.telemetry['gait']=='previous'
     count=len(backend.calls);widget.tick();assert len(backend.calls)==count
     widget.on_completed('gait_select',{'telemetry':{'gait':requested,'armed':True}})
     assert widget.pending_gait is None and widget.telemetry['armed']
-    assert 'previous' not in widget.active_gait_label.text()
+    assert widget.gait_choice.currentData()==requested
     widget.tick();assert len(backend.calls)==count
     widget.gamepad=SimpleNamespace(poll=lambda:((0,0,0,0),set(),True));widget.tick()
     widget.gamepad=SimpleNamespace(poll=lambda:((0,-1,0,0),{'lb'},True));widget.last_drive=0;widget.tick()
@@ -114,7 +115,7 @@ def test_gait_switch_failure_unblocks_selector_but_holds_motion(window,failure):
     widget,backend=window
     widget.select_gait();widget.on_failed(failure,'specific failure')
     assert widget.pending_gait is None
-    assert widget.select_gait_button.isEnabled()
+    assert widget.gait_choice.isEnabled()
     assert widget.inhibit and not widget.held
     assert widget.notice.text()=='specific failure'
 
@@ -157,7 +158,7 @@ def test_speed_change_rejected_or_unconfirmed_keeps_actual_value(window):
     assert 'did not confirm' in widget.notice.text()
     assert widget.speed_label.text()=='Speed: 25%'
     assert not widget.motion_change_pending() and widget.inhibit
-    assert widget.select_gait_button.isEnabled() and widget.apply_speed_button.isEnabled()
+    assert widget.gait_choice.isEnabled() and widget.apply_speed_button.isEnabled()
 
 
 def test_gait_switch_blocks_speed_change(window):

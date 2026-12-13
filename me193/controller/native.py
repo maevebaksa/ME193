@@ -12,7 +12,8 @@ from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, 
     QPlainTextEdit, QPushButton)
 from .wifi import DIRECT_IP, WifiMonitor
 from .theme import STYLE, label, button, row, card, number, InlinePanel, InlineChoice, Pad, MaterialSlider
-from me193.foot_diagnostics import LEGS, MODEL_ID, lift_test
+from me193.foot_diagnostics import LEGS, MODEL_ID
+from me193.gait_catalog import compatible, fingerprint, fixed_foot_catalog
 from me193.shared import validate_gait, LOGICAL_SERVO_IDS
 from .pairing import save_pairing, forget_pairing, load_ssh_credentials, save_ssh_credentials, forget_ssh_credentials
 
@@ -127,7 +128,7 @@ class MissionControl(QWidget):
     def stop_motion(self):
         if self.motion_change_pending():self.finish_gait_switch()
         self.reset_input()
-        if self.connected:self.send('manual',dict(forward=0,turn=0,arm_x=0,arm_y=0))
+        if self.connected and getattr(self,'telemetry',{}).get('armed') is not False:self.send('manual',dict(forward=0,turn=0,arm_x=0,arm_y=0))
     def stop(self):self.reset_input();self.send('estop');self.message('Emergency stop requested · waiting for robot acknowledgement')
     def set_page(self,page,initial=False):
         if not initial:
@@ -147,28 +148,42 @@ class MissionControl(QWidget):
         root.addLayout(navigation);self.pages=QStackedWidget();root.addWidget(self.pages,1)
         self.build_drive();self.build_paths();self.build_beacons();self.build_system()
         self.notice=label('','notice');self.notice.setMinimumHeight(24);self.notice.setWordWrap(True)
-        self.input_hint=label('L1 Hold to move    Y Grab    X Release    B Stop','muted');footer=row(self.notice);footer.addStretch();footer.addWidget(self.input_hint);root.addLayout(footer)
+        self.input_hint=label('L1 Hold to move    X Pump    Y Release    B Stop','muted');footer=row(self.notice);footer.addStretch();footer.addWidget(self.input_hint);root.addLayout(footer)
     def build_drive(self):
         page=QWidget();layout=QVBoxLayout(page);layout.setContentsMargins(0,0,0,0);layout.setSpacing(16)
         layout.addLayout(row(button('Arm',lambda:self.send('arm'),'primary'),button('Home',lambda:self.send('home')),button('Stand',lambda:self.send('startup')),button('Shutdown',lambda:self.send('shutdown')),button('Disarm',lambda:self.send('disarm'))))
         content=QHBoxLayout();content.setSpacing(16);controls,box=card();controls.setMaximumWidth(390);box.setSpacing(8)
-        self.state_label=label('Motion '+chr(8212),'muted');box.addWidget(self.state_label);self.active_gait_label=label('Active gait: unknown','muted');self.active_gait_label.setWordWrap(True);box.addWidget(self.active_gait_label);self.gait_choice=InlineChoice(self);box.addWidget(self.gait_choice);self.select_gait_button=button('Upload && select',self.select_gait);box.addWidget(self.select_gait_button)
-        self.speed_label=label('Speed: unknown','muted');box.addWidget(self.speed_label)
+        self.available_gaits=None
+        self.gait_choice=InlineChoice(self)
+        self.pause_cycle=button('Pause',self.stop_motion)
+        self.pause_cycle.hide()
+        self.gait_choice.currentIndexChanged.connect(lambda _:self.select_gait())
+        box.addWidget(self.gait_choice)
+        box.addWidget(self.pause_cycle)
+        self.speed_label=label('Speed','muted');box.addWidget(self.speed_label)
         self.speed_choice=InlineChoice(self)
         for percent in (25,50,75,100):self.speed_choice.addItem(str(percent)+'%',percent/100)
+        self.speed_dirty=False
+        self.speed_choice.currentIndexChanged.connect(self.speed_edited)
+        self.speed_label.setVisible(self.config.get('model_id')!=MODEL_ID)
         self.apply_speed_button=button('Apply speed',self.apply_speed);box.addLayout(row(self.speed_choice,self.apply_speed_button))
         box.addStretch();self.hold_button=button('L1  Hold to move',role='primary');self.hold_button.setMinimumHeight(60);self.hold_button.pressed.connect(lambda:self.set_hold(True));self.hold_button.released.connect(lambda:self.set_hold(False));box.addWidget(self.hold_button)
         pump_button=button('X  Hold to pump')
         pump_button.pressed.connect(lambda:self.start_pump('touch'))
         pump_button.released.connect(lambda:self.pause_pump('touch'))
         box.addLayout(row(pump_button,button('Y  Release',self.release_grip)))
-        box.addLayout(row(button('Pump on',lambda:self.send('pump',{'enabled':True})),button('Pump off',lambda:self.send('pump',{'enabled':False}))))
-        box.addLayout(row(button('Valve on',lambda:self.send('valve',{'enabled':True})),button('Valve off',lambda:self.send('valve',{'enabled':False}))))
+        box.addWidget(button('Pneumatics',self.pneumatics_dialog))
         self.output_label=label('Pump off · Valve off','muted');box.addWidget(self.output_label);content.addWidget(controls,2)
         visual,box=card();pads=QHBoxLayout();pads.setSpacing(12)
         self.move_pad=Pad();self.arm_pad=Pad();self.move_pad.changed.connect(lambda x,y,h:self.pad_changed('move',x,y,h));self.arm_pad.changed.connect(lambda x,y,h:self.pad_changed('arm',x,y,h));pads.addWidget(self.move_pad);pads.addWidget(self.arm_pad);box.addLayout(pads,1)
         self.gamepad_label=label('Left stick · move / turn     Right stick · arm','muted');self.gamepad_label.setWordWrap(True);self.gamepad_label.hide()
         self.drive_status=label('Select a gait, arm, then hold L1 to move.','muted');self.drive_status.setWordWrap(True);self.drive_status.hide();content.addWidget(visual,3);layout.addLayout(content,1);self.pages.addWidget(page)
+    def pneumatics_dialog(self):
+        panel,box=self.dialog('Manual pneumatics')
+        box.addLayout(row(button('Pump on',lambda:self.send('pump',{'enabled':True})),button('Pump off',lambda:self.send('pump',{'enabled':False}))))
+        box.addLayout(row(button('Valve on',lambda:self.send('valve',{'enabled':True})),button('Valve off',lambda:self.send('valve',{'enabled':False}))))
+        panel.open()
+
     def set_hold(self,held):
         if self.motion_change_pending():
             self.reset_input();return
@@ -274,7 +289,7 @@ class MissionControl(QWidget):
         page=QWidget();body=QHBoxLayout(page);body.setContentsMargins(0,0,0,0);body.setSpacing(16)
         left,box=card();box.addWidget(label('Robot','heading'));self.ip=QLineEdit(getattr(self.backend,'host',self.prefs.get('ip','127.0.0.1')));self.port=number(getattr(self.backend,'port',self.prefs.get('port',19300)),1,65535);box.addLayout(row(self.ip,self.port));self.token=QLineEdit(getattr(self.backend,'token',os.environ.get('ME193_TOKEN','')));self.token.setEchoMode(QLineEdit.Password);self.token.setPlaceholderText('Pairing token · ME193_TOKEN');box.addWidget(self.token);box.addWidget(button('Connect',self.connect_robot,'primary'));self.demo_mode_button=button('Switch demo to motor setup',self.switch_demo_mode);self.demo_mode_button.setVisible(bool(self.config.get('_demo')));box.addWidget(self.demo_mode_button);box.addLayout(row(button('Reset E-stop',lambda:self.send('reset_estop')),button('Disarm',lambda:self.send('disarm'))));box.addStretch();box.addWidget(button('Assign motors',self.setup_dialog));box.addLayout(row(button('Calibrate joints',self.calibration_dialog),button('Foot trims',self.trim_dialog)));box.addWidget(button('Servo diagnostics',self.diagnostics_dialog));box.addWidget(button('Telemetry',self.telemetry_dialog));body.addWidget(left,1)
         box.addLayout(row(button('Pair over SSH',self.ssh_pair_dialog),button('Forget token',self.forget_token)))
-        right,box=card();box.addWidget(label('Updates','heading'));self.repository=QLineEdit(self.prefs.get('repository','maevebaksa/ME193'));box.addWidget(self.repository);box.addWidget(button('Download latest gaits',self.download_gaits,'primary'));self.auto_gaits=QCheckBox('Check gaits every 10 minutes');self.auto_gaits.setChecked(bool(self.prefs.get('auto_gaits',False)));box.addWidget(self.auto_gaits);box.addWidget(button('Reload gait library',self.reload_gaits));hint=label('New gait downloads never activate automatically. Select a compatible gait while disarmed.','muted');hint.setWordWrap(True);box.addWidget(hint);box.addStretch();self.application_update_button=button('Update application',self.application_update);box.addWidget(self.application_update_button);box.addLayout(row(button('Update Pi',lambda:self.ssh_pair_dialog(update_pi=True)),button('Pi Wi-Fi',lambda:self.ssh_pair_dialog(wifi=True))));box.addWidget(button('Exit',self.close));body.addWidget(right,1);self.pages.addWidget(page)
+        right,box=card();box.addWidget(label('Updates','heading'));self.repository=QLineEdit(self.prefs.get('repository','maevebaksa/ME193'));box.addWidget(self.repository);box.addWidget(button('Download latest gaits',self.download_gaits,'primary'));self.auto_gaits=QCheckBox('Check gaits every 10 minutes');self.auto_gaits.setChecked(bool(self.prefs.get('auto_gaits',False)));box.addWidget(self.auto_gaits);box.addWidget(button('Reload gait library',self.reload_gaits));hint=label('Choosing a gait while armed runs one cycle. Downloads never start motion.','muted');hint.setWordWrap(True);box.addWidget(hint);box.addStretch();self.application_update_button=button('Update application',self.application_update);box.addWidget(self.application_update_button);box.addLayout(row(button('Update Pi',lambda:self.ssh_pair_dialog(update_pi=True)),button('Pi Wi-Fi',lambda:self.ssh_pair_dialog(wifi=True))));box.addWidget(button('Exit',self.close));body.addWidget(right,1);self.pages.addWidget(page)
     def wifi_changed(self, ssid):
         if self.updating or getattr(self, 'ssh_busy', False):
             return
@@ -420,35 +435,79 @@ class MissionControl(QWidget):
     def auto_update(self):
         if self.auto_gaits.isChecked():self.download_gaits()
     def reload_gaits(self):
-        self.gaits=[]
-        for path in self.gait_dir.glob('*.json'):
-            try:self.gaits.append(validate_gait(json.loads(path.read_text(encoding='utf-8'))))
-            except (ValueError,OSError,KeyError):pass
         if self.config.get('model_id') == MODEL_ID:
-            self.gaits.extend(lift_test(leg) for leg in ('fr','fl','rl','rr'))
+            entries=list(fixed_foot_catalog(self.gait_dir,self.config))
+        else:
+            entries=[]
+            seen=set()
+            for path in sorted(self.gait_dir.glob('*.json')):
+                try:
+                    gait=validate_gait(json.loads(path.read_text(encoding='utf-8')))
+                    if gait['id'] in seen or not compatible(gait,self.config):continue
+                    seen.add(gait['id'])
+                    entries.append((f"{len(entries)+1:02d}  {gait['name']}",gait))
+                except (ValueError,OSError,KeyError,TypeError,AttributeError):continue
+        if self.config.get('model_id')==MODEL_ID and self.available_gaits is not None:
+            entries=[(title,g) for title,g in entries if g['id'] in self.available_gaits]
+        self.gaits=[g for _,g in entries]
+        self.gait_choice.blockSignals(True)
         self.gait_choice.clear()
-        for gait in self.gaits:self.gait_choice.addItem(gait['name'],gait['id'])
+        for title,gait in entries:self.gait_choice.addItem(title,gait['id'])
+        self.gait_choice.blockSignals(False)
+        self.sync_gait_choice()
+
+    def sync_gait_choice(self):
+        if self.pending_gait:return
+        state=getattr(self,'telemetry',{})
+        index=self.gait_choice.findData(state.get('gait'))
+        if index<0:
+            if self.config.get('model_id') == MODEL_ID or 'gait' in state:
+                self.gait_choice.index=-1
+                self.gait_choice.setText('Choose gait')
+            return
+        if index!=self.gait_choice.index or self.gait_choice.text()=='Switching...':
+            self.gait_choice.blockSignals(True)
+            self.gait_choice.setCurrentIndex(index)
+            self.gait_choice.blockSignals(False)
+
     def select_gait(self):
         gait=next((g for g in self.gaits if g['id']==self.gait_choice.currentData()),None)
         if not gait or self.motion_change_pending():return
+        if self.config.get('model_id') == MODEL_ID:
+            state=getattr(self,'telemetry',{})
+            if not self.connected or not self.active or self.updating or self.page!=0:
+                self.sync_gait_choice();self.message('Connect on Drive before choosing a gait.');return
+            self.pending_gait=gait['id']
+            self.gait_switch_stage='running';self.gait_switch_deadline=time.monotonic()+5
+            self.reset_input();self.gait_choice.setEnabled(False);self.apply_speed_button.setEnabled(False)
+            self.gait_choice.setText('Switching...')
+            payload=dict(id=gait['id'],fingerprint=fingerprint(gait),run=state.get('armed') is True)
+            if not self.send('gait_run',payload) and self.pending_gait:
+                self.on_failed('gait_run','Could not switch gait.')
+            return
         self.pending_gait=gait['id'];self.pending_gait_definition=gait
         self.gait_switch_stage='stopping';self.gait_switch_deadline=time.monotonic()+15
-        self.reset_input();self.select_gait_button.setEnabled(False);self.apply_speed_button.setEnabled(False)
+        self.reset_input();self.gait_choice.setEnabled(False);self.apply_speed_button.setEnabled(False)
         self.message('Pausing motion to switch gait…')
         # Neutral manual uses the urgent lane: wait for its ACK before queuing upload.
         if not self.send('manual',dict(forward=0,turn=0,arm_x=0,arm_y=0)) and self.pending_gait:
             self.on_failed('gait_select','Could not pause motion for gait switch. Release L1 and retry.')
+    def speed_edited(self, index):
+        self.speed_dirty=True
+        self.speed_label.show()
+
     def apply_speed(self):
         if self.motion_change_pending():return
         self.pending_speed=float(self.speed_choice.currentData())
         self.gait_switch_stage='speed-stopping';self.gait_switch_deadline=time.monotonic()+15
-        self.reset_input();self.select_gait_button.setEnabled(False);self.apply_speed_button.setEnabled(False)
+        self.reset_input();self.gait_choice.setEnabled(False);self.apply_speed_button.setEnabled(False)
         self.message('Pausing motion to change speed…')
         if not self.send('manual',dict(forward=0,turn=0,arm_x=0,arm_y=0)) and self.motion_change_pending():
             self.on_failed('gait_speed','Could not pause motion for speed change. Release L1 and retry.')
     def finish_gait_switch(self):
         self.pending_gait=None;self.pending_speed=None;self.gait_switch_stage=None;self.gait_switch_deadline=0.
-        self.reset_input();self.select_gait_button.setEnabled(True);self.apply_speed_button.setEnabled(True)
+        self.reset_input();self.gait_choice.setEnabled(True);self.apply_speed_button.setEnabled(True)
+        self.sync_gait_choice()
 
     def telemetry_dialog(self):
         d,box=self.dialog('Robot telemetry');text=QPlainTextEdit();text.setReadOnly(True);text.setPlainText(json.dumps(getattr(self,'telemetry',{}),indent=2));text.setMinimumHeight(250);box.addWidget(text);d.open()
@@ -597,6 +656,9 @@ class MissionControl(QWidget):
         if assignments:self.config['joints']=assignments
     def on_connected(self,connected):
         self.connected=connected
+        if not connected:
+            self.telemetry={}
+            self.finish_gait_switch()
         self.pump_source=None
         self.release_until=0.
         self.connection.setText('Connected' if connected else 'Offline')
@@ -607,11 +669,24 @@ class MissionControl(QWidget):
         assignments=telemetry.get('setup',{}).get('assignments')
         if assignments:self.config['joints']=assignments
         self.render_calibration(telemetry)
-        self.telemetry=telemetry;self.demo_mode_button.setText('Switch demo to Drive' if telemetry.get('setup',{}).get('enabled') else 'Switch demo to motor setup');self.connection.setText(('DEMO · ' if self.config.get('_demo') else '')+('SETUP · ' if telemetry.get('setup',{}).get('enabled') else '')+('Armed' if telemetry.get('armed') else 'Disarmed')+' · '+self.ip.text());self.state_label.setText('Motion '+str(telemetry.get('state','—')));outputs=telemetry.get('outputs',{});self.output_label.setText('Pump '+('on' if outputs.get('pump') else 'off')+' · Valve '+('on' if outputs.get('valve') else 'off'));self.drive_status.setText('Gait '+str(telemetry.get('gait') or 'none')+' · '+('E-STOP LATCHED' if telemetry.get('estop') else 'L1 / hold button enables manual motion'))
+        if self.config.get('model_id')==MODEL_ID and isinstance(telemetry.get('gaits'),list):
+            available=set(telemetry['gaits'])
+            if available!=self.available_gaits:
+                self.available_gaits=available
+                self.reload_gaits()
+        self.telemetry=telemetry;self.demo_mode_button.setText('Switch demo to Drive' if telemetry.get('setup',{}).get('enabled') else 'Switch demo to motor setup');self.connection.setText(('DEMO · ' if self.config.get('_demo') else '')+('SETUP · ' if telemetry.get('setup',{}).get('enabled') else '')+('Armed' if telemetry.get('armed') else 'Disarmed')+' · '+self.ip.text());outputs=telemetry.get('outputs',{});self.output_label.setText('Pump '+('on' if outputs.get('pump') else 'off')+' · Valve '+('on' if outputs.get('valve') else 'off'));self.drive_status.setText('Gait '+str(telemetry.get('gait') or 'none')+' · '+('E-STOP LATCHED' if telemetry.get('estop') else 'L1 / hold button enables manual motion'))
+        script=telemetry.get('script',{})
+        self.pause_cycle.setVisible(bool(telemetry.get('armed') and (script.get('active') in ('forward','backward') or script.get('remaining'))))
         active_gait=next((g for g in self.gaits if g['id']==telemetry.get('gait')),None)
-        self.active_gait_label.setText('Active gait: '+str((active_gait or {}).get('name') or telemetry.get('gait') or 'none'))
+        self.sync_gait_choice()
         scale=telemetry.get('gait_speed_scale')
+        if self.config.get('model_id')==MODEL_ID and not self.motion_change_pending() and self.speed_choice.findData(scale)>=0 and not self.speed_dirty:
+            self.speed_choice.blockSignals(True)
+            self.speed_choice.setCurrentIndex(self.speed_choice.findData(scale))
+            self.speed_choice.blockSignals(False)
         self.speed_label.setText('Speed: '+(f'{scale*100:g}%' if isinstance(scale,(int,float)) else 'unknown'))
+        if self.config.get('model_id')==MODEL_ID:
+            self.speed_label.setVisible(scale!=self.speed_choice.currentData())
         pad_setup=(active_gait or {}).get('metadata',{}).get('pad_setup','')
         if isinstance(pad_setup,str) and pad_setup:self.drive_status.setText(self.drive_status.text()+'\n'+pad_setup)
         arm_note=(active_gait or {}).get('metadata',{}).get('arm_pose_note','')
@@ -689,9 +764,17 @@ class MissionControl(QWidget):
                 telemetry=result.get('telemetry',{}) if isinstance(result,dict) else {}
                 if telemetry.get('gait_speed_scale')!=self.pending_speed:
                     self.on_failed('gait_speed','Robot did not confirm requested speed. Release L1 and retry.');return
+                self.speed_dirty=False
                 self.on_telemetry(telemetry);self.finish_gait_switch()
                 self.message('Speed applied. Release L1, then hold it to move.');return
         if self.pending_gait:
+            if kind=='gait_run' and self.gait_switch_stage=='running':
+                state=result.get('telemetry',{})
+                if state.get('gait')!=self.pending_gait:
+                    self.on_failed(kind,'Pi did not confirm the chosen gait.');return
+                self.on_telemetry(state);self.finish_gait_switch()
+                self.message('One cycle started.' if state.get('armed') and state.get('script',{}).get('remaining') else 'Gait selected.')
+                return
             if kind=='stop_motion' and self.gait_switch_stage=='stopping':
                 self.gait_switch_stage='uploading'
                 if not self.send('gait_upload',{'gait':self.pending_gait_definition}) and self.pending_gait:
@@ -724,7 +807,7 @@ class MissionControl(QWidget):
         if kind=='ssh_pair' and getattr(self,'ssh_panel',None):
             self.ssh_password.clear();self.ssh_status.setText(str(error));self.ssh_fetch.setEnabled(True);self.ssh_trust.hide()
             self.ssh_host.setEnabled(True);self.ssh_user.setEnabled(True);self.ssh_port.setEnabled(True)
-        if kind in ('gait_upload','gait_select','gait_speed','stop_motion') and self.motion_change_pending():self.finish_gait_switch()
+        if kind in ('gait_run','gait_upload','gait_select','gait_speed','stop_motion') and self.motion_change_pending():self.finish_gait_switch()
         self.message(str(error))
         if kind=='manual':self.reset_input()
     def start_pump(self,source):

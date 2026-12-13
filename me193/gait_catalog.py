@@ -1,0 +1,63 @@
+"""Numbered fixed-foot library shared by the Pi and Deck."""
+import hashlib
+import json
+from pathlib import Path
+
+from me193.foot_diagnostics import lift_test
+from me193.shared import validate_gait
+
+WALKS = {
+    'supported-crawl': '01  Supported crawl',
+    'recovered-crawl': '02  Recovered crawl',
+    'manual-baseline': '03  Slow crawl',
+    'four-leg-fast': '04  Straight trot',
+    'four-leg-speed': '05  Speed trot',
+    'four-leg-high-clearance': '06  High clearance',
+}
+LIFTS = {'fr':'11  Lift FR', 'fl':'12  Lift FL', 'rl':'13  Lift BL', 'rr':'14  Lift BR'}
+
+
+def fingerprint(gait):
+    # Generated IK may differ in the final floating-point bits across CPUs.
+    def stable(value):
+        if isinstance(value, float):
+            return round(value, 11)
+        if isinstance(value, dict):
+            return {k:stable(v) for k,v in value.items()}
+        if isinstance(value, list):
+            return [stable(v) for v in value]
+        return value
+    data = json.dumps(stable(gait), sort_keys=True, allow_nan=False)
+    return hashlib.sha256(data.encode()).hexdigest()
+
+
+def compatible(gait, config):
+    if gait['model_id'] != config['model_id']:
+        return False
+    if gait.get('metadata', {}).get('target_slew_rad_s', 0) > config.get('gait_slew_rad_s', 1.) + 1e-9:
+        return False
+    for name, wave in gait['joints'].items():
+        joint = config['joints'].get(name)
+        center, radius = wave['offset_rad'], wave['amplitude_rad']
+        if not joint or center-radius < joint['min_rad'] or center+radius > joint['max_rad']:
+            return False
+    return True
+
+
+def fixed_foot_catalog(directory, config):
+    # Read only canonical filenames. Old hash-named uploads may have the same ID.
+    for slug, label in WALKS.items():
+        try:
+            gait = validate_gait(json.loads((Path(directory)/(slug+'.json')).read_text(encoding='utf8')))
+            if gait['id'] != 'hardware-outward120-'+slug or not compatible(gait, config):
+                continue
+            if not all(leg+'_'+joint in gait['joints'] for leg in LIFTS for joint in ('hip','knee')):
+                continue
+            fingerprint(gait)
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            continue
+        yield label, gait
+    for leg, label in LIFTS.items():
+        gait = lift_test(leg)
+        if compatible(gait, config):
+            yield label, gait

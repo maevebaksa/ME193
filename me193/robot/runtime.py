@@ -11,6 +11,7 @@ import time
 from collections import OrderedDict
 
 from me193.shared import sample_gait, validate_gait, LOGICAL_SERVO_IDS
+from me193.gait_catalog import fingerprint, fixed_foot_catalog
 from me193.foot_diagnostics import LEGS, MODEL_ID, apply_trims
 from .ble import BeaconScanner
 from .hardware import DryRunHardware, LX16Hardware, ReaddressUncertain, servo_id, validate_config
@@ -296,7 +297,7 @@ class RobotRuntime:
                 raw_deg=None, zero_deg=self.config['joints'][names[0]]['zero_deg'] if len(names)==1 else None,
                 read_at=None)
             return
-        if self.clock() < self.calibration_move_until and kind in ('manual','servo','grip','home','startup','shutdown','script','gait_upload','gait_select','gait_speed'):
+        if self.clock() < self.calibration_move_until and kind in ('manual','servo','grip','home','startup','shutdown','script','gait_upload','gait_select','gait_run','gait_speed'):
             if kind == 'manual' and not any(finite(payload.get(k,0),-1,1) for k in self.manual):
                 self.manual = dict.fromkeys(self.manual, 0.)
                 return
@@ -451,6 +452,21 @@ class RobotRuntime:
             if payload.get('mode') not in ('off', 'scan'):
                 raise ValueError('BLE mode must be off or scan')
             self.ble.mode = payload['mode']
+            return
+        if kind == 'gait_run':
+            if self.setup or self.estop or self.stand_in_progress:
+                raise ValueError('Finish Stand or clear the stop before choosing a gait')
+            gait = self.gaits.get(payload['id'])
+            if not gait or fingerprint(gait) != payload.get('fingerprint'):
+                raise ValueError('Gait unavailable or different on Pi. Update both devices.')
+            self.check_gait(gait)
+            run = payload.get('run') is True
+            if run and not self.armed:
+                raise ValueError('Disarmed. Choose the gait again.')
+            self.hold_for_gait_change()
+            self.gait_id = gait['id']
+            if run:
+                self.steps = [{'command':'forward', 'cycles':1}]
             return
         if kind in ('gait_upload', 'gait_select'):
             if self.stand_in_progress:
@@ -713,7 +729,12 @@ async def run_control_loop(runtime,period_s=.02,clock=None,sleep=asyncio.sleep):
 async def serve(args):
     config = json.loads(Path(args.config).read_text(encoding='utf-8'))
     # Calibration recovery must not depend on old gaits fitting newly measured limits.
-    gaits = [] if args.setup else [json.loads(p.read_text(encoding='utf-8')) for p in Path(args.gaits).glob('*.json')]
+    if args.setup:
+        gaits = []
+    elif config.get('model_id') == MODEL_ID:
+        gaits = [g for _, g in fixed_foot_catalog(args.gaits, config)]
+    else:
+        gaits = [json.loads(p.read_text(encoding='utf-8')) for p in Path(args.gaits).glob('*.json')]
     token = os.environ.get('ME193_TOKEN', '')
     if not token:
         raise SystemExit('Set ME193_TOKEN to a shared secret before starting the UDP service')

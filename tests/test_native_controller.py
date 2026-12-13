@@ -257,9 +257,10 @@ def test_drive_arm_setup_note_tracks_active_gait_without_motion(window):
     assert note not in widget.drive_status.text()
     assert backend.calls==before
 
-def test_native_drive_pump_valve_buttons_visible_and_emit_commands(window):
+def test_native_pneumatics_panel_buttons_visible_and_emit_commands(window):
     widget,backend=window
     assert widget.size().width()==1280 and widget.size().height()==800
+    find_button(widget,'Pneumatics').click();QTest.qWait(20)
     for name,kind,enabled in [('Pump on','pump',True),('Pump off','pump',False),('Valve on','valve',True),('Valve off','valve',False)]:
         control=find_button(widget,name)
         assert control.isVisibleTo(widget)
@@ -462,6 +463,8 @@ def test_connection_refused_explains_robot_service_without_exposing_token(monkey
 def test_native_ui_switches_gait_over_udp_without_disarming(app,udp_robot,tmp_path):
     from me193.controller.native import MissionControl
     runtime,port=udp_robot
+    # Preview disables heartbeats. Allow the three UDP round trips on slow Qt runners.
+    runtime.config['watchdog_s']=10
     backend=Backend(port=port,token='native-test')
     config=json.loads((ROOT/'configs/robot.json').read_text())
     widget=MissionControl(backend,config,ROOT/'gaits',config_dir=tmp_path,preview=True)
@@ -469,13 +472,13 @@ def test_native_ui_switches_gait_over_udp_without_disarming(app,udp_robot,tmp_pa
     failures=[];backend.failed.connect(lambda kind,error:failures.append((kind,error)))
     try:
         backend.connect_robot('127.0.0.1',port,'native-test');until(lambda:backend.connected)
-        backend.command('arm');until(lambda:runtime.armed)
+        backend.command('arm');until(lambda:widget.telemetry.get('armed'))
         candidate=copy.deepcopy(widget.gaits[0]);candidate['id']='ui-switch-test'
         widget.gaits.append(candidate);widget.gait_choice.addItem(candidate['name'],candidate['id'])
         widget.gait_choice.setCurrentIndex(widget.gait_choice.findData(candidate['id']))
-        widget.select_gait();until(lambda:widget.pending_gait is None)
+        until(lambda:widget.pending_gait is None)
         assert not failures
         assert runtime.armed and runtime.gait_id==candidate['id']
         assert widget.telemetry['gait']==candidate['id']
-        assert widget.inhibit and widget.select_gait_button.isEnabled()
+        assert widget.inhibit and widget.gait_choice.isEnabled()
     finally:widget.close()

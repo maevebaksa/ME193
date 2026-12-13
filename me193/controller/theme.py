@@ -178,9 +178,12 @@ class InlineChoice(TouchButton):
     def findData(self,data): return next((i for i,item in enumerate(self.items) if item[1]==data),-1)
     def setCurrentIndex(self,index):
         if 0 <= index < len(self.items):
-            self.index = index; self.setText(self.items[index][0]+'  ▾'); self.currentIndexChanged.emit(index)
+            self.index = index; self.setText(self.items[index][0]+'  >'); self.currentIndexChanged.emit(index)
     def showPopup(self):
-        d,box = self.owner.dialog('Choose')
+        title='Choose'
+        if self is getattr(self.owner,'gait_choice',None) and self.owner.config.get('model_id')=='me193-hardware-outward120-v2':
+            title='Run one cycle' if getattr(self.owner,'telemetry',{}).get('armed') else 'Select gait'
+        d,box = self.owner.dialog(title)
         page = [max(0,self.index)//6]
         choices = []
         for n in range(6):
