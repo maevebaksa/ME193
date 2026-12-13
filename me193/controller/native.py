@@ -141,7 +141,9 @@ class MissionControl(QWidget):
     def build(self):
         root=QVBoxLayout(self);root.setContentsMargins(28,20,28,18);root.setSpacing(16)
         self.connection=label('Offline','muted');self.stop_button=button('B  Stop',self.stop,'stop');self.stop_button.setMinimumWidth(150)
-        self.title_label=label('ME193','title');header=row(self.title_label);header.addStretch();header.addWidget(self.connection);header.addSpacing(20);header.addWidget(self.stop_button);root.addLayout(header)
+        self.title_label=label('ME193','title');header=row(self.title_label);header.addStretch()
+        self.tracking_warning=label('','muted');self.tracking_warning.setStyleSheet('color:#ffb4ab')
+        header.addWidget(self.tracking_warning);header.addWidget(self.connection);header.addSpacing(20);header.addWidget(self.stop_button);root.addLayout(header)
         self.nav=[];navigation=QHBoxLayout();navigation.setSpacing(12)
         for i,text in enumerate(['Drive','Paths','Beacons','System']):
             b=button(text,lambda i=i:self.set_page(i));b.setCheckable(True);navigation.addWidget(b);self.nav.append(b)
@@ -675,6 +677,18 @@ class MissionControl(QWidget):
                 self.available_gaits=available
                 self.reload_gaits()
         self.telemetry=telemetry;self.demo_mode_button.setText('Switch demo to Drive' if telemetry.get('setup',{}).get('enabled') else 'Switch demo to motor setup');self.connection.setText(('DEMO · ' if self.config.get('_demo') else '')+('SETUP · ' if telemetry.get('setup',{}).get('enabled') else '')+('Armed' if telemetry.get('armed') else 'Disarmed')+' · '+self.ip.text());outputs=telemetry.get('outputs',{});self.output_label.setText('Pump '+('on' if outputs.get('pump') else 'off')+' · Valve '+('on' if outputs.get('valve') else 'off'));self.drive_status.setText('Gait '+str(telemetry.get('gait') or 'none')+' · '+('E-STOP LATCHED' if telemetry.get('estop') else 'L1 / hold button enables manual motion'))
+        tracking=telemetry.get('tracking',{})
+        fault=tracking.get('fault')
+        missing=tracking.get('missing',[])
+        warning=''
+        if fault:
+            error=tracking['samples'][fault]['excess_deg']
+            warning=f'Paused | {fault.upper()} {error:+.1f} deg | Check joint before Stand'
+        elif missing:
+            warning='No feedback | '+missing[0].upper()
+        elif tracking.get('degraded'):
+            warning='Position checks delayed'
+        self.tracking_warning.setText(warning)
         script=telemetry.get('script',{})
         self.pause_cycle.setVisible(bool(telemetry.get('armed') and (script.get('active') in ('forward','backward') or script.get('remaining'))))
         active_gait=next((g for g in self.gaits if g['id']==telemetry.get('gait')),None)

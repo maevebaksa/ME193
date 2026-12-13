@@ -130,6 +130,11 @@ class LX16Hardware(DryRunHardware):
                 # Board input polarity is separate. Keep 5 V off Pi GPIO through an interface.
                 self.pins[name] = OutputDevice(config['gpio'][name], active_high=False, initial_value=False)
             LX16A.initialize(config.get('serial_port', '/dev/ttyUSB0'), timeout=0.05)
+            import sys
+            from me193.leg_coordinates import MODEL_ID
+            if not setup and sys.platform.startswith('linux') and config.get('model_id') == MODEL_ID:
+                from .leg_tracking import LegTracking
+                self.tracking = LegTracking(LX16A._controller, config['joints'])
             for name, joint in ({} if setup else config['joints']).items():
                 self.servos[name] = LX16A(joint['id'], disable_torque=True)
                 self.servos[name].servo_mode()
@@ -145,6 +150,9 @@ class LX16Hardware(DryRunHardware):
 
     def read_physical_angle(self, name):
         # This driver method always sends POS_READ; it has no cached/poll flag.
+        if hasattr(self,'tracking'):
+            # Exclude a late watchdog reply from an explicit calibration read.
+            self.tracking.port.reset_input_buffer()
         return self.servos[name].get_physical_angle()
 
     def scan(self, max_id):
@@ -242,7 +250,12 @@ class LX16Hardware(DryRunHardware):
                 pass
         for servo in getattr(self, 'servos', {}).values():
             try:
-                servo.move_stop()
+                if hasattr(self,'tracking'):
+                    # move_stop() also performs a synchronous POS_READ. Only
+                    # the stop packet is needed here, as all moves are absolute.
+                    servo._send_packet([servo._id,3,12])
+                else:
+                    servo.move_stop()
             except Exception:
                 pass
             try:

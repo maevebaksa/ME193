@@ -13,6 +13,7 @@ WALKS = {
     'four-leg-fast': '04  Straight trot',
     'four-leg-speed': '05  Speed trot',
     'four-leg-high-clearance': '06  High clearance',
+    'tall-trot': '07  Tall trot',
 }
 LIFTS = {'fr':'11  Lift FR', 'fl':'12  Lift FL', 'rl':'13  Lift BL', 'rr':'14  Lift BR'}
 

@@ -26,7 +26,7 @@ On Windows double-click `scripts/launch-controller.cmd` to open the native demo,
 
 On the fixed-foot outward120 robot, choose a gait while disarmed to select it without moving. Arm and finish Stand before testing. **Tapping a gait while armed immediately runs one forward cycle**, including when you pick the current gait again. Pause holds the current pose. Use L1 and the stick for continuous driving. The selector follows the Pi's active gait. The Pi checks the selected definition against its installed copy. Update both devices if the versions differ.
 
-Walks are 01 Supported crawl, 02 Recovered crawl, 03 Slow crawl, 04 Straight trot, 05 Speed trot and 06 High clearance. Stationary lift tests are 11 front right, 12 front left, 13 back left and 14 back right. Each lifts one foot 6 mm. The menu skips stale uploads, passive-foot files and incompatible entries.
+Walks are 01 Supported crawl, 02 Recovered crawl, 03 Slow crawl, 04 Straight trot, 05 Speed trot, 06 High clearance and 07 Tall trot. Stationary lift tests are 11 front right, 12 front left, 13 back left and 14 back right. Each lifts one foot 6 mm. The menu skips stale uploads, passive-foot files and incompatible entries.
 
 The left stick moves and turns; the right stick moves the two arm axes. Hold L1 to enable manual input. Touch pads use the Hold to move button. A activates the focused menu control; hold X to pump, let go to hold, press Y to vent and B emergency-stops. Open **Drive → Pneumatics** for manual pump and valve buttons. Drive shows live output state. X runs the pump at full duty while held. Letting go stops only the pump. The valve stays energized until Y releases it. Holding X again tops up pressure. Y takes priority over X. The touchscreen follows the same sequence. If pressure leaks back through the stopped pump, use a check valve on the pump side of the solenoid. Update both the Pi and Deck for these controls. Either Off button, Disarm, E-stop or a watchdog timeout also ends the grab. Manual On buttons alone use timed pulses. Home and Stand use the hardware standing pose described below for v4. Shutdown and Disarm retain their configured behavior. L1 is the Deck left shoulder button above L2. For straight-only gaits, sideways stick input is ignored while forward/backward and arm control continue.
 
@@ -57,3 +57,17 @@ Preferences, paths and anchors are UTF-8 JSON files under `~/.config/me193` by d
 
 
 For the physical v4 robot, **Home** and **Stand** now command the same hardware standing reference over five seconds: all hips -25 degrees and all knees +20 degrees relative to their calibrated centers, using each motor's saved direction. Arms return to their calibrated centers. This uses the owner's reported correctly oriented RL leg as an approximate reference, not CAD assembly offsets or a sampled walking phase. It preserves trims and joint limits. Symmetry is in direction-corrected joint offsets; raw servo readings can differ. This is an unverified hardware pose, not proof of balance.
+
+
+## 07 Tall trot and leg tracking
+
+Start from a completed Stand. The first selection of 07 places the feet one at a time, then runs the selected cycle. At 50% the placement takes about 3.2 seconds. A repeat close to the starting pose skips placement. The stride is shorter than 04 and the cadence is unchanged. The commanded stance depth is 247 mm. The 16 mm lift is measured at the modeled leg endpoint.
+
+During walking on the outward120 Linux Pi, position queries rotate through the eight leg motors. At 50 Hz with no skips, each front motor is sampled about every 120 ms and each rear motor every 240 ms. Reads use available serial bytes only. Late ticks skip queries. Missing replies generate a warning, so do not assume a silent joint is tracking. The monitor does not measure torque, body tilt, contact force or heading.
+
+Open **System → Telemetry → tracking** to compare logical joint angles in degrees. Each sample includes the commanded target, measured position, signed difference, age and error beyond the last three targets. The peak excess is retained until Home, Stand or disarm. A single short spring-back may occur between samples.
+
+Three consecutive valid samples on one joint more than 15 degrees outside the recent target range pause gait playback. The header identifies the joint. Torque stays enabled at the last target. Support the robot and disarm if a joint remains loaded or stalled. Check the linkage, power and calibration before returning to Stand. This is a tracking warning and pause, not a fall detector.
+
+
+In ten-cycle MuJoCo runs from Stand at 50%, using estimated fixed-tip geometry and contact friction coefficients of 0.8 and 1.2, 07 reached 5.5 and 5.8 degrees peak body tilt. The baseline 04 reached 15.9 and 18.7 degrees with the tracking pause disabled. The new gait traveled 98 and 82 cm forward with 30 and 19 cm of lateral displacement. It remains slower and can still veer. Simulated position feedback triggered a front-left knee pause during 07 entry at 25% and 100% on the higher-friction surface. Start with a supported 50% trial. Real servo timing, floor grip and tracking remain unverified.

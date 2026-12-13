@@ -14,6 +14,7 @@ from me193.shared import sample_gait, validate_gait, LOGICAL_SERVO_IDS
 from me193.gait_catalog import fingerprint, fixed_foot_catalog
 from me193.foot_diagnostics import LEGS, MODEL_ID, apply_trims
 from .ble import BeaconScanner
+from .trot_entry import TALL_ID, TrotEntry, DURATION as ENTRY_DURATION
 from .hardware import DryRunHardware, LX16Hardware, ReaddressUncertain, servo_id, validate_config
 
 
@@ -31,6 +32,7 @@ class RobotRuntime:
         self.config, self.token, self.clock = config, token, clock
         self.gait_speed_scale = finite(config.get('gait_speed_scale', 1.0), .05, 1.0)
         self.hardware = hardware or DryRunHardware(config)
+        self.tracking = getattr(self.hardware,'tracking',None)
         self.gaits = {g['id']: self.check_gait(g) for g in gaits}
         preferred=config.get('default_gait')
         self.gait_id = preferred if preferred in self.gaits else next(iter(self.gaits), None)
@@ -41,6 +43,7 @@ class RobotRuntime:
         self.last_seen = clock()
         self.last_tick = clock()
         self.phase_time = 0.0
+        self.trot_entry = None
         self.manual = dict(forward=0., turn=0., arm_x=0., arm_y=0.)
         self.steps = []
         self.step_remaining = 0.0
@@ -101,6 +104,7 @@ class RobotRuntime:
 
     def stop(self, state='disarmed'):
         self.armed = False
+        self.trot_entry = None
         self.calibration_released = False
         self.state = state
         self.steps.clear()
@@ -108,6 +112,8 @@ class RobotRuntime:
         self.stand_in_progress = False
         self.calibration_move_until = 0.0
         self.manual = dict.fromkeys(self.manual, 0.)
+        if self.tracking:
+            self.tracking.reset()
         self.hardware.stop()
         self.output_started.clear()
         self.grip_active = False
@@ -120,9 +126,11 @@ class RobotRuntime:
         self.step_remaining = 0.0
         self.manual = dict.fromkeys(self.manual, 0.)
         self.phase_time = 0.0
+        self.trot_entry = None
 
     def telemetry(self):
         return {'state': self.state, 'armed': self.armed, 'estop': self.estop,
+                'tracking': self.tracking.status(self.clock()) if self.tracking else {},
                 'foot_lift_mm': dict(self.config.get('foot_lift_mm', {})),
                 'positions': dict(self.hardware.positions), 'outputs': dict(self.hardware.outputs),
                 'gait': self.gait_id, 'gaits': list(self.gaits), 'gait_speed_scale': self.gait_speed_scale,
@@ -252,6 +260,9 @@ class RobotRuntime:
             self.persist_servo_centers(angles, expected, measured=True)
             self.calibration_reading = dict(saved_all=True,raw_degrees=angles,read_at=self.clock())
             return
+        if kind in ('servo_calibration_read','servo_calibration_capture','servo_calibration_move') and self.tracking:
+            if self.tracking.pending or self.step_command or self.steps or any(self.manual.values()):
+                raise ValueError('Pause walking before a calibration read')
         if kind == 'servo_calibration_read':
             name = payload['joint']; angle = self.read_calibration_angle(name)
             self.calibration_reading = dict(joint=name, raw_deg=angle,
@@ -453,6 +464,9 @@ class RobotRuntime:
                 raise ValueError('BLE mode must be off or scan')
             self.ble.mode = payload['mode']
             return
+        if self.tracking and self.tracking.fault:
+            if kind in ('script','gait_run','servo') or (kind=='manual' and any(payload.get(k) for k in self.manual)):
+                raise ValueError('Tracking fault on '+self.tracking.fault+'. Support robot and check joint before Stand.')
         if kind == 'gait_run':
             if self.setup or self.estop or self.stand_in_progress:
                 raise ValueError('Finish Stand or clear the stop before choosing a gait')
@@ -544,6 +558,8 @@ class RobotRuntime:
                 else:
                     steps = [{'command': 'disarm'}]
             checked = self.validate_steps(steps)
+            if kind in ('home','startup') and self.tracking:
+                self.tracking.reset()
             self.stand_in_progress = kind in ('home','startup') and self.config.get('model_id') == 'me193-hardware-outward120-v2'
             self.manual = dict.fromkeys(self.manual, 0.)
             self.steps = checked
@@ -607,6 +623,7 @@ class RobotRuntime:
         self.hardware.move(positions)
 
     def tick(self):
+        started = time.monotonic()
         now = self.clock()
         dt = min(max(now - self.last_tick, 0), 0.1)
         self.last_tick = now
@@ -623,6 +640,10 @@ class RobotRuntime:
                 limit = finite(self.config.get(f'{name}_max_on_s', 3.0), 0.05, 30)
                 if self.hardware.outputs[name] and now - self.output_started.get(name, now) >= limit:
                     self.set_output(name, False)
+        if self.tracking and self.tracking.pending:
+            self.tracking.collect(now)
+            if self.tracking.fault:
+                self.hold_for_gait_change()
         gait = self.gaits.get(self.gait_id)
         forward, turn = self.manual['forward'], self.manual['turn']
         if self.step_command:
@@ -632,6 +653,7 @@ class RobotRuntime:
                 if self.stand_in_progress:
                     self.stand_in_progress = False
                     self.phase_time = 0.
+                    self.trot_entry = None
         # Instantaneous steps may be consumed together; bounded by script length.
         while not self.step_command and self.steps:
             step = self.steps.pop(0)
@@ -642,6 +664,7 @@ class RobotRuntime:
                 self.hardware.move(step['positions'],duration_ms=round(step.get('duration_s',1.0)*1000))
                 if step.get('use_selected_gait',False):
                     self.phase_time = 0.0
+                    self.trot_entry = None
                 self.step_command = 'wait'
                 self.step_remaining = step.get('duration_s', 1.0)
             elif command == 'disarm':
@@ -656,7 +679,24 @@ class RobotRuntime:
         if gait and (forward or turn):
             trajectory = 'trajectory' in gait
             drive_rate = min(1.,abs(forward)+abs(turn)) if trajectory else 1.
-            self.phase_time += dt * self.gait_speed_scale * drive_rate
+            delta = dt * self.gait_speed_scale * drive_rate
+            entry_targets = None
+            if gait['id'] == TALL_ID and self.config.get('model_id') == MODEL_ID:
+                if self.phase_time == 0 and self.trot_entry is None:
+                    entry = TrotEntry(self.config,self.hardware.positions,gait)
+                    if entry.needed:
+                        self.trot_entry = entry
+                if self.trot_entry:
+                    used = min(delta, ENTRY_DURATION-self.trot_entry.elapsed)
+                    self.trot_entry.elapsed += used
+                    if self.step_command:
+                        self.step_remaining += used / (self.gait_speed_scale * drive_rate)
+                    delta -= used
+                    if self.trot_entry.elapsed >= ENTRY_DURATION:
+                        self.trot_entry = None
+                    else:
+                        entry_targets = self.trot_entry.sample(self.trot_entry.elapsed)
+            self.phase_time += delta
             moving = sample_gait(gait, self.phase_time, command='forward' if forward >= 0 else 'backward')
             turning = sample_gait(gait, self.phase_time, command='right' if turn >= 0 else 'left')
             denominator = (abs(forward) + abs(turn)) if trajectory else max(1., abs(forward) + abs(turn))
@@ -666,7 +706,10 @@ class RobotRuntime:
                     continue
                 center = gait['joints'][name]['offset_rad']
                 targets[name] = center + ((value-center)*abs(forward) + (turning[name]-center)*abs(turn))/denominator
-            apply_trims(self.config, targets)
+            if entry_targets is None:
+                apply_trims(self.config, targets)
+            else:
+                targets = entry_targets
             if 'paddle' in gait or 'trajectory' in gait:
                 # Use the verified gait rate within the configured robot ceiling.
                 rate=finite(gait.get('metadata',{}).get('target_slew_rad_s',self.config.get('gait_slew_rad_s',1.0)),.05,5.)
@@ -687,6 +730,12 @@ class RobotRuntime:
             targets[name] = max(joint['min_rad'], min(joint['max_rad'], value))
         if targets and any(self.manual[k] for k in ('arm_x', 'arm_y')):
             self.hardware.move(targets,duration_ms=max(1,round(dt*1000)))
+
+        if self.tracking and gait and (forward or turn) and not self.tracking.fault:
+            if time.monotonic()-started < .008:
+                self.tracking.request(self.hardware.positions,now)
+            else:
+                self.tracking.skip()
 
 
 class UDPProtocol(asyncio.DatagramProtocol):

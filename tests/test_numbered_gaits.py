@@ -30,7 +30,7 @@ def test_pi_switch_and_one_cycle():
     now=[0.]
     gaits=[g for _,g in fixed_foot_catalog(DIRECTORY,c)]
     r=RobotRuntime(c,gaits,clock=lambda:now[0])
-    gait=gaits[6]
+    gait=next(g for g in gaits if g['id']=='stationary-lift-fr')
     payload=dict(id=gait['id'],fingerprint=fingerprint(gait),run=False)
     r.dispatch('gait_run',payload)
     assert not r.armed and not r.steps and r.gait_id=='stationary-lift-fr'
@@ -70,7 +70,7 @@ def test_deck_tap_and_telemetry(window):
     w.active=True
     w.on_telemetry(r.telemetry())
     assert w.gait_choice.text().startswith('04')
-    assert len(w.gaits)==10
+    assert len(w.gaits)==11
     assert not b.calls
     for _ in range(2):
         w.gait_choice.click()
@@ -90,5 +90,5 @@ def test_deck_tap_and_telemetry(window):
     assert w.gait_choice.text().startswith('01')
     r.dispatch('disarm',{})
     w.on_telemetry(r.telemetry())
-    w.gait_choice.setCurrentIndex(6)
+    w.gait_choice.setCurrentIndex(w.gait_choice.findData('stationary-lift-fr'))
     assert b.calls[-1][1]['run'] is False
