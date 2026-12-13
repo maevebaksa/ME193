@@ -26,7 +26,7 @@ On Windows double-click `scripts/launch-controller.cmd` to open the native demo,
 
 On the fixed-foot outward120 robot, choose a gait while disarmed to select it without moving. Arm and finish Stand before testing. **Tapping a gait while armed immediately runs one forward cycle**, including when you pick the current gait again. Pause holds the current pose. Use L1 and the stick for continuous driving. The selector follows the Pi's active gait. The Pi checks the selected definition against its installed copy. Update both devices if the versions differ.
 
-Walks are 01 Supported crawl, 02 Recovered crawl, 03 Slow crawl, 04 Straight trot, 05 Speed trot, 06 High clearance and 07 Tall trot. Basic Stand uses the original 200 mm centered stance. Trot Stand holds the selected trot at phase zero for a level four-foot start, including saved trims. With a crawl selected, it uses the 07 stance and leaves the crawl selected. Neither button starts walking. The menu skips stale uploads, passive-foot files and incompatible entries.
+Walks are 01 Supported crawl, 02 Recovered crawl, 03 Slow crawl, 04 Straight trot, 05 Speed trot, 06 High clearance, 07 Tall trot and 08 Quick trot. Basic Stand uses the original 200 mm centered stance. Trot Stand holds the selected trot at phase zero for a level four-foot start, including saved trims. With a crawl selected, it uses the 07 stance and leaves the crawl selected. Neither button starts walking. The menu skips stale uploads, passive-foot files and incompatible entries.
 
 The left stick moves and turns; the right stick moves the two arm axes. Hold L1 to enable manual input. Touch pads use the Hold to move button. A activates the focused menu control; hold X to pump, let go to hold, press Y to vent and B emergency-stops. Open **Drive → Pneumatics** for manual pump and valve buttons. Drive shows live output state. X runs the pump at full duty while held. Letting go stops only the pump. The valve stays energized until Y releases it. Holding X again tops up pressure. Y takes priority over X. The touchscreen follows the same sequence. If pressure leaks back through the stopped pump, use a check valve on the pump side of the solenoid. Update both the Pi and Deck for these controls. Either Off button, Disarm, E-stop or a watchdog timeout also ends the grab. Manual On buttons alone use timed pulses. Home and Stand use the hardware standing pose described below for v4. Shutdown and Disarm retain their configured behavior. L1 is the Deck left shoulder button above L2. For straight-only gaits, sideways stick input is ignored while forward/backward and arm control continue.
 
@@ -78,3 +78,26 @@ Pause motion and open **System → Watchdog**. The Pi saves the mode across rest
 Adaptive scales gait progression, placement and joint rate limits together. The 50 Hz loop, waits and arm controls keep their ordinary timing. The header shows a percentage of the selected speed while adapting. For example, 50% of a 50% speed setting is 25% of nominal speed.
 
 In ten-cycle MuJoCo runs from Stand at 50%, using estimated fixed-tip geometry and contact friction coefficients of 0.8 and 1.2, 07 reached 5.5 and 5.8 degrees peak body tilt. The baseline 04 reached 15.9 and 18.7 degrees with the tracking pause disabled. The new gait traveled 98 and 82 cm forward with 30 and 19 cm of lateral displacement. It remains slower and can still veer. Simulated position feedback triggered a front-left knee pause during 07 entry at 25% and 100% on the higher-friction surface. Start with a supported 50% trial. Real servo timing, floor grip and tracking remain unverified.
+
+
+## 08 Quick trot
+
+Select 08 while disarmed, arm, run Trot Stand and wait five seconds. Start at 50% with Adaptive enabled. The first tap while armed runs one cycle. The 247 mm stance and 52 mm minimum outward reach match 07. Compared with 07, the nominal cadence increases by 36%, the stroke shortens from 85 to 80 mm and the lift drops from 16 to 14 mm. Both gaits are straight-only.
+
+In 30-second fixed-tip MuJoCo tests starting in Trot Stand at 50% with simulated Adaptive feedback, the results were as follows. Lateral offset is the absolute final displacement perpendicular to the initial heading.
+
+| Gait | Friction | Forward speed (cm/s) | Lateral offset (cm) | Peak tilt (deg) |
+| --- | ---: | ---: | ---: | ---: |
+| 07 | 0.8 | 5.12 | 3.10 | 5.60 |
+| 08 | 0.8 | 8.34 | 12.63 | 3.28 |
+| 07 | 1.2 | 3.72 | 12.72 | 6.95 |
+| 08 | 1.2 | 6.83 | 13.64 | 5.21 |
+
+08 gained speed with more drift, especially at lower friction. At 100% and friction 1.2, Adaptive reduced the pace to a quarter of the request during part of the trial and 08 was slower than 07. Actual grip, feedback timing and motor torque are unmeasured. The screening script uses the local replacement shank meshes and runs without the feedback watchdog. Candidate 15 was selected after additional Adaptive comparisons.
+
+
+## 09 Pivot left and 10 Pivot right
+
+Select the direction while disarmed. Arm, use Trot Stand with the robot supported, then wait five seconds. Tap the selected pivot while armed for one cycle. Hold L1 and move the left stick horizontally for continuous turning in either direction. Forward repeats the selected direction and backward reverses it. Release L1 to pause. When switching from another stance, the Pi allows five seconds for foot placement before starting the selected turn. Pause cancels the queued turn while placement finishes.
+
+The pivots share a level 247 mm deep stance and alternate diagonal support with 6 mm of lift. At 50% with Adaptive enabled, 30-second fixed-tip simulations from the planted pivot pose turned 12.5–24.8 degrees left or 10.3–25.1 degrees right. Peak tilt stayed within 2.23 degrees and the modeled center of mass stayed within 5.8 cm of its start. Tests used friction coefficients 0.8 and 1.2. The angles depend on grip, so use visual feedback. Transitioning from a walking pose can cause greater tilt and drift.

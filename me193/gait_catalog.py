@@ -14,6 +14,9 @@ WALKS = {
     'four-leg-speed': '05  Speed trot',
     'four-leg-high-clearance': '06  High clearance',
     'tall-trot': '07  Tall trot',
+    'quick-trot': '08  Quick trot',
+    'pivot-left': '09  Pivot left',
+    'pivot-right': '10  Pivot right',
 }
 
 

@@ -27,18 +27,32 @@ LEGS=('fl','fr','rl','rr')
 SHANK_MESH={'fl':'part_040','rl':'part_050','rr':'part_060','fr':'part_070'}
 
 
-def build_model(foot_mode='bare',timestep=.001):
+def build_model(foot_mode='bare',timestep=.001,tip_dir=None):
+    if tip_dir is not None and foot_mode!='bare':raise ValueError('Fixed tips require bare shanks')
     if foot_mode not in ('bare','hinged'):raise ValueError('Expected bare or hinged')
     path=ROOT/'models/cad_mass_v5/robot.xml'
     tree=ET.fromstring(path.read_text());compiler=tree.find('compiler')
     meshdir=compiler.get('meshdir','')
     for mesh in tree.findall('asset/mesh'):
         mesh.set('file',str((path.parent/meshdir/mesh.get('file')).resolve()))
+        if tip_dir is not None and mesh.get('name') in SHANK_MESH.values():
+            mesh.set('file',str((Path(tip_dir)/Path(mesh.get('file')).name).resolve()))
     compiler.attrib.pop('meshdir',None)
     settings=configure_stiff_stops(tree,timestep,max(.001,2*timestep))
     removed_mass=0.
     for leg in LEGS:
         lower=tree.find(f".//body[@name='{leg}_lower']")
+        if tip_dir is not None:
+            # Same estimated 9 g addition and parallel-axis correction as the fixed-tip trials.
+            inert=lower.find('inertial')
+            mass=float(inert.get('mass'));extra=.009
+            pos=np.fromstring(inert.get('pos'),sep=' ')
+            tip=np.fromstring(lower.find('site').get('pos'),sep=' ')*.92
+            d=tip-pos
+            delta=mass*extra/(mass+extra)*(d@d*np.eye(3)-np.outer(d,d))
+            inertia=np.fromstring(inert.get('fullinertia'),sep=' ')+delta[[0,1,2,0,0,1],[0,1,2,1,2,2]]
+            inert.set('mass',str(mass+extra));inert.set('pos',' '.join(map(str,pos+d*extra/(mass+extra))))
+            inert.set('fullinertia',' '.join(map(str,inertia)))
         # All other shank geoms are visual-only; retain exactly that CAD mesh.
         ET.SubElement(lower,'geom',name=leg+'_shank_contact',type='mesh',mesh=SHANK_MESH[leg],
                       group='3',rgba='.3 .5 .9 .25',friction='.6 .005 .0001',priority='1')
@@ -51,6 +65,9 @@ def build_model(foot_mode='bare',timestep=.001):
               model_mass_kg=float(model.body_mass.sum()),stop_settings=settings,
               collision_change='Identical CAD shank convex collision enabled in both variants; bare pad subtrees removed completely.',
               collision_caveat='Convex hull closes fork/pin holes and may bridge concavities. No rounded cap, rubber pad or mechanical latch added.')
+    if tip_dir is not None:
+        info.update(collision_change='Fixed-tip meshes with 9 g added per leg',
+                    collision_caveat='Convex tip hulls and assumed friction. No contact compliance fit.')
     return model,json.loads(path.with_name('profile.json').read_text()),info
 
 
@@ -71,13 +88,13 @@ def collision_floor(model,data):
 
 
 def run_trial(gait,foot_mode='bare',duration=30.,scale=.25,mu=None,timestep=.001,
-              record_dir=None,video=False,settle=3.):
+              record_dir=None,video=False,settle=3.,tip_dir=None):
     wall=time.monotonic();gait=validate_gait(gait)
     if gait['model_id']!=MODEL_ID:raise ValueError('Requires outward-v2 gait')
     if not duration>settle>=0 or not 0<scale<=1:raise ValueError('Invalid timing')
     mu=(.6 if foot_mode=='bare' else 1.8) if mu is None else mu
     if not math.isfinite(mu) or mu<0:raise ValueError('Invalid friction')
-    model,profile,model_info=build_model(foot_mode,timestep);data=mujoco.MjData(model)
+    model,profile,model_info=build_model(foot_mode,timestep,tip_dir);data=mujoco.MjData(model)
     config=json.loads((ROOT/'configs/robot-forward120.json').read_text())
     names=list(gait['joints']);jids=np.array([model.joint(n).id for n in names])
     qids=model.jnt_qposadr[jids];vids=model.jnt_dofadr[jids]
@@ -223,6 +240,8 @@ def run_trial(gait,foot_mode='bare',duration=30.,scale=.25,mu=None,timestep=.001
         support_loss_definition='Fewer than three intended end contacts carrying >=1N; RL subset checks other three during planned >=3mm RL lift.',
         peak_sampling='Tracking, torque utilization, body tilt/roll, RL swing roll, fall and stop overtravel evaluated every physics step. Contact time/slip metrics sampled at20ms.',
         intended_contact_definition='Hinged pad or retained shank contact within 40mm of distal pin. Ground contact on other robot geoms or proximal shank counts as unintended.')
+    if tip_dir is not None:
+        result['caveat']='Estimated fixed-tip inertia, torque-speed envelope and friction. No physical validation.'
     if path:
         (path/'metrics.json').write_text(json.dumps(result,indent=2)+'\n')
         with (path/'trace.csv').open('w',newline='') as f:

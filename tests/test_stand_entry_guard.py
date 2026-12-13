@@ -32,7 +32,7 @@ def test_disarm_always_interrupts_stand():
     assert not runtime.armed and not runtime.stand_in_progress
 
 
-@pytest.mark.parametrize('slug',['four-leg-fast','four-leg-speed','four-leg-high-clearance','tall-trot'])
+@pytest.mark.parametrize('slug',['four-leg-fast','four-leg-speed','four-leg-high-clearance','tall-trot','quick-trot','pivot-left','pivot-right'])
 def test_trot_stand_holds_level_start_and_keeps_arm(slug):
     from me193.leg_coordinates import planar_fk
     c=json.loads((ROOT/'configs/robot-forward120.json').read_text())
@@ -56,3 +56,55 @@ def test_trot_stand_holds_level_start_and_keeps_arm(slug):
         def xy(p):return planar_fk(p[leg+'_hip'],p[leg+'_knee'])
         x,z=xy(g['trajectory']['frames'][0]['positions'])
         assert xy(r.hardware.positions)==pytest.approx((x,z-(.001 if leg=='fr' else 0)))
+
+
+@pytest.mark.parametrize('side',['left','right'])
+def test_pivot_direction_and_stand_entry(side):
+    from me193.gait_catalog import fingerprint
+    from me193.shared import sample_gait
+    from me193.robot.standing import standing_pose
+    c=json.loads((ROOT/'configs/robot-forward120.json').read_text())
+    c['gait_speed_scale']=.5
+    now=[0.]
+    def gait(s):
+        return json.loads((ROOT/f'gaits/forward120/pivot-{s}.json').read_text())
+    g=gait(side)
+    r=RobotRuntime(c,[g],clock=lambda:now[0])
+    other='right' if side=='left' else 'left'
+    mirror=gait(other)
+    for i in range(96):
+        t=i/96
+        assert sample_gait(g,t,side)==pytest.approx(sample_gait(g,t))
+        assert sample_gait(g,t,other)==pytest.approx(sample_gait(mirror,t))
+    r.dispatch('arm',{})
+    r.hardware.move(standing_pose(c))
+    payload=dict(id=g['id'],fingerprint=fingerprint(g),run=True)
+    r.dispatch('gait_run',payload)
+    assert r.stand_in_progress and len(r.steps)==2
+    def tick(count):
+        for _ in range(count):
+            now[0]+=.02
+            r.last_seen=now[0]
+            r.tick()
+    tick(200)
+    assert r.step_command=='wait' and r.phase_time==0
+    tick(170)
+    assert not r.stand_in_progress and not r.steps and r.step_command is None
+    assert r.phase_time==pytest.approx(1.,abs=.011)
+    r.dispatch('gait_run',payload)
+    assert not r.stand_in_progress
+    tick(20)
+    r.dispatch('estop',{})
+    assert not r.armed and not r.steps
+
+
+def test_pause_cancels_turn_queued_after_setup():
+    from me193.gait_catalog import fingerprint
+    c=json.loads((ROOT/'configs/robot-forward120.json').read_text())
+    g=json.loads((ROOT/'gaits/forward120/pivot-left.json').read_text())
+    r=RobotRuntime(c,[g])
+    r.dispatch('arm',{})
+    r.dispatch('gait_run',dict(id=g['id'],fingerprint=fingerprint(g),run=True))
+    r.tick()
+    r.dispatch('manual',{})
+    assert not r.steps and r.step_command=='wait'

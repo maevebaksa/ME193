@@ -87,6 +87,13 @@ def test_cli_writes_forward120_service_without_starting_it(tmp_path):
 
 def test_all_active_gaits_have_new_model_and_match_generated_bundle():
     expected=module.make_gaits(ROOT)
+    legacy=set(expected)
+    from scripts.optimize_tall_trot import build as quick, GRID, tall_baseline
+    from scripts.build_pivots import pivot
+    expected['tall-trot']=tall_baseline()
+    expected['quick-trot']=quick(GRID[15])
+    for side in ('left','right'):
+        expected['pivot-'+side]=pivot(side)
     from scripts.build_high_clearance_gait import build
     expected['four-leg-high-clearance']=build(ROOT)
     from scripts.build_passive_foot_crawl import build as build_crawl
@@ -101,7 +108,7 @@ def test_all_active_gaits_have_new_model_and_match_generated_bundle():
         assert gait['id']=='hardware-outward120-'+choice
         saved=json.loads((ROOT/f'gaits/forward120/{choice}.json').read_text())
         assert module.equivalent(saved,gait)
-        if choice not in ('four-leg-high-clearance','passive-foot-crawl','recovered-crawl','supported-crawl'):
+        if choice in legacy:
             assert json.loads((ROOT/f'gaits/archive-forward120-global-x/{choice}.json').read_text())['model_id']=='me193-hardware-forward120-v1'
 
 

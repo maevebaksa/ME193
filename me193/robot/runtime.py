@@ -14,7 +14,7 @@ from me193.shared import sample_gait, validate_gait, LOGICAL_SERVO_IDS
 from me193.gait_catalog import fingerprint, fixed_foot_catalog
 from me193.foot_diagnostics import LEGS, MODEL_ID, apply_trims
 from .ble import BeaconScanner
-from .trot_entry import TALL_ID, TrotEntry, DURATION as ENTRY_DURATION
+from .trot_entry import STAGED_IDS, TrotEntry, DURATION as ENTRY_DURATION
 from .hardware import DryRunHardware, LX16Hardware, ReaddressUncertain, servo_id, validate_config
 
 
@@ -498,10 +498,12 @@ class RobotRuntime:
             run = payload.get('run') is True
             if run and not self.armed:
                 raise ValueError('Disarmed. Choose the gait again.')
+            setup = self.pivot_setup(gait) if run else []
             self.hold_for_gait_change()
             self.gait_id = gait['id']
             if run:
-                self.steps = [{'command':'forward', 'cycles':1}]
+                self.stand_in_progress = bool(setup)
+                self.steps = setup + [{'command':'forward', 'cycles':1}]
             return
         if kind in ('gait_upload', 'gait_select'):
             if self.stand_in_progress:
@@ -532,12 +534,22 @@ class RobotRuntime:
             raise ValueError('Arm the robot first')
         if kind == 'manual':
             if self.stand_in_progress:
-                return  # Do not interrupt the timed Stand with a future cached pose.
+                # A release cancels queued walking without interrupting the stand.
+                if not any(payload.get(k,0) for k in self.manual):
+                    self.steps = self.steps[:1] if self.step_command is None else []
+                return
             values = {key: finite(payload.get(key, 0), -1, 1) for key in self.manual}
             if values['turn'] and not self.turning_allowed():
                 values['turn'] = 0.
             self.steps.clear()
             self.step_command = None
+            if (values['forward'] or values['turn']) and self.phase_time==0:
+                setup = self.pivot_setup(self.gaits.get(self.gait_id))
+                if setup:
+                    self.manual = dict.fromkeys(self.manual,0.)
+                    self.steps = setup
+                    self.stand_in_progress = True
+                    return
             self.manual = values
         elif kind == 'servo':
             if self.stand_in_progress:raise ValueError('Wait for Stand to finish before positioning a joint')
@@ -567,7 +579,7 @@ class RobotRuntime:
             if self.stand_in_progress and kind == 'script':raise ValueError('Wait for Stand to finish before starting a path')
             if kind == 'trot_stand':
                 from .standing import trot_stance
-                ids = [TALL_ID, 'hardware-outward120-four-leg-fast',
+                ids = [*STAGED_IDS,'hardware-outward120-pivot-left','hardware-outward120-pivot-right', 'hardware-outward120-four-leg-fast',
                        'hardware-outward120-four-leg-speed', 'hardware-outward120-four-leg-high-clearance']
                 trot = self.gaits.get(self.gait_id) if self.gait_id in ids else next(
                     (self.gaits[i] for i in ids if i in self.gaits), None)
@@ -588,13 +600,27 @@ class RobotRuntime:
             checked = self.validate_steps(steps)
             if kind in ('home','startup','trot_stand') and self.tracking:
                 self.tracking.reset()
-            self.stand_in_progress = kind in ('home','startup','trot_stand') and self.config.get('model_id') == 'me193-hardware-outward120-v2'
+            self.stand_in_progress = kind in ('home','startup','trot_stand') and self.config.get('model_id') == MODEL_ID
+            if kind=='script' and checked and checked[0]['command'] in ('forward','backward','left','right'):
+                setup=self.pivot_setup(self.gaits.get(self.gait_id))
+                if setup:
+                    self.stand_in_progress=True
+                    checked=setup+checked
             self.manual = dict.fromkeys(self.manual, 0.)
             self.steps = checked
             self.step_command = None
             self.step_remaining = 0
         else:
             raise ValueError(f'Unknown command: {kind}')
+
+    def pivot_setup(self, gait):
+        if not gait or not gait.get('metadata',{}).get('pivot_direction'):
+            return []
+        from .standing import trot_stance
+        pose=trot_stance(self.config,gait)
+        if all(abs(self.hardware.positions[n]-q)<.04 for n,q in pose.items()):
+            return []
+        return self.validate_steps([dict(command='pose',positions=pose,duration_s=5.)])
 
     def turning_allowed(self):
         return self.gaits.get(self.gait_id,{}).get('metadata',{}).get('allow_turning',True)
@@ -709,13 +735,16 @@ class RobotRuntime:
         if self.step_command:
             forward = {'forward': 1, 'backward': -1}.get(self.step_command, 0)
             turn = {'left': -1, 'right': 1}.get(self.step_command, 0)
+        if gait and gait.get('metadata',{}).get('pivot_direction') and turn:
+            # Never blend opposing trajectories on diagonal stick input.
+            forward = 0.
         self.previous_factor = factor
         if gait and (forward or turn):
             trajectory = 'trajectory' in gait
             drive_rate = min(1.,abs(forward)+abs(turn)) if trajectory else 1.
             delta = dt * self.gait_speed_scale * drive_rate * factor
             entry_targets = None
-            if gait['id'] == TALL_ID and self.config.get('model_id') == MODEL_ID:
+            if gait['id'] in STAGED_IDS and self.config.get('model_id') == MODEL_ID:
                 if self.phase_time == 0 and self.trot_entry is None:
                     entry = TrotEntry(self.config,self.hardware.positions,gait)
                     if entry.needed:

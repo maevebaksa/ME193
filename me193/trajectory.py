@@ -37,8 +37,13 @@ def sample_trajectory(gait,t,command='forward'):
     if not math.isfinite(t):raise ValueError('Trajectory time must be finite')
     if command not in ('forward','backward','left','right'):raise ValueError('Unknown trajectory command')
     frames=gait['trajectory']['frames'];phases=[f['phase'] for f in frames];result={}
+    pivot=gait.get('metadata',{}).get('pivot_direction')
     for name in gait['joints']:
         reverse=command=='backward' or (command=='left' and name.startswith(('fl_','rl_'))) or (command=='right' and name.startswith(('fr_','rr_')))
+        # A pivot already encodes counter-travel. Reverse the entire cycle
+        # for the other direction so both supporting legs stay synchronized.
+        if pivot in ('left','right') and command in ('left','right'):
+            reverse=command!=pivot
         phase=(((-1 if reverse else 1)*t*gait['frequency_hz']))%1
         i=bisect.bisect_right(phases,phase)-1;j=(i+1)%len(frames)
         end=phases[j] if j else 1.
