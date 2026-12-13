@@ -579,7 +579,8 @@ class RobotRuntime:
             if self.stand_in_progress and kind == 'script':raise ValueError('Wait for Stand to finish before starting a path')
             if kind == 'trot_stand':
                 from .standing import trot_stance
-                ids = [*STAGED_IDS,'hardware-outward120-bank-left','hardware-outward120-bank-right',
+                ids = [*STAGED_IDS,'hardware-outward120-banked-pivot',
+                       'hardware-outward120-bank-left','hardware-outward120-bank-right',
                        'hardware-outward120-pivot-left','hardware-outward120-pivot-right', 'hardware-outward120-four-leg-fast',
                        'hardware-outward120-four-leg-speed', 'hardware-outward120-four-leg-high-clearance']
                 trot = self.gaits.get(self.gait_id) if self.gait_id in ids else next(

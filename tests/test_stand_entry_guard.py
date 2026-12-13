@@ -32,7 +32,7 @@ def test_disarm_always_interrupts_stand():
     assert not runtime.armed and not runtime.stand_in_progress
 
 
-@pytest.mark.parametrize('slug',['four-leg-fast','four-leg-speed','four-leg-high-clearance','tall-trot','quick-trot','pivot-left','pivot-right','bank-left','bank-right'])
+@pytest.mark.parametrize('slug',['four-leg-fast','four-leg-speed','four-leg-high-clearance','tall-trot','quick-trot','pivot-left','pivot-right','bank-left','bank-right','banked-pivot'])
 def test_trot_stand_holds_level_start_and_keeps_arm(slug):
     from me193.leg_coordinates import planar_fk
     c=json.loads((ROOT/'configs/robot-forward120.json').read_text())
@@ -127,3 +127,23 @@ def test_bank_extends_only_outside_pair(side):
             level = 244 - 10*(max(zs)-z)/(max(zs)-min(zs))
             extra = 3*sin(2*pi*f['phase'])**2 if leg[1] != side[0] else 0
             assert depth(f) == pytest.approx(level + extra)
+
+
+def test_banked_pivot_mirrors_and_rotates_during_lift():
+    from scripts.build_pivots import pivot
+    from me193.shared import sample_gait
+    from me193.leg_coordinates import planar_fk
+    g = pivot('left', banked=True)
+    right = pivot('right', banked=True)
+    for i in range(192):
+        t = i/192
+        for cmd in ('right', 'backward'):
+            assert sample_gait(g,t,cmd) == pytest.approx(sample_gait(right,t))
+    for t, swing, support in ((.25,'fr','rr'), (.75,'rr','fr')):
+        def foot(time, leg):
+            p = sample_gait(g,time)
+            return planar_fk(p[leg+'_hip'], p[leg+'_knee'])
+        assert foot(t,swing)[1] == pytest.approx(.241)
+        assert foot(t,support)[1] == pytest.approx(.249)
+        # Most travel must occur by maximum clearance.
+        assert abs(foot(t,support)[0]-foot(t-.25,support)[0]) > .028

@@ -44,10 +44,16 @@ def sample_trajectory(gait,t,command='forward'):
         # for the other direction so both supporting legs stay synchronized.
         if pivot in ('left','right') and command in ('left','right'):
             reverse=command!=pivot
+        source=name
+        if reverse and pivot and gait['metadata'].get('mirror_pivot'):
+            # Reversing time would bank outward and delay the turning stroke.
+            if name.startswith(('fl_', 'fr_', 'rl_', 'rr_')):
+                source=name[0]+('r' if name[1]=='l' else 'l')+name[2:]
+            reverse=False
         phase=(((-1 if reverse else 1)*t*gait['frequency_hz']))%1
         i=bisect.bisect_right(phases,phase)-1;j=(i+1)%len(frames)
         end=phases[j] if j else 1.
         ratio=(phase-phases[i])/(end-phases[i])
-        a=frames[i]['positions'][name];b=frames[j]['positions'][name]
+        a=frames[i]['positions'][source];b=frames[j]['positions'][source]
         result[name]=a+(b-a)*ratio
     return result

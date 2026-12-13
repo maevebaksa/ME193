@@ -109,3 +109,11 @@ Use 11 or 12 for a forward arc. Use 09 or 10 for a tighter pivot. Straight 06 re
 These turns preserve 06's cadence and normalized foot paths. Lift is reduced to 10 mm. The outside pair extends up to 3 mm as diagonal support develops, returning to a level 244 mm stance at phase zero. The bank follows gait phase and cannot sense body roll or contact force.
 
 In four matched six-cycle time windows at 50% with Adaptive, the 3 mm extension reduced peak-to-peak roll by 13-41% compared with the same arcs at zero extension. In separate 30-second fixed-tip simulations from Trot Stand at friction 0.8 and 1.2, heading changed 18.6-23.7 degrees, forward displacement was 19-31 cm and peak tilt stayed below 3.31 degrees. No physical trials yet.
+
+## 13 Banked pivot
+
+Select while disarmed, arm and use Trot Stand. Wait five seconds. Hold L1 and steer horizontally with the left stick. Selecting while armed runs one left cycle after stance setup. Forward turns left and backward turns right. Pause before changing direction.
+
+The opposing diagonal lifts 6 mm while the outside supporting leg extends 2 mm. The planted feet complete about 74% of their 40 mm sweep by peak lift, then slow toward touchdown. Both sides share the same level start. Timing is open loop and follows commanded lift, without a contact sensor.
+
+At 50% over 20 seconds from the planted pose, four fixed-tip MuJoCo trials (left/right at friction 0.8 and 1.2, 50 Hz slew, no watchdog intervention) produced 8.6 to 18.4 degrees of rotation. Final displacement was at most 5.2 cm and peak tilt was below 2.55 degrees. In matching trials 11/12 traveled 14 to 21 cm forward and peaked at 3.31 degrees. Higher grip reduced rotation, especially turning right. Hardware performance is unverified.

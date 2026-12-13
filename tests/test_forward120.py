@@ -93,6 +93,7 @@ def test_all_active_gaits_have_new_model_and_match_generated_bundle():
     from scripts.build_banked_trot import bank
     expected['tall-trot']=tall_baseline()
     expected['quick-trot']=quick(GRID[15])
+    expected['banked-pivot']=pivot('left',banked=True)
     for side in ('left','right'):
         expected['pivot-'+side]=pivot(side)
         expected['bank-'+side]=bank(side)
