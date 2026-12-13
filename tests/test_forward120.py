@@ -90,10 +90,12 @@ def test_all_active_gaits_have_new_model_and_match_generated_bundle():
     legacy=set(expected)
     from scripts.optimize_tall_trot import build as quick, GRID, tall_baseline
     from scripts.build_pivots import pivot
+    from scripts.build_banked_trot import bank
     expected['tall-trot']=tall_baseline()
     expected['quick-trot']=quick(GRID[15])
     for side in ('left','right'):
         expected['pivot-'+side]=pivot(side)
+        expected['bank-'+side]=bank(side)
     from scripts.build_high_clearance_gait import build
     expected['four-leg-high-clearance']=build(ROOT)
     from scripts.build_passive_foot_crawl import build as build_crawl

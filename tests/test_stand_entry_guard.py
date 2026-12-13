@@ -32,7 +32,7 @@ def test_disarm_always_interrupts_stand():
     assert not runtime.armed and not runtime.stand_in_progress
 
 
-@pytest.mark.parametrize('slug',['four-leg-fast','four-leg-speed','four-leg-high-clearance','tall-trot','quick-trot','pivot-left','pivot-right'])
+@pytest.mark.parametrize('slug',['four-leg-fast','four-leg-speed','four-leg-high-clearance','tall-trot','quick-trot','pivot-left','pivot-right','bank-left','bank-right'])
 def test_trot_stand_holds_level_start_and_keeps_arm(slug):
     from me193.leg_coordinates import planar_fk
     c=json.loads((ROOT/'configs/robot-forward120.json').read_text())
@@ -108,3 +108,22 @@ def test_pause_cancels_turn_queued_after_setup():
     r.tick()
     r.dispatch('manual',{})
     assert not r.steps and r.step_command=='wait'
+
+
+@pytest.mark.parametrize('side', ['left', 'right'])
+def test_bank_extends_only_outside_pair(side):
+    from math import sin, pi
+    from me193.leg_coordinates import planar_fk
+    from scripts.build_banked_trot import bank
+    source = json.loads((ROOT/'gaits/forward120/four-leg-high-clearance.json').read_text())
+    g = bank(side)
+    assert g['frequency_hz'] == source['frequency_hz']
+    for leg in ('fl', 'fr', 'rl', 'rr'):
+        def depth(frame):
+            p = frame['positions']
+            return planar_fk(p[leg+'_hip'], p[leg+'_knee'])[1]*1000
+        zs = [depth(f) for f in source['trajectory']['frames']]
+        for z, f in zip(zs, g['trajectory']['frames'], strict=True):
+            level = 244 - 10*(max(zs)-z)/(max(zs)-min(zs))
+            extra = 3*sin(2*pi*f['phase'])**2 if leg[1] != side[0] else 0
+            assert depth(f) == pytest.approx(level + extra)

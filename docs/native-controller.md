@@ -101,3 +101,11 @@ In 30-second fixed-tip MuJoCo tests starting in Trot Stand at 50% with simulated
 Select the direction while disarmed. Arm, use Trot Stand with the robot supported, then wait five seconds. Tap the selected pivot while armed for one cycle. Hold L1 and move the left stick horizontally for continuous turning in either direction. Forward repeats the selected direction and backward reverses it. Release L1 to pause. When switching from another stance, the Pi allows five seconds for foot placement before starting the selected turn. Pause cancels the queued turn while placement finishes.
 
 The pivots share a level 247 mm deep stance and alternate diagonal support with 6 mm of lift. At 50% with Adaptive enabled, 30-second fixed-tip simulations from the planted pivot pose turned 12.5–24.8 degrees left or 10.3–25.1 degrees right. Peak tilt stayed within 2.23 degrees and the modeled center of mass stayed within 5.8 cm of its start. Tests used friction coefficients 0.8 and 1.2. The angles depend on grip, so use visual feedback. Transitioning from a walking pose can cause greater tilt and drift.
+
+## 11 Bank left and 12 Bank right
+
+Use 11 or 12 for a forward arc. Use 09 or 10 for a tighter pivot. Straight 06 remains available. Select while disarmed, arm, then use Trot Stand with support and wait five seconds. Tap the selected gait while armed for one cycle or hold L1 and push forward to repeat. Choose the other gait to change direction. Horizontal steering is disabled for these arcs. Use 50% and Adaptive for initial supported tests.
+
+These turns preserve 06's cadence and normalized foot paths. Lift is reduced to 10 mm. The outside pair extends up to 3 mm as diagonal support develops, returning to a level 244 mm stance at phase zero. The bank follows gait phase and cannot sense body roll or contact force.
+
+In four matched six-cycle time windows at 50% with Adaptive, the 3 mm extension reduced peak-to-peak roll by 13-41% compared with the same arcs at zero extension. In separate 30-second fixed-tip simulations from Trot Stand at friction 0.8 and 1.2, heading changed 18.6-23.7 degrees, forward displacement was 19-31 cm and peak tilt stayed below 3.31 degrees. No physical trials yet.

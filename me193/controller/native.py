@@ -820,7 +820,7 @@ class MissionControl(QWidget):
                     self.on_failed(kind,'Pi did not confirm the chosen gait.');return
                 self.on_telemetry(state);self.finish_gait_switch()
                 count=state.get('script',{}).get('remaining',0)
-                self.message('Setting pivot stance, then one turn.' if count>1 else 'One cycle started.' if count else 'Gait selected.')
+                self.message('Setting turn stance, then one turn.' if count>1 else 'One cycle started.' if count else 'Gait selected.')
                 return
             if kind=='stop_motion' and self.gait_switch_stage=='stopping':
                 self.gait_switch_stage='uploading'

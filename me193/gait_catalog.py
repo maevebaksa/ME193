@@ -17,6 +17,8 @@ WALKS = {
     'quick-trot': '08  Quick trot',
     'pivot-left': '09  Pivot left',
     'pivot-right': '10  Pivot right',
+    'bank-left': '11  Bank left',
+    'bank-right': '12  Bank right',
 }
 
 
