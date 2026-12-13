@@ -12,7 +12,7 @@ WALKS = {
     'manual-baseline': '03  Slow crawl',
     'four-leg-fast': '04  Straight trot',
     'four-leg-speed': '05  Speed trot',
-    'four-leg-high-clearance': '06  High clearance',
+    'four-leg-high-clearance': '06  Supported trot',
     'tall-trot': '07  Tall trot',
     'quick-trot': '08  Quick trot',
     'pivot-left': '09  Pivot left',

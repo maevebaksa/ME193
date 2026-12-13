@@ -115,7 +115,8 @@ def test_bank_extends_only_outside_pair(side):
     from math import sin, pi
     from me193.leg_coordinates import planar_fk
     from scripts.build_banked_trot import bank
-    source = json.loads((ROOT/'gaits/forward120/four-leg-high-clearance.json').read_text())
+    from scripts.build_high_clearance_gait import original_trot
+    source = original_trot()
     g = bank(side)
     assert g['frequency_hz'] == source['frequency_hz']
     for leg in ('fl', 'fr', 'rl', 'rr'):

@@ -5,6 +5,7 @@ from pathlib import Path
 
 from me193.leg_coordinates import planar_fk, planar_ik
 from me193.shared import validate_gait
+from scripts.build_high_clearance_gait import original_trot
 
 DIRECTORY = Path(__file__).resolve().parents[1] / 'gaits/forward120'
 
@@ -12,7 +13,8 @@ DIRECTORY = Path(__file__).resolve().parents[1] / 'gaits/forward120'
 def bank(direction):
     if direction not in ('left', 'right'):
         raise ValueError('Unknown turn direction')
-    gait = json.loads((DIRECTORY / 'four-leg-high-clearance.json').read_text())
+    # Keep 11/12 independent of the straight gait's support corrections.
+    gait = original_trot()
     meta = gait['metadata']
     del meta['additional_pin_lift_m'], meta['frequency_scale']
     meta.update(source_gait_id=gait['id'], bank_direction=direction,

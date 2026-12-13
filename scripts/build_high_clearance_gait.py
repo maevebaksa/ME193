@@ -1,4 +1,4 @@
-"""Create an opt-in higher pin-clearance variant; never commands hardware."""
+"""Build straight gait 06 and retain the original reference for banked turns."""
 import copy
 import json
 import math
@@ -11,7 +11,7 @@ from me193.leg_coordinates import MODEL_ID, planar_fk, planar_ik
 from me193.shared import validate_gait
 
 
-def build(repo=ROOT):
+def original_trot(repo=ROOT):
     repo = Path(repo)
     source = json.loads((repo/'gaits/forward120/four-leg-fast.json').read_text())
     timing = json.loads((repo/'gaits/cad-clearance/four-leg-fast.json').read_text())['metadata']
@@ -42,6 +42,40 @@ def build(repo=ROOT):
     gait['metadata'].update(source_gait_id=source['id'], additional_pin_lift_m=.020,
         frequency_scale=.8, hardware_validated=False,
         verification='Kinematic test variant only. Passive foot angle, sole clearance and balance are not guaranteed.')
+    return validate_gait(gait)
+
+
+def build(repo=ROOT):
+    gait = original_trot(repo)
+    timing = json.loads((Path(repo)/'gaits/cad-clearance/four-leg-fast.json').read_text())['metadata']
+    duty = timing['duty_factor']
+    gait['name'] = 'Supported straight trot'
+    meta = gait['metadata']
+    del meta['additional_pin_lift_m']
+    meta.update(lift_scale=.32, stride_scale=.8, rear_support_mm=2, support_delay_cycles=.13,
+                support_duration_cycles=.25, reference_depth_mm=244,
+                verification='Fixed-tip simulation only. Phase-based extension, no contact sensing.')
+    frames = gait['trajectory']['frames']
+    for frame in frames:
+        p = frame['positions']
+        for leg in timing['leg_phase_cycles']:
+            hip, knee = leg+'_hip', leg+'_knee'
+            x, down = planar_fk(p[hip], p[knee])
+            # Scale both sides identically toward a taller neutral pose.
+            x = .09 + meta['stride_scale']*(x-.09)
+            reference = meta['reference_depth_mm'] / 1000
+            down = reference + (down-reference)*meta['lift_scale']
+            if leg in ('rl', 'rr'):
+                other = 'rl' if leg == 'rr' else 'rr'
+                opposite = (frame['phase'] + timing['leg_phase_cycles'][other]) % 1
+                u = (opposite-duty-meta['support_delay_cycles']) / meta['support_duration_cycles']
+                if 0 < u < 1:
+                    down += .001*meta['rear_support_mm']*math.sin(math.pi*u)**2
+            p[hip], p[knee] = planar_ik(x, down)
+    for name, joint in gait['joints'].items():
+        values = [f['positions'][name] for f in frames]
+        joint.update(offset_rad=(min(values)+max(values))/2,
+                     amplitude_rad=(max(values)-min(values))/2)
     return validate_gait(gait)
 
 
