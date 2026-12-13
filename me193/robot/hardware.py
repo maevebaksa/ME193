@@ -243,6 +243,9 @@ class LX16Hardware(DryRunHardware):
         for servo in getattr(self, 'servos', {}).values():
             try:
                 servo.move_stop()
+            except Exception:
+                pass
+            try:
                 servo.disable_torque()
             except Exception:
                 pass

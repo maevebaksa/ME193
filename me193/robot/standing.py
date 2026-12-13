@@ -1,6 +1,7 @@
 """Hardware standing reference, independent of CAD and walking gait phases."""
 import math
 
+from me193.foot_diagnostics import apply_trims
 from me193.leg_coordinates import MODEL_ID,UPPER_M,LOWER_M,planar_ik
 FORWARD120_MODEL = MODEL_ID
 
@@ -24,6 +25,7 @@ def standing_pose(config):
     for leg in ('fl', 'fr', 'rl', 'rr'):
         positions[leg + '_hip'] = hip
         positions[leg + '_knee'] = knee
+    apply_trims(config, positions)
     for name, value in positions.items():
         joint = config['joints'][name]
         if not joint['min_rad'] <= value <= joint['max_rad']:

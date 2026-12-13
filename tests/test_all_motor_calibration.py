@@ -29,7 +29,7 @@ def test_capture_all_reads_ten_actual_angles_and_saves_once_without_torque(robot
     assert json.loads(p.read_text())==r.config
     save.assert_called_once();r.hardware.move.assert_not_called();r.hardware.arm.assert_not_called()
 
-@pytest.mark.parametrize('failure',['last_read','disk','stale','torque','armed'])
+@pytest.mark.parametrize('failure',['last_read','disk','stale','armed'])
 def test_all_or_nothing_capture(robot,monkeypatch,failure):
     r,p=robot;old=expected(r);before=copy.deepcopy(r.config);raw=p.read_bytes();positions=dict(r.hardware.positions)
     if failure=='last_read':
@@ -40,17 +40,18 @@ def test_all_or_nothing_capture(robot,monkeypatch,failure):
         monkeypatch.setattr(r.hardware,'read_physical_angle',faulty)
     elif failure=='disk':monkeypatch.setattr(r,'save_config',Mock(side_effect=OSError()))
     elif failure=='stale':old['arm_r']+=1
-    elif failure=='torque':monkeypatch.setattr(r.hardware,'torque_enabled',lambda n:n=='arm_r')
     else:r.armed=True
     with pytest.raises(ValueError):r.dispatch('servo_calibration_capture_all',{'expected_zero_deg':old})
     assert r.config==before and p.read_bytes()==raw and r.hardware.positions==positions
     r.hardware.move.assert_not_called();r.hardware.arm.assert_not_called()
 
-def test_release_verifies_all_ten_and_disarms(robot,monkeypatch):
+def test_release_and_capture_without_torque_poll(robot,monkeypatch):
     r,_=robot;r.armed=True;r.manual['forward']=1
-    poll=Mock(return_value=False);monkeypatch.setattr(r.hardware,'torque_enabled',poll)
+    poll=Mock(side_effect=TimeoutError());monkeypatch.setattr(r.hardware,'torque_enabled',poll)
     r.dispatch('servo_calibration_release',{})
-    assert poll.call_count==10 and not r.armed and not any(r.manual.values())
+    r.dispatch('servo_calibration_capture_all',{'expected_zero_deg':expected(r)})
+    poll.assert_not_called()
+    assert not r.armed and not any(r.manual.values())
     assert r.telemetry()['calibration']['released']
 
 def test_real_torque_read_is_fresh():

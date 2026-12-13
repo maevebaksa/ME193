@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, 
     QLineEdit, QCheckBox, QProgressBar, QFrame, QScrollArea, QFileDialog, QListWidget,
     QPlainTextEdit, QPushButton)
 from .theme import STYLE, label, button, row, card, number, InlinePanel, InlineChoice, Pad, MaterialSlider
+from me193.foot_diagnostics import LEGS, MODEL_ID, lift_test
 from me193.shared import validate_gait, LOGICAL_SERVO_IDS
 from .pairing import save_pairing, forget_pairing, load_ssh_credentials, save_ssh_credentials, forget_ssh_credentials
 
@@ -265,7 +266,7 @@ class MissionControl(QWidget):
         d.actions.addWidget(button('Remove',remove));d.actions.addWidget(button('Save',save,'primary'));d.open()
     def build_system(self):
         page=QWidget();body=QHBoxLayout(page);body.setContentsMargins(0,0,0,0);body.setSpacing(16)
-        left,box=card();box.addWidget(label('Robot','heading'));self.ip=QLineEdit(getattr(self.backend,'host',self.prefs.get('ip','127.0.0.1')));self.port=number(getattr(self.backend,'port',self.prefs.get('port',19300)),1,65535);box.addLayout(row(self.ip,self.port));self.token=QLineEdit(getattr(self.backend,'token',os.environ.get('ME193_TOKEN','')));self.token.setEchoMode(QLineEdit.Password);self.token.setPlaceholderText('Pairing token · ME193_TOKEN');box.addWidget(self.token);box.addWidget(button('Connect',self.connect_robot,'primary'));self.demo_mode_button=button('Switch demo to motor setup',self.switch_demo_mode);self.demo_mode_button.setVisible(bool(self.config.get('_demo')));box.addWidget(self.demo_mode_button);box.addLayout(row(button('Reset E-stop',lambda:self.send('reset_estop')),button('Disarm',lambda:self.send('disarm'))));box.addStretch();box.addWidget(button('Assign motors',self.setup_dialog));box.addWidget(button('Calibrate joints',self.calibration_dialog));box.addWidget(button('Servo diagnostics',self.diagnostics_dialog));box.addWidget(button('Telemetry',self.telemetry_dialog));body.addWidget(left,1)
+        left,box=card();box.addWidget(label('Robot','heading'));self.ip=QLineEdit(getattr(self.backend,'host',self.prefs.get('ip','127.0.0.1')));self.port=number(getattr(self.backend,'port',self.prefs.get('port',19300)),1,65535);box.addLayout(row(self.ip,self.port));self.token=QLineEdit(getattr(self.backend,'token',os.environ.get('ME193_TOKEN','')));self.token.setEchoMode(QLineEdit.Password);self.token.setPlaceholderText('Pairing token · ME193_TOKEN');box.addWidget(self.token);box.addWidget(button('Connect',self.connect_robot,'primary'));self.demo_mode_button=button('Switch demo to motor setup',self.switch_demo_mode);self.demo_mode_button.setVisible(bool(self.config.get('_demo')));box.addWidget(self.demo_mode_button);box.addLayout(row(button('Reset E-stop',lambda:self.send('reset_estop')),button('Disarm',lambda:self.send('disarm'))));box.addStretch();box.addWidget(button('Assign motors',self.setup_dialog));box.addLayout(row(button('Calibrate joints',self.calibration_dialog),button('Foot trims',self.trim_dialog)));box.addWidget(button('Servo diagnostics',self.diagnostics_dialog));box.addWidget(button('Telemetry',self.telemetry_dialog));body.addWidget(left,1)
         box.addLayout(row(button('Pair over SSH',self.ssh_pair_dialog),button('Forget token',self.forget_token)))
         right,box=card();box.addWidget(label('Updates','heading'));self.repository=QLineEdit(self.prefs.get('repository','maevebaksa/ME193'));box.addWidget(self.repository);box.addWidget(button('Download latest gaits',self.download_gaits,'primary'));self.auto_gaits=QCheckBox('Check gaits every 10 minutes');self.auto_gaits.setChecked(bool(self.prefs.get('auto_gaits',False)));box.addWidget(self.auto_gaits);box.addWidget(button('Reload gait library',self.reload_gaits));hint=label('New gait downloads never activate automatically. Select a compatible gait while disarmed.','muted');hint.setWordWrap(True);box.addWidget(hint);box.addStretch();self.application_update_button=button('Update application',self.application_update);box.addWidget(self.application_update_button);box.addWidget(button('Update Pi',lambda:self.ssh_pair_dialog(update_pi=True)));box.addWidget(button('Exit',self.close));body.addWidget(right,1);self.pages.addWidget(page)
     def connect_robot(self):
@@ -350,6 +351,8 @@ class MissionControl(QWidget):
         for path in self.gait_dir.glob('*.json'):
             try:self.gaits.append(validate_gait(json.loads(path.read_text(encoding='utf-8'))))
             except (ValueError,OSError,KeyError):pass
+        if self.config.get('model_id') == MODEL_ID:
+            self.gaits.extend(lift_test(leg) for leg in ('fr','fl','rl','rr'))
         self.gait_choice.clear()
         for gait in self.gaits:self.gait_choice.addItem(gait['name'],gait['id'])
     def select_gait(self):
@@ -394,6 +397,24 @@ class MissionControl(QWidget):
                 else:self.message('Enable manual positioning first')
             box.addLayout(row(label(joint_title(joint)),value,button('Send',move)))
         d.open()
+    def trim_dialog(self):
+        saved=getattr(self,'telemetry',{}).get('foot_lift_mm')
+        if saved is None or self.config.get('model_id') != MODEL_ID:
+            self.message('Connect to an updated outward120 Pi to adjust foot trims.');return
+        panel,box=self.dialog('Foot trims (mm)')
+        hint=label('Positive lifts the foot. Negative lowers it. Pause before saving, then use Stand. Set all to 0 to reset.','muted')
+        hint.setWordWrap(True);box.addWidget(hint)
+        fields={}
+        for leg in LEGS:
+            field=number(saved.get(leg,0),-5,5,1)
+            field.setSingleStep(.5)
+            fields[leg]=field
+            box.addLayout(row(label(joint_title(leg)),button('-0.5',field.stepDown),field,button('+0.5',field.stepUp)))
+        def save():
+            if self.send('foot_lift_mm',{leg:field.value() for leg,field in fields.items()}):
+                panel.accept()
+        box.addWidget(button('Save foot trims',save,'primary'))
+        panel.open()
     def calibration_dialog(self):
         d,box=self.dialog('Calibrate straight joints');self.calibration_panel=d
         self.calibration_pending=False
@@ -425,7 +446,7 @@ class MissionControl(QWidget):
         ready=released and len(telemetry.get('setup',{}).get('assignments',{}))==10
         self.calibration_release_button.setEnabled(not pending)
         self.calibration_capture_button.setEnabled(ready and not pending)
-        self.calibration_feedback.setText('Waiting for robot…' if pending else 'All 10 straight positions saved. Motors remain released.' if released and feedback.get('saved_all') else 'Motors released. Straighten all ten joints, then save.' if released else '')
+        self.calibration_feedback.setText('Waiting for robot…' if pending else 'All 10 straight positions saved. Robot disarmed.' if released and feedback.get('saved_all') else 'Check motors move freely. Straighten all ten joints, then save.' if released else '')
     def center_trim_dialog(self):
         d,box=self.dialog('Servo center trim');self.trim_panel=d
         hint=label('Correct hub alignment without changing motor IDs. Disarm first. Saving changes the software center only; it does not move a motor.','muted');hint.setWordWrap(True);box.addWidget(hint)
@@ -561,7 +582,7 @@ class MissionControl(QWidget):
             self.calibration_pending=False
             if isinstance(result,dict) and 'telemetry' in result:self.on_telemetry(result['telemetry'])
             self.render_calibration(getattr(self,'telemetry',{}))
-            self.message('All 10 straight positions saved. Motors remain released.' if kind=='servo_calibration_capture_all' else 'Motors released. Straighten all ten joints by hand.');return
+            self.message('All 10 straight positions saved. Robot disarmed.' if kind=='servo_calibration_capture_all' else 'Release sent. Check all ten joints move freely.');return
         if kind=='servo_calibration_capture':
             self.message('Measured straight position saved. No motor moved.');return
         if kind=='servo_center':

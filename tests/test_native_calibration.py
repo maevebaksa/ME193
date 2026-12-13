@@ -82,3 +82,17 @@ def test_diagnostics_reads_updated_zero_without_reopening(window):
     panel.findChildren(QDoubleSpinBox)[0].setValue(120)
     [b for b in panel.findChildren(QPushButton) if b.text()=='Send'][0].click()
     assert abs(backend.calls[-1][1]['position_rad']-math.radians(-5)/assignments['fl_hip']['direction'])<1e-9
+
+
+def test_trim_panel_and_lift_list(window):
+    from PySide6.QtWidgets import QPushButton
+    widget,backend=window
+    widget.config['model_id']='me193-hardware-outward120-v2'
+    widget.reload_gaits()
+    assert 'stationary-lift-fr' in [g['id'] for g in widget.gaits]
+    widget.on_telemetry({'foot_lift_mm':{'fr':.5}})
+    widget.trim_dialog()
+    buttons=widget.overlays[-1].findChildren(QPushButton)
+    [b for b in buttons if b.text()=='+0.5'][1].click()
+    next(b for b in buttons if b.text()=='Save foot trims').click()
+    assert backend.calls[-1]==('foot_lift_mm',dict(fl=0,fr=1,rl=0,rr=0))

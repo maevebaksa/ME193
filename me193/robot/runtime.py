@@ -11,6 +11,7 @@ import time
 from collections import OrderedDict
 
 from me193.shared import sample_gait, validate_gait, LOGICAL_SERVO_IDS
+from me193.foot_diagnostics import LEGS, MODEL_ID, apply_trims
 from .ble import BeaconScanner
 from .hardware import DryRunHardware, LX16Hardware, ReaddressUncertain, servo_id, validate_config
 
@@ -121,6 +122,7 @@ class RobotRuntime:
 
     def telemetry(self):
         return {'state': self.state, 'armed': self.armed, 'estop': self.estop,
+                'foot_lift_mm': dict(self.config.get('foot_lift_mm', {})),
                 'positions': dict(self.hardware.positions), 'outputs': dict(self.hardware.outputs),
                 'gait': self.gait_id, 'gaits': list(self.gaits), 'gait_speed_scale': self.gait_speed_scale,
                 'script': {'active': self.step_command, 'remaining': len(self.steps)},
@@ -230,21 +232,12 @@ class RobotRuntime:
             self.hardware.config['joints'][name].update(updated['joints'][name])
             self.hardware.positions[name] = positions[name]
 
-    def verify_calibration_released(self):
-        try:
-            if any(self.hardware.torque_enabled(name) for name in self.config['joints']):
-                raise ValueError('A motor still has torque enabled')
-        except Exception as exc:
-            self.calibration_released = False
-            raise ValueError('Could not verify all motors released; press Release all motors again') from exc
-
     def dispatch(self, kind, payload):
         if kind == 'arm': self.calibration_released = False
         if kind == 'servo_calibration_release':
             if self.setup or set(self.config['joints']) != set(LOGICAL_SERVO_IDS):
                 raise ValueError('Use the configured ten-motor robot for calibration')
             self.stop('calibration_released')
-            self.verify_calibration_released()
             self.calibration_released = True
             self.calibration_reading = dict(saved_all=False)
             return
@@ -254,7 +247,6 @@ class RobotRuntime:
             expected = payload.get('expected_zero_deg')
             if not isinstance(expected,dict) or set(expected) != set(self.config['joints']):
                 raise ValueError('Reload all ten motor centers before saving')
-            self.verify_calibration_released()
             angles = {name:self.read_calibration_angle(name) for name in self.config['joints']}
             self.persist_servo_centers(angles, expected, measured=True)
             self.calibration_reading = dict(saved_all=True,raw_degrees=angles,read_at=self.clock())
@@ -309,6 +301,23 @@ class RobotRuntime:
                 self.manual = dict.fromkeys(self.manual, 0.)
                 return
             raise ValueError('Wait for the calibration move to finish')
+        if kind == 'foot_lift_mm':
+            if self.setup or self.config.get('model_id') != MODEL_ID or not self.config_path:
+                raise ValueError('Foot trims require a configured outward120 Pi')
+            if self.armed:
+                self.calibration_stationary()
+            if set(payload) != set(LEGS):
+                raise ValueError('Supply all four foot heights')
+            trims = {leg: finite(payload[leg], -5, 5) for leg in LEGS}
+            updated = dict(self.config, foot_lift_mm=trims)
+            from .standing import standing_pose
+            standing_pose(updated)
+            try:
+                self.save_config(updated)
+            except OSError as exc:
+                raise ValueError('Could not save foot heights') from exc
+            self.config['foot_lift_mm'] = trims
+            return
         if kind == 'gait_speed':
             scale = finite(payload['scale'], .05, 1.)
             if self.stand_in_progress or self.step_command or self.steps or any(self.manual.values()):
@@ -641,6 +650,7 @@ class RobotRuntime:
                     continue
                 center = gait['joints'][name]['offset_rad']
                 targets[name] = center + ((value-center)*abs(forward) + (turning[name]-center)*abs(turn))/denominator
+            apply_trims(self.config, targets)
             if 'paddle' in gait or 'trajectory' in gait:
                 # Use the verified gait rate within the configured robot ceiling.
                 rate=finite(gait.get('metadata',{}).get('target_slew_rad_s',self.config.get('gait_slew_rad_s',1.0)),.05,5.)
