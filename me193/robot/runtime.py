@@ -312,7 +312,7 @@ class RobotRuntime:
                 raw_deg=None, zero_deg=self.config['joints'][names[0]]['zero_deg'] if len(names)==1 else None,
                 read_at=None)
             return
-        if self.clock() < self.calibration_move_until and kind in ('manual','servo','grip','home','startup','shutdown','script','gait_upload','gait_select','gait_run','gait_speed'):
+        if self.clock() < self.calibration_move_until and kind in ('manual','servo','grip','home','startup','trot_stand','shutdown','script','gait_upload','gait_select','gait_run','gait_speed'):
             if kind == 'manual' and not any(finite(payload.get(k,0),-1,1) for k in self.manual):
                 self.manual = dict.fromkeys(self.manual, 0.)
                 return
@@ -563,9 +563,16 @@ class RobotRuntime:
             if self.grip_active and payload['enabled']:
                 raise ValueError('Release the gripper before starting a manual pulse')
             self.set_output(kind, payload['enabled'])
-        elif kind in ('script', 'home', 'startup', 'shutdown'):
+        elif kind in ('script', 'home', 'startup', 'trot_stand', 'shutdown'):
             if self.stand_in_progress and kind == 'script':raise ValueError('Wait for Stand to finish before starting a path')
-            if kind in ('home','startup') and self.config.get('model_id') in ('me193-cad-clearance-v4','me193-hardware-forward120-v1','me193-hardware-outward120-v2'):
+            if kind == 'trot_stand':
+                from .standing import trot_stance
+                ids = [TALL_ID, 'hardware-outward120-four-leg-fast',
+                       'hardware-outward120-four-leg-speed', 'hardware-outward120-four-leg-high-clearance']
+                trot = self.gaits.get(self.gait_id) if self.gait_id in ids else next(
+                    (self.gaits[i] for i in ids if i in self.gaits), None)
+                steps = [{'command':'pose','positions':trot_stance(self.config,trot),'duration_s':5.}]
+            elif kind in ('home','startup') and self.config.get('model_id') in ('me193-cad-clearance-v4','me193-hardware-forward120-v1','me193-hardware-outward120-v2'):
                 from .standing import standing_pose
                 steps = [{'command': 'pose', 'positions': standing_pose(self.config), 'duration_s': 5.0}]
             elif kind == 'home':
@@ -579,9 +586,9 @@ class RobotRuntime:
                 else:
                     steps = [{'command': 'disarm'}]
             checked = self.validate_steps(steps)
-            if kind in ('home','startup') and self.tracking:
+            if kind in ('home','startup','trot_stand') and self.tracking:
                 self.tracking.reset()
-            self.stand_in_progress = kind in ('home','startup') and self.config.get('model_id') == 'me193-hardware-outward120-v2'
+            self.stand_in_progress = kind in ('home','startup','trot_stand') and self.config.get('model_id') == 'me193-hardware-outward120-v2'
             self.manual = dict.fromkeys(self.manual, 0.)
             self.steps = checked
             self.step_command = None

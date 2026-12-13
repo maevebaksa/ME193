@@ -34,7 +34,7 @@ def test_l1_label_retains_left_shoulder_gamepad_mapping(window):
 
 def test_home_and_stand_buttons_send_real_robot_commands(window):
     widget,backend=window
-    for label,command in [('Home','home'),('Stand','startup')]:
+    for label,command in [('Trot Stand','trot_stand'),('Basic Stand','startup')]:
         buttons=[b for b in widget.findChildren(QPushButton) if b.text()==label]
         assert len(buttons)==1
         buttons[0].click()

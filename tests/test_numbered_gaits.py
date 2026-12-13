@@ -22,7 +22,7 @@ def test_catalog_excludes_old_copies_and_bad_files(tmp_path):
     (tmp_path/'manual-baseline.json').write_bytes(source)
     (tmp_path/'four-leg-speed.json').write_text('broken')
     (tmp_path/'passive-foot-crawl.json').write_bytes((DIRECTORY/'passive-foot-crawl.json').read_bytes())
-    assert [label[:2] for label,g in fixed_foot_catalog(tmp_path,config())]==['01','11','12','13','14']
+    assert [label[:2] for label,g in fixed_foot_catalog(tmp_path,config())]==['01']
 
 
 def test_pi_switch_and_one_cycle():
@@ -30,24 +30,24 @@ def test_pi_switch_and_one_cycle():
     now=[0.]
     gaits=[g for _,g in fixed_foot_catalog(DIRECTORY,c)]
     r=RobotRuntime(c,gaits,clock=lambda:now[0])
-    gait=next(g for g in gaits if g['id']=='stationary-lift-fr')
+    gait=next(g for g in gaits if g['id']=='hardware-outward120-four-leg-fast')
     payload=dict(id=gait['id'],fingerprint=fingerprint(gait),run=False)
     r.dispatch('gait_run',payload)
-    assert not r.armed and not r.steps and r.gait_id=='stationary-lift-fr'
+    assert not r.armed and not r.steps and r.gait_id=='hardware-outward120-four-leg-fast'
     r.dispatch('arm',{})
     r.hardware.move(standing_pose(c))
     r.dispatch('manual',{'forward':1})
     r.dispatch('gait_run',dict(payload,run=True))
     assert not any(r.manual.values())
-    for i in range(1210):
+    for i in range(220):
         now[0]+=.02
         r.last_seen=now[0]
         r.tick()
-        if i==700:
+        if i==100:
             assert r.step_command=='forward'
-            assert r.hardware.positions['fr_knee']>standing_pose(c)['fr_knee']
+            assert r.hardware.positions['fr_knee']!=standing_pose(c)['fr_knee']
     assert r.step_command is None and not r.steps
-    assert r.hardware.positions==pytest.approx(standing_pose(c),abs=1e-5)
+    assert r.phase_time==pytest.approx(1/gait['frequency_hz'],abs=.006)
     with pytest.raises(ValueError):
         r.dispatch('gait_run',dict(payload,run=True,fingerprint='wrong'))
     assert not r.steps
@@ -70,7 +70,7 @@ def test_deck_tap_and_telemetry(window):
     w.active=True
     w.on_telemetry(r.telemetry())
     assert w.gait_choice.text().startswith('04')
-    assert len(w.gaits)==11
+    assert not any(g['id'].startswith('stationary-lift') for g in w.gaits)
     assert not b.calls
     for _ in range(2):
         w.gait_choice.click()
@@ -90,7 +90,7 @@ def test_deck_tap_and_telemetry(window):
     assert w.gait_choice.text().startswith('01')
     r.dispatch('disarm',{})
     w.on_telemetry(r.telemetry())
-    w.gait_choice.setCurrentIndex(w.gait_choice.findData('stationary-lift-fr'))
+    w.gait_choice.setCurrentIndex(w.gait_choice.findData('hardware-outward120-four-leg-fast'))
     assert b.calls[-1][1]['run'] is False
 
 

@@ -153,7 +153,7 @@ class MissionControl(QWidget):
         self.input_hint=label('L1 Hold to move    X Pump    Y Release    B Stop','muted');footer=row(self.notice);footer.addStretch();footer.addWidget(self.input_hint);root.addLayout(footer)
     def build_drive(self):
         page=QWidget();layout=QVBoxLayout(page);layout.setContentsMargins(0,0,0,0);layout.setSpacing(16)
-        layout.addLayout(row(button('Arm',lambda:self.send('arm'),'primary'),button('Home',lambda:self.send('home')),button('Stand',lambda:self.send('startup')),button('Shutdown',lambda:self.send('shutdown')),button('Disarm',lambda:self.send('disarm'))))
+        layout.addLayout(row(button('Arm',lambda:self.send('arm'),'primary'),button('Trot Stand',lambda:self.send('trot_stand')),button('Basic Stand',lambda:self.send('startup')),button('Shutdown',lambda:self.send('shutdown')),button('Disarm',lambda:self.send('disarm'))))
         content=QHBoxLayout();content.setSpacing(16);controls,box=card();controls.setMaximumWidth(390);box.setSpacing(8)
         self.available_gaits=None
         self.gait_choice=InlineChoice(self)
@@ -559,7 +559,7 @@ class MissionControl(QWidget):
         if saved is None or self.config.get('model_id') != MODEL_ID:
             self.message('Connect to an updated outward120 Pi to adjust foot trims.');return
         panel,box=self.dialog('Foot trims (mm)')
-        hint=label('Positive lifts the foot. Negative lowers it. Pause before saving, then use Stand. Set all to 0 to reset.','muted')
+        hint=label('Positive lifts the foot. Negative lowers it. Pause before saving, then use Basic Stand. Set all to 0 to reset.','muted')
         hint.setWordWrap(True);box.addWidget(hint)
         fields={}
         for leg in LEGS:
@@ -798,7 +798,7 @@ class MissionControl(QWidget):
         if kind=='servo_calibration_capture':
             self.message('Measured straight position saved. No motor moved.');return
         if kind=='servo_center':
-            self.message('Servo center saved on robot. No motor moved. Reload before editing again; Home before gait playback.')
+            self.message('Servo center saved on robot. No motor moved. Reload before editing again; Use Basic Stand before walking.')
             return
         if self.pending_speed is not None:
             if kind=='stop_motion' and self.gait_switch_stage=='speed-stopping':

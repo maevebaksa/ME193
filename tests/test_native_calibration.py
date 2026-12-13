@@ -89,7 +89,7 @@ def test_trim_panel_and_lift_list(window):
     widget,backend=window
     widget.config['model_id']='me193-hardware-outward120-v2'
     widget.reload_gaits()
-    assert 'stationary-lift-fr' in [g['id'] for g in widget.gaits]
+    assert 'stationary-lift-fr' not in [g['id'] for g in widget.gaits]
     widget.on_telemetry({'foot_lift_mm':{'fr':.5}})
     widget.trim_dialog()
     buttons=widget.overlays[-1].findChildren(QPushButton)

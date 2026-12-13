@@ -3,7 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from me193.foot_diagnostics import lift_test
+from me193.foot_diagnostics import LEGS
 from me193.shared import validate_gait
 
 WALKS = {
@@ -15,7 +15,7 @@ WALKS = {
     'four-leg-high-clearance': '06  High clearance',
     'tall-trot': '07  Tall trot',
 }
-LIFTS = {'fr':'11  Lift FR', 'fl':'12  Lift FL', 'rl':'13  Lift BL', 'rr':'14  Lift BR'}
+
 
 
 def fingerprint(gait):
@@ -52,13 +52,9 @@ def fixed_foot_catalog(directory, config):
             gait = validate_gait(json.loads((Path(directory)/(slug+'.json')).read_text(encoding='utf8')))
             if gait['id'] != 'hardware-outward120-'+slug or not compatible(gait, config):
                 continue
-            if not all(leg+'_'+joint in gait['joints'] for leg in LIFTS for joint in ('hip','knee')):
+            if not all(leg+'_'+joint in gait['joints'] for leg in LEGS for joint in ('hip','knee')):
                 continue
             fingerprint(gait)
         except (OSError, ValueError, KeyError, TypeError, AttributeError):
             continue
         yield label, gait
-    for leg, label in LIFTS.items():
-        gait = lift_test(leg)
-        if compatible(gait, config):
-            yield label, gait

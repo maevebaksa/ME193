@@ -31,3 +31,19 @@ def standing_pose(config):
         if not joint['min_rad'] <= value <= joint['max_rad']:
             raise ValueError(f'Standing pose exceeds the calibrated limit for {name}; no pose was started')
     return positions
+
+
+def trot_stance(config, gait):
+    """Only command the legs. Phase zero must be a four-foot support pose."""
+    from me193.foot_diagnostics import LEGS
+    from me193.leg_coordinates import planar_fk
+    from me193.shared import sample_gait
+    if not gait or config.get('model_id') != MODEL_ID:
+        raise ValueError('No compatible trot installed')
+    sample = sample_gait(gait, 0.)
+    pose = {n:sample[n] for leg in LEGS for n in (leg+'_hip',leg+'_knee')}
+    depths = [planar_fk(pose[l+'_hip'],pose[l+'_knee'])[1] for l in LEGS]
+    if max(depths)-min(depths) > .0001:
+        raise ValueError('Trot does not start with all feet level')
+    apply_trims(config,pose)
+    return pose
