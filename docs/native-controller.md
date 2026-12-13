@@ -148,3 +148,19 @@ Each row compares 30 seconds of forward walking from the corresponding planted T
 The 60-second trials at friction 0.8 and 1.2 held the same peak-to-peak roll, but accumulated 35.5 and 29.3 cm of lateral drift. Heading still needs operator correction. Peak contact force was slightly higher than 08 on some surfaces. Simulation assumes ideal feedback transport and healthy motors.
 
 Regenerate 14 with `python -m scripts.optimize_roll build`. The optional `screen` and `compare` commands require MuJoCo and the four local replacement shank meshes under `artifacts/tonight`. Screening uses fixed target slew and short runs. The comparison replays finalists with Adaptive for 30 seconds at each grip setting. Trial 237 had lower worst-case roll than 243, which favored lower slip.
+
+## 15 Split trot and 16 Level trot
+
+Both experimental straight gaits start with four planted rigid leg tips. Select while disarmed, arm, use Trot Stand with support, wait five seconds and start with one cycle at 50% and Adaptive. Neither has been tested on the physical robot. Leave 08 and 14 available as controls.
+
+Both advance horizontal travel six frames at the front and four at the rear relative to vertical motion, with 15% higher cadence than 08 and 14. 15 uses 79 mm travel, 12 mm front lift and 13 mm rear lift. 16 uses 76 mm travel, 11 mm lift and a stronger alternating depth correction.
+
+| Gait | Worst roll range (degrees) | Worst loaded tip slip (m/m) | Slowest forward speed (cm/s) | Worst drift (cm/m) |
+| --- | ---: | ---: | ---: | ---: |
+| 14 | 4.11 | 0.220 | 8.97 | 5.00 |
+| 15 | 3.28 | 0.181 | 10.76 | 3.81 |
+| 16 | 2.70 | 0.199 | 9.96 | 4.22 |
+
+These are independent extremes across five 30-second simulations at friction 0.6 through 1.4 with 50% Adaptive. In 60-second runs at 0.8 and 1.2, 15 peaked at 2.77 degrees of roll and 16 at 2.53 degrees. 16 slipped more than 14 on higher grip. Both can accumulate heading error, and 14 drifted less on some surfaces.
+
+The offline search in `scripts/overnight_roll.py` uses the fixed-tip meshes in `artifacts/tonight`. It saves progress to `artifacts/overnight_roll` and never changes the Deck menu itself. Use an ISO timestamp with time zone for `--until`. Create an empty `STOP` file in the output folder to stop after the current batch. Use a fresh output folder if the simulation model or reference gait changes.

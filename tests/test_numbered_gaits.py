@@ -129,11 +129,12 @@ def test_short_last_page_back_to_full_page(window, app):
     def rows():
         return [dialog.content.itemAt(i).widget() for i in range(6)
                 if dialog.content.itemAt(i).widget().isVisible()]
-    assert len(rows())==2
+    last_page = len(w.gaits)-12
+    assert 0 < last_page < 6 and len(rows())==last_page
     for step in ('<','>','<'):
         arrow(step).click()
         app.processEvents()
-        assert len(rows())==(6 if step=='<' else 2)
+        assert len(rows())==(6 if step=='<' else last_page)
         assert dialog.scroll.verticalScrollBar().value()==0
         assert dialog.scroll.verticalScrollBar().maximum()==0
     assert [x.text()[:2] for x in rows()]==['07','08','09','10','11','12']

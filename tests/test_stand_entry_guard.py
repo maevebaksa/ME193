@@ -32,7 +32,7 @@ def test_disarm_always_interrupts_stand():
     assert not runtime.armed and not runtime.stand_in_progress
 
 
-@pytest.mark.parametrize('slug',['four-leg-fast','four-leg-speed','four-leg-high-clearance','tall-trot','quick-trot','pivot-left','pivot-right','bank-left','bank-right','banked-pivot','low-roll'])
+@pytest.mark.parametrize('slug',['four-leg-fast','four-leg-speed','four-leg-high-clearance','tall-trot','quick-trot','pivot-left','pivot-right','bank-left','bank-right','banked-pivot','low-roll','split-trot','level-trot'])
 def test_trot_stand_holds_level_start_and_keeps_arm(slug):
     from me193.leg_coordinates import planar_fk
     c=json.loads((ROOT/'configs/robot-forward120.json').read_text())
