@@ -10,7 +10,8 @@ import pytest
 
 from me193.controller.server import RobotClient
 from me193.robot.runtime import RobotRuntime, UDPProtocol
-from me193.shared import sample_gait, validate_gait
+from me193.robot.standing import standing_pose
+from me193.shared import validate_gait
 from me193.updates import build_bundle, download_gaits
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -20,7 +21,7 @@ def read(path):
     return json.loads((ROOT/path).read_text(encoding='utf-8'))
 
 @pytest.mark.parametrize('choice',CHOICES)
-def test_published_choice_matches_verified_source_and_selected_home(choice,monkeypatch):
+def test_published_choice_matches_verified_source_and_basic_stand(choice,monkeypatch):
     gait=read(f'gaits/cad-clearance/{choice}.json')
     record=read(f'artifacts/cad_lift_search/cad_filtered_optimizer/controller_publication/{choice}/final_selection.json')['winner']
     source=record['source']['gait']
@@ -38,7 +39,7 @@ def test_published_choice_matches_verified_source_and_selected_home(choice,monke
     runtime.dispatch('gait_select',{'id':gait['id']});assert not calls
     runtime.dispatch('arm',{});runtime.phase_time=1.23
     runtime.dispatch('home',{});clock[0]=.02;runtime.tick()
-    assert calls==[(sample_gait(gait,0),3000)] and runtime.phase_time==0
+    assert calls==[(standing_pose(config),5000)] and runtime.phase_time==0
     low=copy.deepcopy(config);low['gait_slew_rad_s']=gait['metadata']['target_slew_rad_s']-.01
     with pytest.raises(ValueError,match='higher target slew'):RobotRuntime(low,[gait])
 

@@ -3,6 +3,7 @@ import math
 from pathlib import Path
 import pytest
 from scripts.build_high_clearance_gait import build, original_trot
+from scripts.configure_forward120 import equivalent
 from me193.leg_coordinates import planar_fk
 from me193.shared import sample_gait
 
@@ -13,7 +14,7 @@ def test_straight_trot_support_preserves_timing_and_arms():
     original = original_trot()
     timing = json.loads((ROOT/'gaits/cad-clearance/four-leg-fast.json').read_text())['metadata']
     gait = build()
-    assert gait == json.loads((ROOT/'gaits/forward120/four-leg-high-clearance.json').read_text())
+    assert equivalent(gait, json.loads((ROOT/'gaits/forward120/four-leg-high-clearance.json').read_text()))
     assert gait['frequency_hz'] == original['frequency_hz']
     assert not gait['metadata']['allow_turning']
     peaks = dict.fromkeys(('rl','rr'), 0.)

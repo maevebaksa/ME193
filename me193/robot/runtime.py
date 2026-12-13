@@ -603,6 +603,10 @@ class RobotRuntime:
             if kind in ('home','startup','trot_stand') and self.tracking:
                 self.tracking.reset()
             self.stand_in_progress = kind in ('home','startup','trot_stand') and self.config.get('model_id') == MODEL_ID
+            # Legacy models do not enter the guarded stand completion path.
+            if kind in ('home','startup') and not self.stand_in_progress:
+                self.phase_time = 0.
+                self.trot_entry = None
             if kind=='script' and checked and checked[0]['command'] in ('forward','backward','left','right'):
                 setup=self.turn_setup(self.gaits.get(self.gait_id))
                 if setup:

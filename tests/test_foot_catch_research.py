@@ -59,10 +59,15 @@ def test_research_candidate_keeps_convention_and_limits_peak_target_rate():
     assert gait['metadata']['hardware_validated'] is False
     assert gait['metadata']['max_target_joint_rate_rad_s']<=2.50000001
     original=json.loads((ROOT/'gaits/forward120/passive-foot-crawl.json').read_text())
-    for a,b in zip(gait['trajectory']['frames'],original['trajectory']['frames']):
+    # UDP publication rounds angles before calculating the cyclic speed cap.
+    frames = original['trajectory']['frames']
+    for a,b in zip(gait['trajectory']['frames'],frames,strict=True):
         assert a['phase']==b['phase']
-        assert a['positions']==pytest.approx(b['positions'],abs=1e-12)
-    assert gait['frequency_hz']==pytest.approx(original['frequency_hz'],abs=1e-12)
+        assert {n:round(q,5) for n,q in a['positions'].items()}==b['positions']
+    peak = max(abs(frames[(i+1)%len(frames)]['positions'][n]-q)*len(frames)
+               for i,f in enumerate(frames) for n,q in f['positions'].items())
+    assert original['frequency_hz']==pytest.approx(min(.5,2.5/peak),abs=1e-12)
+    assert gait['frequency_hz']==pytest.approx(BASE['frequency'],abs=1e-12)
 
 
 def test_feasible_candidate_always_beats_failed_candidate_and_tipping_is_rejected():
