@@ -92,3 +92,17 @@ def test_deck_tap_and_telemetry(window):
     w.on_telemetry(r.telemetry())
     w.gait_choice.setCurrentIndex(w.gait_choice.findData('stationary-lift-fr'))
     assert b.calls[-1][1]['run'] is False
+
+
+def test_deck_tracking_selector_confirms_pi_mode(window):
+    w,b=window
+    state={'tracking':{'mode':'stop','factor':1.}}
+    w.on_telemetry(state)
+    assert w.tracking_choice.currentData()=='stop' and w.tracking_choice.isEnabled()
+    w.tracking_choice.setCurrentIndex(w.tracking_choice.findData('adaptive'))
+    assert b.calls==[('tracking_mode',{'mode':'adaptive'})]
+    assert w.tracking_choice.currentData()=='stop'
+    w.on_telemetry({'tracking':{'mode':'adaptive','factor':.5,'limiting_joint':'fr_knee'}})
+    assert w.tracking_choice.currentData()=='adaptive'
+    assert '50%' in w.tracking_warning.text() and 'FR_KNEE' in w.tracking_warning.text()
+    assert len(b.calls)==1

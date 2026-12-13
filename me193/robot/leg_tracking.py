@@ -5,6 +5,8 @@ import os
 
 
 class LegTracking:
+    MODES = ('warning', 'stop', 'adaptive')
+
     # Four front joints twice per sweep, all four rear joints once.
     order = ('fr_knee','fl_knee','rr_knee','fr_hip','fl_hip','rl_knee',
              'fr_knee','fl_knee','rr_hip','fr_hip','fl_hip','rl_hip')
@@ -13,25 +15,72 @@ class LegTracking:
         self.port = port
         self.joints = joints
         self.index = 0
-        self.pending = None
+        self.mode = 'stop'
         self.history = deque(maxlen=3)
-        self.samples = {}
-        self.strikes = {}
-        self.misses = {}
-        self.fault = None
         self.skipped = 0
-        self.consecutive_skips = 0
-        self.last_attempt = None
+        self.reset()
 
     def reset(self):
         self.pending = None
         self.history.clear()
-        self.strikes.clear()
-        self.samples.clear()
-        self.misses.clear()
+        self.strikes = {}
+        self.samples = {}
+        self.misses = {}
         self.consecutive_skips = 0
         self.fault = None
         self.last_attempt = None
+        self.warning = None
+        self.warning_until = 0.
+        self.lag_count = {}
+        self.good_count = {}
+        self.limits = {}
+        self.severe_since = {}
+        self.unconfirmed = {}
+        self.factor = 1.
+
+    def observe(self, name, error, now):
+        # Each joint must qualify independently. Other joints cannot clear it.
+        self.unconfirmed[name] = 0.
+        error = abs(error)
+        self.strikes[name] = self.strikes.get(name,0)+1 if error>15 else 0
+        if self.mode != 'adaptive':
+            if self.strikes[name]>=3:
+                if self.mode=='stop':
+                    self.fault = name
+                else:
+                    self.warning, self.warning_until = name, now+1.5
+            return
+        self.lag_count[name] = self.lag_count.get(name,0)+1 if error>10 else 0
+        self.good_count[name] = self.good_count.get(name,0)+1 if error<=6 else 0
+        if error>15:
+            since = self.severe_since.setdefault(name,now)
+            if now-since>=1.5 and self.strikes[name]>=3:
+                self.fault = name
+        else:
+            self.severe_since.pop(name,None)
+        if self.strikes[name]>=3:
+            self.limits[name] = .25
+        elif self.lag_count[name]>=2:
+            self.limits[name] = min(.5,self.limits.get(name,1.))
+        elif self.good_count[name]>=2:
+            self.limits.pop(name,None)
+
+    def advance(self, dt, walking=True):
+        if self.mode != 'adaptive':
+            return
+        for name in self.limits:
+            # Intentional pauses do not produce position requests.
+            if walking:
+                self.unconfirmed[name] += dt
+            if self.unconfirmed[name]>.9:
+                self.fault = name
+                return
+        # Reduce immediately, recover gradually. Never alter the user's speed.
+        self.factor = min(min(self.limits.values(),default=1.), self.factor+dt*.8)
+
+    def break_streak(self,name):
+        self.strikes[name] = self.good_count[name] = self.lag_count[name] = 0
+        self.severe_since.pop(name,None)
 
     def skip(self):
         self.skipped += 1
@@ -42,6 +91,9 @@ class LegTracking:
         if self.last_attempt is None or now-self.last_attempt > .08:
             self.history.clear()
             self.strikes.clear()
+            self.lag_count.clear()
+            self.good_count.clear()
+            self.severe_since.clear()
         self.last_attempt = now
         self.history.append(dict(targets))
         name = self.order[self.index]
@@ -82,7 +134,7 @@ class LegTracking:
         if (len(packet)!=8 or sum(packet[2:]) % 256 != 255 or now-sent > .06
                 or int.from_bytes(packet[5:7],'little') > 1000):
             self.misses[name] = self.misses.get(name,0)+1
-            self.strikes[name] = 0
+            self.break_streak(name)
             return
         self.misses[name] = 0
         raw = int.from_bytes(packet[5:7],'little') * .24
@@ -92,19 +144,20 @@ class LegTracking:
         error = actual - min(max(actual,min(refs)),max(refs))
         old = self.samples.get(name)
         if old is None or sent-old['time'] > .4:
-            self.strikes[name] = 0
-        self.strikes[name] = self.strikes.get(name,0)+1 if abs(error)>15 else 0
+            self.break_streak(name)
         peak = max(abs(error), old['peak_excess_deg'] if old else 0.)
         self.samples[name] = dict(time=sent, target_deg=round(refs[-1],2),
             peak_excess_deg=round(peak,2),
             actual_deg=round(actual,2), error_deg=round(actual-refs[-1],2),
             excess_deg=round(error,2))
-        if self.strikes[name]>=3:
-            self.fault = name
+        self.observe(name,error,sent)
 
     def status(self, now):
         missing = [n for n,v in self.misses.items() if v>=3]
         if self.last_attempt is not None and now-self.last_attempt < .1:
             missing.extend(n for n,v in self.samples.items() if now-v['time']>.8 and n not in missing)
-        return dict(fault=self.fault, missing=missing, skipped=self.skipped, degraded=self.consecutive_skips>=10,
+        return dict(mode=self.mode, factor=round(self.factor,3),
+                    warning=self.warning if now<self.warning_until else None,
+                    limiting_joint=min(self.limits,key=self.limits.get,default=None),
+                    fault=self.fault, missing=missing, skipped=self.skipped, degraded=self.consecutive_skips>=10,
                     samples={k:dict(v,age_ms=round(1000*(now-v['time']))) for k,v in self.samples.items()})

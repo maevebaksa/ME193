@@ -67,7 +67,14 @@ During walking on the outward120 Linux Pi, position queries rotate through the e
 
 Open **System → Telemetry → tracking** to compare logical joint angles in degrees. Each sample includes the commanded target, measured position, signed difference, age and error beyond the last three targets. The peak excess is retained until Home, Stand or disarm. A single short spring-back may occur between samples.
 
-Three consecutive valid samples on one joint more than 15 degrees outside the recent target range pause gait playback. The header identifies the joint. Torque stays enabled at the last target. Support the robot and disarm if a joint remains loaded or stalled. Check the linkage, power and calibration before returning to Stand. This is a tracking warning and pause, not a fall detector.
+### Watchdog modes
 
+Pause motion and open **System → Watchdog**. The Pi saves the mode across restarts. Stop is the default. The link timeout and B emergency stop operate independently of this setting.
+
+- **Warning** shows the affected joint after three consecutive readings more than 15° outside its recent command range. Walking continues at the requested speed.
+- **Stop** pauses walking at that same threshold. Torque remains enabled. Support and disarm the robot if a joint stays loaded or stalled. Check the mechanism before using Stand to clear the fault.
+- **Adaptive** halves the selected speed after two consecutive readings over 10° and drops to one quarter after three over 15°. The slowest joint sets the pace for all legs. Each limiting joint must return within 6° for two consecutive readings before its limit clears. The controller then ramps back toward the selected speed. A sustained error over 15° for 1.5 seconds or missing feedback for about 0.9 seconds of walking on a limiting joint triggers the same pause as Stop.
+
+Adaptive scales gait progression, placement and joint rate limits together. The 50 Hz loop, waits and arm controls keep their ordinary timing. The header shows a percentage of the selected speed while adapting. For example, 50% of a 50% speed setting is 25% of nominal speed.
 
 In ten-cycle MuJoCo runs from Stand at 50%, using estimated fixed-tip geometry and contact friction coefficients of 0.8 and 1.2, 07 reached 5.5 and 5.8 degrees peak body tilt. The baseline 04 reached 15.9 and 18.7 degrees with the tracking pause disabled. The new gait traveled 98 and 82 cm forward with 30 and 19 cm of lateral displacement. It remains slower and can still veer. Simulated position feedback triggered a front-left knee pause during 07 entry at 25% and 100% on the higher-friction surface. Start with a supported 50% trial. Real servo timing, floor grip and tracking remain unverified.

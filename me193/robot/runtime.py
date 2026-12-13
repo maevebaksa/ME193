@@ -33,6 +33,10 @@ class RobotRuntime:
         self.gait_speed_scale = finite(config.get('gait_speed_scale', 1.0), .05, 1.0)
         self.hardware = hardware or DryRunHardware(config)
         self.tracking = getattr(self.hardware,'tracking',None)
+        self.previous_factor = 1.
+        if self.tracking:
+            mode = config.get('tracking_mode','stop')
+            self.tracking.mode = mode if mode in self.tracking.MODES else 'stop'
         self.gaits = {g['id']: self.check_gait(g) for g in gaits}
         preferred=config.get('default_gait')
         self.gait_id = preferred if preferred in self.gaits else next(iter(self.gaits), None)
@@ -329,6 +333,23 @@ class RobotRuntime:
             except OSError as exc:
                 raise ValueError('Could not save foot heights') from exc
             self.config['foot_lift_mm'] = trims
+            return
+        if kind == 'tracking_mode':
+            if not self.tracking or not self.config_path or self.setup:
+                raise ValueError('Tracking modes require the updated hardware Pi')
+            mode = payload.get('mode')
+            if mode not in self.tracking.MODES:
+                raise ValueError('Unknown tracking mode')
+            if self.tracking.fault:
+                raise ValueError('Check the joint and complete Stand before changing modes')
+            if self.armed:
+                self.calibration_stationary()
+            try:
+                self.save_config(dict(self.config, tracking_mode=mode))
+            except OSError as exc:
+                raise ValueError('Could not save tracking mode') from exc
+            self.config['tracking_mode'] = self.tracking.mode = mode
+            self.tracking.reset()
             return
         if kind == 'gait_speed':
             scale = finite(payload['scale'], .05, 1.)
@@ -640,14 +661,19 @@ class RobotRuntime:
                 limit = finite(self.config.get(f'{name}_max_on_s', 3.0), 0.05, 30)
                 if self.hardware.outputs[name] and now - self.output_started.get(name, now) >= limit:
                     self.set_output(name, False)
-        if self.tracking and self.tracking.pending:
+        if self.tracking and not self.tracking.fault:
             self.tracking.collect(now)
+            walking = bool(self.manual['forward'] or self.manual['turn'] or
+                           self.step_command in ('forward','backward','left','right'))
+            self.tracking.advance(dt,walking)
             if self.tracking.fault:
                 self.hold_for_gait_change()
+        factor = self.tracking.factor if self.tracking else 1.
         gait = self.gaits.get(self.gait_id)
         forward, turn = self.manual['forward'], self.manual['turn']
         if self.step_command:
-            self.step_remaining -= dt
+            # Account for the previous tick's progress, including staged entry.
+            self.step_remaining -= dt if self.step_command=='wait' else dt*self.previous_factor
             if self.step_remaining <= 0:
                 self.step_command = None
                 if self.stand_in_progress:
@@ -676,10 +702,11 @@ class RobotRuntime:
         if self.step_command:
             forward = {'forward': 1, 'backward': -1}.get(self.step_command, 0)
             turn = {'left': -1, 'right': 1}.get(self.step_command, 0)
+        self.previous_factor = factor
         if gait and (forward or turn):
             trajectory = 'trajectory' in gait
             drive_rate = min(1.,abs(forward)+abs(turn)) if trajectory else 1.
-            delta = dt * self.gait_speed_scale * drive_rate
+            delta = dt * self.gait_speed_scale * drive_rate * factor
             entry_targets = None
             if gait['id'] == TALL_ID and self.config.get('model_id') == MODEL_ID:
                 if self.phase_time == 0 and self.trot_entry is None:
@@ -713,7 +740,7 @@ class RobotRuntime:
             if 'paddle' in gait or 'trajectory' in gait:
                 # Use the verified gait rate within the configured robot ceiling.
                 rate=finite(gait.get('metadata',{}).get('target_slew_rad_s',self.config.get('gait_slew_rad_s',1.0)),.05,5.)
-                rate *= self.gait_speed_scale * drive_rate
+                rate *= self.gait_speed_scale * drive_rate * factor
                 if self.config.get('model_id') == 'me193-hardware-outward120-v2':
                     from .trajectory_transition import slew_foot_targets
                     targets=slew_foot_targets(self.config,self.hardware.positions,targets,dt,rate)

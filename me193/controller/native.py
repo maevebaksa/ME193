@@ -289,7 +289,13 @@ class MissionControl(QWidget):
         d.actions.addWidget(button('Remove',remove));d.actions.addWidget(button('Save',save,'primary'));d.open()
     def build_system(self):
         page=QWidget();body=QHBoxLayout(page);body.setContentsMargins(0,0,0,0);body.setSpacing(16)
-        left,box=card();box.addWidget(label('Robot','heading'));self.ip=QLineEdit(getattr(self.backend,'host',self.prefs.get('ip','127.0.0.1')));self.port=number(getattr(self.backend,'port',self.prefs.get('port',19300)),1,65535);box.addLayout(row(self.ip,self.port));self.token=QLineEdit(getattr(self.backend,'token',os.environ.get('ME193_TOKEN','')));self.token.setEchoMode(QLineEdit.Password);self.token.setPlaceholderText('Pairing token · ME193_TOKEN');box.addWidget(self.token);box.addWidget(button('Connect',self.connect_robot,'primary'));self.demo_mode_button=button('Switch demo to motor setup',self.switch_demo_mode);self.demo_mode_button.setVisible(bool(self.config.get('_demo')));box.addWidget(self.demo_mode_button);box.addLayout(row(button('Reset E-stop',lambda:self.send('reset_estop')),button('Disarm',lambda:self.send('disarm'))));box.addStretch();box.addWidget(button('Assign motors',self.setup_dialog));box.addLayout(row(button('Calibrate joints',self.calibration_dialog),button('Foot trims',self.trim_dialog)));box.addWidget(button('Servo diagnostics',self.diagnostics_dialog));box.addWidget(button('Telemetry',self.telemetry_dialog));body.addWidget(left,1)
+        left,box=card();box.addWidget(label('Robot','heading'));self.ip=QLineEdit(getattr(self.backend,'host',self.prefs.get('ip','127.0.0.1')));self.port=number(getattr(self.backend,'port',self.prefs.get('port',19300)),1,65535);box.addLayout(row(self.ip,self.port));self.token=QLineEdit(getattr(self.backend,'token',os.environ.get('ME193_TOKEN','')));self.token.setEchoMode(QLineEdit.Password);self.token.setPlaceholderText('Pairing token · ME193_TOKEN');box.addWidget(self.token);box.addWidget(button('Connect',self.connect_robot,'primary'));self.demo_mode_button=button('Switch demo to motor setup',self.switch_demo_mode);self.demo_mode_button.setVisible(bool(self.config.get('_demo')));box.addWidget(self.demo_mode_button);box.addLayout(row(button('Reset E-stop',lambda:self.send('reset_estop')),button('Disarm',lambda:self.send('disarm'))));box.addStretch();box.addWidget(button('Assign motors',self.setup_dialog));box.addLayout(row(button('Calibrate joints',self.calibration_dialog),button('Foot trims',self.trim_dialog)));box.addWidget(button('Servo diagnostics',self.diagnostics_dialog));self.tracking_choice=InlineChoice(self)
+        for mode in ('warning','stop','adaptive'):
+            self.tracking_choice.addItem('Watchdog: '+mode.capitalize(),mode)
+        self.tracking_choice.setEnabled(False)
+        self.tracking_choice.setText('Watchdog unavailable')
+        self.tracking_choice.currentIndexChanged.connect(self.change_tracking_mode)
+        box.addLayout(row(button('Telemetry',self.telemetry_dialog),self.tracking_choice));body.addWidget(left,1)
         box.addLayout(row(button('Pair over SSH',self.ssh_pair_dialog),button('Forget token',self.forget_token)))
         right,box=card();box.addWidget(label('Updates','heading'));self.repository=QLineEdit(self.prefs.get('repository','maevebaksa/ME193'));box.addWidget(self.repository);box.addWidget(button('Download latest gaits',self.download_gaits,'primary'));self.auto_gaits=QCheckBox('Check gaits every 10 minutes');self.auto_gaits.setChecked(bool(self.prefs.get('auto_gaits',False)));box.addWidget(self.auto_gaits);box.addWidget(button('Reload gait library',self.reload_gaits));hint=label('Choosing a gait while armed runs one cycle. Downloads never start motion.','muted');hint.setWordWrap(True);box.addWidget(hint);box.addStretch();self.application_update_button=button('Update application',self.application_update);box.addWidget(self.application_update_button);box.addLayout(row(button('Update Pi',lambda:self.ssh_pair_dialog(update_pi=True)),button('Pi Wi-Fi',lambda:self.ssh_pair_dialog(wifi=True))));box.addWidget(button('Exit',self.close));body.addWidget(right,1);self.pages.addWidget(page)
     def wifi_changed(self, ssid):
@@ -511,6 +517,23 @@ class MissionControl(QWidget):
         self.reset_input();self.gait_choice.setEnabled(True);self.apply_speed_button.setEnabled(True)
         self.sync_gait_choice()
 
+    def render_tracking_mode(self,tracking):
+        index=self.tracking_choice.findData(tracking.get('mode'))
+        self.tracking_choice.setEnabled(self.connected and index>=0 and not tracking.get('fault'))
+        if index<0:
+            self.tracking_choice.setText('Watchdog unavailable')
+        else:
+            self.tracking_choice.blockSignals(True)
+            self.tracking_choice.setCurrentIndex(index)
+            self.tracking_choice.blockSignals(False)
+
+    def change_tracking_mode(self,index):
+        mode=self.tracking_choice.currentData()
+        state=getattr(self,'telemetry',{}).get('tracking',{})
+        self.render_tracking_mode(state)
+        if mode!=state.get('mode'):
+            self.send('tracking_mode',{'mode':mode})
+
     def telemetry_dialog(self):
         d,box=self.dialog('Robot telemetry');text=QPlainTextEdit();text.setReadOnly(True);text.setPlainText(json.dumps(getattr(self,'telemetry',{}),indent=2));text.setMinimumHeight(250);box.addWidget(text);d.open()
     def diagnostics_dialog(self):
@@ -663,6 +686,9 @@ class MissionControl(QWidget):
             self.finish_gait_switch()
         self.pump_source=None
         self.release_until=0.
+        if not connected:
+            self.render_tracking_mode({})
+            self.tracking_warning.clear()
         self.connection.setText('Connected' if connected else 'Offline')
     def on_telemetry(self,telemetry):
         if telemetry.get('armed') is False:
@@ -678,16 +704,22 @@ class MissionControl(QWidget):
                 self.reload_gaits()
         self.telemetry=telemetry;self.demo_mode_button.setText('Switch demo to Drive' if telemetry.get('setup',{}).get('enabled') else 'Switch demo to motor setup');self.connection.setText(('DEMO · ' if self.config.get('_demo') else '')+('SETUP · ' if telemetry.get('setup',{}).get('enabled') else '')+('Armed' if telemetry.get('armed') else 'Disarmed')+' · '+self.ip.text());outputs=telemetry.get('outputs',{});self.output_label.setText('Pump '+('on' if outputs.get('pump') else 'off')+' · Valve '+('on' if outputs.get('valve') else 'off'));self.drive_status.setText('Gait '+str(telemetry.get('gait') or 'none')+' · '+('E-STOP LATCHED' if telemetry.get('estop') else 'L1 / hold button enables manual motion'))
         tracking=telemetry.get('tracking',{})
+        self.render_tracking_mode(tracking)
         fault=tracking.get('fault')
         missing=tracking.get('missing',[])
         warning=''
         if fault:
             error=tracking['samples'][fault]['excess_deg']
             warning=f'Paused | {fault.upper()} {error:+.1f} deg | Check joint before Stand'
+        elif tracking.get('warning'):
+            warning='Tracking lag | '+tracking['warning'].upper()
         elif missing:
             warning='No feedback | '+missing[0].upper()
         elif tracking.get('degraded'):
             warning='Position checks delayed'
+        elif tracking.get('factor',1.)<1.:
+            joint=(tracking.get('limiting_joint') or 'recovering').upper()
+            warning=f"Adaptive | {joint} | {tracking['factor']:.0%} of set speed"
         self.tracking_warning.setText(warning)
         script=telemetry.get('script',{})
         self.pause_cycle.setVisible(bool(telemetry.get('armed') and (script.get('active') in ('forward','backward') or script.get('remaining'))))

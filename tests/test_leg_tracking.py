@@ -137,3 +137,103 @@ def test_tall_trot_geometry_and_full_cycle(rig):
     now[0]+=.02
     r.tick()
     assert r.phase_time>0 and not r.trot_entry
+
+
+def test_warning_keeps_walking_and_expires(rig):
+    hw,t,port=rig
+    t.mode='warning'
+    for i in range(14):
+        t.request(hw.positions,.02*i)
+        port.reply(90 if port.address==22 else 120)
+        t.collect(.02*i+.02)
+        t.advance(.02)
+        if i<12:assert not t.status(i*.02)['warning']
+    assert t.status(.3)['warning']=='fr_knee'
+    assert t.factor==1 and not t.fault and not t.status(2.)['warning']
+
+
+def test_adaptive_only_recovers_after_all_lagging_joints_catch_up(rig):
+    hw,t,port=rig
+    t.mode='adaptive'
+    for i in range(60):
+        t.request(hw.positions,.02*i)
+        late=(port.address==22 and i<15) or (port.address==12 and i<24)
+        port.reply(90 if late else 120)
+        t.collect(.02*i+.02)
+        t.advance(.02)
+        if i==5:assert t.factor==1.
+        if i==7:assert t.factor==.5
+        if i==24:assert t.factor==.25 and 'fr_knee' not in t.limits
+        if i==31:assert .25<t.factor<.5
+    assert not t.fault and t.factor>.5
+    t.advance(1.)
+    assert t.factor==1.
+
+
+def test_adaptive_persistent_stall_stops(rig):
+    hw,t,port=rig
+    t.mode='adaptive'
+    for i in range(94):
+        t.request(hw.positions,.02*i)
+        port.reply(90 if port.address==22 else 120)
+        t.collect(.02*i+.02)
+        t.advance(.02)
+        if t.fault:break
+    assert t.fault=='fr_knee' and 75<=i<=84
+
+
+def test_tracking_mode_persisted_while_stationary(rig,tmp_path):
+    hw,t,port=rig
+    path=tmp_path/'robot.json'
+    r=RobotRuntime(hw.config,[],hardware=hw,config_path=path)
+    assert t.mode=='stop'
+    r.dispatch('tracking_mode',{'mode':'adaptive'})
+    config=json.loads(path.read_text())
+    assert config['tracking_mode']=='adaptive'
+    t.mode='warning'
+    r=RobotRuntime(config,[],hardware=hw,config_path=path)
+    assert t.mode=='adaptive'
+    with pytest.raises(ValueError):r.dispatch('tracking_mode',{'mode':'invalid'})
+    r.dispatch('arm',{})
+    r.dispatch('manual',{'forward':1})
+    with pytest.raises(ValueError):r.dispatch('tracking_mode',{'mode':'warning'})
+    assert t.mode=='adaptive' and json.loads(path.read_text())==config
+    r.dispatch('estop',{})
+    assert t.mode=='adaptive' and not r.armed
+
+
+def test_adaptive_preserves_cycle_and_selected_speed(rig):
+    hw,t,port=rig
+    now=[0.]
+    g=json.loads((ROOT/'gaits/forward120/tall-trot.json').read_text())
+    hw.config.update(tracking_mode='adaptive',gait_speed_scale=.5)
+    r=RobotRuntime(hw.config,[g],hardware=hw,clock=lambda:now[0])
+    r.dispatch('arm',{})
+    hw.move(standing_pose(hw.config))
+    r.dispatch('script',{'steps':[{'command':'forward','cycles':1}]})
+    factors=[]
+    for i in range(600):
+        now[0]+=.02
+        r.last_seen=now[0]
+        r.tick()
+        factors.append(t.factor)
+        if t.pending:
+            command=hw.bus[port.address]
+            port.reply(command-30 if port.address==22 and (10<i<35 or 205<i<227) else command)
+        if not r.step_command and not r.steps:break
+    assert .25 in factors and factors[-1]==1 and not t.fault
+    assert 260<i<599 and r.gait_speed_scale==.5
+    assert r.phase_time==pytest.approx(1/g['frequency_hz'],abs=.011)
+
+
+def test_missing_feedback_while_slowed_does_not_count_idle_time(rig):
+    hw,t,port=rig
+    t.mode='adaptive'
+    t.observe('fr_hip',12,0.)
+    t.observe('fr_hip',12,.12)
+    t.advance(.02)
+    assert t.factor==.5
+    for _ in range(80):t.advance(.02,walking=False)
+    assert not t.fault and t.factor==.5
+    for _ in range(50):t.advance(.02)
+    assert t.fault=='fr_hip'
