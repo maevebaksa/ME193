@@ -10,6 +10,7 @@ from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, QStackedWidget,
     QLineEdit, QCheckBox, QProgressBar, QFrame, QScrollArea, QFileDialog, QListWidget,
     QPlainTextEdit, QPushButton)
+from .wifi import DIRECT_IP, WifiMonitor
 from .theme import STYLE, label, button, row, card, number, InlinePanel, InlineChoice, Pad, MaterialSlider
 from me193.foot_diagnostics import LEGS, MODEL_ID, lift_test
 from me193.shared import validate_gait, LOGICAL_SERVO_IDS
@@ -82,6 +83,11 @@ class MissionControl(QWidget):
         self.setWindowTitle('ME193');self.resize(1280,800);self.setMinimumSize(1000,680);self.setStyleSheet(STYLE)
         self.build();self.backend.telemetry.connect(self.on_telemetry);self.backend.completed.connect(self.on_completed);self.backend.failed.connect(self.on_failed);self.backend.connected_changed.connect(self.on_connected)
         if hasattr(self.backend,'update_progress'):self.backend.update_progress.connect(self.message)
+        self.normal_endpoint = None
+        self.direct_ssid = ''
+        self.wifi_retries = 0
+        if not preview and not config.get('_demo'):
+            self.wifi_monitor = WifiMonitor(self)
         self.gamepad=None
         if not preview:
             try:self.gamepad=Gamepad()
@@ -268,21 +274,59 @@ class MissionControl(QWidget):
         page=QWidget();body=QHBoxLayout(page);body.setContentsMargins(0,0,0,0);body.setSpacing(16)
         left,box=card();box.addWidget(label('Robot','heading'));self.ip=QLineEdit(getattr(self.backend,'host',self.prefs.get('ip','127.0.0.1')));self.port=number(getattr(self.backend,'port',self.prefs.get('port',19300)),1,65535);box.addLayout(row(self.ip,self.port));self.token=QLineEdit(getattr(self.backend,'token',os.environ.get('ME193_TOKEN','')));self.token.setEchoMode(QLineEdit.Password);self.token.setPlaceholderText('Pairing token · ME193_TOKEN');box.addWidget(self.token);box.addWidget(button('Connect',self.connect_robot,'primary'));self.demo_mode_button=button('Switch demo to motor setup',self.switch_demo_mode);self.demo_mode_button.setVisible(bool(self.config.get('_demo')));box.addWidget(self.demo_mode_button);box.addLayout(row(button('Reset E-stop',lambda:self.send('reset_estop')),button('Disarm',lambda:self.send('disarm'))));box.addStretch();box.addWidget(button('Assign motors',self.setup_dialog));box.addLayout(row(button('Calibrate joints',self.calibration_dialog),button('Foot trims',self.trim_dialog)));box.addWidget(button('Servo diagnostics',self.diagnostics_dialog));box.addWidget(button('Telemetry',self.telemetry_dialog));body.addWidget(left,1)
         box.addLayout(row(button('Pair over SSH',self.ssh_pair_dialog),button('Forget token',self.forget_token)))
-        right,box=card();box.addWidget(label('Updates','heading'));self.repository=QLineEdit(self.prefs.get('repository','maevebaksa/ME193'));box.addWidget(self.repository);box.addWidget(button('Download latest gaits',self.download_gaits,'primary'));self.auto_gaits=QCheckBox('Check gaits every 10 minutes');self.auto_gaits.setChecked(bool(self.prefs.get('auto_gaits',False)));box.addWidget(self.auto_gaits);box.addWidget(button('Reload gait library',self.reload_gaits));hint=label('New gait downloads never activate automatically. Select a compatible gait while disarmed.','muted');hint.setWordWrap(True);box.addWidget(hint);box.addStretch();self.application_update_button=button('Update application',self.application_update);box.addWidget(self.application_update_button);box.addWidget(button('Update Pi',lambda:self.ssh_pair_dialog(update_pi=True)));box.addWidget(button('Exit',self.close));body.addWidget(right,1);self.pages.addWidget(page)
+        right,box=card();box.addWidget(label('Updates','heading'));self.repository=QLineEdit(self.prefs.get('repository','maevebaksa/ME193'));box.addWidget(self.repository);box.addWidget(button('Download latest gaits',self.download_gaits,'primary'));self.auto_gaits=QCheckBox('Check gaits every 10 minutes');self.auto_gaits.setChecked(bool(self.prefs.get('auto_gaits',False)));box.addWidget(self.auto_gaits);box.addWidget(button('Reload gait library',self.reload_gaits));hint=label('New gait downloads never activate automatically. Select a compatible gait while disarmed.','muted');hint.setWordWrap(True);box.addWidget(hint);box.addStretch();self.application_update_button=button('Update application',self.application_update);box.addWidget(self.application_update_button);box.addLayout(row(button('Update Pi',lambda:self.ssh_pair_dialog(update_pi=True)),button('Pi Wi-Fi',lambda:self.ssh_pair_dialog(wifi=True))));box.addWidget(button('Exit',self.close));body.addWidget(right,1);self.pages.addWidget(page)
+    def wifi_changed(self, ssid):
+        if self.updating or getattr(self, 'ssh_busy', False):
+            return
+        if ssid != self.direct_ssid:
+            known = self.load('wifi.json', {}).get('ssid')
+            self.reset_input()
+            self.backend.network_changed()
+            if ssid:
+                if self.normal_endpoint is None:
+                    self.normal_endpoint = (self.ip.text(), self.port.value(), self.token.text())
+                self.ip.setText(DIRECT_IP)
+                self.message('Direct Wi-Fi · ' + ssid + ' · temporary Pi address ' + DIRECT_IP)
+            else:
+                host, port, token = self.normal_endpoint
+                self.ip.setText(host)
+                self.port.setValue(port)
+                self.token.setText(token)
+                self.normal_endpoint = None
+                self.message('Restored saved Pi address ' + host)
+            self.ip.setReadOnly(bool(ssid))
+            self.direct_ssid = ssid
+            if getattr(self, 'ssh_panel', None):
+                self.ssh_panel.reject()
+            self.wifi_retries = 10
+            if ssid and ssid != known:
+                self.wifi_retries = 0
+                self.message('Unrecognized Pi hotspot. Verify the network before pressing Connect.')
+        if self.connected:
+            self.wifi_retries = 0
+        if self.wifi_retries and self.token.text() and not self.overlays:
+            self.wifi_retries -= 1
+            self.backend.connect_robot(self.ip.text(), self.port.value(), self.token.text())
+
     def connect_robot(self):
         if self.updating:return
-        self.stop_motion();self.backend.connect_robot(self.ip.text().strip(),self.port.value(),self.token.text());self.save('native.json',dict(ip=self.ip.text().strip(),port=self.port.value(),repository=self.repository.text().strip(),auto_gaits=self.auto_gaits.isChecked()))
+        self.stop_motion();self.backend.connect_robot(self.ip.text().strip(),self.port.value(),self.token.text())
+        if self.direct_ssid or self.ip.text().strip() == DIRECT_IP:return
+        self.save('native.json',dict(ip=self.ip.text().strip(),port=self.port.value(),repository=self.repository.text().strip(),auto_gaits=self.auto_gaits.isChecked()))
     def forget_token(self):
         try:forget_pairing(self.config_dir)
         except OSError:self.message('Could not remove saved pairing. Check the state folder permissions.');return
+        if self.normal_endpoint:
+            self.normal_endpoint = (*self.normal_endpoint[:2], '')
         self.token.clear();self.message('Saved pairing removed. Current connection remains active until disconnected or the app closes.')
-    def ssh_pair_dialog(self,update_pi=False):
+    def ssh_pair_dialog(self,update_pi=False,wifi=False):
         if self.updating:self.message('Wait for the application update to finish.');return
         if getattr(self,'ssh_busy',False):self.message('Wait for the current SSH pairing attempt to finish.');return
         if self.config.get('_demo'):self.message('SSH pairing is for the real robot.');return
-        if self.connected and not update_pi:self.message('Restart the controller before pairing a different robot.');return
+        if self.connected and not (update_pi or wifi):self.message('Restart the controller before pairing a different robot.');return
+        self.ssh_is_wifi=wifi
         self.ssh_is_update=update_pi
-        d,box=self.dialog('Update Raspberry Pi' if update_pi else 'Pair with Raspberry Pi over SSH');self.ssh_panel=d
+        d,box=self.dialog('Pi Wi-Fi' if wifi else 'Update Raspberry Pi' if update_pi else 'Pair with Raspberry Pi over SSH');self.ssh_panel=d
         self.ssh_host=QLineEdit(self.ip.text());self.ssh_user=QLineEdit();self.ssh_user.setPlaceholderText('Pi SSH username')
         self.ssh_password=QLineEdit();self.ssh_password.setEchoMode(QLineEdit.Password);self.ssh_password.setPlaceholderText('Pi SSH password (remembered locally)')
         self.ssh_port=number(22,1,65535)
@@ -293,6 +337,20 @@ class MissionControl(QWidget):
         self.ssh_status=label('Updates software and corrected gaits; restarts the Pi service disarmed. SSH credentials are remembered locally.' if update_pi else 'The robot token will be saved only on this computer.','muted');self.ssh_status.setWordWrap(True);box.addWidget(self.ssh_status)
         self.ssh_trust=button('Trust this Pi & pair',lambda:self.start_ssh_pair(self.ssh_fingerprint),'primary');self.ssh_trust.hide()
         self.ssh_fetch=button('Update Pi' if update_pi else 'Get token',self.start_ssh_pair,'primary');d.actions.addWidget(self.ssh_fetch);d.actions.addWidget(self.ssh_trust)
+        if wifi:
+            self.ssh_status.setText('Show and save the hotspot name before leaving router range. Switching Wi-Fi disconnects the Pi. Join the new network on the Deck afterward.')
+            self.wifi_name = QLineEdit()
+            self.wifi_name.setPlaceholderText('New router SSID')
+            self.wifi_key = QLineEdit()
+            self.wifi_key.setPlaceholderText('WPA2 Personal passphrase')
+            self.wifi_key.setEchoMode(QLineEdit.Password)
+            box.addWidget(button('Show hotspot details', lambda: self.start_ssh_pair('details')))
+            box.addWidget(self.wifi_name)
+            box.addWidget(self.wifi_key)
+            if self.direct_ssid:
+                box.addWidget(button('Retry saved Wi-Fi', lambda: self.start_ssh_pair('retry')))
+            self.ssh_fetch.setText('Switch Wi-Fi')
+            d.finished.connect(lambda _: self.wifi_key.clear())
         password_field=self.ssh_password
         def closed(_):
             password_field.clear();self.ssh_panel=None;self.pending_ssh_credentials=None
@@ -300,6 +358,8 @@ class MissionControl(QWidget):
         d.finished.connect(closed);d.open()
     def restore_ssh_credentials(self,*_):
         saved=load_ssh_credentials(self.config_dir,self.ssh_host.text(),self.ssh_port.value())
+        if not saved and self.ssh_is_wifi and self.normal_endpoint and self.ssh_host.text() == DIRECT_IP:
+            saved=load_ssh_credentials(self.config_dir,self.normal_endpoint[0],self.ssh_port.value())
         self.ssh_user.setText(saved.get('username',''));self.ssh_password.setText(saved.get('password',''))
     def forget_ssh_password(self):
         try:forget_ssh_credentials(self.config_dir,self.ssh_host.text(),self.ssh_port.value())
@@ -313,6 +373,12 @@ class MissionControl(QWidget):
     def start_ssh_pair(self,fingerprint=None):
         # Qt clicked(bool) may supply False; only an explicit fingerprint is trusted.
         fingerprint=fingerprint if isinstance(fingerprint,str) else None
+        if getattr(self,'ssh_busy',False):return
+        if self.ssh_is_wifi and fingerprint != 'details':
+            if getattr(self, 'telemetry', {}).get('armed') and self.connected:
+                self.ssh_status.setText('Disarm the robot before switching networks.');return
+            if fingerprint != 'retry' and (not self.wifi_name.text() or not self.wifi_key.text()):
+                self.ssh_status.setText('Enter the network name and passphrase.');return
         host=self.ssh_host.text().strip();user=self.ssh_user.text().strip()
         if not host or not user:self.ssh_status.setText('Enter the Pi address and SSH username.');return
         self.ssh_fetch.setEnabled(False);self.ssh_trust.setEnabled(False)
@@ -320,6 +386,13 @@ class MissionControl(QWidget):
         self.ssh_status.setText('Connecting securely to the Pi...')
         self.pending_ssh_credentials=(host,self.ssh_port.value(),user,self.ssh_password.text())
         self.ssh_busy=True
+        if self.ssh_is_wifi:
+            request = {} if fingerprint == 'details' else dict(ssid=self.wifi_name.text(), key=self.wifi_key.text())
+            if fingerprint == 'retry':request = {'retry':True}
+            self.wifi_key.clear()
+            if not self.backend.wifi_pi(host,user,self.ssh_password.text(),self.config_dir,self.ssh_port.value(),request):
+                self.on_failed('wifi_pi','Wait for the current operation to finish.')
+            return
         if self.ssh_is_update:
             self.updating=True;self.application_update_button.setEnabled(False)
             if not self.backend.update_pi(host,user,self.ssh_password.text(),self.config_dir,self.ssh_port.value()):
@@ -548,11 +621,29 @@ class MissionControl(QWidget):
         ble=telemetry.get('ble',{});devices=ble.get('devices',[]);self.beacons=devices if isinstance(devices,list) else list(devices.values());self.ble_status.setText(str(ble.get('error') or ('BLE '+str(ble.get('mode','off')))));self.beacon_page=min(self.beacon_page,max(0,(len(self.beacons)-1)//6));self.render_beacons();self.render_setup(telemetry.get('setup',{}))
     def on_completed(self,kind,result):
         if kind=='grip':self.release_until=0.
+        if kind == 'wifi_pi':
+            self.ssh_busy = False
+            self.pending_ssh_credentials = None
+            try:
+                self.save('wifi.json', {'ssid':result['ssid']})
+            except OSError:
+                self.message('Could not remember the hotspot name. Use Connect manually.')
+            if result['queued']:
+                text = 'Switch queued. Join the new Wi-Fi and try ' + result['hostname'] + '.local. If it fails, rejoin ' + result['ssid'] + '.'
+                self.message(text)
+            else:
+                text = 'Hotspot  ' + result['ssid'] + '    Password  ' + result['key'] + '    Pi  ' + DIRECT_IP
+            if self.ssh_panel:
+                self.ssh_status.setText(text)
+                self.ssh_fetch.setEnabled(True)
+                for field in (self.ssh_host, self.ssh_user, self.ssh_port):
+                    field.setEnabled(True)
+            return
         if kind=='pi_update':
             self.ssh_busy=False
             try:
                 self.remember_ssh_credentials()
-                self.save('hardware-profile.json',{'host':result['host'],'model_id':'me193-hardware-outward120-v2'})
+                self.save('hardware-profile.json',{'host':self.normal_endpoint[0] if self.normal_endpoint else result['host'],'model_id':'me193-hardware-outward120-v2'})
             except OSError:
                 self.on_failed('pi_update','Pi updated, but the Deck could not save its matching profile. Check local folder permissions and retry.');return
             if getattr(self,'ssh_panel',None):self.ssh_panel.accept()
@@ -570,12 +661,12 @@ class MissionControl(QWidget):
             self.ip.setText(result['host']);self.token.setText(result['token']);self.ssh_password.clear()
             try:
                 self.remember_ssh_credentials()
-                save_pairing(self.config_dir,result['host'],self.port.value(),result['token'])
+                if not self.direct_ssid and result['host'] != DIRECT_IP:save_pairing(self.config_dir,result['host'],self.port.value(),result['token'])
             except OSError:
                 self.on_failed('ssh_pair','Token retrieved, but could not save it. Check local folder permissions.');return
             self.ssh_panel.accept()
             self.connect_robot();return
-        if kind=='connect' and not self.config.get('_demo') and self.backend.token:
+        if kind=='connect' and not self.direct_ssid and self.backend.host != DIRECT_IP and not self.config.get('_demo') and self.backend.token:
             try:save_pairing(self.config_dir,self.backend.host,self.backend.port,self.backend.token)
             except OSError:self.message('Connected, but could not save pairing. Check the state folder permissions.');return
         if kind in ('servo_calibration_release','servo_calibration_capture_all'):
@@ -622,9 +713,9 @@ class MissionControl(QWidget):
     def on_failed(self,kind,error):
         if kind in ('servo_calibration_release','servo_calibration_capture_all'):
             self.calibration_pending=False;self.render_calibration(getattr(self,'telemetry',{}))
-        if kind in ('ssh_pair','pi_update'):self.pending_ssh_credentials=None
+        if kind in ('ssh_pair','pi_update','wifi_pi'):self.pending_ssh_credentials=None
         if kind in ('software_update','pi_update'):self.updating=False;self.application_update_button.setEnabled(True)
-        if kind=='pi_update':
+        if kind in ('pi_update','wifi_pi'):
             self.ssh_busy=False
             if getattr(self,'ssh_panel',None):
                 self.ssh_status.setText(str(error));self.ssh_fetch.setEnabled(True)

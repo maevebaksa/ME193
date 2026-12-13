@@ -83,6 +83,10 @@ def update(password, progress, home=None):
             active=run(['systemctl','is-active','--quiet',SERVICE],repo,'Checking service',check=False).returncode==0
             listening=run(['ss','-H','-lun','sport = :19300'],repo,'Checking robot UDP listener').stdout.strip()
             if active and listening:
+                stopped=False
+                progress('Installing Wi-Fi fallback...')
+                run(['sudo','-S','-p','','bash',repo/'scripts/install-wifi.sh'],repo,
+                    'Wi-Fi fallback installation',password=password,timeout=180)
                 progress('Pi update complete. Robot service is active on UDP 19300.')
                 return {'updated':True,'revision':revision}
             time.sleep(1)

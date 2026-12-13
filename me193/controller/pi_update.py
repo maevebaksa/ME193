@@ -5,7 +5,22 @@ import secrets
 import shlex
 
 
-def update_pi(host, username, password, state_dir, ssh_port=22, progress=lambda text:None):
+def trust_direct_alias(client, state_dir, port):
+    """Require the same pinned SSH key even though the Pi has changed IP."""
+    from .pairing import load_pairing
+    from .wifi import DIRECT_IP
+    original = load_pairing(state_dir).get('host')
+    if not original:
+        return
+    def address(host):
+        return host if int(port) == 22 else f'[{host}]:{port}'
+    keys = client.get_host_keys()
+    if address(DIRECT_IP) not in keys:
+        for kind, key in keys.get(address(original), {}).items():
+            keys.add(address(DIRECT_IP), kind, key)
+
+
+def update_pi(host, username, password, state_dir, ssh_port=22, progress=lambda text:None, *, wifi=None):
     try:import paramiko
     except ImportError:raise RuntimeError('Update the controller application to install SSH support.') from None
     host,username=str(host).strip(),str(username).strip()
@@ -21,10 +36,27 @@ def update_pi(host, username, password, state_dir, ssh_port=22, progress=lambda 
         client.load_system_host_keys()
         known=Path(state_dir)/'ssh_known_hosts'
         if known.exists():client.load_host_keys(str(known))
+        if wifi is not None:
+            from .wifi import DIRECT_IP
+            if host == DIRECT_IP:
+                trust_direct_alias(client, state_dir, ssh_port)
         client.set_missing_host_key_policy(PairFirst())
         progress('Connecting to the Pi over SSH...')
         client.connect(hostname=host,port=int(ssh_port),username=username,password=password,
             allow_agent=False,look_for_keys=False,timeout=10,auth_timeout=10,banner_timeout=10)
+        if wifi is not None:
+            command = 'sudo -S -p "" /usr/bin/python3 -I /usr/local/lib/me193-wifi.py request'
+            stdin, stdout, _ = client.exec_command(command, timeout=15)
+            stdin.write(password + '\n' + json.dumps(wifi) + '\n')
+            stdin.flush()
+            stdin.channel.shutdown_write()
+            line = stdout.readline(4096)
+            if not line or stdout.channel.recv_exit_status():
+                raise RuntimeError('Check sudo access and run Update Pi to install Wi-Fi support.')
+            result = json.loads(line)
+            if 'error' in result:
+                raise RuntimeError(result['error'])
+            return result
         sftp=client.open_sftp();sftp.get_channel().settimeout(20)
         remote=sftp.normalize('.')+'/.me193-update-'+secrets.token_hex(12)+'.py'
         with sftp.open(remote,'wx') as stream:stream.write(payload)
@@ -49,6 +81,8 @@ def update_pi(host, username, password, state_dir, ssh_port=22, progress=lambda 
         raise RuntimeError('SSH login failed. Check the Pi username and password.') from None
     except RuntimeError:raise
     except Exception:
+        if wifi is not None:
+            raise RuntimeError('Wi-Fi request failed. Check the Pi address and SSH connection.') from None
         raise RuntimeError('Pi update connection failed. Check Wi-Fi and SSH; the robot service may be stopped if installation had begun.') from None
     finally:
         if sftp:

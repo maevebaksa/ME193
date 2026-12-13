@@ -94,3 +94,4 @@ fi
 echo "Shared token file (not printed): $pi_home/.config/me193/environment"
 echo "Local calibration: $repo/configs/robot.local.json"
 echo 'BLE remains enabled. No setup wizard, automatic arm, or movement was requested.'
+sudo bash "$repo/scripts/install-wifi.sh"

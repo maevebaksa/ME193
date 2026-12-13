@@ -1,0 +1,18 @@
+[Unit]
+Description=ME193 Wi-Fi fallback
+After=NetworkManager.service
+Wants=NetworkManager.service
+StartLimitIntervalSec=0
+
+[Service]
+ExecStart=/usr/bin/python3 -I /usr/local/lib/me193-wifi.py
+Restart=always
+RestartSec=4
+StateDirectory=me193-wifi
+RuntimeDirectory=me193-wifi
+StateDirectoryMode=0700
+RuntimeDirectoryMode=0700
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

@@ -63,7 +63,7 @@ class Backend(QObject):
         kind, work, generation = item
         result, error = None, ''
         with self._lock:
-            cancelled = self._closed or (kind not in ('ssh_pair','software_update','pi_update') and generation != self._generation)
+            cancelled = self._closed or (kind not in ('ssh_pair','software_update','pi_update','wifi_pi') and generation != self._generation)
         if not cancelled:
             try: result = work()
             except Exception as exc: error = str(exc) or type(exc).__name__
@@ -73,7 +73,7 @@ class Backend(QObject):
 
     @Slot(str, object, str, int)
     def _deliver(self, kind, result, error, generation):
-        if self._closed or (kind not in ('ssh_pair','software_update','pi_update') and generation != self._generation): return
+        if self._closed or (kind not in ('ssh_pair','software_update','pi_update','wifi_pi') and generation != self._generation): return
         if kind in ('software_update','pi_update'): self._updating = False
         if error:
             if kind in ('connect', 'heartbeat'):
@@ -106,6 +106,7 @@ class Backend(QObject):
             candidate = RobotClient(host.strip(), int(port), str(token))
             response = candidate.command('status')
             with self._lock:
+                if self.client is not previous: return {}
                 self.client = candidate
                 self.host, self.port, self.token = host.strip(), int(port), str(token)
             return response
@@ -165,6 +166,24 @@ class Backend(QObject):
         queued = self._enqueue('software_update',update)
         if not queued:self._updating = False
         return queued
+
+    def wifi_pi(self, host, username, password, state_dir, ssh_port, request):
+        from .pi_update import update_pi
+        if self._updating:
+            return False
+        def configure():
+            if request and self.connected:
+                self.client.command('disarm')
+            return update_pi(host, username, password, state_dir, ssh_port, wifi=request)
+        return self._enqueue('wifi_pi', configure, urgent=True)
+
+    def network_changed(self):
+        # The previous address is no longer reachable on this interface.
+        with self._lock:
+            self._generation += 1
+            self.connected = False
+            self.client = RobotClient(self.host, self.port, self.token)
+        self.connected_changed.emit(False)
 
     def update_pi(self, host, username, password, state_dir, ssh_port=22):
         from .pi_update import update_pi

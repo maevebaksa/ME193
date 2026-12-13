@@ -118,7 +118,11 @@ def main():
     window = MissionControl(backend, config, Path(args.gaits).resolve(), config_dir=state_dir)
     if args.fullscreen: window.showFullScreen()
     else: window.show()
-    if token: QTimer.singleShot(500, lambda: backend.connect_robot(args.robot,args.robot_port,token))
+    def connect_saved():
+        if not getattr(window, 'direct_ssid', ''):
+            backend.connect_robot(args.robot, args.robot_port, token)
+    if token:
+        QTimer.singleShot(500, connect_saved)
     try: exit_code = app.exec()
     finally:
         backend.shutdown()
