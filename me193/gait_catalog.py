@@ -23,6 +23,7 @@ WALKS = {
     'low-roll': '14  Low roll',
     'split-trot': '15  Split trot',
     'level-trot': '16  Level trot',
+    'simple-crawl': '18  Simple crawl',
 }
 
 

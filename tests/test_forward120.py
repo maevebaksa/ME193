@@ -91,6 +91,8 @@ def test_all_active_gaits_have_new_model_and_match_generated_bundle():
     from scripts.optimize_tall_trot import build as quick, GRID, tall_baseline
     from scripts.build_pivots import pivot
     from scripts.build_banked_trot import bank
+    from scripts.build_simple_crawl import build as simple_crawl
+    expected['simple-crawl']=simple_crawl()
     expected['tall-trot']=tall_baseline()
     expected['quick-trot']=quick(GRID[15])
     from scripts.overnight_roll import PICKS, selected
