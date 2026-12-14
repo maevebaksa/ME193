@@ -11,7 +11,7 @@ import time
 from collections import OrderedDict
 
 from me193.shared import sample_gait, validate_gait, LOGICAL_SERVO_IDS
-from me193.gait_catalog import fingerprint, fixed_foot_catalog
+from me193.gait_catalog import INVERTED_IDS, fingerprint, fixed_foot_catalog
 from me193.foot_diagnostics import LEGS, MODEL_ID, apply_trims
 from .ble import BeaconScanner
 from .trot_entry import STAGED_IDS, TrotEntry, DURATION as ENTRY_DURATION
@@ -42,6 +42,7 @@ class RobotRuntime:
         self.gait_id = preferred if preferred in self.gaits else next(iter(self.gaits), None)
         self.gait_dir = Path(gait_dir) if gait_dir else None
         self.armed = False
+        self.inverted_ready = False
         self.estop = False
         self.state = 'disarmed'
         self.last_seen = clock()
@@ -108,6 +109,7 @@ class RobotRuntime:
 
     def stop(self, state='disarmed'):
         self.armed = False
+        self.inverted_ready = False
         self.trot_entry = None
         self.calibration_released = False
         self.state = state
@@ -498,6 +500,11 @@ class RobotRuntime:
             run = payload.get('run') is True
             if run and not self.armed:
                 raise ValueError('Disarmed. Choose the gait again.')
+            # Never run a preview across orientations or before inverted stand.
+            if self.config.get('model_id')==MODEL_ID and (
+                    gait['id'] in INVERTED_IDS or self.gait_id in INVERTED_IDS
+                    or any(self.hardware.positions[l+'_knee']<0 for l in LEGS)):
+                run = False
             setup = self.turn_setup(gait) if run else []
             self.hold_for_gait_change()
             self.gait_id = gait['id']
@@ -543,6 +550,8 @@ class RobotRuntime:
                 values['turn'] = 0.
             self.steps.clear()
             self.step_command = None
+            if values['forward'] or values['turn']:
+                self.check_orientation(self.gaits.get(self.gait_id))
             if (values['forward'] or values['turn']) and self.phase_time==0:
                 setup = self.turn_setup(self.gaits.get(self.gait_id))
                 if setup:
@@ -577,13 +586,15 @@ class RobotRuntime:
             self.set_output(kind, payload['enabled'])
         elif kind in ('script', 'home', 'startup', 'trot_stand', 'shutdown'):
             if self.stand_in_progress and kind == 'script':raise ValueError('Wait for Stand to finish before starting a path')
+            if kind in ('home','startup') and self.gait_id in INVERTED_IDS:
+                raise ValueError('Inverted gait selected. Support robot upside down and use Trot Stand.')
             if kind == 'trot_stand':
                 from .standing import trot_stance
                 ids = [*STAGED_IDS,'hardware-outward120-banked-pivot',
                        'hardware-outward120-bank-left','hardware-outward120-bank-right',
                        'hardware-outward120-pivot-left','hardware-outward120-pivot-right', 'hardware-outward120-four-leg-fast',
                        'hardware-outward120-four-leg-speed', 'hardware-outward120-four-leg-high-clearance']
-                trot = self.gaits.get(self.gait_id) if self.gait_id in ids else next(
+                trot = self.gaits.get(self.gait_id) if self.gait_id in ids or self.gait_id in INVERTED_IDS else next(
                     (self.gaits[i] for i in ids if i in self.gaits), None)
                 steps = [{'command':'pose','positions':trot_stance(self.config,trot),'duration_s':5.}]
             elif kind in ('home','startup') and self.config.get('model_id') in ('me193-cad-clearance-v4','me193-hardware-forward120-v1','me193-hardware-outward120-v2'):
@@ -600,6 +611,8 @@ class RobotRuntime:
                 else:
                     steps = [{'command': 'disarm'}]
             checked = self.validate_steps(steps)
+            if kind in ('home','startup','trot_stand'):
+                self.inverted_ready = False
             if kind in ('home','startup','trot_stand') and self.tracking:
                 self.tracking.reset()
             self.stand_in_progress = kind in ('home','startup','trot_stand') and self.config.get('model_id') == MODEL_ID
@@ -619,7 +632,17 @@ class RobotRuntime:
         else:
             raise ValueError(f'Unknown command: {kind}')
 
+    def check_orientation(self, gait):
+        if not gait or self.config.get('model_id')!=MODEL_ID:
+            return
+        if gait['id'] in INVERTED_IDS:
+            if not self.inverted_ready or any(self.hardware.positions[l+'_knee']>=0 or self.hardware.positions[l+'_hip']>=0 for l in LEGS):
+                raise ValueError('Support upside down and use Trot Stand before inverted walking')
+        elif any(self.hardware.positions[l+'_knee']<0 for l in LEGS):
+            raise ValueError('Support upright and complete Stand before upright walking')
+
     def turn_setup(self, gait):
+        self.check_orientation(gait)
         meta = (gait or {}).get('metadata', {})
         if not (meta.get('pivot_direction') or meta.get('bank_direction')):
             return []
@@ -718,6 +741,7 @@ class RobotRuntime:
                 self.step_command = None
                 if self.stand_in_progress:
                     self.stand_in_progress = False
+                    self.inverted_ready = self.gait_id in INVERTED_IDS
                     self.phase_time = 0.
                     self.trot_entry = None
         # Instantaneous steps may be consumed together; bounded by script length.
@@ -747,6 +771,8 @@ class RobotRuntime:
             forward = 0.
         self.previous_factor = factor
         if gait and (forward or turn):
+            if gait['id'] in INVERTED_IDS:
+                self.check_orientation(gait)
             trajectory = 'trajectory' in gait
             drive_rate = min(1.,abs(forward)+abs(turn)) if trajectory else 1.
             delta = dt * self.gait_speed_scale * drive_rate * factor
@@ -786,7 +812,8 @@ class RobotRuntime:
                 rate *= self.gait_speed_scale * drive_rate * factor
                 if self.config.get('model_id') == 'me193-hardware-outward120-v2':
                     from .trajectory_transition import slew_foot_targets
-                    targets=slew_foot_targets(self.config,self.hardware.positions,targets,dt,rate)
+                    targets=slew_foot_targets(self.config,self.hardware.positions,targets,dt,rate,
+                                              inverted=gait['id'] in INVERTED_IDS)
                 else:
                     for name,value in targets.items():
                         current=self.hardware.positions[name]

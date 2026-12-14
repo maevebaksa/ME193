@@ -13,7 +13,7 @@ from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, 
 from .wifi import DIRECT_IP, WifiMonitor
 from .theme import STYLE, label, button, row, card, number, InlinePanel, InlineChoice, Pad, MaterialSlider
 from me193.foot_diagnostics import LEGS, MODEL_ID
-from me193.gait_catalog import compatible, fingerprint, fixed_foot_catalog
+from me193.gait_catalog import INVERTED_IDS, compatible, fingerprint, fixed_foot_catalog
 from me193.shared import validate_gait, LOGICAL_SERVO_IDS
 from .pairing import save_pairing, forget_pairing, load_ssh_credentials, save_ssh_credentials, forget_ssh_credentials
 
@@ -489,7 +489,7 @@ class MissionControl(QWidget):
             self.gait_switch_stage='running';self.gait_switch_deadline=time.monotonic()+5
             self.reset_input();self.gait_choice.setEnabled(False);self.apply_speed_button.setEnabled(False)
             self.gait_choice.setText('Switching...')
-            payload=dict(id=gait['id'],fingerprint=fingerprint(gait),run=state.get('armed') is True)
+            payload=dict(id=gait['id'],fingerprint=fingerprint(gait),run=state.get('armed') is True and gait['id'] not in INVERTED_IDS)
             if not self.send('gait_run',payload) and self.pending_gait:
                 self.on_failed('gait_run','Could not switch gait.')
             return
@@ -820,6 +820,9 @@ class MissionControl(QWidget):
                     self.on_failed(kind,'Pi did not confirm the chosen gait.');return
                 self.on_telemetry(state);self.finish_gait_switch()
                 count=state.get('script',{}).get('remaining',0)
+                if state.get('gait') in INVERTED_IDS:
+                    self.message('Upside down only. Support robot, Arm, then Trot Stand.')
+                    return
                 self.message('Setting turn stance, then one turn.' if count>1 else 'One cycle started.' if count else 'Gait selected.')
                 return
             if kind=='stop_motion' and self.gait_switch_stage=='stopping':

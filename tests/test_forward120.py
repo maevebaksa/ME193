@@ -95,6 +95,9 @@ def test_all_active_gaits_have_new_model_and_match_generated_bundle():
     expected['simple-crawl']=simple_crawl()
     from scripts.build_dog_paddle import build as dog_paddle
     expected['dog-paddle']=dog_paddle()
+    from scripts.build_inverted import build as inverted
+    expected['inverted-trot']=inverted(False)
+    expected['inverted-d']=inverted(True)
     expected['tall-trot']=tall_baseline()
     expected['quick-trot']=quick(GRID[15])
     from scripts.overnight_roll import PICKS, selected

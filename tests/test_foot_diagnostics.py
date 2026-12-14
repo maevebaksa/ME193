@@ -64,7 +64,8 @@ def test_walking_trim_range(mm):
             apply_trims(config, targets)
             for leg in LEGS:
                 x, down = xy(before, leg)
-                assert xy(targets, leg) == pytest.approx((x,down-mm/1000))
+                direction = -1 if g.get('metadata',{}).get('inverted') else 1
+                assert xy(targets, leg) == pytest.approx((x,down-direction*mm/1000))
             for name, q in targets.items():
                 j = config['joints'][name]
                 assert j['min_rad'] <= q <= j['max_rad']

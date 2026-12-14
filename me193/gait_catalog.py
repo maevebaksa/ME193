@@ -26,8 +26,13 @@ WALKS = {
     'stride-trot': '17  Stride trot',
     'simple-crawl': '18  Simple crawl',
     'dog-paddle': '19  Dog paddle',
+    'inverted-trot': '20  Inverted trot',
+    'inverted-d': '21  Inverted D',
 }
 
+
+
+INVERTED_IDS = frozenset(('hardware-outward120-inverted-trot','hardware-outward120-inverted-d'))
 
 
 def fingerprint(gait):

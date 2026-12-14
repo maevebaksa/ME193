@@ -108,12 +108,17 @@ def test_deck_tracking_selector_confirms_pi_mode(window):
     assert len(b.calls)==1
 
 
-def test_short_last_page_back_to_full_page(window, app):
+@pytest.mark.parametrize('count', [17, 18])
+def test_last_page_back_to_full_page(window, app, tmp_path, count):
     from PySide6.QtWidgets import QPushButton
     w,b=window
     w.resize(1280,800)
     w.config=config()
-    w.gait_dir=DIRECTORY
+    # Keep the short-page regression covered even when all 18 slots are filled.
+    for _, gait in list(fixed_foot_catalog(DIRECTORY, w.config))[:count]:
+        slug = gait['id'].removeprefix('hardware-outward120-')
+        (tmp_path/(slug+'.json')).write_text(json.dumps(gait))
+    w.gait_dir=tmp_path
     w.reload_gaits()
     r=RobotRuntime(config(),w.gaits)
     r.dispatch('gait_select',{'id':'hardware-outward120-low-roll'})
@@ -130,7 +135,9 @@ def test_short_last_page_back_to_full_page(window, app):
         return [dialog.content.itemAt(i).widget() for i in range(6)
                 if dialog.content.itemAt(i).widget().isVisible()]
     last_page = len(w.gaits)-12
-    assert 0 < last_page < 6 and len(rows())==last_page
+    assert last_page == count-12 and len(rows())==last_page
+    if count == 18:
+        assert rows()[-1].text().startswith('18')
     for step in ('<','>','<'):
         arrow(step).click()
         app.processEvents()
@@ -157,3 +164,21 @@ def test_gait_list_refresh_cannot_run_another_row(window, app):
     dialog.content.itemAt(0).widget().click()
     assert not w.overlays
     assert not any(k=='gait_run' for k,p in b.calls)
+
+def test_inverted_selection_does_not_autoplay(window):
+    w,b = window
+    w.config=config()
+    w.gait_dir=DIRECTORY
+    w.reload_gaits()
+    r=RobotRuntime(config(),w.gaits)
+    r.dispatch('arm',{})
+    w.active=True
+    w.on_telemetry(r.telemetry())
+    for slug in ('inverted-trot','inverted-d'):
+        gid='hardware-outward120-'+slug
+        w.gait_choice.setCurrentIndex(w.gait_choice.findData(gid))
+        kind,payload=b.calls[-1]
+        assert kind=='gait_run' and payload['id']==gid and not payload['run']
+        r.dispatch(kind,payload)
+        w.on_completed(kind,dict(telemetry=r.telemetry()))
+        assert not r.steps

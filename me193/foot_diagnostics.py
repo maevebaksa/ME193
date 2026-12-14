@@ -15,7 +15,9 @@ def apply_trims(config, targets):
         if not mm or hip not in targets or knee not in targets:
             continue
         x, down = planar_fk(targets[hip], targets[knee])
-        targets[hip], targets[knee] = planar_ik(x, down - mm / 1000)
+        sign = -1 if targets[knee]<0 else 1
+        h,k = planar_ik(x, sign*down - mm / 1000)
+        targets[hip], targets[knee] = sign*h,sign*k
 
 
 def lift_test(leg):

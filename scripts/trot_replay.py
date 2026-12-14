@@ -36,7 +36,14 @@ class Replay:
         hw.tracking = SimTracking(None, cfg['joints'])
         self.runtime = RobotRuntime(cfg,[gait],hardware=hw,clock=lambda:self.now)
         self.runtime.dispatch('arm',{})
-        hw.move(trot_stance(cfg,gait))
+        if gait.get('metadata',{}).get('inverted'):
+            self.runtime.dispatch('trot_stand',{})
+            for tick in range(252):
+                self.now = (tick-251)*.02
+                self.runtime.last_seen = self.now
+                self.runtime.tick()
+        else:
+            hw.move(trot_stance(cfg,gait))
         self.runtime.dispatch('manual',{'forward':1})
         self.low = 1.
 

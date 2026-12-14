@@ -35,6 +35,9 @@ def build():
         values = [f['positions'][name] for f in frames]
         lo, hi = min(values), max(values)
         joints[name] = dict(offset_rad=(lo+hi)/2, amplitude_rad=(hi-lo)/2, phase_rad=0.)
+    # Retain the catalog fingerprint precision within the UDP packet limit.
+    for frame in frames:
+        frame['positions'] = {n:round(q,11) for n,q in frame['positions'].items()}
     return validate_gait(dict(
         schema_version=1, id='hardware-outward120-dog-paddle', name='Dog paddle',
         model_id=MODEL_ID, frequency_hz=1/PERIOD, joints=joints,

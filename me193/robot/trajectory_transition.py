@@ -41,19 +41,20 @@ def _connected_reach(start, delta):
     return 1.
 
 
-def slew_foot_targets(config, current_positions, desired_positions, dt, rate_rad_s):
+def slew_foot_targets(config, current_positions, desired_positions, dt, rate_rad_s, *, inverted=False):
     """Return coordinated hip/knee targets with per-joint rate bounds.
 
     Both legs' local coordinates point outward, so the same planar solve applies
     to front and rear. Requested non-leg joints pass through unchanged. A partial
     leg request fills the other joint from current_positions and returns the pair.
-    Current negative knees must first be moved through an explicit Stand command;
+    A branch change requires an explicit Stand command;
     this function never jumps to the opposite IK branch.
     """
     if config.get('model_id')!=MODEL_ID:
         raise ValueError('Foot-space transitions require the outward120-v2 model')
     dt=_number(dt,'dt');rate=_number(rate_rad_s,'rate_rad_s')
     if dt<0 or rate<=0:raise ValueError('dt must be nonnegative and rate_rad_s positive')
+    sign = -1 if inverted else 1
     maximum=dt*rate
     if not math.isfinite(maximum):raise ValueError('Joint step bound must be finite')
     result={name:_check_joint(config,name,value) for name,value in desired_positions.items()}
@@ -62,9 +63,13 @@ def slew_foot_targets(config, current_positions, desired_positions, dt, rate_rad
         if not any(name in desired_positions for name in names):continue
         current=tuple(_check_joint(config,name,current_positions[name]) for name in names)
         target=tuple(result.get(name,current[index]) for index,name in enumerate(names))
-        if current[1]<-1e-9 or current[1]>math.pi+1e-9:
+        if inverted and not -math.pi<=current[1]<0:
+            raise ValueError(leg+': use inverted Trot Stand first')
+        if not inverted and (current[1]<-1e-9 or current[1]>math.pi+1e-9):
             raise ValueError(leg+': current knee is not on the positive-fold branch; complete Stand before gait motion')
-        if target[1]<0 or target[1]>math.pi:
+        if inverted and not -math.pi<=target[1]<0:
+            raise ValueError(leg+': inverted gait requires a negative knee')
+        if not inverted and (target[1]<0 or target[1]>math.pi):
             raise ValueError(leg+': requested knee must stay on the positive-fold branch')
         if maximum==0 or max(abs(a-b) for a,b in zip(current,target))<1e-12:
             result.update(zip(names,current));continue
@@ -74,7 +79,8 @@ def slew_foot_targets(config, current_positions, desired_positions, dt, rate_rad
         def candidate(alpha):
             point=tuple(a+alpha*v for a,v in zip(start,delta))
             try:
-                hip,knee=planar_ik(*point)
+                hip,knee=planar_ik(point[0],sign*point[1])
+                hip,knee=sign*hip,sign*knee
                 hip+=round((current[0]-hip)/(2*math.pi))*2*math.pi
                 values=(hip,knee)
                 for name,value,previous in zip(names,values,current):
