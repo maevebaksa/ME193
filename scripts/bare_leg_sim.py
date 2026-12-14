@@ -124,6 +124,9 @@ def run_trial(gait,foot_mode='bare',duration=30.,scale=.25,mu=None,timestep=.001
     initial=dict(qpos=data.qpos.tolist(),qvel=data.qvel.tolist(),ctrl=data.ctrl.tolist(),collision_floor_m=collision_floor(model,data))
     initial['sha256']=hashlib.sha256(json.dumps(initial,sort_keys=True).encode()).hexdigest()
     reference=TimedReference([cad[n] for n in names],mode='previous_reference')
+    torque_sq=np.zeros(len(aids))
+    torque_peak=np.zeros(len(aids))
+    sample_count=0
     stall=profile['actuator']['torque_limit_nm'];speed=profile['actuator']['speed_limit_rad_s']
     rate=gait.get('metadata',{}).get('target_slew_rad_s',5.)*scale;control_dt=.02;dt=float(model.opt.timestep)
     max_depth={leg:max(planar_fk(f['positions'][leg+'_hip'],f['positions'][leg+'_knee'])[1] for f in gait['trajectory']['frames']) for leg in LEGS}
@@ -178,6 +181,10 @@ def run_trial(gait,foot_mode='bare',duration=30.,scale=.25,mu=None,timestep=.001
             util=float(np.max(np.abs(raw)/np.maximum(available,1e-8)))
             swing=max_depth['rl']-planar_fk(target['rl_hip'],target['rl_knee'])[1]>.003
             if data.time>=settle:
+                torque=data.actuator_force[aids]
+                torque_sq+=torque*torque
+                np.maximum(torque_peak,np.abs(torque),out=torque_peak)
+                sample_count+=1
                 roll_min=min(roll_min,roll);roll_max=max(roll_max,roll)
                 peak_tilt=max(peak_tilt,bodytilt);tracking_peak=max(tracking_peak,tracking);util_peak=max(util_peak,util)
                 fallen=fallen or data.xpos[base,2]<profile.get('fall_height_m',.065) or bodytilt>65
@@ -238,6 +245,8 @@ def run_trial(gait,foot_mode='bare',duration=30.,scale=.25,mu=None,timestep=.001
         heading_change_deg=math.degrees(wrap(math.atan2(data.xmat[base,3],data.xmat[base,0])-heading)),
         body_tilt_peak_deg=peak_tilt,roll_min_deg=roll_min,roll_max_deg=roll_max,
         rl_swing_roll_min_deg=rl_min,rl_swing_roll_max_deg=rl_max,rl_swing_samples=rl_samples,
+        torque_rms_nm=dict(zip(names,np.sqrt(torque_sq/sample_count).tolist())),
+        torque_peak_nm=dict(zip(names,torque_peak.tolist())),
         tracking_peak_deg=tracking_peak,torque_utilization_peak=util_peak,fallen=bool(fallen),
         hard_stop=dict(present=bool(pins),max_overtravel_deg=max_over),unintended_ground_contact_time_s=unintended,
         self_collision_time_s=self_contact_time,self_collision_peak_N=self_contact_peak,

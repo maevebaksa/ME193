@@ -164,3 +164,20 @@ Both advance horizontal travel six frames at the front and four at the rear rela
 These are independent extremes across five 30-second simulations at friction 0.6 through 1.4 with 50% Adaptive. In 60-second runs at 0.8 and 1.2, 15 peaked at 2.77 degrees of roll and 16 at 2.53 degrees. 16 slipped more than 14 on higher grip. Both can accumulate heading error, and 14 drifted less on some surfaces.
 
 The offline search in `scripts/overnight_roll.py` uses the fixed-tip meshes in `artifacts/tonight`. It saves progress to `artifacts/overnight_roll` and never changes the Deck menu itself. Use an ISO timestamp with time zone for `--until`. Create an empty `STOP` file in the output folder to stop after the current batch. Use a fresh output folder if the simulation model or reference gait changes.
+
+## 17 Stride trot
+
+Experimental straight gait for fixed tips. Select 17 while disarmed, support the robot, arm, and use Trot Stand. Wait for the five-second transition to finish. Start with one cycle at 50% with Adaptive enabled. Stop if the legs bind, slip badly or a servo clicks or overheats. Switch back to 08 while disarmed.
+
+The nominal stance increases from 247 to 255 mm. The 76 mm stroke spans 51–127 mm outward with 13 mm nominal lift, a four-frame horizontal lead and a 2 mm alternating depth coefficient. Cadence increases 24% over 08. The speed gains reflect all these changes together.
+
+Run `python -m scripts.screen_height` with the local fixed-tip meshes for a 30-second MuJoCo comparison at 50% with Adaptive. Torque columns report the highest individual motor RMS in each joint group over the walking interval.
+
+| Gait | Friction | Speed (cm/s) | Roll range (deg) | Hip RMS (Nm) | Knee RMS (Nm) | Lateral drift (cm) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 08 | 0.8 | 8.33 | 5.89 | 0.511 | 0.676 | 12.57 |
+| 17 | 0.8 | 10.15 | 4.07 | 0.465 | 0.614 | 13.57 |
+| 08 | 1.2 | 6.95 | 10.17 | 0.550 | 0.739 | 16.64 |
+| 17 | 1.2 | 10.52 | 4.13 | 0.467 | 0.568 | 11.59 |
+
+Peak knee torque still reached approximately 1.47 Nm on both gaits. The simulation assumes estimated inertia, friction and a 6 V torque-speed curve. Hardware performance and thermal behavior remain unverified.

@@ -6,7 +6,8 @@ from me193.foot_diagnostics import apply_trims
 
 TALL_ID = 'hardware-outward120-tall-trot'
 STAGED_IDS = (TALL_ID, 'hardware-outward120-quick-trot', 'hardware-outward120-low-roll',
-              'hardware-outward120-split-trot', 'hardware-outward120-level-trot', 'hardware-outward120-simple-crawl')
+              'hardware-outward120-split-trot', 'hardware-outward120-level-trot', 'hardware-outward120-stride-trot',
+              'hardware-outward120-simple-crawl')
 DURATION = 1.6
 ORDER = ('fl', 'rr', 'fr', 'rl')
 

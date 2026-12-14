@@ -49,6 +49,7 @@ def make(params):
 
 # Freeze validated parameters so later search rounds cannot change Deck choices.
 PICKS = {
+    'stride-trot': ('Stride trot', (76,13,255,89,1.24,4,2,.75,0,0)),
     'split-trot': ('Split trot', (79,12,249,74,1.15,6,.014,.794,-2,1)),
     'level-trot': ('Level trot', (76,11,249,76,1.15,6,1.675,.83,-2,0)),
 }
