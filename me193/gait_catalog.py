@@ -25,6 +25,7 @@ WALKS = {
     'level-trot': '16  Level trot',
     'stride-trot': '17  Stride trot',
     'simple-crawl': '18  Simple crawl',
+    'dog-paddle': '19  Dog paddle',
 }
 
 

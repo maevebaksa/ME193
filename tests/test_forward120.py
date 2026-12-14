@@ -93,6 +93,8 @@ def test_all_active_gaits_have_new_model_and_match_generated_bundle():
     from scripts.build_banked_trot import bank
     from scripts.build_simple_crawl import build as simple_crawl
     expected['simple-crawl']=simple_crawl()
+    from scripts.build_dog_paddle import build as dog_paddle
+    expected['dog-paddle']=dog_paddle()
     expected['tall-trot']=tall_baseline()
     expected['quick-trot']=quick(GRID[15])
     from scripts.overnight_roll import PICKS, selected

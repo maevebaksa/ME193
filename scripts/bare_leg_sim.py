@@ -88,12 +88,14 @@ def collision_floor(model,data):
 
 
 def run_trial(gait,foot_mode='bare',duration=30.,scale=.25,mu=None,timestep=.001,
-              record_dir=None,video=False,settle=3.,tip_dir=None,controller=None):
+              record_dir=None,video=False,settle=3.,tip_dir=None,controller=None,rear_mu=None):
     wall=time.monotonic();gait=validate_gait(gait)
     if gait['model_id']!=MODEL_ID:raise ValueError('Requires outward-v2 gait')
     if not duration>settle>=0 or not 0<scale<=1:raise ValueError('Invalid timing')
     mu=(.6 if foot_mode=='bare' else 1.8) if mu is None else mu
     if not math.isfinite(mu) or mu<0:raise ValueError('Invalid friction')
+    if rear_mu is None:rear_mu=mu
+    if not math.isfinite(rear_mu) or rear_mu<0:raise ValueError('Invalid rear friction')
     model,profile,model_info=build_model(foot_mode,timestep,tip_dir);data=mujoco.MjData(model)
     config=json.loads((ROOT/'configs/robot-forward120.json').read_text())
     names=list(gait['joints']);jids=np.array([model.joint(n).id for n in names])
@@ -118,7 +120,8 @@ def run_trial(gait,foot_mode='bare',duration=30.,scale=.25,mu=None,timestep=.001
     contact_geoms=dict(shank_geoms)
     if foot_mode=='hinged':contact_geoms.update({model.geom(leg+'_foot').id:leg for leg in LEGS})
     # Override only intended end-contact surfaces; other collision friction unchanged.
-    for gid in contact_geoms:model.geom_friction[gid,0]=mu
+    for gid,leg in contact_geoms.items():
+        model.geom_friction[gid,0]=rear_mu if leg.startswith('r') else mu
     mujoco.mj_forward(model,data);floor_before=collision_floor(model,data)
     data.qpos[root_q+2]+=.002-floor_before;mujoco.mj_forward(model,data)
     initial=dict(qpos=data.qpos.tolist(),qvel=data.qvel.tolist(),ctrl=data.ctrl.tolist(),collision_floor_m=collision_floor(model,data))
@@ -165,7 +168,11 @@ def run_trial(gait,foot_mode='bare',duration=30.,scale=.25,mu=None,timestep=.001
             changed=False
             for c in data.contact:
                 pair=(int(c.geom1),int(c.geom2))
-                if ground in pair and any(g in contact_geoms for g in pair):c.friction[:2]=mu;changed=True
+                if ground in pair:
+                    for gid in pair:
+                        if gid in contact_geoms:
+                            c.friction[:2]=model.geom_friction[gid,0]
+                            changed=True
             if changed:rebuild_contact_constraints(model,data)
             mujoco.mj_step2(model,data)
             for jid,qid in pins.values():
@@ -239,7 +246,7 @@ def run_trial(gait,foot_mode='bare',duration=30.,scale=.25,mu=None,timestep=.001
     if start is None or end_time<=start_time:raise ValueError('Insufficient measured duration')
     elapsed=end_time-start_time;displacement=end-start
     result=dict(foot_mode=foot_mode,model=model_info,model_mass_kg=model_info['model_mass_kg'],
-        duration_s=float(data.time),settle_s=settle,measured_duration_s=elapsed,scale=scale,mu=mu,timestep_s=dt,
+        duration_s=float(data.time),settle_s=settle,measured_duration_s=elapsed,scale=scale,mu=mu,rear_mu=rear_mu,timestep_s=dt,
         speed_m_s=float(displacement[0]/elapsed),signed_drift_m=float(displacement[1]),drift_m=abs(float(displacement[1])),
         distance_m=float(displacement[0]),complete_cycles=elapsed*gait['frequency_hz']*scale,
         heading_change_deg=math.degrees(wrap(math.atan2(data.xmat[base,3],data.xmat[base,0])-heading)),
