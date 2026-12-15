@@ -77,3 +77,15 @@ def fixed_foot_catalog(directory, config):
         except (OSError, ValueError, KeyError, TypeError, AttributeError):
             continue
         yield label, gait
+
+
+def can_pair(walk, pivot):
+    if not walk or not pivot:
+        return False
+    return (walk['model_id'] == pivot['model_id'] == 'me193-hardware-outward120-v2'
+            and 'trajectory' in walk and 'trajectory' in pivot
+            and not walk.get('metadata', {}).get('pivot_direction')
+            and not walk.get('metadata', {}).get('bank_direction')
+            and pivot.get('metadata', {}).get('pivot_direction') in ('left','right')
+            and pivot['metadata'].get('allow_turning') is True
+            and (walk['id'] in INVERTED_IDS) == (pivot['id'] in INVERTED_IDS))

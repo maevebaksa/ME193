@@ -13,7 +13,7 @@ from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, 
 from .wifi import DIRECT_IP, WifiMonitor
 from .theme import STYLE, label, button, row, card, number, InlinePanel, InlineChoice, Pad, MaterialSlider
 from me193.foot_diagnostics import LEGS, MODEL_ID
-from me193.gait_catalog import INVERTED_IDS, compatible, fingerprint, fixed_foot_catalog
+from me193.gait_catalog import INVERTED_IDS, can_pair, compatible, fingerprint, fixed_foot_catalog
 from me193.shared import validate_gait, LOGICAL_SERVO_IDS
 from .pairing import save_pairing, forget_pairing, load_ssh_credentials, save_ssh_credentials, forget_ssh_credentials
 
@@ -116,7 +116,7 @@ class MissionControl(QWidget):
         if not self.connected and kind!='estop':self.message('Connect to the robot in System first.');return
         if kind=='manual' and payload:
             gait=next((g for g in self.gaits if g['id']==getattr(self,'telemetry',{}).get('gait')),None)
-            if gait and gait.get('metadata',{}).get('allow_turning') is False:
+            if gait and not self.telemetry.get('pivot_id') and gait.get('metadata',{}).get('allow_turning') is False:
                 payload=dict(payload,turn=0.)
         return self.backend.command(kind,payload or {})
     def dialog(self,title):
@@ -160,7 +160,9 @@ class MissionControl(QWidget):
         self.pause_cycle=button('Pause',self.stop_motion)
         self.pause_cycle.hide()
         self.gait_choice.currentIndexChanged.connect(lambda _:self.select_gait())
-        box.addWidget(self.gait_choice)
+        self.pivot_choice=InlineChoice(self)
+        self.pending_pivot=None
+        self.pivot_choice.currentIndexChanged.connect(lambda _:self.select_gait(pivot_edit=True))
         box.addWidget(self.pause_cycle)
         self.speed_label=label('Speed','muted');box.addWidget(self.speed_label)
         self.speed_choice=InlineChoice(self)
@@ -177,6 +179,16 @@ class MissionControl(QWidget):
         box.addWidget(button('Pneumatics',self.pneumatics_dialog))
         self.output_label=label('Pump off · Valve off','muted');box.addWidget(self.output_label);content.addWidget(controls,2)
         visual,box=card();pads=QHBoxLayout();pads.setSpacing(12)
+        selectors=QHBoxLayout()
+        for title,choice in [('Forward / backward',self.gait_choice),('Left / right',self.pivot_choice)]:
+            column=QVBoxLayout()
+            caption=label(title,'muted')
+            if choice is self.pivot_choice:
+                self.pivot_caption=caption
+            column.addWidget(caption)
+            column.addWidget(choice)
+            selectors.addLayout(column,1)
+        box.addLayout(selectors)
         self.move_pad=Pad();self.arm_pad=Pad();self.move_pad.changed.connect(lambda x,y,h:self.pad_changed('move',x,y,h));self.arm_pad.changed.connect(lambda x,y,h:self.pad_changed('arm',x,y,h));pads.addWidget(self.move_pad);pads.addWidget(self.arm_pad);box.addLayout(pads,1)
         self.gamepad_label=label('Left stick · move / turn     Right stick · arm','muted');self.gamepad_label.setWordWrap(True);self.gamepad_label.hide()
         self.drive_status=label('Select a gait, arm, then hold L1 to move.','muted');self.drive_status.setWordWrap(True);self.drive_status.hide();content.addWidget(visual,3);layout.addLayout(content,1);self.pages.addWidget(page)
@@ -467,6 +479,21 @@ class MissionControl(QWidget):
     def sync_gait_choice(self):
         if self.pending_gait:return
         state=getattr(self,'telemetry',{})
+        enabled=self.config.get('model_id')==MODEL_ID
+        self.pivot_choice.setVisible(enabled)
+        self.pivot_caption.setVisible(enabled)
+        walk=next((g for g in self.gaits if g['id']==state.get('gait')),None)
+        options=[('Use gait default',None)]
+        for g in self.gaits:
+            if can_pair(walk,g):
+                options.append((self.gait_choice.items[self.gait_choice.findData(g['id'])][0],g['id']))
+        self.pivot_choice.blockSignals(True)
+        if self.pivot_choice.items!=options:
+            self.pivot_choice.clear()
+            for title,gid in options:self.pivot_choice.addItem(title,gid)
+        self.pivot_choice.setCurrentIndex(max(0,self.pivot_choice.findData(state.get('pivot_id'))))
+        self.pivot_choice.blockSignals(False)
+        self.pivot_choice.setEnabled(len(options)>1 and 'pivot_id' in state and not self.motion_change_pending())
         index=self.gait_choice.findData(state.get('gait'))
         if index<0:
             if self.config.get('model_id') == MODEL_ID or 'gait' in state:
@@ -478,18 +505,27 @@ class MissionControl(QWidget):
             self.gait_choice.setCurrentIndex(index)
             self.gait_choice.blockSignals(False)
 
-    def select_gait(self):
+    def select_gait(self,pivot_edit=False):
         gait=next((g for g in self.gaits if g['id']==self.gait_choice.currentData()),None)
         if not gait or self.motion_change_pending():return
         if self.config.get('model_id') == MODEL_ID:
             state=getattr(self,'telemetry',{})
             if not self.connected or not self.active or self.updating or self.page!=0:
                 self.sync_gait_choice();self.message('Connect on Drive before choosing a gait.');return
+            pivot=next((g for g in self.gaits if g['id']==self.pivot_choice.currentData()),None)
+            if not can_pair(gait,pivot):
+                pivot=None
+            self.pending_pivot=pivot['id'] if pivot else None
+            self.pivot_choice.setEnabled(False)
             self.pending_gait=gait['id']
             self.gait_switch_stage='running';self.gait_switch_deadline=time.monotonic()+5
             self.reset_input();self.gait_choice.setEnabled(False);self.apply_speed_button.setEnabled(False)
             self.gait_choice.setText('Switching...')
             payload=dict(id=gait['id'],fingerprint=fingerprint(gait),run=state.get('armed') is True and gait['id'] not in INVERTED_IDS)
+            if pivot_edit or pivot:
+                payload['run']=False
+            if pivot:
+                payload.update(pivot_id=pivot['id'],pivot_fingerprint=fingerprint(pivot))
             if not self.send('gait_run',payload) and self.pending_gait:
                 self.on_failed('gait_run','Could not switch gait.')
             return
@@ -513,6 +549,7 @@ class MissionControl(QWidget):
         if not self.send('manual',dict(forward=0,turn=0,arm_x=0,arm_y=0)) and self.motion_change_pending():
             self.on_failed('gait_speed','Could not pause motion for speed change. Release L1 and retry.')
     def finish_gait_switch(self):
+        self.pending_pivot=None
         self.pending_gait=None;self.pending_speed=None;self.gait_switch_stage=None;self.gait_switch_deadline=0.
         self.reset_input();self.gait_choice.setEnabled(True);self.apply_speed_button.setEnabled(True)
         self.sync_gait_choice()
@@ -737,7 +774,7 @@ class MissionControl(QWidget):
         if isinstance(pad_setup,str) and pad_setup:self.drive_status.setText(self.drive_status.text()+'\n'+pad_setup)
         arm_note=(active_gait or {}).get('metadata',{}).get('arm_pose_note','')
         if isinstance(arm_note,str) and arm_note:self.drive_status.setText(self.drive_status.text()+'\n'+arm_note)
-        if (active_gait or {}).get('metadata',{}).get('allow_turning') is False:
+        if not telemetry.get('pivot_id') and (active_gait or {}).get('metadata',{}).get('allow_turning') is False:
             self.drive_status.setText(self.drive_status.text()+'\nTurning input ignored for this gait; forward/backward walking remains available.')
         ble=telemetry.get('ble',{});devices=ble.get('devices',[]);self.beacons=devices if isinstance(devices,list) else list(devices.values());self.ble_status.setText(str(ble.get('error') or ('BLE '+str(ble.get('mode','off')))));self.beacon_page=min(self.beacon_page,max(0,(len(self.beacons)-1)//6));self.render_beacons();self.render_setup(telemetry.get('setup',{}))
     def on_completed(self,kind,result):
@@ -816,10 +853,13 @@ class MissionControl(QWidget):
         if self.pending_gait:
             if kind=='gait_run' and self.gait_switch_stage=='running':
                 state=result.get('telemetry',{})
-                if state.get('gait')!=self.pending_gait:
+                if state.get('gait')!=self.pending_gait or state.get('pivot_id')!=self.pending_pivot:
                     self.on_failed(kind,'Pi did not confirm the chosen gait.');return
                 self.on_telemetry(state);self.finish_gait_switch()
                 count=state.get('script',{}).get('remaining',0)
+                if state.get('pivot_id'):
+                    self.message('Walk and pivot selected. Release L1 before driving.')
+                    return
                 if state.get('gait') in INVERTED_IDS:
                     self.message('Upside down only. Support robot, Arm, then Trot Stand.')
                     return

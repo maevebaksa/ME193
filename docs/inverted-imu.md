@@ -51,7 +51,15 @@ Use --mu .35 or --mu .9 for the other surfaces. The audit requires VTK.
 
 [MiNI-Q](https://arxiv.org/html/2603.11537v2) demonstrates inverted locomotion with unrestricted joints. The LX16A has limited travel, so this implementation retains a separate inverted stand and mirrored IK. [Vestibular feedback research](https://doi.org/10.1016/j.robot.2018.10.002) motivated trying proportional tilt correction. These gains are experimental for ME193.
 
-## 23 Inverted pivot
+## Steam Deck paired driving
+
+Update and restart both devices. In Drive, release L1 and select **22 Inverted fast D** (or **21 Inverted D**) under **Forward / backward**. Under **Left / right**, select **23 Inverted pivot**. The second selector shows compatible pivots installed on both devices. A disabled selector can indicate an older Pi service or a primary gait without a compatible pivot.
+
+Support the inverted robot, arm, complete Trot Stand, and start at 50%. Hold L1. Push the left stick up or down to walk, or left or right to pivot. The touch pad works the same way. For the first test, center the stick between movements. Diagonal input chooses the stronger axis and keeps the previous selection near a tie. The right stick still controls the arm.
+
+The Pi retains the pair until a new selection or service restart. Compatible walking gait changes keep the pivot. Choose **Use gait default** to remove the pairing. Path steps also use the selected pivot for left and right, counting cycles at its own frequency. The IMU is optional.
+
+## 23 Inverted pivot (standalone)
 
 Select 23 with the stick centered. Support the inverted robot for Trot Stand, then start at 50% and use the turn axis left or right in short pulses. This is a dedicated pivot. Forward input also requests the default left turn and backward requests right. Return to 21 or 22 for straight driving. Selecting 23 alone never initiates motion.
 

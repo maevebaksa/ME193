@@ -5,7 +5,7 @@ import pytest
 from test_native_controller import app, window
 from me193.gait_catalog import fingerprint, fixed_foot_catalog
 from me193.robot.runtime import RobotRuntime
-from me193.robot.standing import standing_pose
+from me193.robot.standing import standing_pose, trot_stance
 
 ROOT=Path(__file__).resolve().parents[1]
 DIRECTORY=ROOT/'gaits/forward120'
@@ -182,3 +182,71 @@ def test_inverted_selection_does_not_autoplay(window):
         r.dispatch(kind,payload)
         w.on_completed(kind,dict(telemetry=r.telemetry()))
         assert not r.steps
+
+
+def test_deck_pairs_walk_and_turn(window,app):
+    w,b=window
+    w.config=config()
+    w.gait_dir=DIRECTORY
+    w.reload_gaits()
+    w.active=True
+    now=[0.]
+    r=RobotRuntime(config(),w.gaits,clock=lambda:now[0])
+    r.dispatch('arm',{})
+    w.on_telemetry(r.telemetry())
+    def select(choice,slug):
+        index=choice.findData('hardware-outward120-'+slug) if slug else 0
+        assert index>=0 and choice.isEnabled()
+        choice.setCurrentIndex(index)
+        kind,payload=b.calls[-1]
+        assert kind=='gait_run' and not payload['run']
+        r.dispatch(kind,payload)
+        w.on_completed(kind,dict(telemetry=r.telemetry()))
+        assert not r.steps
+    select(w.gait_choice,'inverted-d')
+    assert len(w.pivot_choice.items)==2
+    select(w.pivot_choice,'inverted-pivot')
+    select(w.gait_choice,'inverted-fast')
+    app.processEvents()
+    assert w.gait_choice.text().startswith('22') and w.pivot_choice.text().startswith('23')
+    assert w.pivot_choice.isVisible()
+    assert w.pivot_choice.width()>=w.pivot_choice.fontMetrics().horizontalAdvance(w.pivot_choice.text())
+    with pytest.raises(ValueError,match='Trot Stand'):
+        r.dispatch('manual',{'turn':1.})
+    def advance(count):
+        for _ in range(count):
+            now[0]+=.02
+            r.last_seen=now[0]
+            r.tick()
+    r.dispatch('trot_stand',{})
+    advance(255)
+    for forward,turn,pivot in [(1,0,False),(.1,-1,True),(.7,.68,True),(-1,0,False),(0,1,True)]:
+        w.send('manual',dict(forward=forward,turn=turn))
+        assert b.calls[-1][1]['turn']==turn
+        r.dispatch(*b.calls[-1])
+        advance(35)
+        assert r.driving_pivot==pivot and r.phase_time>0
+        assert all(r.hardware.positions[l+'_knee']<0 for l in ('fl','fr','rl','rr'))
+    select(w.pivot_choice,None)
+    assert not r.turning_allowed() and not any(r.manual.values())
+
+
+def test_pair_validation_and_script_timing():
+    g=dict(fixed_foot_catalog(DIRECTORY,config()))
+    r=RobotRuntime(config(),list(g.values()))
+    walk=g['21  Inverted D']
+    pivot=g['23  Inverted pivot']
+    payload=dict(id=walk['id'],fingerprint=fingerprint(walk),pivot_id=pivot['id'],pivot_fingerprint=fingerprint(pivot))
+    for bad in (dict(pivot_fingerprint='bad'),dict(pivot_id=walk['id'],pivot_fingerprint=fingerprint(walk)),
+                dict(pivot_id=g['09  Pivot left']['id'],pivot_fingerprint=fingerprint(g['09  Pivot left']))):
+        with pytest.raises(ValueError,match='pivot'):
+            r.dispatch('gait_run',dict(payload,**bad))
+        assert r.pivot_id is None
+    r.dispatch('gait_run',payload)
+    r.dispatch('arm',{})
+    r.hardware.move(trot_stance(r.config,walk))
+    r.inverted_ready=True
+    r.dispatch('script',dict(steps=[dict(command='left',cycles=2)]))
+    r.last_seen=r.clock()
+    r.tick()
+    assert r.step_remaining==pytest.approx(2*pivot['trajectory']['period_s']/r.gait_speed_scale)

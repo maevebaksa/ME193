@@ -11,7 +11,7 @@ import time
 from collections import OrderedDict
 
 from me193.shared import sample_gait, validate_gait, LOGICAL_SERVO_IDS
-from me193.gait_catalog import INVERTED_IDS, fingerprint, fixed_foot_catalog
+from me193.gait_catalog import INVERTED_IDS, can_pair, fingerprint, fixed_foot_catalog
 from me193.foot_diagnostics import LEGS, MODEL_ID, apply_trims
 from .ble import BeaconScanner
 from .trot_entry import STAGED_IDS, TrotEntry, DURATION as ENTRY_DURATION
@@ -29,6 +29,8 @@ def finite(value, low, high):
 
 class RobotRuntime:
     def __init__(self, config, gaits, hardware=None, token='', clock=time.monotonic, gait_dir=None, setup=False, config_path=None):
+        self.pivot_id = None
+        self.driving_pivot = False
         self.imu = None
         self.config, self.token, self.clock = config, token, clock
         self.gait_speed_scale = finite(config.get('gait_speed_scale', 1.0), .05, 1.0)
@@ -141,6 +143,7 @@ class RobotRuntime:
                 'tracking': self.tracking.status(self.clock()) if self.tracking else {},
                 'foot_lift_mm': dict(self.config.get('foot_lift_mm', {})),
                 'positions': dict(self.hardware.positions), 'outputs': dict(self.hardware.outputs),
+                'pivot_id': self.pivot_id,
                 'gait': self.gait_id, 'gaits': list(self.gaits), 'gait_speed_scale': self.gait_speed_scale,
                 'script': {'active': self.step_command, 'remaining': len(self.steps)},
                 'calibration': dict(self.calibration_reading, released=self.calibration_released and not self.armed,
@@ -499,7 +502,13 @@ class RobotRuntime:
             if not gait or fingerprint(gait) != payload.get('fingerprint'):
                 raise ValueError('Gait unavailable or different on Pi. Update both devices.')
             self.check_gait(gait)
-            run = payload.get('run') is True
+            pivot_id = payload.get('pivot_id')
+            if pivot_id is not None:
+                pivot = self.gaits.get(pivot_id)
+                if not can_pair(gait,pivot) or fingerprint(pivot) != payload.get('pivot_fingerprint'):
+                    raise ValueError('Incompatible or missing pivot. Update both devices.')
+                self.check_gait(pivot)
+            run = payload.get('run') is True and pivot_id is None
             if run and not self.armed:
                 raise ValueError('Disarmed. Choose the gait again.')
             # Never run a preview across orientations or before inverted stand.
@@ -510,6 +519,8 @@ class RobotRuntime:
             setup = self.turn_setup(gait) if run else []
             self.hold_for_gait_change()
             self.gait_id = gait['id']
+            self.pivot_id = pivot_id
+            self.driving_pivot = False
             if run:
                 self.stand_in_progress = bool(setup)
                 self.steps = setup + [{'command':'forward', 'cycles':1}]
@@ -530,14 +541,18 @@ class RobotRuntime:
                         temp.replace(path)
                     except OSError as exc:
                         raise ValueError('Could not save gait; the active gait is unchanged') from exc
-                if gait['id'] == self.gait_id:
+                if gait['id'] in (self.gait_id,self.pivot_id):
                     self.hold_for_gait_change()
+                    self.pivot_id = None
+                    self.driving_pivot = False
                 self.gaits[gait['id']] = gait
             else:
                 if payload['id'] not in self.gaits:
                     raise ValueError('Unknown gait')
                 self.hold_for_gait_change()
                 self.gait_id = payload['id']
+                self.pivot_id = None
+                self.driving_pivot = False
             return
         if not self.armed:
             raise ValueError('Arm the robot first')
@@ -655,6 +670,8 @@ class RobotRuntime:
         return self.validate_steps([dict(command='pose',positions=pose,duration_s=5.)])
 
     def turning_allowed(self):
+        if self.pivot_id:
+            return True
         return self.gaits.get(self.gait_id,{}).get('metadata',{}).get('allow_turning',True)
 
     def validate_steps(self, steps):
@@ -743,6 +760,7 @@ class RobotRuntime:
                 self.step_command = None
                 if self.stand_in_progress:
                     self.stand_in_progress = False
+                    self.driving_pivot = False
                     self.inverted_ready = self.gait_id in INVERTED_IDS
                     self.phase_time = 0.
                     self.trot_entry = None
@@ -764,10 +782,27 @@ class RobotRuntime:
                 return
             else:
                 self.step_command = command
-                self.step_remaining = step['cycles'] / (gait['frequency_hz'] * self.gait_speed_scale if command != 'wait' and gait else 1)
+                selected = self.gaits[self.pivot_id] if self.pivot_id and command in ('left','right') else gait
+                self.step_remaining = step['cycles'] / (selected['frequency_hz'] * self.gait_speed_scale if command != 'wait' and gait else 1)
         if self.step_command:
             forward = {'forward': 1, 'backward': -1}.get(self.step_command, 0)
             turn = {'left': -1, 'right': 1}.get(self.step_command, 0)
+        if self.pivot_id and (forward or turn):
+            # Diagonal input selects one trajectory. A small hysteresis band
+            # prevents the two gaits alternating near a 45-degree stick angle.
+            pivoting = abs(turn) > abs(forward)
+            if forward and turn and abs(abs(turn)-abs(forward)) < .10:
+                pivoting = self.driving_pivot
+            if pivoting != self.driving_pivot:
+                self.phase_time = 0.
+                self.trot_entry = None
+                self.driving_pivot = pivoting
+            if pivoting:
+                gait = self.gaits[self.pivot_id]
+                forward = 0.
+            else:
+                turn = 0.
+            self.check_orientation(gait)
         if gait and gait.get('metadata',{}).get('pivot_direction') and turn:
             # Never blend opposing trajectories on diagonal stick input.
             forward = 0.
