@@ -29,6 +29,7 @@ def finite(value, low, high):
 
 class RobotRuntime:
     def __init__(self, config, gaits, hardware=None, token='', clock=time.monotonic, gait_dir=None, setup=False, config_path=None):
+        self.imu = None
         self.config, self.token, self.clock = config, token, clock
         self.gait_speed_scale = finite(config.get('gait_speed_scale', 1.0), .05, 1.0)
         self.hardware = hardware or DryRunHardware(config)
@@ -136,6 +137,7 @@ class RobotRuntime:
 
     def telemetry(self):
         return {'state': self.state, 'armed': self.armed, 'estop': self.estop,
+                'imu': self.imu.status(self.clock()) if self.imu else {},
                 'tracking': self.tracking.status(self.clock()) if self.tracking else {},
                 'foot_lift_mm': dict(self.config.get('foot_lift_mm', {})),
                 'positions': dict(self.hardware.positions), 'outputs': dict(self.hardware.outputs),
@@ -804,6 +806,9 @@ class RobotRuntime:
                 targets[name] = center + ((value-center)*abs(forward) + (turning[name]-center)*abs(turn))/denominator
             if entry_targets is None:
                 apply_trims(self.config, targets)
+                if self.imu and gait['id'] in INVERTED_IDS and self.config.get('imu_level') is True:
+                    from .imu import level
+                    targets = level(self.config, targets, self.imu.sample, now)
             else:
                 targets = entry_targets
             if 'paddle' in gait or 'trajectory' in gait:
@@ -888,12 +893,18 @@ async def serve(args):
     runtime = RobotRuntime(config, gaits, hardware, token=token, gait_dir=args.gaits, setup=args.setup, config_path=args.config)
     loop = asyncio.get_running_loop()
     transport, _ = await loop.create_datagram_endpoint(lambda: UDPProtocol(runtime), local_addr=(args.bind, args.port))
+    if args.hardware and not args.setup and config.get('imu_axes'):
+        from .imu import Reader
+        runtime.imu = Reader(config['imu_axes'])
+        runtime.imu.start()
     scanner_task = asyncio.create_task(runtime.ble.run())
     print(f'ME193 {"HARDWARE" if args.hardware else "DRY RUN"} listening on {args.bind}:{args.port}', flush=True)
     try:
         await run_control_loop(runtime)
     finally:
         runtime.stop()
+        if runtime.imu:
+            runtime.imu.done.set()
         hardware.close()
         scanner_task.cancel()
         transport.close()

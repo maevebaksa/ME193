@@ -174,7 +174,7 @@ def test_inverted_selection_does_not_autoplay(window):
     r.dispatch('arm',{})
     w.active=True
     w.on_telemetry(r.telemetry())
-    for slug in ('inverted-trot','inverted-d'):
+    for slug in ('inverted-trot','inverted-d','inverted-fast','inverted-pivot'):
         gid='hardware-outward120-'+slug
         w.gait_choice.setCurrentIndex(w.gait_choice.findData(gid))
         kind,payload=b.calls[-1]

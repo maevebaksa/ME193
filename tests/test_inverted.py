@@ -8,7 +8,7 @@ from me193.leg_coordinates import planar_fk
 from me193.robot.runtime import RobotRuntime
 from me193.robot.standing import standing_pose
 from me193.shared import sample_gait
-from scripts.build_inverted import build, path
+from scripts.build_inverted import build, path, fast, turn
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -35,13 +35,18 @@ def test_d_reduces_peak_command_jerk():
     assert peak(build(True)) < .65*peak(build(False))
 
 
-@pytest.mark.parametrize('smooth',[False,True])
-def test_inverted_stand_and_drive(smooth):
+@pytest.mark.parametrize('label,expected,axis', [
+    ('20  Inverted trot', build(False), 'forward'),
+    ('21  Inverted D', build(), 'forward'),
+    ('22  Inverted fast D', fast(), 'forward'),
+    ('23  Inverted pivot', turn(), 'turn'),
+])
+def test_inverted_stand_and_drive(label,expected,axis):
     cfg = json.loads((ROOT/'configs/robot-forward120.json').read_text())
     cfg.update(foot_lift_mm={'fl':2.},gait_speed_scale=1.)
     gaits = dict(fixed_foot_catalog(ROOT/'gaits/forward120',cfg))
-    gait = gaits['21  Inverted D' if smooth else '20  Inverted trot']
-    assert fingerprint(gait)==fingerprint(build(smooth))
+    gait = gaits[label]
+    assert fingerprint(gait)==fingerprint(expected)
     now = [0.]
     r = RobotRuntime(cfg,list(gaits.values()),clock=lambda:now[0])
     def advance(n):
@@ -54,7 +59,7 @@ def test_inverted_stand_and_drive(smooth):
     r.dispatch('gait_run',dict(id=gait['id'],fingerprint=fingerprint(gait),run=True))
     assert not r.steps
     with pytest.raises(ValueError,match='Trot Stand'):
-        r.dispatch('manual',{'forward':1})
+        r.dispatch('manual',{axis:1})
     with pytest.raises(ValueError,match='Trot Stand'):
         r.dispatch('startup',{})
     r.dispatch('trot_stand',{})
@@ -62,13 +67,28 @@ def test_inverted_stand_and_drive(smooth):
     q = r.hardware.positions
     assert planar_fk(q['fl_hip'],q['fl_knee'])[1]==pytest.approx(-.283)
     for direction in (1,-1):
-        r.dispatch('manual',{'forward':direction})
+        r.dispatch('manual',{axis:direction})
         advance(45)
         assert all(q[l+'_knee']<0 for l in ('fl','fr','rl','rr'))
     r.dispatch('disarm',{})
     r.dispatch('arm',{})
     with pytest.raises(ValueError,match='Trot Stand'):
-        r.dispatch('manual',{'forward':1})
+        r.dispatch('manual',{axis:1})
     r.dispatch('gait_select',{'id':gaits['07  Tall trot']['id']})
     with pytest.raises(ValueError,match='upright'):
         r.dispatch('manual',{'forward':1})
+
+
+def test_pivot_mirrors_without_reversing_swing():
+    gait = turn()
+    for i in range(90):
+        t = i/90/gait['frequency_hz']
+        left = sample_gait(gait,t,command='left')
+        right = sample_gait(gait,t,command='right')
+        for end in ('f','r'):
+            for joint in ('_hip','_knee'):
+                assert left[end+'l'+joint] == pytest.approx(right[end+'r'+joint])
+                assert left[end+'r'+joint] == pytest.approx(right[end+'l'+joint])
+    q = sample_gait(gait,(22/90)/gait['frequency_hz'],command='left')
+    assert planar_fk(q['fl_hip'],q['fl_knee'])[1] == pytest.approx(-.285)
+    assert planar_fk(q['fr_hip'],q['fr_knee'])[1] > -.282

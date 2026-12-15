@@ -28,11 +28,13 @@ WALKS = {
     'dog-paddle': '19  Dog paddle',
     'inverted-trot': '20  Inverted trot',
     'inverted-d': '21  Inverted D',
+    'inverted-fast': '22  Inverted fast D',
+    'inverted-pivot': '23  Inverted pivot',
 }
 
 
 
-INVERTED_IDS = frozenset(('hardware-outward120-inverted-trot','hardware-outward120-inverted-d'))
+INVERTED_IDS = frozenset('hardware-outward120-'+slug for slug in WALKS if slug.startswith('inverted-'))
 
 
 def fingerprint(gait):

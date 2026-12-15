@@ -98,6 +98,9 @@ def test_all_active_gaits_have_new_model_and_match_generated_bundle():
     from scripts.build_inverted import build as inverted
     expected['inverted-trot']=inverted(False)
     expected['inverted-d']=inverted(True)
+    from scripts.build_inverted import fast, turn
+    expected['inverted-pivot']=turn()
+    expected['inverted-fast']=fast()
     expected['tall-trot']=tall_baseline()
     expected['quick-trot']=quick(GRID[15])
     from scripts.overnight_roll import PICKS, selected

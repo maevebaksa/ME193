@@ -93,15 +93,34 @@ def clearance(m):
 
 
 
-def simulate(period=.9, cycles=6, mu=.6, video=False, audit=False, shell=False, original=False, replay=False, scale=1., **shape):
+def simulate(period=.9, cycles=6, mu=.6, video=False, audit=False, shell=False, original=False, replay=False, imu=False, turn=None, scale=1., **shape):
     shape = dict({'depth':285,'center':60,'stroke':50,'lift':10},**shape)
     shape['smooth'] = not original
+    if turn:
+        if turn not in ('left','right') or not replay or original:
+            raise ValueError('Use --turn left/right with --replay')
+        shape['pivot'] = True
+    nominal = period
     if replay:
         from scripts.trot_replay import Replay
-        if period!=.9 or list(shape.values())[:4]!=[285,60,50,10]:
-            raise ValueError('Replay requires installed gait geometry and period')
-        controller = Replay(build(not original),scale)
+        from scripts.build_inverted import fast
+        gait = build(period=period,**shape)
+        installed = fast()
+        if gait['trajectory'] == installed['trajectory']:
+            gait = installed
+        controller = Replay(gait,scale)
+        if turn:
+            controller.runtime.dispatch('manual',{'turn':-1 if turn=='left' else 1})
         period /= scale
+    if imu:
+        if not replay:
+            raise ValueError('IMU requires --replay')
+        from me193.robot.imu import Reader, Complementary
+        sensor = Reader([1,-2,-3])
+        controller.runtime.imu = sensor
+        controller.runtime.config['imu_level'] = True
+        filt = Complementary()
+        previous = np.zeros(3)
     m,p,_ = build_model(tip_dir=ROOT/'artifacts/tonight')
     if not shell: remove_shell(m)
     d = mujoco.MjData(m)
@@ -142,7 +161,13 @@ def simulate(period=.9, cycles=6, mu=.6, video=False, audit=False, shell=False, 
     stall,speed = (p['actuator'][key] for key in ('torque_limit_nm','speed_limit_rad_s'))
     base = m.body('base').id
     out = ROOT/'artifacts/inverted_trot'/('original' if original else 'D')/str(scale)/('shell_on' if shell else 'shell_off')
+    out = out / ('replay' if replay else 'ideal') / f"{nominal}-{shape['depth']}-{shape['center']}-{shape['stroke']}-{shape['lift']}"
+    if turn:
+        out = out/turn
     out.mkdir(exist_ok=True,parents=True)
+    if imu:
+        out = out/'imu'
+        out.mkdir(exist_ok=True)
     if video:
         import imageio.v2 as imageio
         renderer = mujoco.Renderer(m,height=480,width=720)
@@ -152,12 +177,19 @@ def simulate(period=.9, cycles=6, mu=.6, video=False, audit=False, shell=False, 
         opt = mujoco.MjvOption()
         opt.geomgroup[3] = 0
     if audit: check = clearance(m)
+    yaw = []
     saturated = 0
     tilt,roll,height,torque = [],[],[],[]
     contacts = set()
     settle = 1000
     for i in range(settle+round(period*cycles*1000)):
         t = max(0,i-settle)/1000
+        if imu and i%10 == 0:
+            # Synthetic IMU at the floating base origin, no sensor noise.
+            specific = (d.qvel[:3]-previous)/.01 - m.opt.gravity
+            previous = d.qvel[:3].copy()
+            acc = d.xmat[base].reshape(3,3).T @ specific
+            sensor.sample = filt.update((i-settle)/1000, sensor.transform(acc), sensor.transform(d.qvel[3:6]))
         if i%20 == 0: ref.command(command(t/period),d.time,.02,d.qpos[qs])
         d.ctrl[ids] = ref.value(d.time)
         limits = stall*np.maximum(0.,1.-np.abs(d.qvel[vs])/speed)
@@ -172,6 +204,7 @@ def simulate(period=.9, cycles=6, mu=.6, video=False, audit=False, shell=False, 
         mujoco.mj_step2(m,d)
         if i<settle: continue
         if i==settle: start = d.subtree_com[base].copy()
+        yaw.append(math.atan2(d.xmat[base,3],d.xmat[base,0]))
         tilt.append(math.degrees(math.acos(np.clip(-d.xmat[base,8],-1,1))))
         roll.append(math.degrees(math.atan2(-d.xmat[base,7],-d.xmat[base,8])))
         height.append(d.xpos[base,2])
@@ -202,10 +235,14 @@ def simulate(period=.9, cycles=6, mu=.6, video=False, audit=False, shell=False, 
                   mean_base_mm=np.mean(height)*1000,peak_Nm=max(torque),contacts=sorted(contacts),
                   angle_deg={n:list(map(math.degrees,[min(q[n] for q in frames),max(q[n] for q in frames)]))
                              for n in ('fl_hip','fl_knee')})
+    if turn:
+        heading = np.degrees(np.unwrap(yaw))
+        result.update(turn=turn,yaw_deg=float(heading[-1]-heading[0]))
+    result['imu'] = imu
     result['torque_limited_fraction'] = saturated/len(tilt)
     if replay:
         result['tracking_min'] = controller.low
-        result['cycles_executed'] = controller.runtime.phase_time/.9
+        result['cycles_executed'] = controller.runtime.phase_time/nominal
     if audit: result['audit_interval_s'] = 0.1
     if audit: result['audit_duration_s'] = period
     if audit: result['surface_hits'] = check.hits
@@ -218,7 +255,8 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     for key,val in dict(depth=285,center=60,stroke=50,lift=10,period=.9,mu=.6,cycles=6).items():
         parser.add_argument('--'+key,type=type(val),default=val)
-    for key in ('video','audit','shell','original','replay'): parser.add_argument('--'+key,action='store_true')
+    for key in ('video','audit','shell','original','replay','imu'): parser.add_argument('--'+key,action='store_true')
+    parser.add_argument('--turn',choices=['left','right'])
     parser.add_argument('--scale',type=float,default=1.)
     simulate(**vars(parser.parse_args()))
 
