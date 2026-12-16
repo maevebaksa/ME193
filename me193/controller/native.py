@@ -136,6 +136,8 @@ class MissionControl(QWidget):
             try:self.gamepad=Gamepad()
             except Exception as exc:self.message('Gamepad unavailable · '+str(exc))
         self.audio=AudioNotices(self.load('audio.json',{}),None)
+        self.b_since=None
+        self.b_fired=False
         self.audio_error=''
         if not preview:
             self.start_audio()
@@ -194,7 +196,7 @@ class MissionControl(QWidget):
         if hasattr(self,'title_label'):self.title_label.setVisible(page!=0)
     def build(self):
         root=QVBoxLayout(self);root.setContentsMargins(28,20,28,18);root.setSpacing(16)
-        self.connection=label('Offline','muted');self.stop_button=button('B  Stop',self.stop,'stop');self.stop_button.setMinimumWidth(150)
+        self.connection=label('Offline','muted');self.stop_button=button('E-stop | B 2s',self.stop,'stop');self.stop_button.setMinimumWidth(150)
         self.title_label=label('ME193','title');header=row(self.title_label);header.addStretch()
         self.tracking_warning=label('','muted');self.tracking_warning.setStyleSheet('color:#ffb4ab')
         header.addWidget(self.tracking_warning);header.addWidget(self.connection);header.addSpacing(20);header.addWidget(self.stop_button);root.addLayout(header)
@@ -204,7 +206,7 @@ class MissionControl(QWidget):
         root.addLayout(navigation);self.pages=QStackedWidget();root.addWidget(self.pages,1)
         self.build_drive();self.build_paths();self.build_beacons();self.build_system()
         self.notice=label('','notice');self.notice.setMinimumHeight(24);self.notice.setWordWrap(True)
-        self.input_hint=label('L1 Hold to move    X Pump    Y Release    B Stop','muted');footer=row(self.notice);footer.addStretch();footer.addWidget(self.input_hint);root.addLayout(footer)
+        self.input_hint=label('L1 Hold to move    X Pump    Y Release    B 2s E-stop','muted');footer=row(self.notice);footer.addStretch();footer.addWidget(self.input_hint);root.addLayout(footer)
     def build_drive(self):
         page=QWidget();layout=QVBoxLayout(page);layout.setContentsMargins(0,0,0,0);layout.setSpacing(16)
         layout.addLayout(row(button('Arm',lambda:self.send('arm'),'primary'),button('Trot Stand',lambda:self.send('trot_stand')),button('Basic Stand',lambda:self.send('startup')),button('Shutdown',lambda:self.send('shutdown')),button('Disarm',lambda:self.send('disarm'))))
@@ -338,6 +340,7 @@ class MissionControl(QWidget):
 
     def audio_dialog(self):
         panel,box=self.dialog('Audio notices')
+        panel.setProperty('audio_preview',True)
         cfg=self.audio.settings
         if not self.audio.mixer and not self.preview:self.start_audio()
         self.audio.silence()
@@ -347,7 +350,9 @@ class MissionControl(QWidget):
             item.setChecked(cfg[key])
             fields[key]=item
             return item
-        box.addWidget(check('enabled','Enable audio notices'))
+        voice=button('Test voice',lambda:preview('hold'))
+        voice.setEnabled(self.audio.mixer is not None)
+        box.addLayout(row(check('enabled','Enable audio'),check('speech','Speech'),voice))
         box.addWidget(label('Armed only  •  BMW uses speed after the cap','muted'))
         def preview(key):
             if self.audio.mixer:
@@ -363,7 +368,7 @@ class MissionControl(QWidget):
                 field.setButtonSymbols(field.ButtonSymbols.NoButtons)
                 field.setFixedWidth(84)
                 fields[name]=field
-                line.addWidget(label('above','muted'))
+                line.addWidget(label('at' if key=='bmw' else 'above','muted'))
                 line.addWidget(button('−',field.stepDown))
                 line.addWidget(field)
                 line.addWidget(button('+',field.stepUp))
@@ -372,7 +377,19 @@ class MissionControl(QWidget):
             line.addWidget(test)
             box.addLayout(line)
         note=label('Fall sound after 0.4 s at 60° or more. IMU leveling can stay off.','muted')
-        if self.audio_error:note.setText('Audio unavailable. '+self.audio_error[:95])
+        def refresh(state):
+            if self.audio_error:
+                note.setText('Audio unavailable. '+self.audio_error[:95])
+            elif self.connected:
+                tilt=state.get('imu',{}).get('gravity_tilt_deg')
+                status=f'{tilt:.1f} deg' if tilt is not None else 'no reading'
+                stalls='available' if 'suspected_stalls' in state.get('tracking',{}) else 'check Pi update'
+                note.setText(f'Tilt {status}    Stall detection {stalls}')
+            else:
+                note.setText('Connect to check tilt and stall detection.')
+        refresh(getattr(self,'telemetry',{}))
+        self.backend.telemetry.connect(refresh)
+        panel.finished.connect(lambda _:self.backend.telemetry.disconnect(refresh))
         note.setWordWrap(True);box.addWidget(note)
         def save():
             values={k:v.isChecked() if isinstance(v,QCheckBox) else v.value() for k,v in fields.items()}
@@ -1042,6 +1059,7 @@ class MissionControl(QWidget):
     def on_connected(self,connected):
         self.connected=connected
         if not connected:
+            self.cancel_b_hold()
             self.audio.silence()
             self.rate_value.setText('—')
             self.telemetry={}
@@ -1056,7 +1074,7 @@ class MissionControl(QWidget):
             self.tracking_warning.clear()
         self.connection.setText('Connected' if connected else 'Offline')
     def on_telemetry(self,telemetry):
-        if not self.overlays and self.connected and self.active:
+        if self.connected and self.active and not any(p.property('audio_preview') for p in self.overlays):
             self.audio.update(telemetry,time.monotonic())
         rate=telemetry.get('gait_rate')
         self.rate_value.setText(f'{rate:.1%}' if rate is not None else '—')
@@ -1304,7 +1322,20 @@ class MissionControl(QWidget):
             try:axes,pressed,present=self.gamepad.poll()
             except Exception as exc:self.gamepad=None;self.message('Gamepad disconnected · '+str(exc))
         edges=pressed-self.previous;self.previous=pressed
-        if 'b' in edges:self.stop()
+        if present and 'b' in pressed and self.active:
+            now=time.monotonic()
+            if self.b_since is None:
+                self.b_since=now
+                self.stop_motion()
+                if self.pump_source:self.pause_pump(self.pump_source)
+                self.audio.speak('hold')
+            remaining=2.-(now-self.b_since)
+            if remaining<=0 and not self.b_fired:
+                self.b_fired=True
+                self.stop()
+            self.stop_button.setText('E-stop' if self.b_fired else f'E-stop {remaining:.1f}s')
+            return
+        self.cancel_b_hold()
         if self.motion_change_pending() and time.monotonic()>self.gait_switch_deadline:
             self.on_failed('gait_select','Motion setting change timed out. Release L1 and retry.')
         if not 'lb' in pressed and not self.motion_change_pending():self.inhibit=False
@@ -1326,7 +1357,6 @@ class MissionControl(QWidget):
             self.send('manual',dict(forward=-y,turn=x,arm_x=rx,arm_y=-ry))
         if self.was_driving and not driving:self.stop_motion()
         self.was_driving=driving
-        if 'b' in pressed:return
         if not self.active or self.page or self.overlays or self.updating or not self.connected:
             if self.pump_source:self.pause_pump(self.pump_source)
             return
@@ -1337,9 +1367,17 @@ class MissionControl(QWidget):
         elif self.release_until>time.monotonic():
             # A simultaneous neutral-stick command can cancel queued work.
             self.send('grip',{'closed':False})
+    def cancel_b_hold(self):
+        if self.b_since is not None:
+            self.reset_input()
+            self.b_since=None
+            self.b_fired=False
+            self.stop_button.setText('E-stop | B 2s')
+
     def app_state(self,state):
         self.active=state==Qt.ApplicationActive
         if not self.active:
+            self.cancel_b_hold()
             self.audio.silence()
             for control in self.findChildren(TouchButton):
                 control.cancel_touch()

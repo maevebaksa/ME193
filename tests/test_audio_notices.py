@@ -1,7 +1,7 @@
 import json
 from unittest.mock import Mock, call
 import pytest
-from me193.controller.audio_notices import AudioNotices, FILES
+from me193.controller.audio_notices import AudioNotices, FILES, VOICES
 from me193.robot.imu import Reader
 from me193.robot.leg_tracking import LegTracking
 
@@ -14,7 +14,7 @@ def state(rate=0.,tilt=0.,armed=True):
 def test_bmw_after_cap_only_on_crossing():
     m=Mock()
     n=AudioNotices({'bmw_pct':63},m)
-    for i,rate in enumerate([.63,.64,.8,.64,.63,.7]):
+    for i,rate in enumerate([.63,.64,.8,.64,.62,.7]):
         n.update(state(rate),i*.1)
     assert m.play.call_args_list==[call('bmw'),call('bmw')]
 
@@ -77,10 +77,23 @@ def test_packaged_audio_decodes(monkeypatch):
         pytest.skip('Do not override an existing audio session')
     try:
         m=Mixer()
-        for key in FILES:
+        for key in (*FILES,*VOICES):
             assert m.sounds[key].get_length()>0
             m.play(key,loop=key=='daf')
             assert m.channels[key].get_busy()
             m.stop(key)
     finally:
         pygame.mixer.quit()
+
+
+def test_missing_imu_frames_and_exact_speed_cap():
+    m=Mock()
+    n=AudioNotices({},m)
+    for i,angle in enumerate([0,None,0,None,0,20,None,20]):
+        n.update(state(.50,angle),i*.11)
+    assert m.play.call_args_list==[call('bmw'),call('daf',loop=True)]
+    n.update(state(.5,None),1.3)
+    assert not n.looping
+    n.settings['speech']=False
+    n.speak('hold')
+    assert m.play.call_count==2

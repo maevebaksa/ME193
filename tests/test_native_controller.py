@@ -614,7 +614,7 @@ def test_sound_settings_saved_and_muted(window):
     w,b=window
     w.audio_button.click()
     panel=w.overlays[-1]
-    assert len(panel.findChildren(QCheckBox))==5
+    assert len(panel.findChildren(QCheckBox))==6
     assert len([x for x in panel.findChildren(QPushButton) if x.text()=='Test'])==4
     speed,tilt=panel.findChildren(QSpinBox)
     speed.setValue(61)
@@ -625,3 +625,40 @@ def test_sound_settings_saved_and_muted(window):
     w.audio_button.click()
     find_button(w.overlays[-1],'Mute all').click()
     assert not w.audio.settings['enabled'] and not w.load('audio.json',{})['enabled']
+
+
+def test_b_hold_and_live_notices(window):
+    from unittest.mock import Mock,call
+    w,b=window
+    w.preview=False
+    w.active=True
+    m=w.audio.mixer=Mock()
+    state=dict(armed=False,outputs=dict(valve=False,pump=False),gait_rate=0.)
+    def report(**changes):
+        state.update(changes)
+        b.telemetry.emit(dict(state))
+    report()
+    report(armed=True)
+    report(gait_rate=.5,outputs=dict(valve=True,pump=True))
+    report()
+    report(outputs=dict(valve=True,pump=False))
+    report(outputs=dict(valve=False,pump=False))
+    assert m.play.call_args_list==[call('armed'),call('engaged'),call('bmw'),call('released')]
+    pad=w.gamepad=Mock()
+    pad.poll.return_value=((0.,-1.,0.,0.),{'b','lb'},True)
+    w.tick()
+    assert b.calls[-1]==('manual',dict(forward=0,turn=0,arm_x=0,arm_y=0))
+    m.play.assert_called_with('hold')
+    pad.poll.return_value=((0.,-1.,0.,0.),{'lb'},True)
+    w.tick()
+    assert w.b_since is None and len(b.calls)==1
+    pad.poll.return_value=((0.,-1.,0.,0.),{'b','lb'},True)
+    w.tick()
+    w.b_since-=2.
+    w.tick()
+    w.tick()
+    assert [k for k,_ in b.calls]==['manual','manual','estop']
+    report(armed=False,estop=True)
+    m.play.assert_called_with('estop')
+    w.stop_button.click()
+    assert b.calls[-1]==('estop',{}) and len(b.calls)==4

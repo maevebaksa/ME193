@@ -160,7 +160,7 @@ class RobotRuntime:
                             strength=self.config.get('imu_strength','normal') if self.config.get('imu_level') is True else 'off'),
                 'tracking': self.tracking.status(self.clock()) if self.tracking else {},
                 'foot_lift_mm': dict(self.config.get('foot_lift_mm', {})),
-                'positions': dict(self.hardware.positions), 'outputs': dict(self.hardware.outputs),
+                'positions': dict(self.hardware.positions), 'outputs': dict(self.hardware.outputs), 'grip_active': self.grip_active,
                 'pivot_id': self.pivot_id,
                 'gait': self.gait_id, 'gaits': list(self.gaits), 'gait_speed_scale': self.gait_speed_scale,
                 'turn_speed_scale': self.turn_speed_scale, 'gait_rate': self.gait_rate,
