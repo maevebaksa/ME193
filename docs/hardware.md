@@ -74,6 +74,8 @@ Passive BLE supports standard Apple iBeacon advertisements and the ME134 manufac
 
 ## Protocol commands
 
+If the Deck reconnects with an earlier clock or inherits a previous controller's IP address, an authenticated stale request receives the Pi's last sequence number in `last_seq`. The Deck advances its counter and can issue one fresh status, heartbeat, zero-input stop, disarm or emergency stop request. A rejected Arm, movement, setup or calibration command requires fresh input. Rejected packets never refresh the watchdog. Both the Pi and controller need this update. If stale errors persist, close any second controller using the same address.
+
 Request: `{"version":1,"id":"unique","seq":1,"type":"status","payload":{},"token":"shared-secret"}`. Responses echo ID and contain `ok`, optional `error`, and `telemetry`.
 
 Supported types: `status`, `heartbeat`, `arm`, `disarm`, `estop`, `reset_estop`; `manual` (`forward`, `turn`, `arm_x`, `arm_y`, all -1..1); `servo` (`joint`, `position_rad`); `grip` (`closed`), `grip_pump`, `grip_hold`; `pump` / `valve` (`enabled`); `script` (`steps`); `home`, `startup`, `shutdown`; `gait_upload` (`gait`), `gait_select` (`id`); `ble_mode` (`mode`: `off` or `scan`). Wizard types: `setup_scan` (`max_id`, default 64), `setup_identify` (`id`, optional `delta_deg`), `setup_readdress` (`id`, `new_id`), `setup_assign` (`joint`, `id`, `zero_deg`, `direction`, `min_rad`, `max_rad`), `setup_complete` (`confirmed`: true). Setup telemetry includes `logical_ids`, `last_identify` and `last_readdress`; successful readdress reports `status: "verified"` with old/new IDs and angle.

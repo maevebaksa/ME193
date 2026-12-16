@@ -60,6 +60,21 @@ class RuntimeTests(unittest.TestCase):
         packet.update(id='other', seq=11, type='manual')
         self.assertFalse(self.runtime.receive(packet, ('different-host', 3))['ok'])
 
+    def test_stale_sequence_hint_is_authenticated_and_never_advances_watchdog(self):
+        self.send('arm', seq=500)
+        before = self.runtime.last_seen
+        self.now = .6
+        self.assertNotIn('last_seq', self.send('heartbeat', token='wrong'))
+        denied = self.send('manual', {'forward':1})
+        self.assertFalse(denied['ok'])
+        self.assertEqual(denied['last_seq'], 500)
+        self.assertEqual(self.runtime.last_seen, before)
+        self.assertFalse(any(self.runtime.manual.values()))
+        self.assertEqual(self.runtime.sequence['127.0.0.1'], 500)
+        self.now = .8
+        self.runtime.tick()
+        self.assertFalse(self.runtime.armed)
+
     def test_script_validation_atomic(self):
         self.send('arm')
         self.assertFalse(self.send('script', {'steps': [{'command': 'forward', 'cycles': 2}, {'command': 'exec'}]})['ok'])

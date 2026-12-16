@@ -175,6 +175,9 @@ class RobotRuntime:
             if self.armed and self.owner != client and kind not in ('status', 'estop'):
                 raise ValueError('Another controller owns the armed session')
             if seq <= self.sequence.get(client, -1):
+                # Share the counter only after authentication and ownership checks.
+                # The rejected command must not run or feed the watchdog.
+                reply['last_seq'] = self.sequence[client]
                 raise ValueError('Stale sequence')
             payload = packet.get('payload', {})
             if not isinstance(payload, dict):

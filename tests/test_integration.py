@@ -85,6 +85,47 @@ class IntegratedSystemTests(unittest.TestCase):
         self.loop.call_soon_threadsafe(action)
         self.assertTrue(done.wait(2))
 
+    def test_reconnect_with_earlier_clock_and_reused_address(self):
+        # Another controller on the same hotspot address used nanoseconds.
+        self.client.sequence = time.time_ns()
+        self.client.command('status')
+        deck = RobotClient('127.0.0.1', self.udp_port, 'integration-test', timeout=.5)
+        self.assertLess(deck.sequence, self.client.sequence)
+        self.assertFalse(deck.command('status')['telemetry']['armed'])
+        self.assertEqual(deck.sequence, self.client.sequence + 1)
+        self.assertTrue(deck.command('arm')['telemetry']['armed'])
+        self.assertTrue(deck.command('heartbeat')['ok'])
+
+    def test_stale_arm_and_movement_require_fresh_input(self):
+        self.client.command('status')
+        self.client.sequence = 0
+        with self.assertRaisesRegex(ValueError, 'not repeated'):
+            self.client.command('arm')
+        self.assertFalse(self.runtime.armed)
+        self.client.command('arm')
+        self.client.sequence = 0
+        with self.assertRaisesRegex(ValueError, 'not repeated'):
+            self.client.command('manual', {'forward':1})
+        self.assertFalse(any(self.runtime.manual.values()))
+        self.client.command('manual', {'forward':.25})
+        self.assertEqual(self.runtime.manual['forward'], .25)
+        self.client.sequence = 0
+        self.client.command('manual', {'forward':0})
+        self.assertFalse(any(self.runtime.manual.values()))
+
+    def test_heartbeat_and_urgent_stops_can_resync(self):
+        self.client.command('arm')
+        self.client.sequence = 0
+        self.assertTrue(self.client.command('heartbeat')['telemetry']['armed'])
+        for kind in ['disarm', 'estop']:
+            self.client.sequence = 0
+            with self.client.wire_lock:
+                result = self.client.command(kind)
+            self.assertFalse(result['telemetry']['armed'])
+            if kind == 'disarm':
+                self.client.command('arm')
+        self.assertTrue(self.runtime.estop)
+
     def test_http_udp_lifecycle_manual_diagnostics_and_estop(self):
         with urllib.request.urlopen(self.base,timeout=3) as page:
             self.assertIn(b'ME193',page.read())
