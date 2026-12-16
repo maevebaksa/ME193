@@ -30,6 +30,9 @@ WALKS = {
     'inverted-d': '21  Inverted D',
     'inverted-fast': '22  Inverted fast D',
     'inverted-pivot': '23  Inverted pivot',
+    'inverted-traction': '24  Inverted traction',
+    'inverted-tight': '25  Inverted tight pivot',
+    'inverted-wide': '26  Inverted wide D',
 }
 
 

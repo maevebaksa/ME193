@@ -93,7 +93,7 @@ def clearance(m):
 
 
 
-def simulate(period=.9, cycles=6, mu=.6, video=False, audit=False, shell=False, original=False, replay=False, imu=False, turn=None, scale=1., **shape):
+def simulate(period=.9, cycles=6, mu=.6, front_mu=None, video=False, audit=False, shell=False, original=False, replay=False, imu=False, turn=None, scale=1., **shape):
     shape = dict({'depth':285,'center':60,'stroke':50,'lift':10},**shape)
     shape['smooth'] = not original
     if turn:
@@ -103,11 +103,13 @@ def simulate(period=.9, cycles=6, mu=.6, video=False, audit=False, shell=False, 
     nominal = period
     if replay:
         from scripts.trot_replay import Replay
-        from scripts.build_inverted import fast
+        from scripts.build_inverted import fast, traction, tight_turn, wide
         gait = build(period=period,**shape)
-        installed = fast()
-        if gait['trajectory'] == installed['trajectory']:
-            gait = installed
+        for preset in (fast, traction, tight_turn, wide):
+            installed = preset()
+            if gait['trajectory'] == installed['trajectory']:
+                gait = installed
+                break
         controller = Replay(gait,scale)
         if turn:
             controller.runtime.dispatch('manual',{'turn':-1 if turn=='left' else 1})
@@ -153,8 +155,14 @@ def simulate(period=.9, cycles=6, mu=.6, video=False, audit=False, shell=False, 
     d.qpos[3:7] = [0,1,0,0]
     d.ctrl[ids] = d.qpos[qs] = command(0)
     tips = {m.geom(l+'_shank_contact').id for l in LEGS}
+    front = {m.geom(l+'_shank_contact').id for l in ('fl','fr')}
+    impulse = np.zeros(2)
+    sliding = np.zeros(2)
+    jac = np.zeros((3,m.nv))
+    force = np.zeros(6)
     floor = m.geom('ground').id
-    for g in tips: m.geom_friction[g,0] = mu
+    friction = {g:front_mu if g in front and front_mu is not None else mu for g in tips}
+    for g in tips: m.geom_friction[g,0] = friction[g]
     mujoco.mj_forward(m,d)
     d.qpos[2] += .002-collision_floor(m,d)
     ref = TimedReference(d.ctrl[ids].copy(),mode='previous_reference')
@@ -162,6 +170,8 @@ def simulate(period=.9, cycles=6, mu=.6, video=False, audit=False, shell=False, 
     base = m.body('base').id
     out = ROOT/'artifacts/inverted_trot'/('original' if original else 'D')/str(scale)/('shell_on' if shell else 'shell_off')
     out = out / ('replay' if replay else 'ideal') / f"{nominal}-{shape['depth']}-{shape['center']}-{shape['stroke']}-{shape['lift']}"
+    if shape.get('shift') or shape.get('front_cut'):
+        out = out/f"shift{shape.get('shift',0)}-cut{shape.get('front_cut',0)}"
     if turn:
         out = out/turn
     out.mkdir(exist_ok=True,parents=True)
@@ -198,11 +208,22 @@ def simulate(period=.9, cycles=6, mu=.6, video=False, audit=False, shell=False, 
         mujoco.mj_step1(m,d)
         for c in d.contact:
             pair = {c.geom1,c.geom2}
-            if floor in pair and tips & pair: c.friction[:2] = mu
+            if floor in pair and tips & pair: c.friction[:2] = friction[next(iter(tips & pair))]
             else: contacts.add(tuple(m.geom(g).name for g in sorted(pair)))
         if d.ncon: rebuild_contact_constraints(m,d)
         mujoco.mj_step2(m,d)
         if i<settle: continue
+        # Sample post-solve normal load and tangential contact velocity.
+        # Weight by force to exclude swinging feet and grazing contacts.
+        if i%5 == 0:
+            for ci,c in enumerate(d.contact):
+                tip = c.geom2 if c.geom1==floor else c.geom1 if c.geom2==floor else -1
+                if tip not in tips: continue
+                mujoco.mj_contactForce(m,d,ci,force)
+                mujoco.mj_jac(m,d,jac,None,c.pos,m.geom_bodyid[tip])
+                group = 0 if tip in front else 1
+                impulse[group] += force[0]*.005
+                sliding[group] += force[0]*.005*np.linalg.norm(jac[:2]@d.qvel)
         if i==settle: start = d.subtree_com[base].copy()
         yaw.append(math.atan2(d.xmat[base,3],d.xmat[base,0]))
         tilt.append(math.degrees(math.acos(np.clip(-d.xmat[base,8],-1,1))))
@@ -238,6 +259,9 @@ def simulate(period=.9, cycles=6, mu=.6, video=False, audit=False, shell=False, 
     if turn:
         heading = np.degrees(np.unwrap(yaw))
         result.update(turn=turn,yaw_deg=float(heading[-1]-heading[0]))
+    result['front_mu'] = front_mu
+    result['front_load_pct'] = 100*impulse[0]/max(1e-9,impulse.sum())
+    result['slip_cm_s'] = (100*sliding/np.maximum(impulse,1e-9)).tolist()
     result['imu'] = imu
     result['torque_limited_fraction'] = saturated/len(tilt)
     if replay:
@@ -246,7 +270,8 @@ def simulate(period=.9, cycles=6, mu=.6, video=False, audit=False, shell=False, 
     if audit: result['audit_interval_s'] = 0.1
     if audit: result['audit_duration_s'] = period
     if audit: result['surface_hits'] = check.hits
-    (out/f'metrics_{mu}.json').write_text(json.dumps(result,indent=2))
+    suffix = '' if front_mu is None else f'-front{front_mu}'
+    (out/f'metrics_{mu}{suffix}.json').write_text(json.dumps(result,indent=2))
     print(json.dumps(result),flush=True)
     return result
 
@@ -256,6 +281,9 @@ if __name__ == '__main__':
     for key,val in dict(depth=285,center=60,stroke=50,lift=10,period=.9,mu=.6,cycles=6).items():
         parser.add_argument('--'+key,type=type(val),default=val)
     for key in ('video','audit','shell','original','replay','imu'): parser.add_argument('--'+key,action='store_true')
+    parser.add_argument('--front-mu',type=float)
+    parser.add_argument('--front-cut',type=float,default=0)
+    parser.add_argument('--shift',type=float,default=0)
     parser.add_argument('--turn',choices=['left','right'])
     parser.add_argument('--scale',type=float,default=1.)
     simulate(**vars(parser.parse_args()))

@@ -8,7 +8,7 @@ from me193.leg_coordinates import planar_fk
 from me193.robot.runtime import RobotRuntime
 from me193.robot.standing import standing_pose
 from me193.shared import sample_gait
-from scripts.build_inverted import build, path, fast, turn
+from scripts.build_inverted import build, path, fast, turn, traction, tight_turn, wide
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -40,6 +40,9 @@ def test_d_reduces_peak_command_jerk():
     ('21  Inverted D', build(), 'forward'),
     ('22  Inverted fast D', fast(), 'forward'),
     ('23  Inverted pivot', turn(), 'turn'),
+    ('24  Inverted traction', traction(), 'forward'),
+    ('25  Inverted tight pivot', tight_turn(), 'turn'),
+    ('26  Inverted wide D', wide(), 'forward'),
 ])
 def test_inverted_stand_and_drive(label,expected,axis):
     cfg = json.loads((ROOT/'configs/robot-forward120.json').read_text())
@@ -79,8 +82,8 @@ def test_inverted_stand_and_drive(label,expected,axis):
         r.dispatch('manual',{'forward':1})
 
 
-def test_pivot_mirrors_without_reversing_swing():
-    gait = turn()
+@pytest.mark.parametrize('gait',[turn(),tight_turn()])
+def test_pivot_mirrors_without_reversing_swing(gait):
     for i in range(90):
         t = i/90/gait['frequency_hz']
         left = sample_gait(gait,t,command='left')

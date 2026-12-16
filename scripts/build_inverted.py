@@ -20,7 +20,9 @@ def path(t, stroke=50, lift=10, smooth=True):
     return x, lift*(4*u*(1-u))**3
 
 
-def pose(phase, depth=285, center=60, stroke=50, lift=10, smooth=True, pivot=False):
+def pose(phase, depth=285, center=60, stroke=50, lift=10, smooth=True, pivot=False, shift=0, front_cut=0):
+    # Positive shift moves both contact paths aft in chassis coordinates.
+    # Shorter front strokes reduce the drive demanded of slippery front tips.
     q = dict(arm_l=0., arm_r=0.)
     for leg in ('fl','fr','rl','rr'):
         t = (phase + (.5 if leg in ('fr','rl') else 0)) % 1
@@ -30,8 +32,9 @@ def pose(phase, depth=285, center=60, stroke=50, lift=10, smooth=True, pivot=Fal
             x = outward_sign(leg)*.5*stroke*math.cos(2*math.pi*phase)
             up = lift*math.sin(math.pi*(t-.54)/.42)**2 if .54<t<.96 else 0.
         else:
-            x,up = path(t,stroke,lift,smooth)
-        h,k = planar_ik((center+outward_sign(leg)*x)/1000,(depth-up)/1000)
+            sweep = stroke-front_cut if leg[0]=='f' else stroke
+            x,up = path(t,sweep,lift,smooth)
+        h,k = planar_ik((center+outward_sign(leg)*(x-shift))/1000,(depth-up)/1000)
         q[leg+'_hip'],q[leg+'_knee'] = -h,-k
     return q
 
@@ -65,8 +68,27 @@ def fast():
     return validate_gait(gait)
 
 
+def traction():
+    gait = build(period=.6,center=50,shift=5,stroke=64,front_cut=22,lift=8)
+    gait.update(id='hardware-outward120-inverted-traction',name='Inverted traction')
+    return validate_gait(gait)
+
+
+def tight_turn():
+    # Shorten the fore-aft footprint to reduce resistance to rotation.
+    gait = build(period=.76,center=20,stroke=30,lift=4,pivot=True)
+    gait.update(id='hardware-outward120-inverted-tight',name='Inverted tight pivot')
+    return validate_gait(gait)
+
+
+def wide():
+    gait = build(period=.6,center=54,shift=6,stroke=64,lift=10)
+    gait.update(id='hardware-outward120-inverted-wide',name='Inverted wide D')
+    return validate_gait(gait)
+
+
 if __name__ == '__main__':
-    for gait in (build(False), build(), fast(), turn()):
+    for gait in (build(False), build(), fast(), turn(), traction(), tight_turn(), wide()):
         filename = gait['id'].removeprefix('hardware-outward120-')+'.json'
         dest = Path(__file__).resolve().parents[1]/'gaits/forward120'/filename
         dest.write_text(json.dumps(gait,separators=(',',':'))+'\n',encoding='utf8',newline='\n')

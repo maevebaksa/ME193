@@ -80,3 +80,38 @@ Allow clearance behind and beside the robot. At 50% on the middle surface the ro
 python -m scripts.inverted_trot --replay --turn left --period .6 --stroke 36 --lift 6 --cycles 5 --scale .5
 python -m scripts.inverted_trot --replay --turn right --period .6 --stroke 36 --lift 6 --cycles 5 --scale .5
 ```
+
+## Front slip and hip travel (24 through 26)
+
+For the first floor test, select **24 Inverted traction** for forward/backward and **25 Inverted tight pivot** for left/right. Support the robot during Trot Stand. Try short pulses at 50% and compare at 75% on the same surface. Center the stick between movements. Watch for rear toe drag and front knee tracking errors. Keep space on all sides. Return to 22 and 23 for comparison. All three new gaits are experimental and use the existing inverted stand checks.
+
+* **24** retains the 0.60 s period, 285 mm depth and 8 mm lift of 22. Front and rear stance strokes are 42 and 64 mm. The front contact path is centered 45 mm ahead of the hip instead of 60 mm. The rear path is centered 55 mm behind its hip. The smaller front sweep reduces the sliding demand there and the rear legs do more of the driving. The load redistribution comes from foot placement. There is no foot force sensor.
+* **25** shortens the fore-aft footprint by moving each contact center 40 mm toward the chassis center relative to 23. The sweep is 30 mm with 4 mm lift over 0.76 s. This reduces resistance to yaw but leaves less toe clearance. Some sideways sliding is necessary for these planar legs to turn. Use short pulses and observe heading, especially on uneven floors.
+* **26 Inverted wide D** uses 64 mm strokes on both ends with 10 mm lift. The front and rear hip excursions rise from about 8 degrees each on 22 to 11.5 and 10.4 degrees. Try this after testing 24 if speed matters more than slip. It demands more knee travel and hit torque limits more often.
+
+### Simulation with less front grip
+
+These are MuJoCo controller replays with assumed front friction 0.30 and rear friction 0.60, no canopy, no IMU correction. The coefficients have not been measured. Front load is the front share of normal impulse. Slip is mean horizontal contact speed weighted by normal force, sampled at 200 Hz. It excludes airborne time. Compare at the same speed setting. Each 50% and 75% trial used four cycles, each 100% trial used five.
+
+| Speed | Gait | Travel cm/s | Front load | Front slip cm/s | Peak tilt |
+|---|---|---:|---:|---:|---:|
+| 50% | 22 | 7.24 | 65.4% | 4.68 | 2.54 deg |
+| 50% | 24 | 6.60 | 70.2% | 3.64 | 3.28 deg |
+| 50% | 26 | 8.56 | 68.6% | 5.99 | 4.08 deg |
+| 75% | 22 | 9.77 | 64.8% | 6.21 | 2.29 deg |
+| 75% | 24 | 10.26 | 69.6% | 5.83 | 3.03 deg |
+| 75% | 26 | 13.51 | 67.4% | 8.46 | 3.18 deg |
+| 100% | 22 | 11.83 | 65.1% | 7.09 | 2.24 deg |
+| 100% | 24 | 13.02 | 70.2% | 6.84 | 2.98 deg |
+| 100% | 26 | 16.74 | 68.9% | 9.89 | 3.22 deg |
+
+At 50%, four cycles of 25 yielded 15.75 degrees left and 14.94 degrees right. Four cycles of 23 yielded 9.90 degrees left. At equal friction 0.60 and 100%, five left cycles yielded 28.61 degrees on 25 and 6.15 degrees on 23. The new pivot takes longer per cycle. No plate intersections appeared in a sampled first-cycle audit of each new gait. This does not guarantee physical clearance.
+
+Reproduce the full-speed trials from the project root with the simulation dependencies installed.
+
+```bash
+python -m scripts.inverted_trot --replay --cycles 5 --period .6 --lift 8 --front-mu .3
+python -m scripts.inverted_trot --replay --cycles 5 --period .6 --lift 8 --center 50 --shift 5 --stroke 64 --front-cut 22 --front-mu .3
+python -m scripts.inverted_trot --replay --cycles 5 --period .76 --lift 4 --center 20 --stroke 30 --turn left
+python -m scripts.inverted_trot --replay --cycles 5 --period .6 --lift 10 --center 54 --shift 6 --stroke 64 --front-mu .3
+```

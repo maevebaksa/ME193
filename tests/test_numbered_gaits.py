@@ -204,7 +204,7 @@ def test_deck_pairs_walk_and_turn(window,app):
         w.on_completed(kind,dict(telemetry=r.telemetry()))
         assert not r.steps
     select(w.gait_choice,'inverted-d')
-    assert len(w.pivot_choice.items)==2
+    assert len(w.pivot_choice.items)==3
     select(w.pivot_choice,'inverted-pivot')
     select(w.gait_choice,'inverted-fast')
     app.processEvents()
@@ -227,6 +227,10 @@ def test_deck_pairs_walk_and_turn(window,app):
         advance(35)
         assert r.driving_pivot==pivot and r.phase_time>0
         assert all(r.hardware.positions[l+'_knee']<0 for l in ('fl','fr','rl','rr'))
+    select(w.gait_choice,'inverted-traction')
+    select(w.pivot_choice,'inverted-tight')
+    select(w.gait_choice,'inverted-wide')
+    assert r.pivot_id.endswith('inverted-tight')
     select(w.pivot_choice,None)
     assert not r.turning_allowed() and not any(r.manual.values())
 
