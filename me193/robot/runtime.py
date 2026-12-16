@@ -45,6 +45,15 @@ class RobotRuntime:
         self.gaits = {g['id']: self.check_gait(g) for g in gaits}
         preferred=config.get('default_gait')
         self.gait_id = preferred if preferred in self.gaits else next(iter(self.gaits), None)
+        # The installer sets default_gait on migration. Keep the operator's
+        # selection separate and restore only compatible installed IDs.
+        saved = config.get('last_gait_selection')
+        if isinstance(saved, dict):
+            walk, pivot = saved.get('gait'), saved.get('pivot')
+            if isinstance(walk, str) and walk in self.gaits:
+                self.gait_id = walk
+                if isinstance(pivot, str) and can_pair(self.gaits[walk], self.gaits.get(pivot)):
+                    self.pivot_id = pivot
         self.gait_dir = Path(gait_dir) if gait_dir else None
         self.armed = False
         self.settle_depth = None
@@ -584,10 +593,7 @@ class RobotRuntime:
                     or any(self.hardware.positions[l+'_knee']<0 for l in LEGS)):
                 run = False
             setup = self.turn_setup(gait) if run else []
-            self.hold_for_gait_change()
-            self.gait_id = gait['id']
-            self.pivot_id = pivot_id
-            self.driving_pivot = False
+            self.select_gait(gait['id'], pivot_id)
             if run:
                 self.stand_in_progress = bool(setup)
                 self.steps = setup + [{'command':'forward', 'cycles':1}]
@@ -616,10 +622,7 @@ class RobotRuntime:
             else:
                 if payload['id'] not in self.gaits:
                     raise ValueError('Unknown gait')
-                self.hold_for_gait_change()
-                self.gait_id = payload['id']
-                self.pivot_id = None
-                self.driving_pivot = False
+                self.select_gait(payload['id'], None)
             return
         if not self.armed:
             raise ValueError('Arm the robot first')
@@ -783,6 +786,20 @@ class RobotRuntime:
                     finite(value, j['min_rad'], j['max_rad'])
             result.append(copy)
         return result
+
+    def select_gait(self, gait_id, pivot_id):
+        # Validation is complete. Stop the previous command even on a failed save.
+        self.hold_for_gait_change()
+        selection = {'gait': gait_id, 'pivot': pivot_id}
+        if self.config_path and self.config.get('last_gait_selection') != selection:
+            try:
+                self.save_config(dict(self.config, last_gait_selection=selection))
+            except OSError as exc:
+                raise ValueError('Could not save gait selection. Previous selection retained.') from exc
+            self.config['last_gait_selection'] = selection
+        self.gait_id = gait_id
+        self.pivot_id = pivot_id
+        self.driving_pivot = False
 
     def save_config(self, config=None):
         if self.config_path:

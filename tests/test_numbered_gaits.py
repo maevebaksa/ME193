@@ -315,3 +315,42 @@ def test_paired_manual_speed_and_script_duration(axis,sign,scale):
     r.dispatch('script',dict(steps=[dict(command=command,cycles=2)]))
     r.tick()
     assert r.step_remaining==pytest.approx(1.2/scale)
+
+
+def test_reboot_restores_walk_and_pivot_without_motion(tmp_path,monkeypatch):
+    from scripts.configure_forward120 import convert_config
+    cfg=config()
+    bank=dict(fixed_foot_catalog(DIRECTORY,cfg))
+    default=bank['04  Straight trot']
+    walk=bank['26  Inverted wide D']
+    pivot=bank['41  Inverted sweep pivot']
+    path=tmp_path/'robot.local.json'
+    def reboot(gaits):
+        return RobotRuntime(convert_config(json.loads(path.read_text())),gaits,config_path=path)
+    gaits=[default,walk,pivot]
+    r=RobotRuntime(cfg,gaits,config_path=path)
+    payload=dict(id=walk['id'],fingerprint=fingerprint(walk),pivot_id=pivot['id'],
+                 pivot_fingerprint=fingerprint(pivot),run=False)
+    r.dispatch('gait_run',payload)
+    r=reboot(gaits)
+    assert (r.telemetry()['gait'],r.telemetry()['pivot_id'])==(walk['id'],pivot['id'])
+    assert not r.armed and not r.steps and not r.inverted_ready and not any(r.manual.values())
+    missing=reboot([default,walk])
+    assert missing.gait_id==walk['id'] and missing.pivot_id is None
+    missing=reboot([default,pivot])
+    assert missing.gait_id==default['id'] and missing.pivot_id is None
+    with pytest.raises(ValueError):
+        r.dispatch('gait_run',dict(payload,pivot_fingerprint='bad'))
+    with monkeypatch.context() as m:
+        def fail(*args):
+            raise OSError('full')
+        m.setattr(r,'save_config',fail)
+        r.dispatch('gait_run',payload)  # identical selections need no write
+        with pytest.raises(ValueError,match='Could not save gait selection'):
+            r.dispatch('gait_select',dict(id=default['id']))
+        assert (r.gait_id,r.pivot_id)==(walk['id'],pivot['id'])
+    assert reboot(gaits).pivot_id==pivot['id']
+    r.dispatch('gait_run',dict(id=walk['id'],fingerprint=fingerprint(walk)))
+    assert reboot(gaits).pivot_id is None
+    r.dispatch('gait_select',dict(id=default['id']))
+    assert reboot(gaits).gait_id==default['id']
