@@ -15,7 +15,7 @@ from me193.gait_catalog import INVERTED_IDS, can_pair, fingerprint, fixed_foot_c
 from me193.foot_diagnostics import LEGS, MODEL_ID, apply_trims
 from .ble import BeaconScanner
 from .trot_entry import STAGED_IDS, TrotEntry, DURATION as ENTRY_DURATION
-from .hardware import DryRunHardware, LX16Hardware, ServoBusFault, ReaddressUncertain, servo_id, validate_config, arm_limit_deg, motion_limits
+from .hardware import DryRunHardware, LX16Hardware, ServoBusFault, ReaddressUncertain, servo_id, validate_config, arm_limits_deg, motion_limits
 
 
 def finite(value, low, high):
@@ -160,7 +160,7 @@ class RobotRuntime:
                 'imu': dict(self.imu.status(self.clock()) if self.imu else {'state':'not configured'},
                             strength=self.config.get('imu_strength','normal') if self.config.get('imu_level') is True else 'off'),
                 'tracking': self.tracking.status(self.clock()) if self.tracking else {},
-                'arm_limit_deg': arm_limit_deg(self.config),
+                'arm_limits_deg': arm_limits_deg(self.config),
                 'foot_lift_mm': dict(self.config.get('foot_lift_mm', {})),
                 'positions': dict(self.hardware.positions), 'outputs': dict(self.hardware.outputs), 'grip_active': self.grip_active,
                 'pivot_id': self.pivot_id,
@@ -371,18 +371,20 @@ class RobotRuntime:
                 self.manual = dict.fromkeys(self.manual, 0.)
                 return
             raise ValueError('Wait for the calibration move to finish')
-        if kind == 'arm_limit_deg':
+        if kind == 'arm_limits_deg':
             if self.setup or self.armed or not self.config.get('arm_joints'):
                 raise ValueError('Disarm the configured robot before changing arm travel')
-            updated = dict(self.config, arm_limit_deg=payload['degrees'])
-            limit = arm_limit_deg(updated)
+            limits = arm_limits_deg({'arm_limits_deg':payload})
+            updated = dict(self.config, arm_limits_deg=limits)
+            updated.pop('arm_limit_deg',None)
             for name in updated['arm_joints']:
                 motion_limits(updated,name)
             try:
                 self.save_config(updated)
             except OSError as exc:
                 raise ValueError('Could not save arm travel') from exc
-            self.config['arm_limit_deg'] = limit
+            self.config.pop('arm_limit_deg',None)
+            self.config['arm_limits_deg'] = limits
             return
         if kind == 'foot_lift_mm':
             if self.setup or self.config.get('model_id') != MODEL_ID or not self.config_path:

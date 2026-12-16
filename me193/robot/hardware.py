@@ -25,26 +25,40 @@ def servo_id(value):
     return value
 
 
-def arm_limit_deg(config):
-    limit = config.get('arm_limit_deg',90)
-    if type(limit) is not int or not 1 <= limit <= 90:
-        raise ValueError('Arm travel must be 1 to 90 whole degrees per side')
-    return limit
+# Inverted arm frame, degrees relative to each calibrated joint center.
+ARM_DEFAULTS = {'arm_l':(-90,70), 'arm_r':(-90,90)}
+
+
+def arm_limits_deg(config):
+    if 'arm_limits_deg' not in config:
+        # Preserve tighter limits from the former shared slider.
+        cap = config.get('arm_limit_deg',90)
+        if type(cap) is not int or not 1 <= cap <= 90:
+            raise ValueError('Invalid saved arm travel')
+        return {name:[max(-cap,low),min(cap,high)] for name,(low,high) in ARM_DEFAULTS.items()}
+    limits = config['arm_limits_deg']
+    if not isinstance(limits,dict) or set(limits) != set(ARM_DEFAULTS):
+        raise ValueError('Supply both shoulder and elbow limits')
+    for name,pair in limits.items():
+        if (not isinstance(pair,list) or len(pair)!=2 or any(type(v) is not int for v in pair)
+                or not -90 <= pair[0] <= 0 <= pair[1] <= 90):
+            raise ValueError(f'{name}: limits must include center and stay within +/-90 degrees')
+    return {name:list(pair) for name,pair in limits.items()}
 
 
 def motion_limits(config, name):
     joint = config['joints'][name]
     low, high = joint['min_rad'], joint['max_rad']
     if name in config.get('arm_joints', ()) or name in ('arm_l','arm_r'):
-        limit = math.radians(arm_limit_deg(config))
-        low, high = max(low,-limit), min(high,limit)
+        lower,upper = arm_limits_deg(config).get(name,(-90,90))
+        low, high = max(low,math.radians(lower)), min(high,math.radians(upper))
         if low > high:
             raise ValueError(f'{name}: arm travel does not overlap calibrated range')
     return low, high
 
 
 def validate_config(config, allow_duplicate_ids=False):
-    arm_limit_deg(config)
+    arm_limits_deg(config)
     ids = []
     for name, joint in config['joints'].items():
         servo_id = joint['id']

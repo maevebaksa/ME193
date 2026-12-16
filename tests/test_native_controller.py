@@ -699,11 +699,13 @@ def test_set_arm_travel(window):
     from PySide6.QtWidgets import QSpinBox
     w,b=window
     w.set_page(3)
-    w.on_telemetry(dict(armed=False,arm_limit_deg=90))
+    w.on_telemetry(dict(armed=False,arm_limits_deg=dict(arm_l=[-30,40],arm_r=[-50,60])))
     find_button(w,'Arm travel').click()
     panel=w.overlays[-1]
-    field=panel.findChild(QSpinBox)
-    assert field.maximum()==field.value()==90
-    find_button(panel,'-5').click()
+    fields=panel.findChildren(QSpinBox)
+    assert [f.value() for f in fields]==[-30,40,-50,60]
+    find_button(panel,'Defaults').click()
+    assert [f.value() for f in fields]==[-90,70,-90,90]
+    fields[1].stepBy(-5)
     find_button(panel,'Save').click()
-    assert b.calls[-1]==('arm_limit_deg',{'degrees':85})
+    assert b.calls[-1]==('arm_limits_deg',dict(arm_l=[-90,65],arm_r=[-90,90]))

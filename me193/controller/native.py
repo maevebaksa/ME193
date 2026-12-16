@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, 
     QLineEdit, QCheckBox, QProgressBar, QFrame, QScrollArea, QFileDialog, QListWidget,
     QPlainTextEdit, QPushButton)
 from .wifi import DIRECT_IP, WifiMonitor
+from me193.robot.hardware import ARM_DEFAULTS
 from .audio_notices import AudioNotices, Mixer
 from .theme import STYLE, label, button, row, card, number, InlinePanel, InlineChoice, Pad, MaterialSlider, TouchButton
 from me193.foot_diagnostics import LEGS, MODEL_ID
@@ -860,30 +861,39 @@ class MissionControl(QWidget):
         d.open()
     def arm_travel_dialog(self):
         state=getattr(self,'telemetry',{})
-        if not self.connected or 'arm_limit_deg' not in state:
+        limits=state.get('arm_limits_deg')
+        if not self.connected or not limits:
             self.message('Connect to an updated Pi to adjust arm travel.')
             return
         panel,box=self.dialog('Arm travel')
-        hint=label('Both arm joints use the same limit from their calibrated centers. Tighter joint limits still apply. Disarm to save.','muted')
+        hint=label('Degrees from calibrated center. Disarm to save. Tighter calibrated limits still apply.','muted')
         hint.setWordWrap(True)
         box.addWidget(hint)
-        field=number(state['arm_limit_deg'],1,90)
-        field.setSuffix(' deg')
-        total=label('')
-        def show_total(value):
-            total.setText(f'{value} deg each way  |  {2*value} deg total')
-        field.valueChanged.connect(show_total)
-        show_total(field.value())
-        box.addLayout(row(button('-5',lambda:field.stepBy(-5)),button('-1',field.stepDown),field,
-                          button('+1',field.stepUp),button('+5',lambda:field.stepBy(5))))
-        box.addWidget(total)
+        fields={}
+        for name,title,sides in [('arm_l','Shoulder',('Min / Left','Max / Right')),
+                                 ('arm_r','Elbow',('Min / Down','Max / Up'))]:
+            box.addWidget(label(title,'heading'))
+            fields[name]=[]
+            for index,side in enumerate(sides):
+                field=number(limits[name][index],0 if index else -90,90 if index else 0)
+                field.setSuffix(' deg')
+                field.setButtonSymbols(field.ButtonSymbols.NoButtons)
+                fields[name].append(field)
+                box.addLayout(row(label(side),button('-5',lambda f=field:f.stepBy(-5)),
+                                  button('-1',field.stepDown),field,button('+1',field.stepUp),
+                                  button('+5',lambda f=field:f.stepBy(5))))
+        def defaults():
+            for name,pair in fields.items():
+                for field,value in zip(pair,ARM_DEFAULTS[name]):
+                    field.setValue(value)
         def save():
             if getattr(self,'telemetry',{}).get('armed'):
                 hint.setText('Disarm the robot before saving arm travel.')
                 return
-            if self.send('arm_limit_deg',{'degrees':field.value()}):
+            values={name:[f.value() for f in pair] for name,pair in fields.items()}
+            if self.send('arm_limits_deg',values):
                 panel.accept()
-        panel.actions.addWidget(button('Default 90',lambda:field.setValue(90)))
+        panel.actions.addWidget(button('Defaults',defaults))
         panel.actions.addWidget(button('Save',save,'primary'))
         panel.open()
 
@@ -1146,11 +1156,12 @@ class MissionControl(QWidget):
         elif tracking.get('factor',1.)<1.:
             joint=(tracking.get('limiting_joint') or 'recovering').upper()
             warning=f"{tracking.get('mode','adaptive').capitalize()} | {joint} | {tracking['factor']:.0%} of set speed"
-        limit=telemetry.get('arm_limit_deg')
-        if limit and telemetry.get('armed') and not warning:
-            for name in self.config.get('arm_joints',[]):
-                if abs(telemetry.get('positions',{}).get(name,0.))>math.radians(limit):
-                    warning='Arm outside limit | Disarm and center arm'
+        if telemetry.get('armed') and not warning:
+            for name,(low,high) in telemetry.get('arm_limits_deg',{}).items():
+                position=telemetry.get('positions',{}).get(name,0.)
+                if not math.radians(low)<=position<=math.radians(high):
+                    joint='Shoulder' if name=='arm_l' else 'Elbow'
+                    warning=joint+' outside limits | Disarm and center arm'
                     break
         self.tracking_warning.setText(warning)
         script=telemetry.get('script',{})
