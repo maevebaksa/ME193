@@ -93,7 +93,7 @@ def clearance(m):
 
 
 
-def simulate(period=.9, cycles=6, mu=.6, front_mu=None, video=False, audit=False, shell=False, original=False, replay=False, imu=False, turn=None, backward=False, scale=1., trace=None, gains=None, filtered=None, knee_trace=None, load_trace=None, strict=False, save=True, **shape):
+def simulate(period=.9, cycles=6, mu=.6, front_mu=None, video=False, audit=False, shell=False, original=False, replay=False, imu=False, turn=None, backward=False, scale=1., trace=None, gains=None, filtered=None, knee_trace=None, load_trace=None, strict=False, play_deg=0., save=True, **shape):
     shape = dict({'depth':285,'center':60,'stroke':50,'lift':10},**shape)
     shape['smooth'] = not original
     if turn:
@@ -102,6 +102,8 @@ def simulate(period=.9, cycles=6, mu=.6, front_mu=None, video=False, audit=False
         shape['pivot'] = True
     if backward and (turn or not replay):
         raise ValueError('Backward requires a walk with --replay')
+    if play_deg < 0 or not math.isfinite(play_deg):
+        raise ValueError("Expected nonnegative finite backlash")
     nominal = period
     if replay:
         from scripts.trot_replay import Replay
@@ -165,6 +167,10 @@ def simulate(period=.9, cycles=6, mu=.6, front_mu=None, video=False, audit=False
 
     d.qpos[3:7] = [0,1,0,0]
     d.ctrl[ids] = d.qpos[qs] = command(0)
+    # Approximate lost travel on reversal at each leg joint. This is
+    # command hysteresis, not a second dynamic body or a torque model.
+    transmitted = d.ctrl[ids].copy()
+    half_gap = np.array([0. if n.startswith('arm') else math.radians(play_deg)/2 for n in names])
     tips = {m.geom(l+'_shank_contact').id for l in LEGS}
     fl_tip = m.geom("fl_shank_contact").id
     fr_tip = m.geom("fr_shank_contact").id
@@ -191,6 +197,7 @@ def simulate(period=.9, cycles=6, mu=.6, front_mu=None, video=False, audit=False
         out = out/turn
     if backward:
         out = out/'backward'
+    if play_deg: out = out/f"play-{play_deg}"
     out.mkdir(exist_ok=True,parents=True)
     if imu:
         out = out/'imu'
@@ -220,7 +227,11 @@ def simulate(period=.9, cycles=6, mu=.6, front_mu=None, video=False, audit=False
             if filtered is not None and i>=settle:
                 filtered.append((t, *(np.degrees(sensor.sample[1:]) if sensor.sample else (np.nan,np.nan)), math.degrees(d.qvel[3])))
         if i%20 == 0: ref.command(command(t/period),d.time,.02,d.qpos[qs])
-        d.ctrl[ids] = ref.value(d.time)
+        target = ref.value(d.time)
+        if play_deg:
+            transmitted = np.clip(transmitted,target-half_gap,target+half_gap)
+            target = transmitted
+        d.ctrl[ids] = target
         limits = stall*np.maximum(0.,1.-np.abs(d.qvel[vs])/speed)
         m.actuator_forcerange[ids,0] = -limits
         m.actuator_forcerange[ids,1] = limits
@@ -301,6 +312,8 @@ def simulate(period=.9, cycles=6, mu=.6, front_mu=None, video=False, audit=False
     if audit: result['audit_duration_s'] = period
     if audit: result['surface_hits'] = check.hits
     suffix = '' if front_mu is None else f'-front{front_mu}'
+    if play_deg:
+        result.update(play_deg=play_deg)
     if not save: return result
     (out/f'metrics_{mu}{suffix}.json').write_text(json.dumps(result,indent=2))
     print(json.dumps(result),flush=True)
@@ -312,6 +325,7 @@ if __name__ == '__main__':
     for key,val in dict(depth=285,center=60,stroke=50,lift=10,period=.9,mu=.6,cycles=6).items():
         parser.add_argument('--'+key,type=type(val),default=val)
     for key in ('video','audit','shell','original','replay','imu','backward'): parser.add_argument('--'+key,action='store_true')
+    parser.add_argument('--play-deg',type=float,default=0.,help='Full reversal play per leg joint')
     parser.add_argument('--front-mu',type=float)
     parser.add_argument('--front-cut',type=float,default=0)
     parser.add_argument('--shift',type=float,default=0)

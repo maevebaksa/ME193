@@ -24,21 +24,24 @@ SHAPES = {
     37: dict(PIVOT, stroke=64, duty=.60, lift=6, inside=1.),
     38: dict(PIVOT, stroke=64, duty=.60, lift=6, inside=1., center=27),
     39: dict(WIDE, center=62, shift=-2, front_lift=16, lift=8),
+    40: dict(WIDE, stroke=74, lift=13),
+    41: dict(PIVOT, center=40, stroke=84, duty=.60, lift=8, inside=1.),
+    42: dict(PIVOT, center=46, stroke=92, duty=.60, lift=8, inside=1.),
 }
 
 
 def evaluate(task):
-    number, direction, model, fit = task
+    number, direction, model, fit, play = task
     kp, kd, mu, front = model
     series, loads = [], []
     result = simulate(**SHAPES[number], period=.6, cycles=(12 if fit else 10)/1.2,
-                      mu=mu, front_mu=front, gains=(kp,kd), replay=True, imu=fit,
+                      play_deg=play, mu=mu, front_mu=front, gains=(kp,kd), replay=True, imu=fit,
                       turn=direction, scale=.5, filtered=series if fit else None,
                       trace=None if fit else series, load_trace=loads, save=False)
     # Exclude the first and last seconds. Use the synthetic IMU for fitting
     # and the physical body frame for the leveling-off simulation comparisons.
     _, roll, pitch, rate = np.array(series)[100:-100].T
-    row = dict(gait=number, turn=direction, model=model, leveling=fit,
+    row = dict(play_deg=play, gait=number, turn=direction, model=model, leveling=fit,
                peak_tilt=result['peak_tilt'], cm_s=result['cm_s'],
                drift_cm=result['drift_cm'], yaw_deg=result.get('yaw_deg'),
                roll_std_deg=float(roll.std()))
@@ -60,13 +63,14 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--fit', action='store_true')
     parser.add_argument('--workers', type=int, default=4)
+    parser.add_argument('--play-deg', type=float, default=0.)
     args = parser.parse_args()
     if args.fit:
         grid = product([14,18,25,34],[.35,.7],[.4,.75],[None,.28])
         tasks = [(26,None,model,True) for model in grid]
     else:
         tasks = [(n,d,m,False) for n in SHAPES
-                 for d in (['left','right'] if n in (34,35,37,38) else [None]) for m in MODELS]
+                 for d in (['left','right'] if n in (34,35,37,38,41,42) else [None]) for m in MODELS]
     with ProcessPoolExecutor(args.workers) as pool:
-        for row in pool.map(evaluate,tasks):
+        for row in pool.map(evaluate, [(*task,args.play_deg) for task in tasks]):
             print(json.dumps(row,allow_nan=False),flush=True)

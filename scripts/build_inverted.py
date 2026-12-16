@@ -145,9 +145,16 @@ def demo_gaits():
         ('compact-pivot','Compact pivot',dict(center=27,stroke=64,lift=6,duty=.60,
                                              pivot=True,differential=True,inside=1.)),
         ('clear','Clear D',dict(center=62,shift=-2,stroke=64,lift=8,front_lift=16)),
+        ('reach','Reach D',dict(center=54,shift=6,stroke=74,lift=13)),
+        ('sweep','Sweep pivot',dict(center=40,stroke=84,lift=8,duty=.60,
+                                     pivot=True,differential=True,inside=1.)),
+        ('broad','Broad pivot',dict(center=46,stroke=92,lift=8,duty=.60,
+                                     pivot=True,differential=True,inside=1.)),
     ):
         gait = build(period=.6,depth=280,**params)
         gait.update(id='hardware-outward120-inverted-'+slug,name='Inverted '+name)
+        if slug == 'reach':
+            gait['metadata']['min_trim_mm'] = -3
         if params.get('front_lift'):
             gait['metadata']['min_trim_mm'] = -4
         yield validate_gait(gait)

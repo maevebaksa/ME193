@@ -46,6 +46,9 @@ WALKS = {
     'inverted-low-pivot': '37  Inverted low pivot',
     'inverted-compact-pivot': '38  Inverted compact pivot',
     'inverted-clear': '39  Inverted clear D',
+    'inverted-reach': '40  Inverted reach D',
+    'inverted-sweep': '41  Inverted sweep pivot',
+    'inverted-broad': '42  Inverted broad pivot',
 }
 
 
