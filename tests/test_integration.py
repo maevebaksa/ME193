@@ -240,18 +240,6 @@ class IntegratedSystemTests(unittest.TestCase):
 
 
 class ContractTests(unittest.TestCase):
-    def test_ble_snapshot_supplies_controller_identity_and_age(self):
-        from types import SimpleNamespace
-        from me193.robot.ble import BeaconScanner
-        scanner=BeaconScanner()
-        scanner.detected(SimpleNamespace(address='test-address',name='Beacon'),
-            SimpleNamespace(manufacturer_data={0xFFFF:b'FIS\x01\x04'},local_name=None,rssi=-60))
-        device=scanner.snapshot()[0]
-        self.assertEqual(device['id'],4)
-        self.assertEqual(device['me134']['beacon_id'],4)
-        self.assertGreaterEqual(device['age_s'],0)
-        self.assertEqual(device['rssi'],-60)
-
     def test_exported_metrics_are_centroid_displacement_over_time(self):
         path=ROOT/'artifacts/best/metrics.json'
         if not path.exists():self.skipTest('No generated physics evidence yet')

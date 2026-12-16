@@ -560,7 +560,7 @@ def test_live_sticks_do_not_drive_until_held(window):
         def poll(self):return self.axes,set(),True
     w.gamepad=Controller()
     w.tick()
-    assert len(w.findChildren(Pad))==1
+    assert w.pages.widget(0).findChildren(Pad)==[w.move_pad]
     assert w.move_pad.live_axes==(0.,-.6,.45,-.3)
     assert w.touch_move==w.touch_arm==(0.,0.)
     assert w.stick_value.text()=='60%' and w.requested_value.text()=='37.8%'
@@ -709,6 +709,33 @@ def test_set_arm_travel(window):
     fields[1].stepBy(-5)
     find_button(panel,'Save').click()
     assert b.calls[-1]==('arm_limits_deg',dict(arm_l=[-90,65],arm_r=[-90,90]))
+
+
+def test_dance_sticks_and_release(window):
+    w,b=window
+    w.active=True
+    w.preview=False
+    w.set_page(2)
+    w.on_telemetry(dict(armed=True,dance_ready=True))
+    class Controller:
+        buttons=set()
+        def poll(self):return (.7,-.4,.5,.8),self.buttons,True
+    w.gamepad=Controller()
+    b.calls.clear()
+    w.tick()
+    assert not b.calls
+    w.gamepad.buttons={'lb'}
+    w.tick()
+    assert b.calls==[('dance',dict(sway=.7,bow=.4,height=-.8))]
+    w.gamepad.buttons=set()
+    w.tick()
+    assert b.calls[-1][0]=='manual' and not any(b.calls[-1][1].values())
+    w.set_page(0)
+    w.gamepad.buttons={'lb'}
+    count=len(b.calls)
+    w.last_drive=0
+    w.tick()
+    assert len(b.calls)==count
 
 
 def test_r1_speaks_heading_once_without_driving(window):

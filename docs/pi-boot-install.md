@@ -15,7 +15,7 @@ bash /tmp/me193-install.sh
 
 The script asks for sudo only for OS packages, groups, serial settings and service installation. It downloads a small working checkout under `~/ME193`, excluding the large simulation archives. Existing checkouts are updated only by a fast-forward on `main`, with tracked edits protected. Local private calibration files and the pairing token are retained; changed local configurations are backed up.
 
-The installer installs robot-only Python dependencies, reserves GPIO14/15 by disabling the header UART/serial console, leaves Bluetooth available for BLE scanning, and enables `me193-robot.service` for boot. If UART settings changed, it defers hardware startup until reboot:
+The installer installs robot-only Python dependencies, reserves GPIO14/15 by disabling the header UART/serial console, and enables `me193-robot.service` for boot. If UART settings changed, it defers hardware startup until reboot:
 
 Serial configuration uses the separate noninteractive functions in [Raspberry Pi's raspi-config](https://github.com/RPi-Distro/raspi-config/blob/trixie/raspi-config).
 

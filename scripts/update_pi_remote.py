@@ -116,7 +116,7 @@ def update(password, progress, home=None, *, imu_setup=False):
         git('merge','--ff-only',revision,timeout=120)
         progress('Updating Pi dependencies. This may take several minutes...')
         run([repo/'.venv/bin/python','-m','pip','install','-e',str(repo)+'[robot]'],repo,'Pi dependency installation',timeout=600)
-        run([repo/'.venv/bin/python','-c','import me193.robot.runtime, serial, bleak, gpiozero, lgpio'],repo,'Pi dependency validation')
+        run([repo/'.venv/bin/python','-c','import me193.robot.runtime, serial, gpiozero, lgpio'],repo,'Pi dependency validation')
         progress('Applying the forward-120 profile while preserving calibration and old gaits...')
         fd,unit_path=tempfile.mkstemp(prefix='me193-updated-',suffix='.service')
         os.close(fd)

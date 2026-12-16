@@ -5,7 +5,7 @@ import types
 from pathlib import Path
 from unittest.mock import patch
 from me193.robot.runtime import RobotRuntime
-from me193.robot.ble import parse_me134, parse_ibeacon
+
 from me193.robot.hardware import validate_config, LX16Hardware, ReaddressUncertain
 
 
@@ -90,11 +90,6 @@ class RuntimeTests(unittest.TestCase):
         self.assertFalse(self.send('setup_complete')['ok'])
         self.assertTrue(self.send('setup_complete', {'confirmed': True})['ok'])
         self.assertTrue(self.config['calibrated'])
-
-    def test_ble_me134(self):
-        self.assertEqual(parse_me134(b'FIS\x01\x04')['beacon_id'], 4)
-        self.assertIsNone(parse_me134(b'FIS\x01\x00'))
-        self.assertIsNone(parse_ibeacon(b'bad'))
 
     def test_malformed_commands_do_not_refresh_watchdog(self):
         self.send('arm')

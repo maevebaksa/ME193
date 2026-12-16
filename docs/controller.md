@@ -10,7 +10,7 @@ The layout follows the ME134 controller's dark teal surfaces, mint actions, roun
 
 - **Drive:** deliberately arm, upload/select a gait, then hold **LB** while moving the left stick for forward/turn and the right stick for arm control. **A** grabs, **X** releases, and **B** latches emergency stop. The keyboard Space key also stops when outside form inputs. Touch pads work while holding the enable button with another finger.
 - **Paths:** add movements and cycles, reorder using arrows, save named paths locally, or import/export JSON. Wait uses seconds. Grab/release ignores cycle count. Run transmits the entire sequence; cancel disarms the robot. Movement cycles are not measured travel distances or angles.
-- **Beacons:** scan ME134 FIS and iBeacon advertisements, read RSSI, and save measured anchor positions. This first version deliberately exposes only scanning and a layout map; it does not claim RSSI localization, autonomous homing, reverse BLE operation, or obstacle avoidance.
+- **Dance** on outward120. Arm in Drive with the robot upright and an upright gait selected. Open Dance, choose **Dance stance** and wait five seconds for **Ready**. Hold L1 or the on-screen button. Rock the left stick sideways to shimmy or forward and back to bow. Pull the right stick down to kneel or push it up to rise. Combine the sticks to lean while crouching. Center both while holding to return to level. Release to hold the current pose.
 - **System:** connection, gait downloads, pump/valve, motor assignment wizard, calibrated servo diagnostics, activity log, and E-stop reset.
 
 In Steam Deck Desktop Mode add the browser as a non-Steam game, use Steam Input's **Gamepad** layout, and open the local URL. Steam + X opens the on-screen keyboard. The Gamepad API needs a focused page and may need an initial button press. Keep the page focused during automated paths: losing focus or hiding the page stops manual motion and stops heartbeats; the robot watchdog disarms. A canceled or lost UDP acknowledgement is shown as an error, not success.
@@ -23,7 +23,7 @@ Run the Pi runtime with `--hardware --setup` as described in hardware.md. In Sys
 
 Local gait files are read from `gaits/`; `--gaits` changes this. GitHub release downloads validate hashes and model IDs using `me193.updates.download_gaits`. The default repository is `maevebaksa/ME193`. Releases must include `manifest.json` and `gaits.json`. Opt-in polling downloads every ten minutes; it never activates a gait. Upload and select while disarmed. Application source updates are handled by the project updater scripts, separately from data-only gait downloads.
 
-Saved path and beacon layout data live in browser localStorage on this Deck. Export paths for backups or another browser profile. The server binds only to localhost, requires a custom request header, and rejects foreign Origins. It uses no public CDN assets. Run only one browser controller for a robot at a time.
+Saved paths live in browser localStorage on this Deck. Export paths for backups or another browser profile. The server binds only to localhost, requires a custom request header, and rejects foreign Origins. It uses no public CDN assets. Run only one browser controller for a robot at a time.
 
 ## Transport and tests
 

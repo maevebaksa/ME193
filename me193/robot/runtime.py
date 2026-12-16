@@ -13,7 +13,7 @@ from collections import OrderedDict
 from me193.shared import sample_gait, validate_gait, LOGICAL_SERVO_IDS, LEG_JOINTS
 from me193.gait_catalog import INVERTED_IDS, can_pair, fingerprint, fixed_foot_catalog
 from me193.foot_diagnostics import LEGS, MODEL_ID, apply_trims
-from .ble import BeaconScanner
+from .standing import dance_pose
 from .trot_entry import STAGED_IDS, TrotEntry, DURATION as ENTRY_DURATION
 from .hardware import DryRunHardware, LX16Hardware, ServoBusFault, ReaddressUncertain, servo_id, validate_config, arm_limits_deg, motion_limits
 
@@ -78,7 +78,8 @@ class RobotRuntime:
         self.owner = None
         self.sequence = {}
         self.cache = OrderedDict()
-        self.ble = BeaconScanner()
+        self.dance_ready = False
+        self.dance_target = None
         self.setup = setup
         self.config_path = Path(config_path) if config_path else None
         self.detected = []
@@ -140,6 +141,8 @@ class RobotRuntime:
         self.step_command = None
         self.stand_in_progress = False
         self.calibration_move_until = 0.0
+        self.dance_ready = False
+        self.dance_target = None
         self.manual = dict.fromkeys(self.manual, 0.)
         if self.tracking:
             self.tracking.reset()
@@ -155,6 +158,8 @@ class RobotRuntime:
         self.steps.clear()
         self.step_command = None
         self.step_remaining = 0.0
+        self.dance_ready = False
+        self.dance_target = None
         self.manual = dict.fromkeys(self.manual, 0.)
         self.phase_time = 0.0
         self.trot_entry = None
@@ -177,7 +182,7 @@ class RobotRuntime:
                 'calibration': dict(self.calibration_reading, released=self.calibration_released and not self.armed,
                                     busy=self.clock() < self.calibration_move_until,
                                     move_remaining_s=max(0., self.calibration_move_until-self.clock())),
-                'ble': {'mode': self.ble.mode, 'devices': self.ble.snapshot(), 'error': self.ble.error},
+                'dance_ready': self.dance_ready and not self.stand_in_progress,
                 'setup': {'enabled': self.setup, 'detected': self.detected, 'assignments': self.config['joints'], 'assigned': sorted(self.assigned),
                           'logical_ids': LOGICAL_SERVO_IDS, 'last_identify': self.last_identify, 'last_readdress': self.last_readdress}}
 
@@ -236,7 +241,7 @@ class RobotRuntime:
             raise ValueError('Arm the robot before calibration moves or capture')
         if self.setup:
             raise ValueError('Restart without --setup for straight-position calibration')
-        if self.stand_in_progress or self.step_command or self.steps or any(self.manual.values()):
+        if self.stand_in_progress or self.step_command or self.steps or self.dance_target is not None or any(self.manual.values()):
             raise ValueError('Pause motion and finish Stand before calibration')
         if self.clock() < self.calibration_move_until:
             raise ValueError('Wait for the calibration move to finish')
@@ -320,7 +325,7 @@ class RobotRuntime:
             self.calibration_reading = dict(saved_all=True,raw_degrees=angles,read_at=self.clock())
             return
         if kind in ('servo_calibration_read','servo_calibration_capture','servo_calibration_move') and self.tracking:
-            if self.tracking.pending or self.step_command or self.steps or any(self.manual.values()):
+            if self.tracking.pending or self.step_command or self.steps or self.dance_target is not None or any(self.manual.values()):
                 raise ValueError('Pause walking before a calibration read')
         if kind == 'servo_calibration_read':
             name = payload['joint']; angle = self.read_calibration_angle(name)
@@ -362,6 +367,7 @@ class RobotRuntime:
                 targets[name] = max(joint['min_rad'], min(joint['max_rad'], target))
             duration = 3000 if len(names)>1 else 1000
             if any(name in LEG_JOINTS for name in names):
+                self.dance_ready = False
                 self.inverted_ready = False
                 self.phase_time = 0.
                 self.trot_entry = None
@@ -371,7 +377,7 @@ class RobotRuntime:
                 raw_deg=None, zero_deg=self.config['joints'][names[0]]['zero_deg'] if len(names)==1 else None,
                 read_at=None)
             return
-        if self.clock() < self.calibration_move_until and kind in ('manual','servo','grip','home','startup','trot_stand','shutdown','script','gait_upload','gait_select','gait_run','gait_speed'):
+        if self.clock() < self.calibration_move_until and kind in ('dance','dance_stand','manual','servo','grip','home','startup','trot_stand','shutdown','script','gait_upload','gait_select','gait_run','gait_speed'):
             if kind == 'manual' and not any(finite(payload.get(k,0),-1,1) for k in self.manual):
                 self.manual = dict.fromkeys(self.manual, 0.)
                 return
@@ -456,7 +462,7 @@ class RobotRuntime:
             return
         if kind == 'gait_speed':
             scale = finite(payload['scale'], .05, 1.)
-            if self.stand_in_progress or self.step_command or self.steps or any(self.manual.values()):
+            if self.stand_in_progress or self.step_command or self.steps or self.dance_target is not None or any(self.manual.values()):
                 raise ValueError('Pause motion before changing speed; no disarm needed')
             updated = copy.deepcopy(self.config)
             # Older clients have a single control for both directions.
@@ -587,13 +593,8 @@ class RobotRuntime:
             self.state = 'armed'
             self.last_seen = self.clock()
             return
-        if kind == 'ble_mode':
-            if payload.get('mode') not in ('off', 'scan'):
-                raise ValueError('BLE mode must be off or scan')
-            self.ble.mode = payload['mode']
-            return
         if self.tracking and self.tracking.fault:
-            if kind in ('script','gait_run','servo') or (kind=='manual' and any(payload.get(k) for k in self.manual)):
+            if kind in ('script','gait_run','servo','dance','dance_stand') or (kind=='manual' and any(payload.get(k) for k in self.manual)):
                 raise ValueError('Tracking fault on '+self.tracking.fault+'. Support robot and check joint before Stand.')
         if kind == 'gait_run':
             if self.setup or self.estop or self.stand_in_progress:
@@ -655,7 +656,15 @@ class RobotRuntime:
             return
         if not self.armed:
             raise ValueError('Arm the robot first')
+        if kind == 'dance':
+            if not self.dance_ready or self.stand_in_progress or self.gait_id in INVERTED_IDS:
+                raise ValueError('Start Dance stance and wait for it to finish')
+            self.dance_target = dance_pose(self.config, *(finite(payload.get(k, 0), -1, 1)
+                                                          for k in ('sway', 'bow', 'height')))
+            self.dance_until = self.clock() + .30
+            return
         if kind == 'manual':
+            self.dance_target = None
             if self.stand_in_progress:
                 # A release cancels queued walking without interrupting the stand.
                 if not any(payload.get(k,0) for k in self.manual):
@@ -668,6 +677,8 @@ class RobotRuntime:
             self.step_command = None
             if values['forward'] or values['turn']:
                 self.check_orientation(self.gaits.get(self.gait_id))
+            if any(values.values()):
+                self.dance_ready = False
             if (values['forward'] or values['turn']) and self.phase_time==0:
                 setup = self.turn_setup(self.gaits.get(self.gait_id))
                 if setup:
@@ -679,6 +690,8 @@ class RobotRuntime:
             if not (values["forward"] or values["turn"]):
                 self.requested_gait_rate = self.gait_rate = 0.
         elif kind == 'servo':
+            self.dance_ready = False
+            self.dance_target = None
             if self.stand_in_progress:raise ValueError('Wait for Stand to finish before positioning a joint')
             self.steps.clear()
             self.step_command = None
@@ -703,11 +716,15 @@ class RobotRuntime:
             if self.grip_active and payload['enabled']:
                 raise ValueError('Release the gripper before starting a manual pulse')
             self.set_output(kind, payload['enabled'])
-        elif kind in ('script', 'home', 'startup', 'trot_stand', 'shutdown'):
+        elif kind in ('script', 'home', 'startup', 'trot_stand', 'dance_stand', 'shutdown'):
             if self.stand_in_progress and kind == 'script':raise ValueError('Wait for Stand to finish before starting a path')
             if kind in ('home','startup') and self.gait_id in INVERTED_IDS:
                 raise ValueError('Inverted gait selected. Support robot upside down and use Trot Stand.')
-            if kind == 'trot_stand':
+            if kind == 'dance_stand':
+                if self.gait_id in INVERTED_IDS or self.stand_in_progress:
+                    raise ValueError('Wait for Stand and select an upright gait for Dance')
+                steps = [{'command':'pose', 'positions':dance_pose(self.config), 'duration_s':5.}]
+            elif kind == 'trot_stand':
                 from .standing import trot_stance
                 ids = [*STAGED_IDS,'hardware-outward120-banked-pivot',
                        'hardware-outward120-bank-left','hardware-outward120-bank-right',
@@ -731,12 +748,14 @@ class RobotRuntime:
                 else:
                     steps = [{'command': 'disarm'}]
             checked = self.validate_steps(steps)
+            self.dance_ready = kind == 'dance_stand'
+            self.dance_target = None
             self.settle_depth = None
-            if kind in ('home','startup','trot_stand'):
+            if kind in ('home','startup','trot_stand','dance_stand'):
                 self.inverted_ready = False
-            if kind in ('home','startup','trot_stand') and self.tracking:
+            if kind in ('home','startup','trot_stand','dance_stand') and self.tracking:
                 self.tracking.reset()
-            self.stand_in_progress = kind in ('home','startup','trot_stand') and self.config.get('model_id') == MODEL_ID
+            self.stand_in_progress = kind in ('home','startup','trot_stand','dance_stand') and self.config.get('model_id') == MODEL_ID
             # Legacy models do not enter the guarded stand completion path.
             if kind in ('home','startup') and not self.stand_in_progress:
                 self.phase_time = 0.
@@ -917,7 +936,7 @@ class RobotRuntime:
             self.tracking.collect(now)
             walking = bool(self.manual['forward'] or self.manual['turn'] or
                            self.step_command in ('forward','backward','left','right'))
-            self.tracking.advance(dt,walking)
+            self.tracking.advance(dt,walking or self.dance_target is not None)
             if self.tracking.fault:
                 self.hold_for_gait_change()
         factor = self.tracking.factor if self.tracking else 1.
@@ -1047,6 +1066,18 @@ class RobotRuntime:
                         current=self.hardware.positions[name]
                         targets[name]=current+max(-rate*dt,min(rate*dt,value-current))
             self.hardware.move(targets,duration_ms=max(1,round(dt*1000)))
+        elif self.dance_target is not None and dt > 0:
+            if now >= self.dance_until:
+                self.dance_target = None
+            else:
+                # Scale all joint deltas together to preserve coordinated motion.
+                current = self.hardware.positions
+                delta = {n:q-current[n] for n,q in self.dance_target.items()}
+                peak = max(map(abs, delta.values()))
+                if peak:
+                    fraction = min(1., 1.2 * dt * factor / peak)
+                    self.hardware.move({n:current[n]+fraction*d for n,d in delta.items()},
+                                       duration_ms=max(1,round(dt*1000)))
         elif self.settle_depth is not None and dt > 0:
             self.settle_inverted_feet(dt)
         arm_joints = self.config.get('arm_joints', [])
@@ -1066,7 +1097,7 @@ class RobotRuntime:
         if targets:
             self.hardware.move(targets,duration_ms=max(1,round(dt*1000)))
 
-        if self.tracking and gait and (forward or turn) and not self.tracking.fault:
+        if self.tracking and not self.tracking.fault and (self.dance_target is not None or (gait and (forward or turn))):
             if time.monotonic()-started < .008:
                 self.tracking.request(self.hardware.positions,now)
             else:
@@ -1130,7 +1161,7 @@ async def serve(args):
         from .imu import Reader
         runtime.imu = Reader(config['imu_axes'])
         runtime.imu.start()
-    scanner_task = asyncio.create_task(runtime.ble.run())
+
     print(f'ME193 {"HARDWARE" if args.hardware else "DRY RUN"} listening on {args.bind}:{args.port}', flush=True)
     try:
         await run_control_loop(runtime)
@@ -1139,7 +1170,6 @@ async def serve(args):
         if runtime.imu:
             runtime.imu.done.set()
         hardware.close()
-        scanner_task.cancel()
         transport.close()
 
 

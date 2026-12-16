@@ -5,10 +5,9 @@ import math
 import os
 from pathlib import Path
 import time
-from PySide6.QtCore import Qt, QTimer, QPointF, QRectF, QEvent
-from PySide6.QtGui import QColor, QPainter, QPen
+from PySide6.QtCore import Qt, QTimer, QEvent
 from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, QGridLayout, QStackedWidget,
-    QLineEdit, QCheckBox, QProgressBar, QFrame, QScrollArea, QFileDialog, QListWidget,
+    QLineEdit, QCheckBox, QFrame, QScrollArea, QFileDialog, QListWidget,
     QPlainTextEdit, QPushButton)
 from .wifi import DIRECT_IP, WifiMonitor
 from me193.robot.hardware import ARM_DEFAULTS
@@ -99,28 +98,14 @@ class Gamepad:
         return axes,{name for name,key in names.items() if self.device.get_button(key)},True
 
 
-class BeaconMap(QWidget):
-    def __init__(self,owner):
-        super().__init__();self.owner=owner;self.setMinimumSize(260,200)
-    def paintEvent(self,event):
-        p=QPainter(self);p.setRenderHint(QPainter.Antialiasing);p.fillRect(self.rect(),QColor('#192127'))
-        anchors=self.owner.anchors;width=max([2.,*[a['x'] for a in anchors.values()]]);height=max([2.,*[a['y'] for a in anchors.values()]])
-        scale=min((self.width()-60)/width,(self.height()-60)/height);ox=(self.width()-width*scale)/2;oy=(self.height()-height*scale)/2
-        p.setPen(QPen(QColor('#3f6374'),2));p.setBrush(QColor('#102b3e'));p.drawRoundedRect(QRectF(ox,oy,width*scale,height*scale),16,16)
-        live={str(d.get('id')) for d in self.owner.beacons}
-        for identity,a in anchors.items():
-            x,y=ox+a['x']*scale,oy+a['y']*scale;p.setPen(Qt.NoPen);p.setBrush(QColor('#98cbff' if identity in live else '#52616d'));p.drawEllipse(QPointF(x,y),15,15)
-            p.setPen(QColor('#001d32' if identity in live else '#ffffff'));p.drawText(QRectF(x-15,y-15,30,30),Qt.AlignCenter,identity)
-
-
 class MissionControl(QWidget):
     WIFI_ATTEMPTS = 10
 
     def __init__(self,backend,config,gait_dir,config_dir=None,preview=False):
         super().__init__();self.backend=backend;self.config=config;self.gait_dir=Path(gait_dir);self.preview=preview;self.updating=False
         self.config_dir=Path(config_dir or Path.home()/'.config/me193');self.connected=False;self.active=True;self.page=0;self.overlays=[]
-        self.held=False;self.touch_move=(0.,0.);self.touch_arm=(0.,0.);self.previous=set();self.inhibit=True;self.was_driving=False;self.last_drive=0.;self.beacons=[];self.beacon_page=0;self.gaits=[];self.pending_gait=None;self.pending_speed=None;self.gait_switch_stage=None;self.gait_switch_deadline=0.
-        self.paths=self.load('paths.json',{});self.anchors=self.load('anchors.json',{});self.prefs=self.load('native.json',{})
+        self.held=False;self.touch_move=(0.,0.);self.touch_arm=(0.,0.);self.previous=set();self.inhibit=True;self.was_driving=False;self.last_drive=0.;self.gaits=[];self.pending_gait=None;self.pending_speed=None;self.gait_switch_stage=None;self.gait_switch_deadline=0.
+        self.paths=self.load('paths.json',{});self.prefs=self.load('native.json',{})
         self.pump_source=None
         self.next_pump_refresh=0.
         self.release_until=0.
@@ -179,8 +164,10 @@ class MissionControl(QWidget):
     def reset_input(self):
         self.held=False;self.inhibit=True;self.was_driving=False;self.touch_move=self.touch_arm=(0.,0.)
         if hasattr(self,'move_pad'):
-            pad=self.move_pad
-            pad.touch_id=None;pad.held=False;pad.x=pad.y=0
+            for pad in [self.move_pad,*self.dance_pads]:
+                pad.touch_id=None;pad.held=False;pad.x=pad.y=0
+                pad.live_axes=(0.,0.,0.,0.)
+                pad.update()
             self.show_drive((0.,0.,0.,0.))
             self.preview_turn=False
     def stop_motion(self):
@@ -194,7 +181,7 @@ class MissionControl(QWidget):
             self.stop_motion()
         self.page=page;self.pages.setCurrentIndex(page)
         for i,b in enumerate(self.nav):b.setChecked(i==page)
-        if hasattr(self,'input_hint'):self.input_hint.setVisible(page!=0)
+        if hasattr(self,'input_hint'):self.input_hint.setVisible(page not in (0,2))
         if hasattr(self,'title_label'):self.title_label.setVisible(page!=0)
     def build(self):
         root=QVBoxLayout(self);root.setContentsMargins(28,20,28,18);root.setSpacing(16)
@@ -203,10 +190,10 @@ class MissionControl(QWidget):
         self.tracking_warning=label('','muted');self.tracking_warning.setStyleSheet('color:#ffb4ab')
         header.addWidget(self.tracking_warning);header.addWidget(self.connection);header.addSpacing(20);header.addWidget(self.stop_button);root.addLayout(header)
         self.nav=[];navigation=QHBoxLayout();navigation.setSpacing(12)
-        for i,text in enumerate(['Drive','Paths','Beacons','System']):
+        for i,text in enumerate(['Drive','Paths','Dance','System']):
             b=button(text,lambda i=i:self.set_page(i));b.setCheckable(True);navigation.addWidget(b);self.nav.append(b)
         root.addLayout(navigation);self.pages=QStackedWidget();root.addWidget(self.pages,1)
-        self.build_drive();self.build_paths();self.build_beacons();self.build_system()
+        self.build_drive();self.build_paths();self.build_dance();self.build_system()
         self.notice=label('','notice');self.notice.setMinimumHeight(24);self.notice.setWordWrap(True)
         self.input_hint=label('L1 Hold to move    X Pump    Y Release    B 1s E-stop','muted');footer=row(self.notice);footer.addStretch();footer.addWidget(self.input_hint);root.addLayout(footer)
     def build_drive(self):
@@ -530,30 +517,32 @@ class MissionControl(QWidget):
         if path:
             try:Path(path).write_text(json.dumps({'name':self.path_name.text(),'steps':self.validate_steps(self.steps)},indent=2),encoding='utf-8');self.message('Path exported')
             except (OSError,ValueError) as exc:self.message(exc)
-    def build_beacons(self):
-        page=QWidget();body=QHBoxLayout(page);body.setContentsMargins(0,0,0,0);body.setSpacing(16)
-        signals,box=card();self.visibility=label('0 visible','heading');box.addLayout(row(self.visibility,button('Scan',lambda:self.send('ble_mode',{'mode':'scan'}))))
-        self.beacon_rows=[]
-        for _ in range(6):
-            group=QWidget();group.setObjectName('transparent');line=QHBoxLayout(group);line.setContentsMargins(0,0,0,0)
-            name=button('1');name.setFixedWidth(74);name.setStyleSheet('padding:5px;min-height:26px;');signal=QProgressBar();signal.setRange(0,100);signal.setTextVisible(False);value=label('—','muted');value.setMinimumWidth(100);value.setAlignment(Qt.AlignRight|Qt.AlignVCenter)
-            line.addWidget(name);line.addWidget(signal,1);line.addWidget(value);box.addWidget(group);self.beacon_rows.append((group,name,signal,value))
-        box.addStretch();self.beacon_pager=label('1 / 1','muted');box.addLayout(row(button('‹',lambda:self.change_beacon_page(-1)),self.beacon_pager,button('›',lambda:self.change_beacon_page(1))));box.addWidget(button('Stop scanning',lambda:self.send('ble_mode',{'mode':'off'})));body.addWidget(signals,1)
-        map_card,box=card();box.addLayout(row(label('Workspace','heading'),button('Edit',self.anchor_dialog)));self.beacon_map=BeaconMap(self);box.addWidget(self.beacon_map,1)
-        self.ble_status=label('ME134 FIS + iBeacon scanning','muted');self.ble_status.setWordWrap(True);box.addWidget(self.ble_status);hint=label('Anchor layout only. RSSI navigation and reverse BLE are not enabled on this uncalibrated robot.','muted');hint.setWordWrap(True);box.addWidget(hint);body.addWidget(map_card,1);self.pages.addWidget(page);self.render_beacons()
-    def change_beacon_page(self,delta):self.beacon_page=max(0,min((len(self.beacons)-1)//6,self.beacon_page+delta));self.render_beacons()
-    def render_beacons(self):
-        self.visibility.setText(f'{len(self.beacons)} visible');self.beacon_pager.setText(f'{self.beacon_page+1} / {max(1,(len(self.beacons)+5)//6)}')
-        for i,(group,name,signal,value) in enumerate(self.beacon_rows):
-            index=self.beacon_page*6+i;group.setVisible(index<len(self.beacons))
-            if index<len(self.beacons):
-                d=self.beacons[index];name.setText(str(d.get('id',index+1)));rssi=d.get('rssi',-100);signal.setValue(max(0,min(100,int((rssi+100)*2))));value.setText(f'{rssi:.0f} dBm')
-        self.beacon_map.update() if hasattr(self,'beacon_map') else None
-    def anchor_dialog(self):
-        d,box=self.dialog('Beacon position');identity=number(1,1,16);x=number(0,0,100,2);y=number(0,0,100,2);box.addLayout(row(label('Beacon ID'),identity));box.addLayout(row(label('X · m'),x,label('Y · m'),y))
-        def save():self.anchors[str(identity.value())]={'x':x.value(),'y':y.value()};self.save('anchors.json',self.anchors);self.beacon_map.update();d.accept()
-        def remove():self.anchors.pop(str(identity.value()),None);self.save('anchors.json',self.anchors);self.beacon_map.update();d.accept()
-        d.actions.addWidget(button('Remove',remove));d.actions.addWidget(button('Save',save,'primary'));d.open()
+    def build_dance(self):
+        page=QWidget()
+        body=QVBoxLayout(page)
+        body.setContentsMargins(0,0,0,0)
+        self.dance_status=label('Arm in Drive, then start the stance','muted')
+        body.addLayout(row(button('Dance stance  /  5 s',lambda:self.send('dance_stand'),'primary'),
+                           self.dance_status,button('Disarm',lambda:self.send('disarm'))))
+        pads=QHBoxLayout()
+        self.dance_pads=[]
+        for title,hint,axis in [('Left stick  /  Shimmy','Lean sideways or bow forward and back','move'),
+                                ('Right stick  /  Kneel','Pull down to crouch, push up to rise','arm')]:
+            panel,box=card()
+            box.addWidget(label(title,'heading'))
+            box.addWidget(label(hint,'muted'))
+            pad=Pad()
+            pad.changed.connect(lambda x,y,h,key=axis:self.pad_changed(key,x,y,h))
+            self.dance_pads.append(pad)
+            box.addWidget(pad,1)
+            pads.addWidget(panel,1)
+        body.addLayout(pads,1)
+        hold=button('L1  Hold to dance',role='primary')
+        hold.pressed.connect(lambda:self.set_hold(True))
+        hold.released.connect(lambda:self.set_hold(False))
+        body.addLayout(row(hold,label('Center sticks while holding to level. Release to freeze.','muted')))
+        self.pages.addWidget(page)
+
     def build_system(self):
         page=QWidget();body=QHBoxLayout(page);body.setContentsMargins(0,0,0,0);body.setSpacing(16)
         left,box=card();box.addWidget(label('Robot','heading'));self.ip=QLineEdit(getattr(self.backend,'host',self.prefs.get('ip','127.0.0.1')));self.port=number(getattr(self.backend,'port',self.prefs.get('port',19300)),1,65535);box.addLayout(row(self.ip,self.port));self.token=QLineEdit(getattr(self.backend,'token',os.environ.get('ME193_TOKEN','')));self.token.setEchoMode(QLineEdit.Password);self.token.setPlaceholderText('Pairing token · ME193_TOKEN');box.addWidget(self.token);box.addWidget(button('Connect',self.connect_robot,'primary'));self.demo_mode_button=button('Switch demo to motor setup',self.switch_demo_mode);self.demo_mode_button.setVisible(bool(self.config.get('_demo')));box.addWidget(self.demo_mode_button);box.addLayout(row(button('Reset E-stop',lambda:self.send('reset_estop')),button('Disarm',lambda:self.send('disarm'))));box.addStretch();box.addWidget(button('Assign motors',self.setup_dialog));box.addLayout(row(button('Calibrate joints',self.calibration_dialog),button('Foot trims',self.trim_dialog)));box.addLayout(row(button('Servo diagnostics',self.diagnostics_dialog),button('Arm travel',self.arm_travel_dialog)));self.tracking_choice=InlineChoice(self)
@@ -1221,7 +1210,9 @@ class MissionControl(QWidget):
         if isinstance(arm_note,str) and arm_note:self.drive_status.setText(self.drive_status.text()+'\n'+arm_note)
         if not telemetry.get('pivot_id') and (active_gait or {}).get('metadata',{}).get('allow_turning') is False:
             self.drive_status.setText(self.drive_status.text()+'\nTurning input ignored for this gait; forward/backward walking remains available.')
-        ble=telemetry.get('ble',{});devices=ble.get('devices',[]);self.beacons=devices if isinstance(devices,list) else list(devices.values());self.ble_status.setText(str(ble.get('error') or ('BLE '+str(ble.get('mode','off')))));self.beacon_page=min(self.beacon_page,max(0,(len(self.beacons)-1)//6));self.render_beacons();self.render_setup(telemetry.get('setup',{}))
+        ready=telemetry.get('dance_ready')
+        self.dance_status.setText('Ready' if ready else 'Start stance and wait for Ready' if telemetry.get('armed') else 'Arm in Drive first')
+        self.render_setup(telemetry.get('setup',{}))
     def on_completed(self,kind,result):
         if kind in ('trot_stand','startup','shutdown','script') and self.active:
             self.audio.speak(kind)
@@ -1350,7 +1341,7 @@ class MissionControl(QWidget):
                 self.audio.gait(self.gait_choice.text())
                 self.message('Gait selected. Release L1, then hold it to move.');return
         if kind in ('download_gaits','gait_update','updates'):self.reload_gaits()
-        if kind not in ('heartbeat','manual','status','grip_pump'):self.message(kind.replace('_',' ')+' acknowledged')
+        if kind not in ('heartbeat','manual','dance','status','grip_pump'):self.message(kind.replace('_',' ')+' acknowledged')
     def on_failed(self,kind,error):
         # A heartbeat timeout need not change the SSID. Reuse the bounded
         # reconnect loop only for the remembered Pi on its direct address.
@@ -1377,7 +1368,7 @@ class MissionControl(QWidget):
         self.message(str(error))
         if kind!='heartbeat' and self.active and self.b_since is None:
             self.audio.error(error,time.monotonic())
-        if kind=='manual':self.reset_input()
+        if kind in ('manual','dance'):self.reset_input()
     def start_pump(self,source):
         if not self.connected or not self.active or self.updating or self.page or self.overlays:return
         if getattr(self,'telemetry',{}).get('armed') is False:
@@ -1427,21 +1418,33 @@ class MissionControl(QWidget):
             self.on_failed('gait_select','Motion setting change timed out. Release L1 and retry.')
         if not 'lb' in pressed and not self.motion_change_pending():self.inhibit=False
         enabled=self.held or ('lb' in pressed and not self.inhibit)
-        driving=not self.motion_change_pending() and not self.updating and self.connected and self.active and self.page==0 and not self.overlays and enabled
+        driving=not self.motion_change_pending() and not self.updating and self.connected and self.active and self.page in (0,2) and not self.overlays and enabled
         if self.active:
             if 'a' in edges:
                 if isinstance(QApplication.focusWidget(),QPushButton):QApplication.focusWidget().click()
             if 'down' in edges or 'right' in edges:self.focusNextChild()
             if 'up' in edges or 'left' in edges:self.focusPreviousChild()
-        driving=driving and not self.motion_change_pending() and not self.overlays and self.page==0 and (self.held or ('lb' in pressed and not self.inhibit))
+        driving=driving and not self.motion_change_pending() and not self.overlays and self.page in (0,2) and (self.held or ('lb' in pressed and not self.inhibit))
         sticks=tuple(v if abs(v)>.16 else 0. for v in axes)
         physical=present and 'lb' in pressed
         if self.active and not self.page and not self.overlays:
             self.show_drive(sticks if physical or (present and not self.held and not self.move_pad.held) else self.touch_move+self.touch_arm)
+        if self.page==2:
+            if not getattr(self,'telemetry',{}).get('dance_ready'):
+                driving=False
+                self.held=False
+                self.inhibit=True
+            x,y,rx,ry=sticks if physical or (present and not self.held and not any(p.held for p in self.dance_pads)) else self.touch_move+self.touch_arm
+            for pad,axes in zip(self.dance_pads,[(x,y),(0.,ry)]):
+                pad.live_axes=axes+(0.,0.)
+                pad.update()
         if driving and time.monotonic()-self.last_drive>=.1:
             self.last_drive=time.monotonic()
             x,y,rx,ry=sticks if physical else self.touch_move+self.touch_arm
-            self.send('manual',dict(forward=-y,turn=x,arm_x=rx,arm_y=-ry))
+            if self.page==2:
+                self.send('dance',dict(sway=x,bow=-y,height=-ry))
+            else:
+                self.send('manual',dict(forward=-y,turn=x,arm_x=rx,arm_y=-ry))
         if self.was_driving and not driving:self.stop_motion()
         self.was_driving=driving
         if not self.active or self.page or self.overlays or self.updating or not self.connected:
