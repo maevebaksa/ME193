@@ -607,3 +607,21 @@ def test_custom_caps_keep_presets(window,turn):
     w.apply_speed()
     w.on_completed('stop_motion',{})
     assert b.calls[-1]==('gait_speed',dict(scale=.5 if turn else .63,turn_scale=.63 if turn else .75))
+
+
+def test_sound_settings_saved_and_muted(window):
+    from PySide6.QtWidgets import QSpinBox,QCheckBox
+    w,b=window
+    w.audio_button.click()
+    panel=w.overlays[-1]
+    assert len(panel.findChildren(QCheckBox))==5
+    assert len([x for x in panel.findChildren(QPushButton) if x.text()=='Test'])==4
+    speed,tilt=panel.findChildren(QSpinBox)
+    speed.setValue(61)
+    tilt.setValue(18)
+    find_button(panel,'Save').click()
+    cfg=w.load('audio.json',{})
+    assert cfg['bmw_pct']==61 and cfg['daf_deg']==18
+    w.audio_button.click()
+    find_button(w.overlays[-1],'Mute all').click()
+    assert not w.audio.settings['enabled'] and not w.load('audio.json',{})['enabled']

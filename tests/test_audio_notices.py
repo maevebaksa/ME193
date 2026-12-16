@@ -1,0 +1,86 @@
+import json
+from unittest.mock import Mock, call
+import pytest
+from me193.controller.audio_notices import AudioNotices, FILES
+from me193.robot.imu import Reader
+from me193.robot.leg_tracking import LegTracking
+
+
+def state(rate=0.,tilt=0.,armed=True):
+    return dict(armed=armed,requested_gait_rate=rate,gait_rate=rate/2,
+                imu=dict(gravity_tilt_deg=tilt,strength='off'))
+
+
+def test_bmw_after_cap_only_on_crossing():
+    m=Mock()
+    n=AudioNotices({'bmw_pct':63},m)
+    for i,rate in enumerate([.63,.64,.8,.64,.63,.7]):
+        n.update(state(rate),i*.1)
+    assert m.play.call_args_list==[call('bmw'),call('bmw')]
+
+
+def test_tip_then_fall_once_then_recover():
+    m=Mock()
+    n=AudioNotices({'daf_deg':12},m)
+    for i,angle in enumerate([70,70,70,70,0,0,0,14,16,14,11,9,15,18,72,73,75,80,80,80]):
+        n.update(state(tilt=angle),i*.25)
+    assert m.play.call_args_list==[call('daf',loop=True),call('daf',loop=True),call('fall')]
+    assert m.stop.call_args_list.count(call('daf'))==2
+    assert not n.looping
+    n.update(state(tilt=80),5.)
+    assert m.play.call_count==3
+
+
+@pytest.mark.parametrize('mode',LegTracking.MODES)
+def test_stall_one_shot_and_recovery(mode):
+    t=LegTracking(None,{})
+    t.mode=mode
+    m=Mock()
+    n=AudioNotices({},m)
+    for i,error in enumerate([19,20,4,18,18,18,20,22,9,18,20,22,5,19,19,19]):
+        now=i*.12
+        t.observe('fr_knee',error,now)
+        n.update(dict(state(),tracking=t.status(now)),now)
+        assert m.play.call_count==(0 if i<5 else 1 if i<15 else 2)
+    assert m.play.call_args_list==[call('stall'),call('stall')]
+
+
+def test_offline_disarm_and_mute():
+    m=Mock()
+    n=AudioNotices({},m)
+    for i,angle in enumerate([0,0,0,20,22]):
+        n.update(state(tilt=angle),i*.25)
+    assert n.looping
+    n.expire(1.8)
+    assert not n.looping
+    n.update(state(1,armed=False),2.)
+    n.settings['enabled']=False
+    n.update(state(1),2.2)
+    assert m.play.call_count==1
+
+
+def test_raw_gravity_without_correction_and_stale_rejection():
+    reader=Reader([1,-2,-3])
+    reader.track_gravity(0,(9.8,0,0))
+    assert reader.status(.04)['gravity_tilt_deg']==90.
+    reader.track_gravity(.09,(24,0,0))
+    assert 'gravity_tilt_deg' not in reader.status(.1)
+    reader.track_gravity(1,(0,0,-9.8))
+    assert reader.status(1.)['gravity_tilt_deg']==180.
+
+
+def test_packaged_audio_decodes(monkeypatch):
+    pygame=pytest.importorskip('pygame')
+    from me193.controller.audio_notices import Mixer
+    monkeypatch.setenv('SDL_AUDIODRIVER','dummy')
+    if pygame.mixer.get_init():
+        pytest.skip('Do not override an existing audio session')
+    try:
+        m=Mixer()
+        for key in FILES:
+            assert m.sounds[key].get_length()>0
+            m.play(key,loop=key=='daf')
+            assert m.channels[key].get_busy()
+            m.stop(key)
+    finally:
+        pygame.mixer.quit()

@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, 
     QLineEdit, QCheckBox, QProgressBar, QFrame, QScrollArea, QFileDialog, QListWidget,
     QPlainTextEdit, QPushButton)
 from .wifi import DIRECT_IP, WifiMonitor
+from .audio_notices import AudioNotices, Mixer
 from .theme import STYLE, label, button, row, card, number, InlinePanel, InlineChoice, Pad, MaterialSlider, TouchButton
 from me193.foot_diagnostics import LEGS, MODEL_ID
 from me193.gait_catalog import INVERTED_IDS, can_pair, compatible, fingerprint, fixed_foot_catalog
@@ -134,6 +135,11 @@ class MissionControl(QWidget):
         if not preview:
             try:self.gamepad=Gamepad()
             except Exception as exc:self.message('Gamepad unavailable · '+str(exc))
+        self.audio=AudioNotices(self.load('audio.json',{}),None)
+        self.audio_error=''
+        if not preview:
+            self.start_audio()
+        self.refresh_audio_button()
         self.timer=QTimer(self);self.timer.timeout.connect(self.tick);self.timer.start(33)
         self.heartbeat=QTimer(self);self.heartbeat.timeout.connect(self.send_heartbeat);self.heartbeat.start(200)
         self.update_timer=QTimer(self);self.update_timer.timeout.connect(self.auto_update);self.update_timer.start(600000)
@@ -231,6 +237,8 @@ class MissionControl(QWidget):
         speeds.addWidget(self.apply_speed_button,0,2,2,1)
         speeds.setColumnStretch(1,1)
         box.addLayout(speeds)
+        self.audio_button=button('Audio notices',self.audio_dialog)
+        box.addWidget(self.audio_button)
         box.addStretch();self.hold_button=button('L1  Hold to move',role='primary');self.hold_button.setMinimumHeight(60);self.hold_button.pressed.connect(lambda:self.set_hold(True));self.hold_button.released.connect(lambda:self.set_hold(False));box.addWidget(self.hold_button)
         pump_button=button('X  Hold to pump')
         pump_button.pressed.connect(lambda:self.start_pump('touch'))
@@ -313,6 +321,73 @@ class MissionControl(QWidget):
         refresh(getattr(self,'telemetry',{}))
         self.backend.telemetry.connect(refresh)
         panel.finished.connect(lambda _:self.backend.telemetry.disconnect(refresh))
+        panel.open()
+
+    def start_audio(self):
+        try:
+            self.audio.mixer=Mixer()
+            self.audio_error=''
+        except Exception as exc:
+            self.audio_error=str(exc)
+            self.audio.mixer=None
+
+    def refresh_audio_button(self):
+        status='On' if self.audio.settings['enabled'] else 'Off'
+        if self.audio_error:status='Unavailable'
+        self.audio_button.setText('Audio notices   '+status)
+
+    def audio_dialog(self):
+        panel,box=self.dialog('Audio notices')
+        cfg=self.audio.settings
+        if not self.audio.mixer and not self.preview:self.start_audio()
+        self.audio.silence()
+        fields={}
+        def check(key,title):
+            item=QCheckBox(title)
+            item.setChecked(cfg[key])
+            fields[key]=item
+            return item
+        box.addWidget(check('enabled','Enable audio notices'))
+        box.addWidget(label('Armed only  •  BMW uses speed after the cap','muted'))
+        def preview(key):
+            if self.audio.mixer:
+                self.audio.silence()
+                self.audio.mixer.play(key)
+        for key,title in [('bmw','BMW chime once'),('daf','DAF tilt loop'),('stall','DAF severe on stall'),('fall','SpongeBob fail')]:
+            line=row(check(key,title))
+            line.addStretch()
+            if key in ('daf','bmw'):
+                name='daf_deg' if key=='daf' else 'bmw_pct'
+                field=number(cfg[name],5,55) if key=='daf' else number(cfg[name],0,100)
+                field.setSuffix('°' if key=='daf' else '%')
+                field.setButtonSymbols(field.ButtonSymbols.NoButtons)
+                field.setFixedWidth(84)
+                fields[name]=field
+                line.addWidget(label('above','muted'))
+                line.addWidget(button('−',field.stepDown))
+                line.addWidget(field)
+                line.addWidget(button('+',field.stepUp))
+            test=button('Test',lambda k=key:preview(k))
+            test.setEnabled(self.audio.mixer is not None)
+            line.addWidget(test)
+            box.addLayout(line)
+        note=label('Fall sound after 0.4 s at 60° or more. IMU leveling can stay off.','muted')
+        if self.audio_error:note.setText('Audio unavailable. '+self.audio_error[:95])
+        note.setWordWrap(True);box.addWidget(note)
+        def save():
+            values={k:v.isChecked() if isinstance(v,QCheckBox) else v.value() for k,v in fields.items()}
+            self.audio.silence()
+            self.audio.settings=values
+            self.refresh_audio_button()
+            try:self.save('audio.json',values)
+            except OSError:self.message('Audio settings changed for this session only.')
+            panel.accept()
+        def mute():
+            fields['enabled'].setChecked(False)
+            save()
+        panel.actions.addWidget(button('Mute all',mute))
+        panel.actions.addWidget(button('Save',save,'primary'))
+        panel.finished.connect(lambda _:self.audio.silence())
         panel.open()
 
     def pneumatics_dialog(self):
@@ -608,6 +683,7 @@ class MissionControl(QWidget):
         if not self.backend.update_software():
             self.updating=False;self.application_update_button.setEnabled(True)
     def restart_after_update(self):
+        self.audio.silence()
         self.timer.stop();self.heartbeat.stop();self.update_timer.stop()
         QApplication.instance().exit(42)
     def download_gaits(self):self.backend.download_gaits(self.repository.text().strip(),self.gait_dir,self.config['model_id'])
@@ -966,6 +1042,7 @@ class MissionControl(QWidget):
     def on_connected(self,connected):
         self.connected=connected
         if not connected:
+            self.audio.silence()
             self.rate_value.setText('—')
             self.telemetry={}
             self.calibration_pending=False
@@ -979,6 +1056,8 @@ class MissionControl(QWidget):
             self.tracking_warning.clear()
         self.connection.setText('Connected' if connected else 'Offline')
     def on_telemetry(self,telemetry):
+        if not self.overlays and self.connected and self.active:
+            self.audio.update(telemetry,time.monotonic())
         rate=telemetry.get('gait_rate')
         self.rate_value.setText(f'{rate:.1%}' if rate is not None else '—')
         if telemetry.get('armed') is False:
@@ -1219,6 +1298,7 @@ class MissionControl(QWidget):
         if self.connected and self.active and not self.preview:self.backend.command('heartbeat',{})
     def tick(self):
         if self.preview:return
+        self.audio.expire(time.monotonic())
         axes=(0.,0.,0.,0.);pressed=set();present=False
         if self.gamepad:
             try:axes,pressed,present=self.gamepad.poll()
@@ -1260,6 +1340,7 @@ class MissionControl(QWidget):
     def app_state(self,state):
         self.active=state==Qt.ApplicationActive
         if not self.active:
+            self.audio.silence()
             for control in self.findChildren(TouchButton):
                 control.cancel_touch()
             self.stop_motion()
@@ -1273,4 +1354,5 @@ class MissionControl(QWidget):
         for panel in self.overlays:panel.setGeometry(self.rect())
     def closeEvent(self,event):
         if self.updating:self.message('Finishing the update. The app will restart automatically.');event.ignore();return
+        self.audio.silence()
         self.timer.stop();self.heartbeat.stop();self.update_timer.stop();self.backend.shutdown();event.accept()

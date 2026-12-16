@@ -127,6 +127,7 @@ class Reader:
         if (abs(a)-abs(b))*(abs(b)-abs(c))*(abs(c)-abs(a))*a*b*c < 0:
             raise ValueError("imu_axes must be right handed")
         self.axes = axes
+        self.gravity_sample = None
         self.sample = None
         self.state = 'starting'
         self.done = threading.Event()
@@ -175,6 +176,7 @@ class Reader:
             t = time.monotonic()
             acceleration, angular_rate = device.sample()
             acc = self.transform(acceleration)
+            self.track_gravity(t,acc)
             gyro = self.transform(angular_rate)
             if bias is None:
                 # Calibrate only gyro bias. Gravity still defines absolute tilt.
@@ -213,7 +215,26 @@ class Reader:
             self.sample = filt.update(t,acc,tuple(g-b for g,b in zip(gyro,bias)))
             self.state = 'ready' if self.sample else 'outside tilt range'
 
+    def track_gravity(self, now, acc):
+        # Audio only. Smooth gravity independently of the leveling filter,
+        # which deliberately rejects large tilt angles.
+        if not 7.8 <= math.hypot(*acc) <= 11.8:
+            return
+        old = self.gravity_sample
+        if old and 0 < now-old[0] <= .1:
+            weight = -math.expm1(-(now-old[0])/.08)
+            acc = tuple(a+weight*(b-a) for a,b in zip(old[1],acc))
+        self.gravity_sample = now,acc
+
     def status(self, now):
+        result = self.level_status(now)
+        raw = self.gravity_sample
+        if raw and 0 <= now-raw[0] <= .08 and 7.8 <= math.hypot(*raw[1]) <= 11.8:
+            x,y,z = raw[1]
+            result['gravity_tilt_deg'] = round(math.degrees(math.atan2(math.hypot(x,y),z)),2)
+        return result
+
+    def level_status(self, now):
         s = self.sample
         if s is None:
             return dict(state=self.state)

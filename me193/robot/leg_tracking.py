@@ -34,6 +34,7 @@ class LegTracking:
         self.pending = None
         self.history.clear()
         self.strikes = {}
+        self.suspected_stalls = set()
         self.samples = {}
         self.misses = {}
         self.consecutive_skips = 0
@@ -53,6 +54,12 @@ class LegTracking:
         self.unconfirmed[name] = 0.
         error = abs(error)
         self.strikes[name] = self.strikes.get(name,0)+1 if error>15 else 0
+        # The alert is observational only. Missing replies do not count as
+        # position errors or recovery. One fresh in-tolerance sample clears it.
+        if self.strikes[name] >= 3:
+            self.suspected_stalls.add(name)
+        elif error <= 6:
+            self.suspected_stalls.discard(name)
         if self.mode not in ('adaptive','strict'):
             if self.strikes[name]>=3:
                 if self.mode=='stop':
@@ -171,6 +178,7 @@ class LegTracking:
         if self.last_attempt is not None and now-self.last_attempt < .1:
             missing.extend(n for n,v in self.samples.items() if now-v['time']>.8 and n not in missing)
         return dict(mode=self.mode, factor=round(self.factor,3),
+                    suspected_stalls=sorted(self.suspected_stalls),
                     warning=self.warning if now<self.warning_until else None,
                     limiting_joint=min(self.limits,key=self.limits.get,default=None),
                     fault=self.fault, missing=missing, skipped=self.skipped, degraded=self.consecutive_skips>=10,
