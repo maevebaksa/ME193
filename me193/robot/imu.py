@@ -75,7 +75,65 @@ class Transfer(c.Structure):
     _fields_ = [('messages',c.POINTER(Message)),('count',c.c_uint32)]
 
 
-class LinuxIMU:
+class I2CDevice:
+    def read(self, register, count):
+        import fcntl
+        pointer = c.c_uint8(register)
+        data = (c.c_uint8 * count)()
+        messages = (Message*2)(Message(self.address,0,1,c.addressof(pointer)),
+                               Message(self.address,1,count,c.addressof(data)))
+        if fcntl.ioctl(self.bus,0x0707,Transfer(messages,2)) != 2:  # I2C_RDWR
+            raise OSError('Incomplete IMU read')
+        return bytes(data)
+
+class LinuxMagnetometer(I2CDevice):
+    """Optional LIS3MDL on the Adafruit 4517. Use a separate bus handle."""
+    def __init__(self, bus):
+        import fcntl
+        self.bus = bus
+        for address in (0x1c,0x1e):
+            try:
+                fcntl.ioctl(bus,0x0703,address)
+                self.address = address
+                if self.read(0x0f,1)[0] == 0x3d:
+                    break
+            except OSError:
+                continue
+        else:
+            raise OSError('LIS3MDL unavailable')
+        # LIS3MDL datasheet sections 7.2-7.6. 20 Hz, ±4 gauss, high
+        # resolution, block data update, then continuous conversion.
+        for reg,value in ((0x20,0x74),(0x21,0),(0x23,0x0c),(0x24,0x40),(0x22,0)):
+            if bus.write(bytes((reg,value))) != 2:
+                raise OSError('Incomplete magnetometer configuration')
+
+    def sample(self):
+        import struct
+        if not self.read(0x27,1)[0] & 8:
+            return None
+        # Set the auto-increment bit for the six output registers.
+        return tuple(v*100/6842 for v in struct.unpack('<3h',self.read(0xa8,6)))
+
+
+def magnetic_heading(acc, field):
+    """Clockwise degrees from magnetic north in the +X forward, +Y left frame."""
+    gravity = math.hypot(*acc)
+    if not 7.8 <= gravity <= 11.8 or not 10 <= math.hypot(*field) <= 100:
+        return None
+    x,y,z = (v/gravity for v in acc)
+    mx,my,mz = field
+    # Project forward onto the horizontal plane. Left is up cross forward.
+    span = math.hypot(y,z)
+    if span < .2:
+        return None
+    forward = (mx-x*(mx*x+my*y+mz*z))/span
+    left = (my*z-mz*y)/span
+    if math.hypot(forward,left) < 3:
+        return None
+    return round(math.degrees(math.atan2(left,forward))) % 360
+
+
+class LinuxIMU(I2CDevice):
     """LSM6DSOX on the Pi header bus. No GPIO or board detection imports."""
     def __init__(self, bus):
         import fcntl
@@ -101,16 +159,6 @@ class LinuxIMU:
                 raise OSError('Incomplete IMU configuration write')
         time.sleep(.1)
 
-    def read(self, register, count):
-        import fcntl
-        pointer = c.c_uint8(register)
-        data = (c.c_uint8 * count)()
-        messages = (Message*2)(Message(self.address,0,1,c.addressof(pointer)),
-                               Message(self.address,1,count,c.addressof(data)))
-        if fcntl.ioctl(self.bus,0x0707,Transfer(messages,2)) != 2:  # I2C_RDWR
-            raise OSError('Incomplete IMU read')
-        return bytes(data)
-
     def sample(self):
         import struct
         raw = struct.unpack('<6h',self.read(0x22,12))
@@ -119,7 +167,7 @@ class LinuxIMU:
 
 
 class Reader:
-    """Only this background thread accesses I2C. Publish immutable snapshots."""
+    """Independent sensor workers publish immutable snapshots."""
     def __init__(self, axes):
         if sorted(map(abs,axes)) != [1,2,3] or any(type(i)!=int for i in axes):
             raise ValueError("imu_axes must be a signed permutation of [1,2,3]")
@@ -127,6 +175,7 @@ class Reader:
         if (abs(a)-abs(b))*(abs(b)-abs(c))*(abs(c)-abs(a))*a*b*c < 0:
             raise ValueError("imu_axes must be right handed")
         self.axes = axes
+        self.magnetic_sample = None
         self.gravity_sample = None
         self.sample = None
         self.state = 'starting'
@@ -145,6 +194,21 @@ class Reader:
 
     def start(self):
         threading.Thread(target=self.run,daemon=True,name='imu').start()
+        threading.Thread(target=self.run_compass,daemon=True,name='compass').start()
+
+    def run_compass(self):
+        # A missing compass must never disable or delay the leveling worker.
+        while not self.done.is_set():
+            try:
+                with open('/dev/i2c-1','r+b',buffering=0) as bus:
+                    compass = LinuxMagnetometer(bus)
+                    while not self.done.wait(.04):
+                        field = compass.sample()
+                        if field is not None:
+                            self.magnetic_sample = time.monotonic(),self.transform(field)
+            except OSError:
+                self.magnetic_sample = None
+                self.done.wait(2.)
 
     def run(self):
         while not self.done.is_set():
@@ -234,6 +298,11 @@ class Reader:
         result = self.level_status(now)
         raw = self.gravity_sample
         if raw and 0 <= now-raw[0] <= .08 and 7.8 <= math.hypot(*raw[1]) <= 11.8:
+            magnetic = self.magnetic_sample
+            if magnetic and 0 <= now-magnetic[0] <= .2:
+                heading = magnetic_heading(raw[1],magnetic[1])
+                if heading is not None:
+                    result['heading_deg'] = heading
             x,y,z = raw[1]
             result['gravity_tilt_deg'] = round(math.degrees(math.atan2(math.hypot(x,y),z)),2)
         return result

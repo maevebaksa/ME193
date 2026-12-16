@@ -91,6 +91,7 @@ class Gamepad:
         if self.device is None:return (0.,0.,0.,0.),set(),False
         names={'a':pg.CONTROLLER_BUTTON_A,'b':pg.CONTROLLER_BUTTON_B,'x':pg.CONTROLLER_BUTTON_X,
                'y':pg.CONTROLLER_BUTTON_Y,'lb':pg.CONTROLLER_BUTTON_LEFTSHOULDER,
+               'rb':pg.CONTROLLER_BUTTON_RIGHTSHOULDER,
                'left':pg.CONTROLLER_BUTTON_DPAD_LEFT,'right':pg.CONTROLLER_BUTTON_DPAD_RIGHT,
                'up':pg.CONTROLLER_BUTTON_DPAD_UP,'down':pg.CONTROLLER_BUTTON_DPAD_DOWN}
         axes=tuple(max(-1,min(1,self.device.get_axis(a)/32767)) for a in
@@ -1321,7 +1322,7 @@ class MissionControl(QWidget):
                         or state.get('right_pivot_id')!=self.pending_right_pivot):
                     self.on_failed(kind,'Pi did not confirm the chosen gait.');return
                 self.on_telemetry(state);self.finish_gait_switch()
-                self.audio.speak('gait')
+                self.audio.gait(self.gait_choice.text())
                 count=state.get('script',{}).get('remaining',0)
                 if state.get('pivot_id'):
                     self.message('Walk and pivot selected. Release L1 before driving.')
@@ -1346,7 +1347,7 @@ class MissionControl(QWidget):
                 if telemetry.get('gait')!=self.pending_gait:
                     self.on_failed('gait_select','Robot did not confirm the requested gait. Release L1 and retry.');return
                 self.on_telemetry(telemetry);self.finish_gait_switch()
-                self.audio.speak('gait')
+                self.audio.gait(self.gait_choice.text())
                 self.message('Gait selected. Release L1, then hold it to move.');return
         if kind in ('download_gaits','gait_update','updates'):self.reload_gaits()
         if kind not in ('heartbeat','manual','status','grip_pump'):self.message(kind.replace('_',' ')+' acknowledged')
@@ -1420,6 +1421,8 @@ class MissionControl(QWidget):
             self.stop_button.setText('E-stop' if self.b_fired else f'E-stop {remaining:.1f}s')
             return
         self.cancel_b_hold()
+        if 'rb' in edges and self.active and self.connected and not self.updating:
+            self.audio.report_heading(time.monotonic())
         if self.motion_change_pending() and time.monotonic()>self.gait_switch_deadline:
             self.on_failed('gait_select','Motion setting change timed out. Release L1 and retry.')
         if not 'lb' in pressed and not self.motion_change_pending():self.inhibit=False

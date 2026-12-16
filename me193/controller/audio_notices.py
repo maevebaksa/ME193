@@ -1,13 +1,19 @@
 """Deck-only audio. No audio operation sends commands to the robot."""
 from pathlib import Path
+import math
 import re
 
 FILES = {'daf':'daf-error.mp3', 'bmw':'bmw-bong.mp3', 'fall':'spongebob-fail.mp3',
          'stall':'daf-red-severe-error-sound-effect.mp3'}
 DIRECTIONS = ('straight','reverse','left','right')
-VOICES = ('hold','engaged','released','armed','disarmed','estop',
+JOINTS = tuple(f'{leg}_{joint}' for leg in ('fr','fl','rr','rl') for joint in ('hip','knee'))
+GAITS = tuple(f'gait_{i}' for i in range(1,47))
+SPEED = ('limited','restored')
+WARNINGS = (*SPEED,*JOINTS,'feedback','arm_limit','unstable','connection')
+FAULTS = ('bus','watchdog','fault','imu','error','code','disconnected')
+VOICES = ('heading','degrees','no_heading','hold','engaged','released','armed','disarmed','estop',
           'trot_stand','startup','shutdown','gait','script','connected',*DIRECTIONS,
-          'disconnected','error','code','bus','watchdog','fault','imu',*'0123456789')
+          'disconnected','error','code','bus','watchdog','fault','imu',*'0123456789',*GAITS,*WARNINGS)
 DEFAULTS = dict(enabled=True, speech=True, daf=True, bmw=True, stall=True, fall=True, daf_deg=15, bmw_pct=50, bmw_turn_pct=50, bmw_turn=True)
 
 
@@ -22,16 +28,27 @@ class Mixer:
         self.channels = {k:pygame.mixer.Channel(i) for i,k in enumerate(FILES)}
 
         self.preview_channel = pygame.mixer.Channel(len(FILES)+1)
-        voice = pygame.mixer.Channel(len(FILES))
+        self.voice = pygame.mixer.Channel(len(FILES))
+        self.warning = pygame.mixer.Sound(buffer=self.sounds['stall'].get_raw())
+        self.warning.set_volume(.30)
+        self.pending = {}
+        self.priority = 0
         for key in VOICES:
             self.sounds[key] = pygame.mixer.Sound(str(base / f'voice-{key}.mp3'))
-            self.channels[key] = voice
+            self.channels[key] = self.voice
+
+    def heading(self, degrees):
+        import pygame
+        if self.available():
+            keys = ('heading',*f'{degrees:03d}','degrees')
+            data = b''.join(self.sounds[key].get_raw() for key in keys)
+            self._voice('heading',pygame.mixer.Sound(buffer=data))
 
     def error_code(self, digits):
         import pygame
         if self.available():
             data = b''.join(self.sounds[key].get_raw() for key in ('code',*digits))
-            self.channels['code'].play(pygame.mixer.Sound(buffer=data))
+            self._voice('code', pygame.mixer.Sound(buffer=data))
 
     def preview(self, key):
         if self.available():
@@ -41,12 +58,56 @@ class Mixer:
         if self.available():
             self.preview_channel.stop()
 
-    def play(self, key, loop=False):
-        if self.available():
+    def _voice(self, key, sound, warning=False):
+        # Faults and tipping take precedence over ordinary tracking notices.
+        if key == 'estop':
+            priority = 5
+        elif key in FAULTS:
+            priority = 4
+        elif key in ('unstable','connection'):
+            priority = 3
+        elif key in WARNINGS:
+            priority = 2
+        else:
+            priority = 1 if key in GAITS or key in ('heading','no_heading') else 0
+        if self.voice.get_busy() and priority <= self.priority:
+            if key in GAITS or key in WARNINGS:
+                # Coalesce repeated changes while a more important cue plays.
+                group = 'speed' if key in SPEED else 'gait' if key in GAITS else key
+                self.pending[group] = (key,sound,warning)
+                return
+            if priority < self.priority and (key != 'disarmed' or self.priority >= 4):
+                return
+        if priority >= 4:
+            self.pending.clear()
+        self.priority = priority
+        self.voice.play(sound)
+        if warning:
+            self.channels['stall'].play(self.warning)
+
+    def clear_pending(self, *keys):
+        if keys:
+            for key in keys:
+                self.pending.pop(key,None)
+        else:
+            self.pending.clear()
+
+    def poll(self):
+        if self.available() and self.pending and not self.voice.get_busy():
+            self._voice(*self.pending.pop(next(iter(self.pending))))
+
+    def play(self, key, loop=False, warning=False):
+        if not self.available():
+            return
+        if key in FILES:
             self.channels[key].play(self.sounds[key], loops=-1 if loop else 0)
+        else:
+            self._voice(key,self.sounds[key],warning)
 
     def stop(self, key):
         if self.available():
+            if key in VOICES:
+                self.pending.clear()
             self.channels[key].stop()
 
 
@@ -62,12 +123,10 @@ class AudioNotices:
                 low,high = (5,55) if k=="daf_deg" else (0,100)
                 if type(v) is type(default) and (type(v) is bool or low <= v <= high):
                     self.settings[k] = v
-        self.stalled = False
         if isinstance(settings,dict):
             for key,source in [('bmw_turn','bmw'),('bmw_turn_pct','bmw_pct')]:
                 if key not in settings:
                     self.settings[key] = self.settings[source]
-        self.alert_count = None
         self.last = None
         self.level_since = self.tilt_since = None
         self.warning_since = None
@@ -77,6 +136,29 @@ class AudioNotices:
 
         self.last_angle = None
         self.previous = None
+        self.heading_sample = None
+        self.next_connection_warning = 0.
+        self.reset_tracking()
+
+    def reset_tracking(self):
+        self.limited = False
+        self.missing = self.outside = False
+        self.joints = set()
+        self.stalled = False
+        self.alert_count = None
+
+    def report_heading(self, now):
+        if not self.mixer or not self.settings['enabled'] or not self.settings['speech']:
+            return
+        if self.heading_sample and 0 <= now-self.heading_sample[0] <= .45:
+            self.mixer.heading(self.heading_sample[1])
+        else:
+            self.speak('no_heading')
+
+    def gait(self, title):
+        number = re.match(r'^(\d+)\b',title)
+        key = f'gait_{int(number[1])}' if number else 'gait'
+        self.speak(key if key in GAITS else 'gait')
 
     def speak(self, key):
         if self.mixer and self.settings['enabled'] and self.settings['speech']:
@@ -125,13 +207,15 @@ class AudioNotices:
 
     def silence(self, reset_voice=True):
         if reset_voice:
+            self.heading_sample = None
             self.previous = None
             self.last_fault = None
-            self.alert_count = None
-            self.stalled = False
             if self.mixer:
                 self.mixer.stop_preview()
                 self.mixer.stop('hold')  # All speech shares one channel.
+        self.reset_tracking()
+        if self.mixer:
+            self.mixer.clear_pending()
         self.last_angle = None
         if self.mixer:
             for key in FILES:
@@ -142,15 +226,24 @@ class AudioNotices:
         self.direction = None
 
     def expire(self, now):
-        if self.last is not None and now-self.last > .65:
-            self.silence()
+        if self.last is not None:
+            age = now-self.last
+            if age > .65:
+                # Let the connection notice finish while stopping stale loops.
+                self.silence(reset_voice=False)
+                self.previous = self.last_fault = None
+            if age > .45 and now >= self.next_connection_warning:
+                self.next_connection_warning = now+5.
+                self.speak('connection')
+        if self.mixer:
+            self.mixer.poll()
 
     def update(self, state, now):
         self.expire(now)
         cfg = self.settings
+        heading = state.get('imu',{}).get('heading_deg')
+        self.heading_sample = (now,heading) if type(heading) is int and 0 <= heading < 360 else None
         self.announce(state)
-        if not state.get('armed'):
-            self.stalled = False
         if not self.mixer or not cfg['enabled'] or not state.get('armed') or state.get('estop'):
             if self.last is not None:
                 self.silence(reset_voice=False)
@@ -161,11 +254,44 @@ class AudioNotices:
         recent = (tracking.get('recent_alert') and self.alert_count is not None
                   and count != self.alert_count)
         self.alert_count = count
+        limited = tracking['factor'] < 1. if 'factor' in tracking else self.limited
         stalled = bool(tracking.get('suspected_stalls') or tracking.get('fault')
-                       or tracking.get('warning') or tracking.get('factor',1.) < 1.)
-        if cfg['stall'] and (recent or (stalled and not self.stalled)):
+                       or tracking.get('warning') or limited)
+        if limited != self.limited and (limited or not tracking.get('fault')):
+            self.limited = limited
+            if cfg['speech']:
+                self.mixer.play('limited' if limited else 'restored',warning=cfg['stall'])
+            elif cfg['stall']:
+                self.mixer.play('stall')
+        elif cfg['stall'] and not limited and (recent or (stalled and not self.stalled)):
             self.mixer.play('stall')
         self.stalled = stalled
+
+        joints = set(tracking.get('suspected_stalls',()))
+        # Adaptive slowdowns also increment alert_count without a stall.
+        if recent and tracking.get('mode') in ('warning','stop'):
+            joints.add(tracking['recent_alert'])
+        if self.joints - joints:
+            self.mixer.clear_pending(*(self.joints - joints))
+        for joint in sorted(joints.difference(self.joints)):
+            if joint in JOINTS:
+                self.speak(joint)
+        self.joints = joints
+        missing = bool(tracking.get('missing'))
+        if missing and not self.missing:
+            self.speak('feedback')
+        elif self.missing and not missing:
+            self.mixer.clear_pending('feedback')
+        self.missing = missing
+        positions = state.get('positions',{})
+        outside = any(name in positions and not math.radians(low) <= positions[name] <= math.radians(high)
+                      for name,(low,high) in state.get('arm_limits_deg',{}).items())
+        if outside and not self.outside:
+            self.speak('arm_limit')
+        elif self.outside and not outside:
+            self.mixer.clear_pending('arm_limit')
+        self.outside = outside
+
         # Require a settled walking orientation before accepting a sustained tip.
         # The raw gravity angle remains available beyond the leveling cutoff.
         tilt = state.get('imu',{}).get('gravity_tilt_deg')
@@ -187,6 +313,7 @@ class AudioNotices:
             self.level_since = self.warning_since = self.tilt_since = None
             if self.looping:
                 self.mixer.stop('daf')
+                self.mixer.clear_pending('unstable')
                 self.looping = False
         if tilt is None:
             return
@@ -227,8 +354,10 @@ class AudioNotices:
         if loop != self.looping:
             if loop:
                 self.mixer.play('daf',loop=True)
+                self.speak('unstable')
             else:
                 self.mixer.stop('daf')
+                self.mixer.clear_pending('unstable')
             self.looping = loop
             self.warning_since = None
         if fallen and cfg['fall']:

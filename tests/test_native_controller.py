@@ -691,7 +691,7 @@ def test_live_audio_panel_receives_tracking_and_tilt(window,monkeypatch):
     monkeypatch.setattr(time,'monotonic',lambda:now[0])
     for now[0] in (1.,1.2,1.4):
         b.telemetry.emit(dict(armed=True,imu=dict(gravity_tilt_deg=26),tracking=dict(factor=.5,limiting_joint='fr_knee')))
-    assert m.play.call_args_list==[call('stall'),call('daf',loop=True)]
+    assert m.play.call_args_list==[call('limited',warning=True),call('daf',loop=True),call('unstable')]
     w.overlays[-1].reject()
 
 
@@ -709,3 +709,24 @@ def test_set_arm_travel(window):
     fields[1].stepBy(-5)
     find_button(panel,'Save').click()
     assert b.calls[-1]==('arm_limits_deg',dict(arm_l=[-90,65],arm_r=[-90,90]))
+
+
+def test_r1_speaks_heading_once_without_driving(window):
+    from unittest.mock import Mock
+    w,backend=window
+    w.preview=False
+    w.active=w.connected=True
+    w.audio.mixer=m=Mock()
+    w.gamepad=pad=Mock()
+    w.on_telemetry(dict(armed=False,imu=dict(heading_deg=270)))
+    pad.poll.return_value=((0.,)*4,{'rb'},True)
+    w.tick()
+    w.tick()
+    m.heading.assert_called_once_with(270)
+    pad.poll.return_value=((0.,)*4,set(),True)
+    w.tick()
+    w.on_telemetry(dict(armed=False,imu={}))
+    pad.poll.return_value=((0.,)*4,{'rb'},True)
+    w.tick()
+    m.play.assert_called_once_with('no_heading')
+    assert not backend.calls

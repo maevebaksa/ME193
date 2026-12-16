@@ -212,3 +212,39 @@ def test_imu_read_error_reopens_bus(monkeypatch):
     assert reader.collect.call_count==2
     reader.done.wait.assert_called_once_with(2.)
     assert reader.sample is None and reader.gravity_sample is None
+
+
+@pytest.mark.parametrize('field,bearing',[
+    ((20,0,-40),0),((0,20,-40),90),((-20,0,-40),180),((0,-20,-40),270),
+    ((20,-.01,-40),0),((0,0,40),None),((120,0,0),None)])
+def test_compass_bearings(field,bearing):
+    from me193.robot.imu import magnetic_heading
+    assert magnetic_heading((0,0,9.8),field)==bearing
+
+
+def test_compass_mount_tilt_and_expiry():
+    reader=Reader([1,-2,-3])
+    reader.track_gravity(1.,reader.transform((0,-5.88,-7.84)))
+    # 20 uT left plus 40 uT down with a rolled chassis.
+    reader.magnetic_sample=(1.,reader.transform((0,8,44)))
+    assert reader.status(1.04)['heading_deg']==90
+    assert 'heading_deg' not in reader.status(1.1)
+    reader.track_gravity(1.3,(0,0,9.8))
+    assert 'heading_deg' not in reader.status(1.31)
+
+
+def test_lis3mdl_id_and_fresh_sample(monkeypatch):
+    import sys,struct
+    from unittest.mock import Mock
+    from me193.robot.imu import LinuxMagnetometer
+    monkeypatch.setitem(sys.modules,'fcntl',Mock())
+    bus=Mock()
+    bus.write.return_value=2
+    read=Mock(side_effect=[bytes([0]),bytes([0x3d]),bytes([0]),bytes([8]),
+                           struct.pack('<3h',3421,-3421,0)])
+    monkeypatch.setattr(LinuxMagnetometer,'read',read)
+    sensor=LinuxMagnetometer(bus)
+    assert sensor.address==0x1e
+    assert sensor.sample() is None
+    assert sensor.sample()==(50.,-50.,0.)
+    read.assert_called_with(0xa8,6)

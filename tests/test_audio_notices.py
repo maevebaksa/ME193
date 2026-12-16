@@ -24,11 +24,11 @@ def test_tip_then_fall_once_then_recover():
     n=AudioNotices({'daf_deg':12},m)
     for i,angle in enumerate([70,70,70,70,0,0,0,14,16,14,11,9,15,18,72,73,75,80,80,80]):
         n.update(state(tilt=angle),i*.25)
-    assert m.play.call_args_list==[call('daf',loop=True),call('daf',loop=True),call('fall')]
+    assert m.play.call_args_list==[call('daf',loop=True),call('unstable')]*2+[call('fall')]
     assert m.stop.call_args_list.count(call('daf'))==2
     assert not n.looping
     n.update(state(tilt=80),5.)
-    assert m.play.call_count==3
+    assert m.play.call_count==5
 
 
 @pytest.mark.parametrize('mode',LegTracking.MODES)
@@ -41,8 +41,8 @@ def test_stall_one_shot_and_recovery(mode):
         now=i*.12
         t.observe('fr_knee',error,now)
         n.update(dict(state(),tracking=t.status(now)),now)
-        assert m.play.call_count==(0 if i<5 else 1 if i<15 else 2)
-    assert m.play.call_args_list==[call('stall'),call('stall')]
+        assert m.play.call_count==(0 if i<5 else 2 if i<15 else 4)
+    assert m.play.call_args_list==[call('stall'),call('fr_knee')]*2
 
 
 def test_offline_disarm_and_mute():
@@ -56,7 +56,7 @@ def test_offline_disarm_and_mute():
     n.update(state(1,armed=False),2.)
     n.settings['enabled']=False
     n.update(state(1),2.2)
-    assert m.play.call_count==1
+    assert m.play.call_args_list==[call('daf',loop=True),call('unstable'),call('connection')]
 
 
 def test_raw_gravity_without_correction_and_stale_rejection():
@@ -82,6 +82,26 @@ def test_packaged_audio_decodes(monkeypatch):
             m.play(key,loop=key=='daf')
             assert m.channels[key].get_busy()
             m.stop(key)
+        for cue in ('limited','restored'):
+            m.play(cue,warning=True)
+            assert m.voice.get_sound() is m.sounds[cue]
+            assert m.channels['stall'].get_sound() is m.warning
+            assert .28 < m.warning.get_volume() < .32
+            m.play('left')
+            assert m.voice.get_sound() is m.sounds[cue]
+            m.stop(cue)
+        m.play('fault')
+        m.play('right')
+        assert m.voice.get_sound() is m.sounds['fault']
+        m.play('limited',warning=True)
+        assert m.voice.get_sound() is m.sounds['fault']
+        m.voice.stop()
+        m.poll()
+        assert m.voice.get_sound() is m.sounds['limited']
+        m.stop('limited')
+        m.heading(9)
+        assert m.voice.get_sound().get_raw()==b''.join(
+            m.sounds[k].get_raw() for k in ('heading','0','0','9','degrees'))
         m.error_code('105')
         assert m.channels['code'].get_busy()
     finally:
@@ -93,12 +113,12 @@ def test_missing_imu_frames_and_exact_speed_cap():
     n=AudioNotices({},m)
     for i,angle in enumerate([0,None,0,None,0,20,None,20]):
         n.update(state(.50,angle),i*.11)
-    assert m.play.call_args_list==[call('bmw'),call('daf',loop=True)]
+    assert m.play.call_args_list==[call('bmw'),call('daf',loop=True),call('unstable')]
     n.update(state(.5,None),1.3)
     assert not n.looping
     n.settings['speech']=False
     n.speak('hold')
-    assert m.play.call_count==2
+    assert m.play.call_count==4
 
 
 def test_tracking_slowdown_and_pause_are_one_episode():
@@ -113,10 +133,10 @@ def test_tracking_slowdown_and_pause_are_one_episode():
         t.observe('fr_knee',error,now)
         t.advance(.12)
         n.update(dict(state(),tracking=t.status(now)),now)
-        assert m.play.call_count==int(i>=2)
+        assert m.play.call_count==int(i>=2)+int(i>=5)
     t.fault='fr_knee'
     n.update(dict(state(),tracking=t.status(.7)),.7)
-    m.play.assert_called_once_with('stall')
+    assert m.play.call_args_list==[call('limited',warning=True),call('fr_knee')]
 
 
 def test_missed_stall_between_heartbeats():
@@ -130,7 +150,7 @@ def test_missed_stall_between_heartbeats():
     assert not t.suspected_stalls
     for now in (.2,.4):
         n.update(dict(state(),tracking=t.status(now)),now)
-    m.play.assert_called_once_with('stall')
+    assert m.play.call_args_list==[call('stall'),call('fr_knee')]
 
 
 def test_already_tilted_at_arm():
@@ -138,7 +158,7 @@ def test_already_tilted_at_arm():
     n=AudioNotices({},m)
     n.update(state(tilt=32),0.)
     n.update(state(tilt=32),.2)
-    m.play.assert_called_once_with('daf',loop=True)
+    assert m.play.call_args_list==[call('daf',loop=True),call('unstable')]
 
 
 def test_direction_speech_and_separate_thresholds():
@@ -172,3 +192,56 @@ def test_reported_hardware_fault_once():
     for i,ready in enumerate([True,False,False,True,False]):
         n.update(dict(armed=False,bus_ready=ready),i*.2)
     assert m.play.call_args_list==[call('bus'),call('bus')]
+
+
+@pytest.mark.parametrize('settings,expected',[
+    ({},[call('limited',warning=True),call('restored',warning=True)]),
+    ({'stall':False},[call('limited',warning=False),call('restored',warning=False)]),
+    ({'speech':False},[call('stall'),call('stall')]),
+    ({'enabled':False},[]),
+])
+def test_speed_transitions(settings,expected):
+    m=Mock()
+    n=AudioNotices(settings,m)
+    for i,factor in enumerate([1.,.5,.25,None,.85,1.,1.]):
+        tracking={} if factor is None else dict(factor=factor)
+        n.update(dict(state(),tracking=tracking),i*.1)
+    assert m.play.call_args_list==expected
+
+
+def test_numbered_gait_and_armed_warnings():
+    m=Mock()
+    n=AudioNotices({},m)
+    n.gait('26  Inverted wide D  >')
+    n.gait('01  Supported crawl')
+    for i,active in enumerate([False,True,True,False,True]):
+        n.update(dict(state(),tracking=dict(missing=['fl_hip'] if active else []),
+                      positions=dict(arm_l=1. if active else .25),
+                      arm_limits_deg=dict(arm_l=[-30,30])),i*.1)
+    assert m.play.call_args_list==[call('gait_26'),call('gait_1')]+[call('feedback'),call('arm_limit')]*2
+
+
+def test_connection_notice_is_rate_limited():
+    m=Mock()
+    n=AudioNotices({},m)
+    n.update(state(),0.)
+    n.expire(.4)
+    m.play.assert_not_called()
+    n.expire(.46)
+    n.expire(.6)
+    n.expire(.7)
+    n.update(state(),1.)
+    n.expire(1.5)
+    m.play.assert_called_once_with('connection')
+
+
+def test_heading_stale_and_muted():
+    m=Mock()
+    n=AudioNotices({},m)
+    n.update(dict(armed=False,imu=dict(heading_deg=0)),1.)
+    n.report_heading(1.1)
+    n.report_heading(1.5)
+    n.settings['speech']=False
+    n.report_heading(1.6)
+    m.heading.assert_called_once_with(0)
+    m.play.assert_called_once_with('no_heading')

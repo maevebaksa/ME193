@@ -132,3 +132,9 @@ python -m scripts.inverted_trot --replay --cycles 5 --period .6 --lift 8 --depth
 python -m scripts.inverted_trot --replay --cycles 5 --period .76 --lift 4 --center 20 --stroke 30 --turn left
 python -m scripts.inverted_trot --replay --cycles 5 --period .6 --lift 10 --depth 280 --center 54 --shift 6 --stroke 64 --front-mu .3
 ```
+
+## R1 magnetic heading
+
+With the Pi and Deck updated and audio and speech enabled, tap **R1** once to hear the direction the arm end faces. The Deck reads three digits clockwise from magnetic north. East is 090°, south is 180° and west is 270°. This works while disarmed and with leveling off.
+
+The Pi checks for the optional [LIS3MDL](https://www.st.com/resource/en/datasheet/lis3mdl.pdf) on the [Adafruit 4517](https://www.adafruit.com/product/4517) and uses the same mounting axes as the accelerometer. Missing, stale or implausible samples give “Heading unavailable.” The estimate compensates for tilt but has no magnetic calibration or local declination correction. Check the reading against a compass with the robot stationary. Nearby steel, magnets and motor currents can shift it. Gyro calibration does not correct magnetic interference.
