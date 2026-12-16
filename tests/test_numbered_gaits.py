@@ -204,7 +204,7 @@ def test_deck_pairs_walk_and_turn(window,app):
         w.on_completed(kind,dict(telemetry=r.telemetry()))
         assert not r.steps
     select(w.gait_choice,'inverted-d')
-    assert len(w.pivot_choice.items)==11
+    assert len(w.pivot_choice.items)==12
     select(w.pivot_choice,'inverted-pivot')
     select(w.gait_choice,'inverted-fast')
     app.processEvents()
@@ -239,6 +239,12 @@ def test_deck_pairs_walk_and_turn(window,app):
     assert r.pivot_id.endswith('inverted-arc')
     select(w.gait_choice,'inverted-tucked')
     assert r.gait_id.endswith('inverted-tucked') and not r.steps
+    select(w.right_pivot_choice,'inverted-sweep')
+    select(w.pivot_choice,'inverted-low-sweep')
+    assert r.pivot_for('left').endswith('inverted-low-sweep')
+    assert r.pivot_for('right').endswith('inverted-sweep')
+    select(w.right_pivot_choice,None)
+    assert r.pivot_for('right')==r.pivot_for('left')
     select(w.pivot_choice,None)
     assert not r.turning_allowed() and not any(r.manual.values())
 
@@ -356,3 +362,38 @@ def test_reboot_restores_walk_and_pivot_without_motion(tmp_path,monkeypatch):
     assert reboot(gaits).pivot_id is None
     r.dispatch('gait_select',dict(id=default['id']))
     assert reboot(gaits).gait_id==default['id']
+
+
+def test_split_turns_persist_and_route(tmp_path):
+    bank = dict(fixed_foot_catalog(DIRECTORY,config()))
+    walk = bank['26  Inverted wide D']
+    left = bank['46  Inverted low sweep']
+    right = bank['29  Inverted high pivot']
+    path = tmp_path/'robot.json'
+    now = [0.]
+    def boot(cfg):
+        return RobotRuntime(cfg,[walk,left,right],clock=lambda:now[0],config_path=path)
+    r = boot(dict(config(),gait_speed_scale=.5,turn_speed_scale=.5))
+    payload = dict(id=walk['id'],fingerprint=fingerprint(walk),
+                   pivot_id=left['id'],pivot_fingerprint=fingerprint(left),
+                   right_pivot_id=right['id'],right_pivot_fingerprint=fingerprint(right))
+    with pytest.raises(ValueError,match='pivot'):
+        r.dispatch('gait_run',dict(payload,right_pivot_fingerprint='bad'))
+    r.dispatch('gait_run',payload)
+    r = boot(json.loads(path.read_text()))
+    assert r.telemetry()['right_pivot_id']==right['id']
+    r.dispatch('arm',{})
+    r.hardware.move(trot_stance(r.config,walk))
+    r.inverted_ready=True
+    for sign, expected in [(-1,left),(1,right),(-1,left)]:
+        r.dispatch('manual',dict(turn=sign))
+        now[0]+=.02
+        r.tick()
+        assert r.active_pivot_id==expected['id']
+        assert r.phase_time==pytest.approx(.01)
+    r.dispatch('manual',dict(turn=0))
+    r.dispatch('script',dict(steps=[dict(command='right',cycles=2)]))
+    now[0]+=.02
+    r.tick()
+    assert r.active_pivot_id==right['id']
+    assert r.step_remaining==pytest.approx(2*right['trajectory']['period_s']/.5)

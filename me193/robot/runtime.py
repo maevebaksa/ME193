@@ -30,6 +30,8 @@ def finite(value, low, high):
 class RobotRuntime:
     def __init__(self, config, gaits, hardware=None, token='', clock=time.monotonic, gait_dir=None, setup=False, config_path=None):
         self.pivot_id = None
+        self.right_pivot_id = None
+        self.active_pivot_id = None
         self.driving_pivot = False
         self.drive_direction = None
         self.imu = None
@@ -55,6 +57,9 @@ class RobotRuntime:
                 self.gait_id = walk
                 if isinstance(pivot, str) and can_pair(self.gaits[walk], self.gaits.get(pivot)):
                     self.pivot_id = pivot
+                    right = saved.get('right_pivot')
+                    if isinstance(right, str) and can_pair(self.gaits[walk], self.gaits.get(right)):
+                        self.right_pivot_id = right
         self.gait_dir = Path(gait_dir) if gait_dir else None
         self.armed = False
         self.settle_depth = None
@@ -163,7 +168,7 @@ class RobotRuntime:
                 'arm_limits_deg': arm_limits_deg(self.config),
                 'foot_lift_mm': dict(self.config.get('foot_lift_mm', {})),
                 'positions': dict(self.hardware.positions), 'outputs': dict(self.hardware.outputs), 'grip_active': self.grip_active,
-                'pivot_id': self.pivot_id,
+                'pivot_id': self.pivot_id, 'right_pivot_id': self.right_pivot_id,
                 'gait': self.gait_id, 'gaits': list(self.gaits), 'gait_speed_scale': self.gait_speed_scale,
                 'turn_speed_scale': self.turn_speed_scale, 'gait_rate': self.gait_rate,
                 'requested_gait_rate': self.requested_gait_rate,
@@ -598,9 +603,14 @@ class RobotRuntime:
                 raise ValueError('Gait unavailable or different on Pi. Update both devices.')
             self.check_gait(gait)
             pivot_id = payload.get('pivot_id')
-            if pivot_id is not None:
-                pivot = self.gaits.get(pivot_id)
-                if not can_pair(gait,pivot) or fingerprint(pivot) != payload.get('pivot_fingerprint'):
+            right_id = payload.get('right_pivot_id')
+            if right_id is not None and pivot_id is None:
+                raise ValueError('Choose a left pivot before setting a right pivot.')
+            for key, selected in [('pivot', pivot_id), ('right_pivot', right_id)]:
+                if selected is None:
+                    continue
+                pivot = self.gaits.get(selected) if isinstance(selected, str) else None
+                if not can_pair(gait,pivot) or fingerprint(pivot) != payload.get(key+'_fingerprint'):
                     raise ValueError('Incompatible or missing pivot. Update both devices.')
                 self.check_gait(pivot)
             run = payload.get('run') is True and pivot_id is None
@@ -612,7 +622,7 @@ class RobotRuntime:
                     or any(self.hardware.positions[l+'_knee']<0 for l in LEGS)):
                 run = False
             setup = self.turn_setup(gait) if run else []
-            self.select_gait(gait['id'], pivot_id)
+            self.select_gait(gait['id'], pivot_id, right_id)
             if run:
                 self.stand_in_progress = bool(setup)
                 self.steps = setup + [{'command':'forward', 'cycles':1}]
@@ -633,9 +643,9 @@ class RobotRuntime:
                         temp.replace(path)
                     except OSError as exc:
                         raise ValueError('Could not save gait; the active gait is unchanged') from exc
-                if gait['id'] in (self.gait_id,self.pivot_id):
+                if gait['id'] in (self.gait_id,self.pivot_id,self.right_pivot_id):
                     self.hold_for_gait_change()
-                    self.pivot_id = None
+                    self.pivot_id = self.right_pivot_id = None
                     self.driving_pivot = False
                 self.gaits[gait['id']] = gait
             else:
@@ -744,7 +754,7 @@ class RobotRuntime:
             raise ValueError(f'Unknown command: {kind}')
 
     def check_trim_reach(self, gait):
-        for candidate in (gait, self.gaits.get(self.pivot_id)):
+        for candidate in (gait, self.gaits.get(self.pivot_id), self.gaits.get(self.right_pivot_id)):
             if not candidate:
                 continue
             minimum = candidate.get('metadata',{}).get('min_trim_mm')
@@ -805,10 +815,17 @@ class RobotRuntime:
             result.append(copy)
         return result
 
-    def select_gait(self, gait_id, pivot_id):
+    def pivot_for(self, command):
+        if command == 'right' and self.right_pivot_id:
+            return self.right_pivot_id
+        return self.pivot_id
+
+    def select_gait(self, gait_id, pivot_id, right_id=None):
         # Validation is complete. Stop the previous command even on a failed save.
         self.hold_for_gait_change()
         selection = {'gait': gait_id, 'pivot': pivot_id}
+        if right_id is not None:
+            selection['right_pivot'] = right_id
         if self.config_path and self.config.get('last_gait_selection') != selection:
             try:
                 self.save_config(dict(self.config, last_gait_selection=selection))
@@ -817,6 +834,7 @@ class RobotRuntime:
             self.config['last_gait_selection'] = selection
         self.gait_id = gait_id
         self.pivot_id = pivot_id
+        self.right_pivot_id = right_id
         self.driving_pivot = False
 
     def save_config(self, config=None):
@@ -935,7 +953,7 @@ class RobotRuntime:
                 return
             else:
                 self.step_command = command
-                selected = self.gaits[self.pivot_id] if self.pivot_id and command in ('left','right') else gait
+                selected = self.gaits[self.pivot_for(command)] if self.pivot_id and command in ('left','right') else gait
                 step_scale = self.turn_speed_scale if command in ('left','right') else self.gait_speed_scale
                 self.step_remaining = step['cycles'] / (selected['frequency_hz'] * step_scale if command != 'wait' and gait else 1)
         if self.step_command:
@@ -947,12 +965,14 @@ class RobotRuntime:
             pivoting = abs(turn) > abs(forward)
             if forward and turn and abs(abs(turn)-abs(forward)) < .10:
                 pivoting = self.driving_pivot
-            if pivoting != self.driving_pivot:
+            pivot_id = self.pivot_for('right' if turn > 0 else 'left')
+            if pivoting != self.driving_pivot or (pivoting and pivot_id != self.active_pivot_id):
                 self.phase_time = 0.
                 self.trot_entry = None
                 self.driving_pivot = pivoting
             if pivoting:
-                gait = self.gaits[self.pivot_id]
+                self.active_pivot_id = pivot_id
+                gait = self.gaits[pivot_id]
                 forward = 0.
             else:
                 turn = 0.

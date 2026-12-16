@@ -51,6 +51,8 @@ WALKS = {
     'inverted-broad': '42  Inverted broad pivot',
     'inverted-sweep-walk': '43  Inverted sweep walk',
     'inverted-short-sweep': '44  Inverted short sweep',
+    'inverted-wide-plus': '45  Inverted wide plus',
+    'inverted-low-sweep': '46  Inverted low sweep',
 }
 
 

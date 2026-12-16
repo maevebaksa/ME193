@@ -154,10 +154,13 @@ def demo_gaits():
         # to keep support during the front-to-rear load transfer.
         ('sweep-walk','Sweep walk',dict(center=48,stroke=84,lift=8,duty=.60)),
         ('short-sweep','Short sweep',dict(center=50,stroke=68,lift=8,duty=.60)),
+        ('wide-plus','Wide plus',dict(center=54,shift=6,stroke=72,lift=10)),
+        ('low-sweep','Low sweep',dict(center=44,stroke=90,lift=6,duty=.60,
+                                      pivot=True,differential=True,inside=1.)),
     ):
         gait = build(period=.6,depth=280,**params)
         gait.update(id='hardware-outward120-inverted-'+slug,name='Inverted '+name)
-        if slug == 'reach':
+        if slug in ('reach','wide-plus'):
             gait['metadata']['min_trim_mm'] = -3
         if params.get('front_lift'):
             gait['metadata']['min_trim_mm'] = -4

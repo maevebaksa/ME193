@@ -1,3 +1,18 @@
+## Separate left and right turns at 50%
+
+Update both the Deck and Pi. On Drive, select Walk 26, then Left turn 46 and Right turn 41. Set both speed controls to 50% or lower. The speed settings are independent for walking and turning, with a shared speed for both turn directions. No hard cap is applied.
+
+Right turn defaults to Same as left for existing pairs. Choose a left pivot first to enable the right selector. Selecting Use gait default under Left turn clears both custom pivots. Manual driving and scripted turns use the same saved choices.
+
+Support the inverted robot for Trot Stand. Compare short left turns with 41 and 46 on the same surface. Keep 26 for this comparison. Then try Walk 45 with the same turn choices. Check for toe dragging and lateral drift. Stop if the feet catch. Gait 45 requires all foot trims to be at least -3 mm.
+
+| Gait | Change from baseline | Period at 50% before adaptive slowdown |
+| --- | --- | --- |
+| 45 Wide plus | 26 with 72 mm stroke instead of 64 mm | 1.20 s |
+| 46 Low sweep | 41 with 90 mm stroke, 44 mm center and 6 mm lift | 1.20 s |
+
+Run `python -m scripts.screen_half_speed` in the simulation environment for 7.2 s comparisons with adaptive tracking, 2.6 degrees of joint play, no canopy and leveling off. In one run across four friction and gain settings, 45 advanced faster than 26 and 46 produced more left yaw than 41. Lateral drift increased in some cases. The model already predicts strong left yaw with 41, so the physical left-turn problem remains unexplained. These are experimental options.
+
 # Inverted walking on the fixed tips
 
 Use the matching Pi and Deck versions. Both gaits assume the canopy is absent and the chassis is rolled 180 degrees around its front-to-back axis. The arm stays under separate control. Simulation assumes it starts at zero. The controller cannot sense which way up the body is.
@@ -27,7 +42,7 @@ The model uses estimated torque, inertia and friction. The surface audit samples
 
 ## High steps and turning with fixed tips
 
-On both devices use the updated forward120 catalog. Support the inverted robot, select 28 under Forward / backward and 29 under Left / right, then use Trot Stand. Start at 50% with the IMU correction off. Use separate forward and sideways inputs. Stop if the legs bind. The two choices share the same stance depth. Try 30 for a sweeping turn.
+On both devices use the updated forward120 catalog. Support the inverted robot, select 28 under Walk, 29 under Left turn and Same as left under Right turn, then use Trot Stand. Start at 50% with the IMU correction off. Use separate forward and sideways inputs. Stop if the legs bind. The two choices share the same stance depth. Try 30 for a sweeping turn.
 
 | Selection | Depth (mm) | Planted stroke (mm) | Lift (mm) | Full-speed period (s) |
 | --- | ---: | ---: | ---: | ---: |

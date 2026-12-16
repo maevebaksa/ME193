@@ -29,6 +29,8 @@ SHAPES = {
     42: dict(PIVOT, center=46, stroke=92, duty=.60, lift=8, inside=1.),
     43: dict(depth=280, center=48, stroke=84, duty=.60, lift=8),
     44: dict(depth=280, center=50, stroke=68, duty=.60, lift=8),
+    45: dict(WIDE, stroke=72),
+    46: dict(PIVOT, center=44, stroke=90, duty=.60, lift=6, inside=1.),
 }
 
 
@@ -72,7 +74,7 @@ if __name__ == '__main__':
         tasks = [(26,None,model,True) for model in grid]
     else:
         tasks = [(n,d,m,False) for n in SHAPES
-                 for d in (['left','right'] if n in (34,35,37,38,41,42) else [None]) for m in MODELS]
+                 for d in (['left','right'] if SHAPES[n].get('differential') else [None]) for m in MODELS]
     with ProcessPoolExecutor(args.workers) as pool:
         for row in pool.map(evaluate, [(*task,args.play_deg) for task in tasks]):
             print(json.dumps(row,allow_nan=False),flush=True)

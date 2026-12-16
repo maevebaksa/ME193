@@ -218,7 +218,10 @@ class MissionControl(QWidget):
         self.pause_cycle.hide()
         self.gait_choice.currentIndexChanged.connect(lambda _:self.select_gait())
         self.pivot_choice=InlineChoice(self)
+        self.right_pivot_choice=InlineChoice(self)
+        self.right_pivot_choice.currentIndexChanged.connect(lambda _:self.select_gait(pivot_edit=True))
         self.pending_pivot=None
+        self.pending_right_pivot=None
         self.pivot_choice.currentIndexChanged.connect(lambda _:self.select_gait(pivot_edit=True))
         box.addWidget(self.pause_cycle)
         self.speed_label=label('Speed','muted');box.addWidget(self.speed_label)
@@ -252,11 +255,13 @@ class MissionControl(QWidget):
         self.output_label=label('Pump off · Valve off','muted');box.addWidget(self.output_label);content.addWidget(controls,2)
         visual,box=card();pads=QHBoxLayout();pads.setSpacing(12)
         selectors=QHBoxLayout()
-        for title,choice in [('Forward / backward',self.gait_choice),('Left / right',self.pivot_choice)]:
+        for title,choice in [('Walk',self.gait_choice),('Left turn',self.pivot_choice),('Right turn',self.right_pivot_choice)]:
             column=QVBoxLayout()
             caption=label(title,'muted')
             if choice is self.pivot_choice:
                 self.pivot_caption=caption
+            elif choice is self.right_pivot_choice:
+                self.right_pivot_caption=caption
             column.addWidget(caption)
             column.addWidget(choice)
             selectors.addLayout(column,1)
@@ -743,13 +748,23 @@ class MissionControl(QWidget):
         for g in self.gaits:
             if can_pair(walk,g):
                 options.append((self.gait_choice.items[self.gait_choice.findData(g['id'])][0],g['id']))
-        self.pivot_choice.blockSignals(True)
-        if self.pivot_choice.items!=options:
-            self.pivot_choice.clear()
-            for title,gid in options:self.pivot_choice.addItem(title,gid)
-        self.pivot_choice.setCurrentIndex(max(0,self.pivot_choice.findData(state.get('pivot_id'))))
-        self.pivot_choice.blockSignals(False)
-        self.pivot_choice.setEnabled(len(options)>1 and 'pivot_id' in state and not self.motion_change_pending())
+        split=enabled and 'right_pivot_id' in state
+        self.pivot_caption.setText('Left turn' if split else 'Left / right')
+        self.right_pivot_caption.setVisible(split)
+        self.right_pivot_choice.setVisible(split)
+        for choice,key,items in (
+                (self.pivot_choice,'pivot_id',options),
+                (self.right_pivot_choice,'right_pivot_id',[('Same as left',None),*options[1:]])):
+            choice.blockSignals(True)
+            items=[(title.replace('Inverted ', ''),gid) for title,gid in items]
+            if choice.items!=items:
+                choice.clear()
+                for title,gid in items:
+                    choice.addItem(title,gid)
+            choice.setCurrentIndex(max(0,choice.findData(state.get(key))))
+            choice.blockSignals(False)
+            available=key=='pivot_id' or bool(state.get('pivot_id'))
+            choice.setEnabled(available and len(items)>1 and key in state and not self.motion_change_pending())
         index=self.gait_choice.findData(state.get('gait'))
         if index<0:
             if self.config.get('model_id') == MODEL_ID or 'gait' in state:
@@ -771,6 +786,11 @@ class MissionControl(QWidget):
             pivot=next((g for g in self.gaits if g['id']==self.pivot_choice.currentData()),None)
             if not can_pair(gait,pivot):
                 pivot=None
+            right=next((g for g in self.gaits if g['id']==self.right_pivot_choice.currentData()),None)
+            if not pivot or not can_pair(gait,right) or 'right_pivot_id' not in state:
+                right=None
+            self.pending_right_pivot=right['id'] if right else None
+            self.right_pivot_choice.setEnabled(False)
             self.pending_pivot=pivot['id'] if pivot else None
             self.pivot_choice.setEnabled(False)
             self.pending_gait=gait['id']
@@ -782,6 +802,8 @@ class MissionControl(QWidget):
                 payload['run']=False
             if pivot:
                 payload.update(pivot_id=pivot['id'],pivot_fingerprint=fingerprint(pivot))
+            if right:
+                payload.update(right_pivot_id=right['id'],right_pivot_fingerprint=fingerprint(right))
             if not self.send('gait_run',payload) and self.pending_gait:
                 self.on_failed('gait_run','Could not switch gait.')
             return
@@ -809,6 +831,7 @@ class MissionControl(QWidget):
             self.on_failed('gait_speed','Could not pause motion for speed change. Release L1 and retry.')
     def finish_gait_switch(self):
         self.pending_pivot=None
+        self.pending_right_pivot=None
         self.pending_turn_speed=None
         self.speed_choice.setEnabled(True)
         self.turn_speed_choice.setEnabled('turn_speed_scale' in getattr(self,'telemetry',{}))
@@ -1294,7 +1317,8 @@ class MissionControl(QWidget):
         if self.pending_gait:
             if kind=='gait_run' and self.gait_switch_stage=='running':
                 state=result.get('telemetry',{})
-                if state.get('gait')!=self.pending_gait or state.get('pivot_id')!=self.pending_pivot:
+                if (state.get('gait')!=self.pending_gait or state.get('pivot_id')!=self.pending_pivot
+                        or state.get('right_pivot_id')!=self.pending_right_pivot):
                     self.on_failed(kind,'Pi did not confirm the chosen gait.');return
                 self.on_telemetry(state);self.finish_gait_switch()
                 self.audio.speak('gait')
