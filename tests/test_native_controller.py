@@ -482,3 +482,12 @@ def test_native_ui_switches_gait_over_udp_without_disarming(app,udp_robot,tmp_pa
         assert widget.telemetry['gait']==candidate['id']
         assert widget.inhibit and widget.gait_choice.isEnabled()
     finally:widget.close()
+
+
+def test_servo_power_wait_is_distinct_from_wifi_disconnect(window):
+    widget, backend = window
+    widget.on_telemetry({'armed':False, 'bus_ready':False})
+    assert widget.connected and 'servo power' in widget.tracking_warning.text()
+    widget.on_telemetry({'armed':False, 'bus_ready':True})
+    assert widget.connected and not widget.tracking_warning.text()
+    assert not any(kind == 'arm' for kind, args in backend.calls)

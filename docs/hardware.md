@@ -26,6 +26,16 @@ Scripted grab and legacy `grip` with `closed=true` hold both active-low outputs 
 
 Power servos from their appropriately rated external supply and connect the bus through the correct LX serial adapter. Never power motors or pump from GPIO. Support the robot off the ground while assigning motors and measuring limits. A software stop disables torque and the robot may sag.
 
+## Starting the Pi before servo power
+
+In normal hardware mode the Pi opens the controller connection with the robot disarmed. The Deck displays **Waiting for BusLinker / servo power** while the Pi checks the configured serial port and all configured servo IDs. If the adapter is absent or a servo does not answer, the Pi closes that port and tries again after two seconds. Check the service log for the port or missing servo ID.
+
+```bash
+sudo journalctl -u me193-robot.service -b --no-pager -n 50
+```
+
+After **BusLinker ready**, press **Arm** when ready. The Pi reads each joint again before enabling torque. A serial I/O fault during a move stops playback, requests torque off, switches off the pneumatic outputs and starts recovery. A broken serial link can prevent torque-off commands from reaching motors. Support the robot and use the hardware cutoff if necessary. Recovery never resumes motion or clears a latched emergency stop. Setup mode still allows individual servos to be connected for discovery.
+
 ## First run and wizard
 
 1. Install project dependencies on the Pi. Set `ME193_TOKEN` to the same secret on the Pi and controller. Copy `configs/robot-cad-clearance.json` to private `configs/robot.local.json` and set the serial port there. Preserve any existing measured calibration separately before preparing a new model profile.

@@ -747,7 +747,9 @@ class MissionControl(QWidget):
         fault=tracking.get('fault')
         missing=tracking.get('missing',[])
         warning=''
-        if fault:
+        if telemetry.get('bus_ready') is False:
+            warning='Waiting for BusLinker / servo power'
+        elif fault:
             error=tracking['samples'][fault]['excess_deg']
             warning=f'Paused | {fault.upper()} {error:+.1f} deg | Check joint before Stand'
         elif tracking.get('warning'):
