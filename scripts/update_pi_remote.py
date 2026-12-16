@@ -26,7 +26,55 @@ def run(args, repo, phase, *, password=None, timeout=60, check=True):
     return result
 
 
-def update(password, progress, home=None):
+def write_config(path, data):
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as tmp:
+        tmp.write(data)
+    try:
+        os.replace(tmp.name, path)
+    finally:
+        Path(tmp.name).unlink(missing_ok=True)
+
+
+def configure_imu(repo, sudo, progress):
+    python = repo/'.venv/bin/python'
+    path = repo/'configs/robot.local.json'
+    if not path.is_file() or path.is_symlink() or not (repo/'me193/robot/imu.py').is_file():
+        raise RuntimeError('Missing robot configuration or IMU support. Run Update Pi first.')
+    progress('Checking IMU libraries on the Pi...')
+    probe = [python,'-c','import board; from adafruit_lsm6ds.lsm6dsox import LSM6DSOX']
+    if run(probe,repo,'IMU imports',check=False).returncode:
+        progress('Installing IMU libraries. The Pi needs internet for this step.')
+        run([python,'-m','pip','install','adafruit-blinka','adafruit-circuitpython-lsm6ds'],
+            repo,'IMU library installation (Pi internet required)',timeout=360)
+        run(probe,repo,'Checking IMU libraries')
+    progress('Enabling I2C and configuring the inverted IMU...')
+    sudo('raspi-config','nonint','do_i2c','0')
+    sudo('systemctl','stop',SERVICE)
+    changed = False
+    try:
+        original = path.read_bytes()
+        cfg = json.loads(original)
+        if not isinstance(cfg,dict) or not cfg.get('joints'):
+            raise RuntimeError('Invalid robot configuration. Calibration was left unchanged.')
+        cfg.update(imu_axes=[1,-2,-3], imu_level=False, imu_strength='low')
+        write_config(path, (json.dumps(cfg,indent=2)+'\n').encode())
+        changed = True
+        progress('Starting the Pi service. Keep the inverted robot level and still.')
+        sudo('systemctl','start',SERVICE)
+        for _ in range(30):
+            if (run(['systemctl','is-active','--quiet',SERVICE],repo,'Service check',check=False).returncode==0
+                    and run(['ss','-H','-lun','sport = :19300'],repo,'Robot listener').stdout.strip()):
+                return {'updated':True,'imu_setup':True}
+            time.sleep(.5)
+        raise RuntimeError('IMU setup failed to start the robot listener. Restoring previous configuration.')
+    except Exception:
+        if changed:
+            write_config(path,original)
+        sudo('systemctl','restart',SERVICE)
+        raise
+
+
+def update(password, progress, home=None, *, imu_setup=False):
     home=Path(home or Path.home()).resolve();repo=home/'ME193'
     if not repo.is_dir() or not (repo/'.venv/bin/python').is_file():
         raise RuntimeError('The Pi installation was not found at ~/ME193. Use the account that installed it.')
@@ -50,6 +98,8 @@ def update(password, progress, home=None):
     owner=run(['systemctl','show',SERVICE,'--property=User','--value'],repo,'Checking robot service').stdout.strip()
     if working!=str(repo) or owner!=getpass.getuser():
         raise RuntimeError('The robot service belongs to another account or checkout. Use its installer account.')
+    if imu_setup:
+        return configure_imu(repo,sudo,progress)
     progress('Downloading the latest Pi software...')
     git('fetch','origin','main',timeout=180)
     revision=git('rev-parse','refs/remotes/origin/main').stdout.strip()
@@ -106,7 +156,7 @@ def main():
         password=request['password']
         if not isinstance(password,str) or '\n' in password or '\r' in password:
             raise ValueError('Invalid password input.')
-        result=update(password,lambda text:emit({'progress':text}))
+        result=update(password,lambda text:emit({'progress':text}),imu_setup=request.get('imu_setup') is True)
         emit({'result':result});return 0
     except Exception as exc:
         emit({'error':str(exc) if isinstance(exc,RuntimeError) else 'Pi update request could not be processed.'});return 1

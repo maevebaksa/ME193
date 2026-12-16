@@ -93,7 +93,7 @@ class MissionControl(QWidget):
         self.steps=[{'command':'forward','cycles':10},{'command':'left','cycles':10},{'command':'forward','cycles':10},{'command':'grab','cycles':1}]
         self.setWindowTitle('ME193');self.resize(1280,800);self.setMinimumSize(1000,680);self.setStyleSheet(STYLE)
         self.build();self.backend.telemetry.connect(self.on_telemetry);self.backend.completed.connect(self.on_completed);self.backend.failed.connect(self.on_failed);self.backend.connected_changed.connect(self.on_connected)
-        if hasattr(self.backend,'update_progress'):self.backend.update_progress.connect(self.message)
+        if hasattr(self.backend,'update_progress'):self.backend.update_progress.connect(self.update_message)
         self.normal_endpoint = None
         self.direct_ssid = ''
         self.wifi_retries = 0
@@ -114,6 +114,10 @@ class MissionControl(QWidget):
         except (ValueError,OSError):return fallback
     def save(self,name,value):
         self.config_dir.mkdir(parents=True,exist_ok=True);path=self.config_dir/name;temp=path.with_suffix('.tmp');temp.write_text(json.dumps(value,indent=2),encoding='utf-8');temp.replace(path)
+    def update_message(self,text):
+        self.message(text)
+        if getattr(self,'ssh_panel',None) and getattr(self,'ssh_is_imu',False):
+            self.ssh_status.setText(text)
     def message(self,text):self.notice.setText(str(text)[:400]);self.notice.setToolTip(str(text))
     def motion_change_pending(self):return self.pending_gait is not None or self.pending_speed is not None
     def send(self,kind,payload=None):
@@ -209,6 +213,10 @@ class MissionControl(QWidget):
         status.setWordWrap(True)
         box.addWidget(status)
         box.addWidget(label('Inverted driving only. Off keeps sensor readings available.','muted'))
+        def setup():
+            panel.accept()
+            self.ssh_pair_dialog(imu=True)
+        panel.actions.addWidget(button('Set up inverted IMU on Pi',setup,'primary'))
         options={}
         def refresh(telemetry):
             imu=telemetry.get('imu',{})
@@ -217,7 +225,7 @@ class MissionControl(QWidget):
             if ready:
                 state+=f"   Roll {imu['roll_deg']:+.1f}°   Pitch {imu['pitch_deg']:+.1f}°"
             elif state=='not configured':
-                state+='   Configure imu_axes on the Pi and restart the robot service.'
+                state+='   Choose Set up inverted IMU on Pi below.'
             status.setText(f"Sensor {state}   |   Correction {imu.get('strength','unknown')}")
             for value,option in options.items():
                 option.setEnabled(value=='off' or ready)
@@ -395,14 +403,15 @@ class MissionControl(QWidget):
         if self.normal_endpoint:
             self.normal_endpoint = (*self.normal_endpoint[:2], '')
         self.token.clear();self.message('Saved pairing removed. Current connection remains active until disconnected or the app closes.')
-    def ssh_pair_dialog(self,update_pi=False,wifi=False):
+    def ssh_pair_dialog(self,update_pi=False,wifi=False,imu=False):
         if self.updating:self.message('Wait for the application update to finish.');return
         if getattr(self,'ssh_busy',False):self.message('Wait for the current SSH pairing attempt to finish.');return
         if self.config.get('_demo'):self.message('SSH pairing is for the real robot.');return
-        if self.connected and not (update_pi or wifi):self.message('Restart the controller before pairing a different robot.');return
+        if self.connected and not (update_pi or wifi or imu):self.message('Restart the controller before pairing a different robot.');return
+        self.ssh_is_imu=imu
         self.ssh_is_wifi=wifi
         self.ssh_is_update=update_pi
-        d,box=self.dialog('Pi Wi-Fi' if wifi else 'Update Raspberry Pi' if update_pi else 'Pair with Raspberry Pi over SSH');self.ssh_panel=d
+        d,box=self.dialog('Inverted IMU setup' if imu else 'Pi Wi-Fi' if wifi else 'Update Raspberry Pi' if update_pi else 'Pair with Raspberry Pi over SSH');self.ssh_panel=d
         self.ssh_host=QLineEdit(self.ip.text());self.ssh_user=QLineEdit();self.ssh_user.setPlaceholderText('Pi SSH username')
         self.ssh_password=QLineEdit();self.ssh_password.setEchoMode(QLineEdit.Password);self.ssh_password.setPlaceholderText('Pi SSH password (remembered locally)')
         self.ssh_port=number(22,1,65535)
@@ -413,6 +422,10 @@ class MissionControl(QWidget):
         self.ssh_status=label('Updates software and corrected gaits; restarts the Pi service disarmed. SSH credentials are remembered locally.' if update_pi else 'The robot token will be saved only on this computer.','muted');self.ssh_status.setWordWrap(True);box.addWidget(self.ssh_status)
         self.ssh_trust=button('Trust this Pi & pair',lambda:self.start_ssh_pair(self.ssh_fingerprint),'primary');self.ssh_trust.hide()
         self.ssh_fetch=button('Update Pi' if update_pi else 'Get token',self.start_ssh_pair,'primary');d.actions.addWidget(self.ssh_fetch);d.actions.addWidget(self.ssh_trust)
+        if imu:
+            self.ssh_host.setReadOnly(True)
+            self.ssh_status.setText('LSM6DSOX mounted upside down, +X toward arm. Support the robot and keep it level. Setup disarms, enables I2C, installs missing libraries and restarts the service with correction off. The Pi may need internet.')
+            self.ssh_fetch.setText('Configure IMU')
         if wifi:
             self.ssh_status.setText('Show and save the hotspot name before leaving router range. Switching Wi-Fi disconnects the Pi. Join the new network on the Deck afterward.')
             self.wifi_name = QLineEdit()
@@ -434,7 +447,7 @@ class MissionControl(QWidget):
         d.finished.connect(closed);d.open()
     def restore_ssh_credentials(self,*_):
         saved=load_ssh_credentials(self.config_dir,self.ssh_host.text(),self.ssh_port.value())
-        if not saved and self.ssh_is_wifi and self.normal_endpoint and self.ssh_host.text() == DIRECT_IP:
+        if not saved and (self.ssh_is_wifi or self.ssh_is_imu) and self.normal_endpoint and self.ssh_host.text() == DIRECT_IP:
             saved=load_ssh_credentials(self.config_dir,self.normal_endpoint[0],self.ssh_port.value())
         self.ssh_user.setText(saved.get('username',''));self.ssh_password.setText(saved.get('password',''))
     def forget_ssh_password(self):
@@ -469,9 +482,10 @@ class MissionControl(QWidget):
             if not self.backend.wifi_pi(host,user,self.ssh_password.text(),self.config_dir,self.ssh_port.value(),request):
                 self.on_failed('wifi_pi','Wait for the current operation to finish.')
             return
-        if self.ssh_is_update:
+        if self.ssh_is_update or self.ssh_is_imu:
             self.updating=True;self.application_update_button.setEnabled(False)
-            if not self.backend.update_pi(host,user,self.ssh_password.text(),self.config_dir,self.ssh_port.value()):
+            options={'imu_setup':True} if self.ssh_is_imu else {}
+            if not self.backend.update_pi(host,user,self.ssh_password.text(),self.config_dir,self.ssh_port.value(),**options):
                 self.on_failed('pi_update','Pi update could not start; wait for any current operation to finish.')
             self.ssh_password.clear()
             return
@@ -924,6 +938,15 @@ class MissionControl(QWidget):
                 self.ssh_fetch.setEnabled(True)
                 for field in (self.ssh_host, self.ssh_user, self.ssh_port):
                     field.setEnabled(True)
+            return
+        if kind=='pi_update' and result.get('imu_setup'):
+            self.ssh_busy=False
+            self.updating=False
+            self.application_update_button.setEnabled(True)
+            self.pending_ssh_credentials=None
+            if getattr(self,'ssh_panel',None):self.ssh_panel.accept()
+            self.message('IMU configured. Keep level and still. Check live readings in Drive → IMU before enabling correction.')
+            self.connect_robot()
             return
         if kind=='pi_update':
             self.ssh_busy=False

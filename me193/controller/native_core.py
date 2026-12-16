@@ -185,7 +185,7 @@ class Backend(QObject):
             self.client = RobotClient(self.host, self.port, self.token)
         self.connected_changed.emit(False)
 
-    def update_pi(self, host, username, password, state_dir, ssh_port=22):
+    def update_pi(self, host, username, password, state_dir, ssh_port=22, *, imu_setup=False):
         from .pi_update import update_pi
         with self._lock:
             if self._updating or self._closed: return False
@@ -197,7 +197,8 @@ class Backend(QObject):
         self.connected=False;self.connected_changed.emit(False)
         def update():
             if must_disarm:client.command('disarm')
-            return update_pi(host,username,password,state_dir,ssh_port,self.update_progress.emit)
+            options = {'imu_setup':True} if imu_setup else {}
+            return update_pi(host,username,password,state_dir,ssh_port,self.update_progress.emit,**options)
         queued=self._enqueue('pi_update',update)
         if not queued:self._updating=False
         return queued

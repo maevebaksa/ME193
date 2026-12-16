@@ -20,7 +20,7 @@ def trust_direct_alias(client, state_dir, port):
             keys.add(address(DIRECT_IP), kind, key)
 
 
-def update_pi(host, username, password, state_dir, ssh_port=22, progress=lambda text:None, *, wifi=None):
+def update_pi(host, username, password, state_dir, ssh_port=22, progress=lambda text:None, *, wifi=None, imu_setup=False):
     try:import paramiko
     except ImportError:raise RuntimeError('Update the controller application to install SSH support.') from None
     host,username=str(host).strip(),str(username).strip()
@@ -36,7 +36,7 @@ def update_pi(host, username, password, state_dir, ssh_port=22, progress=lambda 
         client.load_system_host_keys()
         known=Path(state_dir)/'ssh_known_hosts'
         if known.exists():client.load_host_keys(str(known))
-        if wifi is not None:
+        if wifi is not None or imu_setup:
             from .wifi import DIRECT_IP
             if host == DIRECT_IP:
                 trust_direct_alias(client, state_dir, ssh_port)
@@ -62,7 +62,7 @@ def update_pi(host, username, password, state_dir, ssh_port=22, progress=lambda 
         with sftp.open(remote,'wx') as stream:stream.write(payload)
         sftp.chmod(remote,0o600)
         stdin,stdout,stderr=client.exec_command('python3 '+shlex.quote(remote),timeout=650)
-        stdin.write(json.dumps({'password':password})+'\n');stdin.flush();stdin.channel.shutdown_write()
+        stdin.write(json.dumps({'password':password,'imu_setup':imu_setup})+'\n');stdin.flush();stdin.channel.shutdown_write()
         result=None
         for _ in range(100):
             line=stdout.readline(8193)
@@ -74,6 +74,10 @@ def update_pi(host, username, password, state_dir, ssh_port=22, progress=lambda 
             if 'result' in message:result=message['result']
         if stdout.channel.recv_exit_status()!=0 or not isinstance(result,dict) or result.get('updated') is not True:
             raise RuntimeError('Pi update did not finish. Reconnect and retry; the robot service may be stopped.')
+        if imu_setup:
+            if result.get('imu_setup') is not True:
+                raise RuntimeError('The Pi did not confirm IMU setup.')
+            return {'host':host,'updated':True,'imu_setup':True}
         return {'host':host,'updated':True}
     except paramiko.BadHostKeyException:
         raise RuntimeError('The Pi SSH identity changed. Verify its identity before updating.') from None

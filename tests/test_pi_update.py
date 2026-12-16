@@ -1,5 +1,6 @@
 """Remote updater behavior without touching a Pi, SSH, or systemd."""
 import io
+import json
 from pathlib import Path
 import sys
 from types import SimpleNamespace
@@ -21,6 +22,7 @@ def installation(tmp_path,monkeypatch):
     def run(args,cwd,phase,**kw):
         args=[str(a) for a in args];calls.append((args,kw));out='';code=0
         if state['fail']==phase:raise RuntimeError('simulated '+phase+' failure')
+        if phase=='IMU imports' and state.get('missing'):code=1
         if args[0]=='git':
             git=args[5:]
             if git==['rev-parse','--show-toplevel']:out=str(repo)
@@ -129,3 +131,28 @@ def test_untrusted_pi_never_receives_update_helper(tmp_path,ssh,attribute):
     setattr(ssh,attribute,True)
     with pytest.raises(RuntimeError):update_pi('pi.local','maeve','private-password',tmp_path)
     assert not ssh.uploaded and ssh.closed
+
+
+@pytest.mark.parametrize('missing',[False,True])
+def test_imu_setup_preserves_calibration(installation,missing):
+    home,state,calls=installation
+    state['missing']=missing
+    repo=home/'ME193'
+    path=repo/'configs/robot.local.json'
+    path.parent.mkdir()
+    imu=repo/'me193/robot/imu.py'
+    imu.parent.mkdir(parents=True)
+    imu.touch()
+    original=dict(joints={'fl_hip':{'zero_deg':123}},foot_lift_mm={'fl':2},imu_level=True)
+    path.write_text(json.dumps(original))
+    assert remote.update('secret',lambda _:None,home,imu_setup=True)['imu_setup']
+    assert json.loads(path.read_text())==dict(original,imu_axes=[1,-2,-3],imu_level=False,imu_strength='low')
+    assert any('pip' in args for args,_ in calls)==missing
+    assert any('do_i2c' in args for args,_ in calls)
+    assert not any('fetch' in args for args,_ in calls)
+    state['fail']='Robot listener'
+    path.write_text(json.dumps(original))
+    with pytest.raises(RuntimeError,match='listener'):
+        remote.update('secret',lambda _:None,home,imu_setup=True)
+    assert json.loads(path.read_text())==original
+    assert calls[-1][0][-2:]==['restart',remote.SERVICE]

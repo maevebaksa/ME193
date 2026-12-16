@@ -2,7 +2,13 @@
 
 Use the forward120 fixed-tip profile on both the Pi and Deck. This experiment assumes no canopy. Keep normal tracking, electrical travel and Trot Stand checks enabled. The IMU is optional. There is no automatic flip, fall arrest or yaw control.
 
-## Check the sensor first
+## Set up from the Steam Deck
+
+For the inverted LSM6DSOX with +X toward the arm and +Z pointing down, support the robot, switch off motor power and keep the chassis level. With the Pi paired, open **Drive → IMU → Set up inverted IMU on Pi**. Check the account and press **Configure IMU**. The Deck uses SSH to enable I2C, install missing libraries, save [1, -2, -3] and restart the robot service. Missing libraries require internet on the Pi. Existing joint calibration and foot trims stay unchanged. This action leaves correction off even if it was enabled before.
+
+After reconnection, open IMU again. Wait for Ready, check that roll increases when you lift the left side and pitch increases when you lower the arm end. Choose Low only after verifying both directions. If the axes differ, use the manual procedure below.
+
+## Manual sensor check
 
 With motor power off, enable I2C on the Pi and install the optional dependencies in the robot environment. The diagnostic only reads I2C. INT is unused.
 

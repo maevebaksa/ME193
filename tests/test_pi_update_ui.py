@@ -120,3 +120,22 @@ def test_main_applies_updated_profile_only_to_matching_host(tmp_path,monkeypatch
     else:
         assert capture['config']==json.loads((ROOT/'configs/robot.json').read_text())
         assert capture['gaits']==ROOT/'gaits'
+
+
+def test_imu_setup_from_drive(window):
+    from test_native_controller import find_button
+    w,b=window
+    calls=[]
+    b.update_pi=lambda *args,**kw:calls.append((args,kw)) or True
+    w.ip.setText('pi.local')
+    w.imu_button.click()
+    find_button(w,'Set up inverted IMU on Pi').click()
+    assert w.ssh_host.isReadOnly()
+    w.ssh_user.setText('maeve')
+    w.ssh_password.setText('secret')
+    w.ssh_fetch.click()
+    assert calls==[(('pi.local','maeve','secret',w.config_dir,22),{'imu_setup':True})]
+    assert not w.ssh_password.text()
+    w.on_completed('pi_update',{'imu_setup':True,'updated':True,'host':'pi.local'})
+    assert not w.updating and not w.ssh_busy and not w.ssh_panel
+    assert b.calls[-1][0]=='connect'
