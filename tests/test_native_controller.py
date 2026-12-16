@@ -662,3 +662,30 @@ def test_b_hold_and_live_notices(window):
     m.play.assert_called_with('estop')
     w.stop_button.click()
     assert b.calls[-1]==('estop',{}) and len(b.calls)==4
+
+
+def test_connection_and_confirmed_stand_speech(window):
+    from unittest.mock import Mock,call
+    w,b=window
+    w.active=True
+    m=w.audio.mixer=Mock()
+    w.on_connected(False)
+    w.on_connected(True)
+    w.on_connected(True)
+    for k in ('trot_stand','startup','script','shutdown'):
+        w.on_completed(k,{})
+    assert m.play.call_args_list==[call(k) for k in ('connected','trot_stand','startup','script','shutdown')]
+
+
+def test_live_audio_panel_receives_tracking_and_tilt(window,monkeypatch):
+    from unittest.mock import Mock,call
+    w,b=window
+    w.active=True
+    m=w.audio.mixer=Mock()
+    w.audio_button.click()
+    now=[1.]
+    monkeypatch.setattr(time,'monotonic',lambda:now[0])
+    for now[0] in (1.,1.2,1.4):
+        b.telemetry.emit(dict(armed=True,imu=dict(gravity_tilt_deg=26),tracking=dict(factor=.5,limiting_joint='fr_knee')))
+    assert m.play.call_args_list==[call('stall'),call('daf',loop=True)]
+    w.overlays[-1].reject()

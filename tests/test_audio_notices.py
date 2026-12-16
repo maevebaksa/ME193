@@ -97,3 +97,43 @@ def test_missing_imu_frames_and_exact_speed_cap():
     n.settings['speech']=False
     n.speak('hold')
     assert m.play.call_count==2
+
+
+def test_tracking_slowdown_and_pause_are_one_episode():
+    m=Mock()
+    n=AudioNotices({},m)
+    t=LegTracking(None,{})
+    t.mode='adaptive'
+    n.update(dict(state(),tracking=t.status(0)),0.)
+    for i,error in enumerate([12,13,19,19,19],1):
+        now=i*.12
+        t.samples['fr_knee']=dict(time=now)
+        t.observe('fr_knee',error,now)
+        t.advance(.12)
+        n.update(dict(state(),tracking=t.status(now)),now)
+        assert m.play.call_count==int(i>=2)
+    t.fault='fr_knee'
+    n.update(dict(state(),tracking=t.status(.7)),.7)
+    m.play.assert_called_once_with('stall')
+
+
+def test_missed_stall_between_heartbeats():
+    m=Mock()
+    n=AudioNotices({},m)
+    t=LegTracking(None,{})
+    t.mode='warning'
+    n.update(dict(state(),tracking=t.status(0)),0.)
+    for i,error in enumerate([20,20,20,2]):
+        t.observe('fr_knee',error,i*.04)
+    assert not t.suspected_stalls
+    for now in (.2,.4):
+        n.update(dict(state(),tracking=t.status(now)),now)
+    m.play.assert_called_once_with('stall')
+
+
+def test_already_tilted_at_arm():
+    m=Mock()
+    n=AudioNotices({},m)
+    n.update(state(tilt=32),0.)
+    n.update(state(tilt=32),.2)
+    m.play.assert_called_once_with('daf',loop=True)

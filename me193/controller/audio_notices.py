@@ -3,7 +3,8 @@ from pathlib import Path
 
 FILES = {'daf':'daf-error.mp3', 'bmw':'bmw-bong.mp3', 'fall':'spongebob-fail.mp3',
          'stall':'daf-red-severe-error-sound-effect.mp3'}
-VOICES = ('hold','engaged','released','armed','disarmed','estop')
+VOICES = ('hold','engaged','released','armed','disarmed','estop',
+          'trot_stand','startup','shutdown','gait','script','connected')
 DEFAULTS = dict(enabled=True, speech=True, daf=True, bmw=True, stall=True, fall=True, daf_deg=15, bmw_pct=50)
 
 
@@ -17,10 +18,19 @@ class Mixer:
         self.sounds = {k:pygame.mixer.Sound(str(base / path)) for k,path in FILES.items()}
         self.channels = {k:pygame.mixer.Channel(i) for i,k in enumerate(FILES)}
 
+        self.preview_channel = pygame.mixer.Channel(len(FILES)+1)
         voice = pygame.mixer.Channel(len(FILES))
         for key in VOICES:
             self.sounds[key] = pygame.mixer.Sound(str(base / f'voice-{key}.mp3'))
             self.channels[key] = voice
+
+    def preview(self, key):
+        if self.available():
+            self.preview_channel.play(self.sounds[key])
+
+    def stop_preview(self):
+        if self.available():
+            self.preview_channel.stop()
 
     def play(self, key, loop=False):
         if self.available():
@@ -42,6 +52,7 @@ class AudioNotices:
                 if type(v) is type(default) and (type(v) is bool or low <= v <= high):
                     self.settings[k] = v
         self.stalled = False
+        self.alert_count = None
         self.last = None
         self.level_since = self.tilt_since = None
         self.warning_since = None
@@ -76,7 +87,10 @@ class AudioNotices:
     def silence(self, reset_voice=True):
         if reset_voice:
             self.previous = None
+            self.alert_count = None
+            self.stalled = False
             if self.mixer:
+                self.mixer.stop_preview()
                 self.mixer.stop('hold')  # All speech shares one channel.
         self.last_angle = None
         if self.mixer:
@@ -102,8 +116,13 @@ class AudioNotices:
             return
         self.last = now
         tracking = state.get('tracking',{})
-        stalled = bool(tracking.get('suspected_stalls', tracking.get('fault') or tracking.get('warning')))
-        if cfg['stall'] and stalled and not self.stalled:
+        count = tracking.get('alert_count')
+        recent = (tracking.get('recent_alert') and self.alert_count is not None
+                  and count != self.alert_count)
+        self.alert_count = count
+        stalled = bool(tracking.get('suspected_stalls') or tracking.get('fault')
+                       or tracking.get('warning') or tracking.get('factor',1.) < 1.)
+        if cfg['stall'] and (recent or (stalled and not self.stalled)):
             self.mixer.play('stall')
         self.stalled = stalled
         # Require a settled walking orientation before accepting a sustained tip.
@@ -144,7 +163,9 @@ class AudioNotices:
 
         # Suppress transient jolts. A two-degree release band prevents chatter.
         loop = False
-        if self.ready and cfg['daf']:
+        # Only the fall jingle needs a prior level baseline. Allow a tip
+        # warning when already leaning at arm time, but don't repeat after a fall.
+        if cfg['daf'] and (self.ready or tilt < 60):
             if self.looping:
                 loop = tilt > cfg['daf_deg']-2
             elif tilt > cfg['daf_deg']:

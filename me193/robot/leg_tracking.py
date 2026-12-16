@@ -25,6 +25,7 @@ class LegTracking:
         self.joints = joints
         self.index = 0
         self.mode = 'stop'
+        self.alert_count = 0
         self.history = deque(maxlen=3)
         self.skipped = 0
         self.reset()
@@ -35,6 +36,7 @@ class LegTracking:
         self.history.clear()
         self.strikes = {}
         self.suspected_stalls = set()
+        self.last_alert = None
         self.samples = {}
         self.misses = {}
         self.consecutive_skips = 0
@@ -51,6 +53,14 @@ class LegTracking:
 
     def observe(self, name, error, now):
         # Each joint must qualify independently. Other joints cannot clear it.
+        # Preserve short events across UDP replies without changing control.
+        was_stalled = bool(self.suspected_stalls)
+        self._observe(name,error,now)
+        if self.suspected_stalls and not was_stalled and self.factor >= 1.:
+            self.alert_count += 1
+            self.last_alert = now,name
+
+    def _observe(self, name, error, now):
         self.unconfirmed[name] = 0.
         error = abs(error)
         self.strikes[name] = self.strikes.get(name,0)+1 if error>15 else 0
@@ -97,6 +107,12 @@ class LegTracking:
                 self.fault = name
                 return
         # Reduce immediately, recover gradually. Never alter the user's speed.
+        if self.factor >= 1. and self.limits and not self.suspected_stalls:
+            name = min(self.limits,key=self.limits.get)
+            sample = self.samples.get(name)
+            if sample:
+                self.alert_count += 1
+                self.last_alert = sample['time'],name
         self.factor = min(min(self.limits.values(),default=1.), self.factor+dt*.8)
 
     def break_streak(self,name):
@@ -179,6 +195,8 @@ class LegTracking:
             missing.extend(n for n,v in self.samples.items() if now-v['time']>.8 and n not in missing)
         return dict(mode=self.mode, factor=round(self.factor,3),
                     suspected_stalls=sorted(self.suspected_stalls),
+                    alert_count=self.alert_count,
+                    recent_alert=self.last_alert[1] if self.last_alert and 0 <= now-self.last_alert[0] <= 1. else None,
                     warning=self.warning if now<self.warning_until else None,
                     limiting_joint=min(self.limits,key=self.limits.get,default=None),
                     fault=self.fault, missing=missing, skipped=self.skipped, degraded=self.consecutive_skips>=10,

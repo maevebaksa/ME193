@@ -340,10 +340,8 @@ class MissionControl(QWidget):
 
     def audio_dialog(self):
         panel,box=self.dialog('Audio notices')
-        panel.setProperty('audio_preview',True)
         cfg=self.audio.settings
         if not self.audio.mixer and not self.preview:self.start_audio()
-        self.audio.silence()
         fields={}
         def check(key,title):
             item=QCheckBox(title)
@@ -356,9 +354,8 @@ class MissionControl(QWidget):
         box.addWidget(label('Armed only  •  BMW uses speed after the cap','muted'))
         def preview(key):
             if self.audio.mixer:
-                self.audio.silence()
-                self.audio.mixer.play(key)
-        for key,title in [('bmw','BMW chime once'),('daf','DAF tilt loop'),('stall','DAF severe on stall'),('fall','SpongeBob fail')]:
+                self.audio.mixer.preview(key)
+        for key,title in [('bmw','BMW chime once'),('daf','DAF tilt loop'),('stall','DAF red on lag / stall'),('fall','SpongeBob fail')]:
             line=row(check(key,title))
             line.addStretch()
             if key in ('daf','bmw'):
@@ -382,9 +379,16 @@ class MissionControl(QWidget):
                 note.setText('Audio unavailable. '+self.audio_error[:95])
             elif self.connected:
                 tilt=state.get('imu',{}).get('gravity_tilt_deg')
-                status=f'{tilt:.1f} deg' if tilt is not None else 'no reading'
-                stalls='available' if 'suspected_stalls' in state.get('tracking',{}) else 'check Pi update'
-                note.setText(f'Tilt {status}    Stall detection {stalls}')
+                imu=state.get('imu',{})
+                status=f'{tilt:.1f} deg' if tilt is not None else imu.get('state','no reading')
+                if tilt is None and status=='ready':status='no gravity data (check Pi update)'
+                tracking=state.get('tracking',{})
+                joint=(tracking.get('fault') or tracking.get('warning') or tracking.get('limiting_joint')
+                       or next(iter(tracking.get('suspected_stalls',[])),None) or tracking.get('recent_alert'))
+                feedback=sum(v.get('age_ms',9999)<800 for v in tracking.get('samples',{}).values())
+                detail=joint.upper() if joint else f'{feedback}/8 fresh' if tracking else 'unavailable'
+                mode='Armed' if state.get('armed') else 'Disarmed'
+                note.setText(f'{mode}   Tilt {status}   Tracking {detail}')
             else:
                 note.setText('Connect to check tilt and stall detection.')
         refresh(getattr(self,'telemetry',{}))
@@ -404,7 +408,7 @@ class MissionControl(QWidget):
             save()
         panel.actions.addWidget(button('Mute all',mute))
         panel.actions.addWidget(button('Save',save,'primary'))
-        panel.finished.connect(lambda _:self.audio.silence())
+        panel.finished.connect(lambda _:self.audio.mixer and self.audio.mixer.stop_preview())
         panel.open()
 
     def pneumatics_dialog(self):
@@ -1057,6 +1061,8 @@ class MissionControl(QWidget):
         assignments=setup.get('assignments',{});self.assignment_status.setText(' · '.join(f'{joint_title(j)} = {v["id"]}' for j,v in assignments.items()))
         if assignments:self.config['joints']=assignments
     def on_connected(self,connected):
+        if connected and not self.connected and not self.config.get('_demo'):
+            self.audio.speak('connected')
         self.connected=connected
         if not connected:
             self.cancel_b_hold()
@@ -1074,7 +1080,7 @@ class MissionControl(QWidget):
             self.tracking_warning.clear()
         self.connection.setText('Connected' if connected else 'Offline')
     def on_telemetry(self,telemetry):
-        if self.connected and self.active and not any(p.property('audio_preview') for p in self.overlays):
+        if self.connected and self.active:
             self.audio.update(telemetry,time.monotonic())
         rate=telemetry.get('gait_rate')
         self.rate_value.setText(f'{rate:.1%}' if rate is not None else '—')
@@ -1145,6 +1151,8 @@ class MissionControl(QWidget):
             self.drive_status.setText(self.drive_status.text()+'\nTurning input ignored for this gait; forward/backward walking remains available.')
         ble=telemetry.get('ble',{});devices=ble.get('devices',[]);self.beacons=devices if isinstance(devices,list) else list(devices.values());self.ble_status.setText(str(ble.get('error') or ('BLE '+str(ble.get('mode','off')))));self.beacon_page=min(self.beacon_page,max(0,(len(self.beacons)-1)//6));self.render_beacons();self.render_setup(telemetry.get('setup',{}))
     def on_completed(self,kind,result):
+        if kind in ('trot_stand','startup','shutdown','script') and self.active:
+            self.audio.speak(kind)
         if kind in ('estop','disarm'):
             self.calibration_pending=False
             self.calibration_result=''
@@ -1241,6 +1249,7 @@ class MissionControl(QWidget):
                 if state.get('gait')!=self.pending_gait or state.get('pivot_id')!=self.pending_pivot:
                     self.on_failed(kind,'Pi did not confirm the chosen gait.');return
                 self.on_telemetry(state);self.finish_gait_switch()
+                self.audio.speak('gait')
                 count=state.get('script',{}).get('remaining',0)
                 if state.get('pivot_id'):
                     self.message('Walk and pivot selected. Release L1 before driving.')
@@ -1265,6 +1274,7 @@ class MissionControl(QWidget):
                 if telemetry.get('gait')!=self.pending_gait:
                     self.on_failed('gait_select','Robot did not confirm the requested gait. Release L1 and retry.');return
                 self.on_telemetry(telemetry);self.finish_gait_switch()
+                self.audio.speak('gait')
                 self.message('Gait selected. Release L1, then hold it to move.');return
         if kind in ('download_gaits','gait_update','updates'):self.reload_gaits()
         if kind not in ('heartbeat','manual','status','grip_pump'):self.message(kind.replace('_',' ')+' acknowledged')

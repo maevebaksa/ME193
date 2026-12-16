@@ -195,3 +195,20 @@ def test_recalibrate_and_settle_without_idle_feedback():
     r.dispatch('imu_recalibrate',{})
     assert r.imu.sample is None and r.imu.reset_requested.is_set()
     assert r.config['imu_level'] and r.hardware.positions==neutral
+
+
+def test_imu_read_error_reopens_bus(monkeypatch):
+    from unittest.mock import Mock, mock_open
+    from me193.robot import imu
+    reader=Reader([1,-2,-3])
+    reader.done=Mock()
+    reader.done.is_set.side_effect=[False,False,True]
+    reader.track_gravity(0,(0.,0.,9.8))
+    reader.sample=(0.,0.,0.)
+    monkeypatch.setattr(imu,'open',mock_open(),raising=False)
+    monkeypatch.setattr(imu,'LinuxIMU',Mock())
+    reader.collect=Mock(side_effect=[OSError('transient'),None])
+    reader.run()
+    assert reader.collect.call_count==2
+    reader.done.wait.assert_called_once_with(2.)
+    assert reader.sample is None and reader.gravity_sample is None

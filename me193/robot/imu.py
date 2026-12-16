@@ -135,7 +135,7 @@ class Reader:
 
     def recalibrate(self):
         if self.state.startswith('IMU offline'):
-            raise ValueError('Reconnect the IMU and restart the Pi service first')
+            raise ValueError('Reconnect the IMU. The Pi retries every two seconds.')
         self.reset_requested.set()
         self.sample = None
         self.state = 'waiting for stationary samples'
@@ -147,19 +147,23 @@ class Reader:
         threading.Thread(target=self.run,daemon=True,name='imu').start()
 
     def run(self):
-        try:
+        while not self.done.is_set():
             try:
-                bus = open('/dev/i2c-1','r+b',buffering=0)
-            except FileNotFoundError:
-                raise RuntimeError('No /dev/i2c-1. Enable I2C and reboot the Pi.') from None
-            except PermissionError:
-                raise RuntimeError('Pi service user needs access to /dev/i2c-1 (i2c group).') from None
-            with bus:
-                self.collect(LinuxIMU(bus))
-        except Exception as exc:
-            self.sample = None
-            self.state = 'IMU offline: '+str(exc)[:100]
-            print(self.state,flush=True)
+                with open('/dev/i2c-1','r+b',buffering=0) as bus:
+                    self.collect(LinuxIMU(bus))
+                return
+            except Exception as exc:
+                self.sample = self.gravity_sample = None
+                reason = str(exc)[:100]
+                if isinstance(exc, FileNotFoundError):
+                    reason = 'No /dev/i2c-1. Enable I2C and reboot the Pi.'
+                elif isinstance(exc, PermissionError):
+                    reason = 'Pi service user needs access to /dev/i2c-1 (i2c group).'
+                message = 'IMU offline: '+reason+' (retrying)'
+                if self.state != message:
+                    print(message,flush=True)
+                self.state = message
+                self.done.wait(2.)
 
     def collect(self, device):
         self.state = 'waiting for stationary samples'
