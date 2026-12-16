@@ -72,6 +72,8 @@ class BeaconMap(QWidget):
 
 
 class MissionControl(QWidget):
+    WIFI_ATTEMPTS = 10
+
     def __init__(self,backend,config,gait_dir,config_dir=None,preview=False):
         super().__init__();self.backend=backend;self.config=config;self.gait_dir=Path(gait_dir);self.preview=preview;self.updating=False
         self.config_dir=Path(config_dir or Path.home()/'.config/me193');self.connected=False;self.active=True;self.page=0;self.overlays=[]
@@ -333,7 +335,7 @@ class MissionControl(QWidget):
             self.direct_ssid = ssid
             if getattr(self, 'ssh_panel', None):
                 self.ssh_panel.reject()
-            self.wifi_retries = 10
+            self.wifi_retries = self.WIFI_ATTEMPTS
             if ssid and ssid != known:
                 self.wifi_retries = 0
                 self.message('Unrecognized Pi hotspot. Verify the network before pressing Connect.')
@@ -884,6 +886,12 @@ class MissionControl(QWidget):
         if kind in ('download_gaits','gait_update','updates'):self.reload_gaits()
         if kind not in ('heartbeat','manual','status','grip_pump'):self.message(kind.replace('_',' ')+' acknowledged')
     def on_failed(self,kind,error):
+        # A heartbeat timeout need not change the SSID. Reuse the bounded
+        # reconnect loop only for the remembered Pi on its direct address.
+        if (kind == 'heartbeat' and self.direct_ssid and not self.connected
+                and self.direct_ssid == self.load('wifi.json', {}).get('ssid')
+                and self.ip.text().strip() == DIRECT_IP):
+            self.wifi_retries = self.WIFI_ATTEMPTS
         if kind in ('servo_calibration_release','servo_calibration_capture_all'):
             self.calibration_pending=False;self.render_calibration(getattr(self,'telemetry',{}))
         if kind in ('ssh_pair','pi_update','wifi_pi'):self.pending_ssh_credentials=None

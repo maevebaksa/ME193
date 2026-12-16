@@ -2,7 +2,7 @@ import pytest
 
 from scripts import pi_wifi as pi
 from me193.controller.wifi import active_hotspot, DIRECT_IP
-from test_native_controller import app, window
+from test_native_controller import app, window, udp_robot, until
 
 
 def test_local_connection_needs_no_internet(monkeypatch):
@@ -124,3 +124,67 @@ def test_new_network_saved_only_after_success(monkeypatch, tmp_path):
     assert calls[-2][:2] == ('connection','up')
     assert calls[-1][:2] == ('connection','modify')
     assert calls[-1][3:5] == ('connection.autoconnect','yes')
+
+
+@pytest.mark.parametrize('ssid, attempts', [
+    ('ME193-01abcd', 10), ('ME193-ffffff', 0), ('', 0),
+])
+def test_heartbeat_loss_on_same_network(window, ssid, attempts):
+    w, b = window
+    b.network_changed = lambda: w.on_connected(False)
+    w.save('wifi.json', {'ssid': 'ME193-01abcd'})
+    w.token.setText('paired')
+    w.port.setValue(19301)
+    w.wifi_changed(ssid)
+    w.on_connected(True)
+    w.wifi_changed(ssid)
+    w.held, w.inhibit = True, False
+    b.calls.clear()
+    b.connected_changed.emit(False)
+    b.failed.emit('heartbeat', 'No acknowledgement')
+    assert not w.held and w.inhibit
+    for _ in range(15):
+        w.wifi_changed(ssid)
+    assert b.calls == [('connect', (DIRECT_IP, 19301, 'paired'))] * attempts
+
+
+def test_hotspot_recovery_disarms_over_udp(app, udp_robot, tmp_path, monkeypatch):
+    import json
+    from pathlib import Path
+    from me193.controller import native
+    from me193.controller.native_core import Backend
+
+    runtime, port = udp_robot
+    root = Path(__file__).resolve().parents[1]
+    monkeypatch.setattr(native, 'DIRECT_IP', '127.0.0.1')
+    backend = Backend()
+    config = json.loads((root / 'configs/robot.json').read_text())
+    w = native.MissionControl(backend, config, root / 'gaits', config_dir=tmp_path, preview=True)
+    try:
+        ssid = 'ME193-01abcd'
+        w.save('wifi.json', {'ssid': ssid})
+        w.token.setText('native-test')
+        w.port.setValue(port)
+        w.wifi_changed(ssid)
+        until(lambda: w.connected)
+        w.wifi_changed(ssid)
+        assert w.wifi_retries == 0
+        assert backend.command('arm')
+        until(lambda: runtime.armed)
+
+        # Simulate a lost heartbeat, leaving the previous UDP session intact.
+        def timeout(*args):
+            raise TimeoutError('No acknowledgement')
+        with monkeypatch.context() as loss:
+            loss.setattr(backend.client, '_command', timeout)
+            assert backend.command('heartbeat')
+            until(lambda: not w.connected)
+        w.wifi_changed(ssid)
+        until(lambda: w.connected)
+        w.wifi_changed(ssid)
+        assert w.wifi_retries == 0
+        assert not runtime.armed and not w.telemetry['armed']
+    finally:
+        w.close()
+        w.deleteLater()
+        app.processEvents()
