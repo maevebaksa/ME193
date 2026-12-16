@@ -547,3 +547,63 @@ def test_imu_recalibrate_button(window):
     w.imu_button.click()
     find_button(w,'Recalibrate').click()
     assert b.calls[-1]==('imu_recalibrate',{})
+
+
+def test_live_sticks_do_not_drive_until_held(window):
+    from me193.controller.theme import Pad
+    w,b=window
+    w.active=True
+    w.preview=False
+    w.on_telemetry(dict(gait_speed_scale=.63,turn_speed_scale=.75,pivot_id='pivot',gait_rate=0))
+    class Controller:
+        axes=(.12,-.6,.45,-.3)
+        def poll(self):return self.axes,set(),True
+    w.gamepad=Controller()
+    w.tick()
+    assert len(w.findChildren(Pad))==1
+    assert w.move_pad.live_axes==(0.,-.6,.45,-.3)
+    assert w.touch_move==w.touch_arm==(0.,0.)
+    assert w.stick_value.text()=='60%' and w.requested_value.text()=='37.8%'
+    assert w.rate_value.text()=='0.0%'
+    w.gamepad.axes=(-.8,-.25,0.,0.)
+    w.tick()
+    assert w.direction_label.text()=='Left' and w.requested_value.text()=='60.0%'
+    assert not b.calls
+    w.on_telemetry(dict(gait_speed_scale=.63,turn_speed_scale=.75,pivot_id='pivot',gait_rate=.3))
+    assert w.rate_value.text()=='30.0%'
+    w.on_connected(False)
+    assert w.move_pad.live_axes==(0.,0.,0.,0.) and w.rate_value.text()=='—'
+
+
+def test_shared_touch_pad_resets_on_switch(window):
+    w,b=window
+    w.move_pad.changed.emit(.2,-.8,True)
+    assert w.touch_move==(.2,-.8)
+    w.touch_mode.click()
+    assert not w.held and w.touch_move==(0.,0.)
+    w.move_pad.changed.emit(.5,-.2,True)
+    assert w.touch_arm==(.5,-.2) and w.touch_move==(0.,0.)
+    w.touch_mode.click()
+    assert w.touch_arm==(0.,0.)
+
+
+@pytest.mark.parametrize('turn',[False,True])
+def test_custom_caps_keep_presets(window,turn):
+    from me193.controller.theme import MaterialSlider
+    w,b=window
+    w.on_telemetry(dict(gait_speed_scale=.5,turn_speed_scale=.75))
+    choice=w.turn_speed_choice if turn else w.speed_choice
+    choice.click()
+    panel=w.overlays[-1]
+    slider=panel.findChild(MaterialSlider)
+    assert (slider.minimum(),slider.maximum())==(5,100)
+    for percent in [25,50,75,100]:
+        find_button(panel,f'{percent}%').click()
+        assert slider.value()==percent
+    slider.setValue(62)
+    find_button(panel,'+1%').click()
+    find_button(panel,'Use cap').click()
+    assert choice.currentData()==.63
+    w.apply_speed()
+    w.on_completed('stop_motion',{})
+    assert b.calls[-1]==('gait_speed',dict(scale=.5 if turn else .63,turn_scale=.63 if turn else .75))

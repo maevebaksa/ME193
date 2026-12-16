@@ -46,3 +46,22 @@ def test_half_stick_slows_trajectory_instead_of_shrinking_leg_pose():
     clock[0]=.02;runtime.tick()
     assert runtime.phase_time==pytest.approx(.0025)
     assert runtime.hardware.positions==pytest.approx(expected)
+
+
+def test_rate_telemetry_includes_stick_cap_and_tracking():
+    runtime,clock,gait=make(.63)
+    class Tracking:
+        factor=.5
+        fault=None
+        def status(self,now):return {}
+        def collect(self,now):pass
+        def advance(self,dt,walking):pass
+        def request(self,*args):pass
+        def skip(self):pass
+    runtime.tracking=Tracking()
+    runtime.dispatch('manual',{'forward':.6})
+    clock[0]=.02
+    runtime.tick()
+    assert runtime.telemetry()['gait_rate']==pytest.approx(.189)
+    runtime.dispatch('manual',{'forward':0.})
+    assert runtime.telemetry()['gait_rate']==0

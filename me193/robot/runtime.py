@@ -37,6 +37,7 @@ class RobotRuntime:
         self.turn_speed_scale = finite(config.get('turn_speed_scale', self.gait_speed_scale), .05, 1.)
         self.hardware = hardware or DryRunHardware(config)
         self.tracking = getattr(self.hardware,'tracking',None)
+        self.gait_rate = 0.
         self.previous_factor = 1.
         if self.tracking:
             mode = config.get('tracking_mode','stop')
@@ -113,6 +114,7 @@ class RobotRuntime:
         self.hardware.output(name, enabled)
 
     def stop(self, state='disarmed'):
+        self.gait_rate = 0.
         self.armed = False
         self.settle_depth = None
         self.inverted_ready = False
@@ -133,6 +135,7 @@ class RobotRuntime:
 
     def hold_for_gait_change(self):
         """Cancel playback without releasing torque or commanding a new pose."""
+        self.gait_rate = 0.
         self.settle_depth = None
         self.steps.clear()
         self.step_command = None
@@ -151,7 +154,7 @@ class RobotRuntime:
                 'positions': dict(self.hardware.positions), 'outputs': dict(self.hardware.outputs),
                 'pivot_id': self.pivot_id,
                 'gait': self.gait_id, 'gaits': list(self.gaits), 'gait_speed_scale': self.gait_speed_scale,
-                'turn_speed_scale': self.turn_speed_scale,
+                'turn_speed_scale': self.turn_speed_scale, 'gait_rate': self.gait_rate,
                 'script': {'active': self.step_command, 'remaining': len(self.steps)},
                 'calibration': dict(self.calibration_reading, released=self.calibration_released and not self.armed,
                                     busy=self.clock() < self.calibration_move_until,
@@ -641,6 +644,8 @@ class RobotRuntime:
                     self.stand_in_progress = True
                     return
             self.manual = values
+            if not (values["forward"] or values["turn"]):
+                self.gait_rate = 0.
         elif kind == 'servo':
             if self.stand_in_progress:raise ValueError('Wait for Stand to finish before positioning a joint')
             self.steps.clear()
@@ -833,6 +838,7 @@ class RobotRuntime:
 
     def tick(self):
         started = time.monotonic()
+        self.gait_rate = 0.
         now = self.clock()
         dt = min(max(now - self.last_tick, 0), 0.1)
         self.last_tick = now
@@ -947,6 +953,7 @@ class RobotRuntime:
             # Integrate signed time so changing direction mid-step retraces
             # the current phase instead of jumping to its phase reflection.
             signed_walk = gait.get('metadata',{}).get('retain_leg_paths') is True
+            self.gait_rate = round(delta/dt, 5) if dt else 0.
             self.phase_time += -delta if signed_walk and forward < 0 else delta
             moving = sample_gait(gait, self.phase_time, command='forward' if signed_walk or forward >= 0 else 'backward')
             turning = sample_gait(gait, self.phase_time, command='right' if turn >= 0 else 'left')

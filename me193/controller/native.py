@@ -40,6 +40,37 @@ def joint_title(name):
     return names.get(part,part)+' · '+joint
 
 
+class SpeedCap(InlineChoice):
+    def showPopup(self):
+        title = 'Walk' if self is self.owner.speed_choice else 'Turn'
+        panel,box = self.owner.dialog(title+' speed cap')
+        value = label('', 'heading')
+        value.setAlignment(Qt.AlignCenter)
+        slider = MaterialSlider(Qt.Horizontal)
+        slider.setRange(5,100)
+        slider.setSingleStep(1)
+        slider.setPageStep(5)
+        slider.setMinimumHeight(56)
+        slider.valueChanged.connect(lambda n:value.setText(f'{n}%'))
+        slider.setValue(round(100*self.currentData()))
+        value.setText(f'{slider.value()}%')
+        box.addLayout(row(button('−1%',lambda:slider.setValue(slider.value()-1)),value,
+                          button('+1%',lambda:slider.setValue(slider.value()+1))))
+        box.addWidget(slider)
+        presets=QHBoxLayout()
+        for n in (25,50,75,100):
+            presets.addWidget(button(f'{n}%',lambda checked=False,n=n:slider.setValue(n)))
+        box.addLayout(presets)
+        def select():
+            cap=slider.value()/100
+            if self.findData(cap)<0:
+                self.addItem(f'{slider.value()}%',cap)
+            self.setCurrentIndex(self.findData(cap))
+            panel.accept()
+        panel.actions.addWidget(button('Use cap',select,'primary'))
+        panel.open()
+
+
 class Gamepad:
     """SDL's mapped controller supports Steam Input and four stick axes."""
     def __init__(self):
@@ -137,8 +168,11 @@ class MissionControl(QWidget):
         panel=InlinePanel(self,title);return panel,panel.content
     def reset_input(self):
         self.held=False;self.inhibit=True;self.was_driving=False;self.touch_move=self.touch_arm=(0.,0.)
-        for pad in (getattr(self,'move_pad',None),getattr(self,'arm_pad',None)):
-            if pad:pad.touch_id=None;pad.held=False;pad.x=pad.y=0;pad.update()
+        if hasattr(self,'move_pad'):
+            pad=self.move_pad
+            pad.touch_id=None;pad.held=False;pad.x=pad.y=0
+            self.show_drive((0.,0.,0.,0.))
+            self.preview_turn=False
     def stop_motion(self):
         if self.motion_change_pending():self.finish_gait_switch()
         self.reset_input()
@@ -179,12 +213,12 @@ class MissionControl(QWidget):
         self.pivot_choice.currentIndexChanged.connect(lambda _:self.select_gait(pivot_edit=True))
         box.addWidget(self.pause_cycle)
         self.speed_label=label('Speed','muted');box.addWidget(self.speed_label)
-        self.speed_choice=InlineChoice(self)
-        self.turn_speed_choice=InlineChoice(self)
+        self.speed_choice=SpeedCap(self)
+        self.turn_speed_choice=SpeedCap(self)
         self.speed_dirty=False
         self.pending_turn_speed=None
         speeds=QGridLayout()
-        for i,(title,choice) in enumerate((('Walk',self.speed_choice),('Turn',self.turn_speed_choice))):
+        for i,(title,choice) in enumerate((('Walk cap',self.speed_choice),('Turn cap',self.turn_speed_choice))):
             for percent in (25,50,75,100):
                 choice.addItem(str(percent)+'%',percent/100)
             choice.currentIndexChanged.connect(self.speed_edited)
@@ -216,8 +250,30 @@ class MissionControl(QWidget):
             column.addWidget(choice)
             selectors.addLayout(column,1)
         box.addLayout(selectors)
-        self.move_pad=Pad();self.arm_pad=Pad();self.move_pad.changed.connect(lambda x,y,h:self.pad_changed('move',x,y,h));self.arm_pad.changed.connect(lambda x,y,h:self.pad_changed('arm',x,y,h));pads.addWidget(self.move_pad);pads.addWidget(self.arm_pad);box.addLayout(pads,1)
-        self.gamepad_label=label('Left stick · move / turn     Right stick · arm','muted');self.gamepad_label.setWordWrap(True);self.gamepad_label.hide()
+        self.move_pad=Pad()
+        self.preview_turn=False
+        self.touch_mode=button('Touch: Drive',self.switch_touch_mode)
+        self.touch_mode.setCheckable(True)
+        self.move_pad.changed.connect(lambda x,y,h:self.pad_changed('arm' if self.touch_mode.isChecked() else 'move',x,y,h))
+        pads.addWidget(self.move_pad,1)
+        readout=QVBoxLayout()
+        readout.addStretch()
+        self.stick_value=label('0%','heading')
+        self.requested_value=label('0%','heading')
+        self.rate_value=label('—','heading')
+        self.direction_label=label('Stick','muted')
+        for caption,field in ((self.direction_label,self.stick_value),(label('After cap','muted'),self.requested_value),
+                              (label('Pi gait rate','muted'),self.rate_value)):
+            readout.addWidget(caption)
+            readout.addWidget(field)
+            readout.addSpacing(6)
+        readout.addWidget(self.touch_mode)
+        readout.addStretch()
+        pads.addLayout(readout)
+        box.addLayout(pads,1)
+        self.gamepad_label=label('Blue dot   Drive     •     Gold ring   Arm','muted')
+        self.gamepad_label.setAlignment(Qt.AlignCenter)
+        box.addWidget(self.gamepad_label)
         self.drive_status=label('Select a gait, arm, then hold L1 to move.','muted');self.drive_status.setWordWrap(True);self.drive_status.hide();content.addWidget(visual,3);layout.addLayout(content,1);self.pages.addWidget(page)
     def imu_dialog(self):
         panel,box=self.dialog('IMU correction')
@@ -271,9 +327,39 @@ class MissionControl(QWidget):
         self.held=held
         if held:self.inhibit=False
         else:self.stop_motion()
+    def switch_touch_mode(self):
+        self.stop_motion()
+        self.touch_mode.setText('Touch: Arm' if self.touch_mode.isChecked() else 'Touch: Drive')
+
+    def show_drive(self,axes):
+        self.move_pad.show_axes(axes)
+        x,y,_,_=axes
+        state=getattr(self,'telemetry',{})
+        gait=next((g for g in self.gaits if g['id']==state.get('gait')), {})
+        meta=gait.get('metadata',{})
+        if state.get('pivot_id'):
+            if not (x and y and abs(abs(x)-abs(y))<.10):
+                self.preview_turn=abs(x)>abs(y)
+            if self.preview_turn:y=0.
+            else:x=0.
+        elif meta.get('allow_turning') is False:
+            x=0.
+        elif meta.get('pivot_direction') and x:
+            y=0.
+        turning=abs(x)>abs(y)
+        strength=min(1.,abs(x)+abs(y))
+        direction=('Right' if x>0 else 'Left') if turning else ('Reverse' if y>0 else 'Forward')
+        self.direction_label.setText(direction if strength else 'Stick')
+        self.stick_value.setText(f'{strength:.0%}')
+        cap=state.get('gait_speed_scale')
+        if turning:cap=state.get('turn_speed_scale',cap)
+        request=1. if strength and gait and 'trajectory' not in gait else strength
+        self.requested_value.setText(f'{request*cap:.1%}' if cap is not None else '—')
+
     def pad_changed(self,which,x,y,held):
         if which=='move':self.touch_move=(x,y)
         else:self.touch_arm=(x,y)
+        self.show_drive(self.touch_move+self.touch_arm)
     def build_paths(self):
         page=QWidget();body=QHBoxLayout(page);body.setContentsMargins(0,0,0,0);body.setSpacing(16)
         left,box=card();box.addWidget(label('Movement path','heading'));self.step_list=QListWidget();self.step_list.setStyleSheet('QListWidget{background:#192127;border:0;} QListWidget::item{padding:10px;border-radius:12px;} QListWidget::item:selected{background:#344c5b;}');box.addWidget(self.step_list,1)
@@ -880,6 +966,7 @@ class MissionControl(QWidget):
     def on_connected(self,connected):
         self.connected=connected
         if not connected:
+            self.rate_value.setText('—')
             self.telemetry={}
             self.calibration_pending=False
             self.calibration_result=''
@@ -892,6 +979,8 @@ class MissionControl(QWidget):
             self.tracking_warning.clear()
         self.connection.setText('Connected' if connected else 'Offline')
     def on_telemetry(self,telemetry):
+        rate=telemetry.get('gait_rate')
+        self.rate_value.setText(f'{rate:.1%}' if rate is not None else '—')
         if telemetry.get('armed') is False:
             self.pump_source=None
             self.release_until=0.
@@ -943,9 +1032,14 @@ class MissionControl(QWidget):
                     choice.blockSignals(False)
             if turn_scale is None:
                 self.turn_speed_choice.setText('Linked')
-        self.speed_label.setText('Speed: '+(f'{scale*100:g}%' if isinstance(scale,(int,float)) else 'unknown'))
-        if self.config.get('model_id')==MODEL_ID:
-            self.speed_label.setVisible(scale!=self.speed_choice.currentData())
+        if turn_scale is not None and scale is not None:
+            changed=(scale!=self.speed_choice.currentData() or turn_scale!=self.turn_speed_choice.currentData())
+            self.speed_label.setText(f'Active   Walk {scale:.0%}   Turn {turn_scale:.0%}')
+            self.speed_label.setVisible(changed)
+        else:
+            self.speed_label.setText('Speed: '+(f'{scale*100:g}%' if isinstance(scale,(int,float)) else 'unknown'))
+            if self.config.get('model_id')==MODEL_ID:
+                self.speed_label.setVisible(scale!=self.speed_choice.currentData())
         pad_setup=(active_gait or {}).get('metadata',{}).get('pad_setup','')
         if isinstance(pad_setup,str) and pad_setup:self.drive_status.setText(self.drive_status.text()+'\n'+pad_setup)
         arm_note=(active_gait or {}).get('metadata',{}).get('arm_pose_note','')
@@ -1141,12 +1235,14 @@ class MissionControl(QWidget):
                 if isinstance(QApplication.focusWidget(),QPushButton):QApplication.focusWidget().click()
             if 'down' in edges or 'right' in edges:self.focusNextChild()
             if 'up' in edges or 'left' in edges:self.focusPreviousChild()
-        driving=driving and not self.motion_change_pending()
+        driving=driving and not self.motion_change_pending() and not self.overlays and self.page==0 and (self.held or ('lb' in pressed and not self.inhibit))
+        sticks=tuple(v if abs(v)>.16 else 0. for v in axes)
+        physical=present and 'lb' in pressed
+        if self.active and not self.page and not self.overlays:
+            self.show_drive(sticks if physical or (present and not self.held and not self.move_pad.held) else self.touch_move+self.touch_arm)
         if driving and time.monotonic()-self.last_drive>=.1:
             self.last_drive=time.monotonic()
-            if present and 'lb' in pressed:
-                x,y,rx,ry=(v if abs(v)>.16 else 0 for v in axes)
-            else:x,y=self.touch_move;rx,ry=self.touch_arm
+            x,y,rx,ry=sticks if physical else self.touch_move+self.touch_arm
             self.send('manual',dict(forward=-y,turn=x,arm_x=rx,arm_y=-ry))
         if self.was_driving and not driving:self.stop_motion()
         self.was_driving=driving

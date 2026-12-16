@@ -269,6 +269,7 @@ class Pad(QWidget):
     def __init__(self):
         super().__init__()
         self.x = self.y = 0
+        self.live_axes = (0.,0.,0.,0.)
         self.held = False
         self.touch_id = None
         self.setMinimumSize(220, 220)
@@ -308,8 +309,24 @@ class Pad(QWidget):
         p.drawEllipse(center, radius, radius)
         p.drawLine(center+QPointF(-radius*.75, 0), center+QPointF(radius*.75, 0))
         p.drawLine(center+QPointF(0, -radius*.75), center+QPointF(0, radius*.75))
+        p.setBrush(Qt.NoBrush)
+        p.setPen(QPen(QColor('#3c5263'),1,Qt.DashLine))
+        p.drawEllipse(center, radius*.5, radius*.5)
+        x,y,rx,ry = self.live_axes
+        tip = center+QPointF(x*radius,y*radius)
+        p.setPen(QPen(QColor('#98cbff'),4))
+        p.drawLine(center,tip)
         p.setPen(Qt.NoPen); p.setBrush(QColor('#98cbff'))
-        p.drawEllipse(center+QPointF(self.x*radius*.65, self.y*radius*.65), 32, 32)
+        p.drawEllipse(tip,17,17)
+        if rx or ry:
+            p.setBrush(Qt.NoBrush); p.setPen(QPen(QColor('#ffcb82'),4))
+            p.drawEllipse(center+QPointF(rx*radius,ry*radius),22,22)
+
+    def show_axes(self, axes):
+        # Display only. Never generate touch input from the physical sticks.
+        if self.live_axes != axes:
+            self.live_axes = axes
+            self.update()
 
     def move(self, event):
         radius = min(self.width(), self.height())*.4
