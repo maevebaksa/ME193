@@ -93,7 +93,7 @@ def clearance(m):
 
 
 
-def simulate(period=.9, cycles=6, mu=.6, front_mu=None, video=False, audit=False, shell=False, original=False, replay=False, imu=False, turn=None, backward=False, scale=1., **shape):
+def simulate(period=.9, cycles=6, mu=.6, front_mu=None, video=False, audit=False, shell=False, original=False, replay=False, imu=False, turn=None, backward=False, scale=1., trace=None, gains=None, filtered=None, save=True, **shape):
     shape = dict({'depth':285,'center':60,'stroke':50,'lift':10},**shape)
     shape['smooth'] = not original
     if turn:
@@ -107,8 +107,8 @@ def simulate(period=.9, cycles=6, mu=.6, front_mu=None, video=False, audit=False
         from scripts.trot_replay import Replay
         from scripts.build_inverted import fast, traction, tight_turn, wide
         gait = build(period=period,**shape)
-        from scripts.build_inverted import high_step_gaits, tucked
-        for installed in (fast(), traction(), tight_turn(), wide(), tucked(), *high_step_gaits()):
+        from scripts.build_inverted import high_step_gaits, tucked, demo_gaits
+        for installed in (fast(), traction(), tight_turn(), wide(), tucked(), *high_step_gaits(), *demo_gaits()):
             if gait['trajectory'] == installed['trajectory']:
                 gait = installed
                 break
@@ -129,6 +129,10 @@ def simulate(period=.9, cycles=6, mu=.6, front_mu=None, video=False, audit=False
         previous = np.zeros(3)
     m,p,_ = build_model(tip_dir=ROOT/'artifacts/tonight')
     if not shell: remove_shell(m)
+    if gains:
+        kp,kd = gains
+        m.actuator_gainprm[:,0] = kp
+        m.actuator_biasprm[:,1:3] = [-kp,-kd]
     d = mujoco.MjData(m)
     frames = [pose(i/100,**shape) for i in range(100)]
     names = list(frames[0])
@@ -208,6 +212,8 @@ def simulate(period=.9, cycles=6, mu=.6, front_mu=None, video=False, audit=False
             previous = d.qvel[:3].copy()
             acc = d.xmat[base].reshape(3,3).T @ specific
             sensor.sample = filt.update((i-settle)/1000, sensor.transform(acc), sensor.transform(d.qvel[3:6]))
+            if filtered is not None and i>=settle:
+                filtered.append((t, *(np.degrees(sensor.sample[1:]) if sensor.sample else (np.nan,np.nan)), math.degrees(d.qvel[3])))
         if i%20 == 0: ref.command(command(t/period),d.time,.02,d.qpos[qs])
         d.ctrl[ids] = ref.value(d.time)
         limits = stall*np.maximum(0.,1.-np.abs(d.qvel[vs])/speed)
@@ -236,6 +242,9 @@ def simulate(period=.9, cycles=6, mu=.6, front_mu=None, video=False, audit=False
         yaw.append(math.atan2(d.xmat[base,3],d.xmat[base,0]))
         tilt.append(math.degrees(math.acos(np.clip(-d.xmat[base,8],-1,1))))
         roll.append(math.degrees(math.atan2(-d.xmat[base,7],-d.xmat[base,8])))
+        if trace is not None and (i-settle)%10 == 0:
+            pitch = math.degrees(math.asin(np.clip(-d.xmat[base,6], -1, 1)))
+            trace.append((t, roll[-1], pitch, math.degrees(d.qvel[3])))
         height.append(d.xpos[base,2])
         torque.append(abs(d.actuator_force[ids]).max())
         saturated += int(np.any((limits>0)&(abs(d.actuator_force[ids])>=limits-1e-6)))
@@ -279,6 +288,7 @@ def simulate(period=.9, cycles=6, mu=.6, front_mu=None, video=False, audit=False
     if audit: result['audit_duration_s'] = period
     if audit: result['surface_hits'] = check.hits
     suffix = '' if front_mu is None else f'-front{front_mu}'
+    if not save: return result
     (out/f'metrics_{mu}{suffix}.json').write_text(json.dumps(result,indent=2))
     print(json.dumps(result),flush=True)
     return result

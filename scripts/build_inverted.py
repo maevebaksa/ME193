@@ -6,8 +6,8 @@ from me193.leg_coordinates import MODEL_ID, outward_sign, planar_ik
 from me193.shared import validate_gait
 
 
-def path(t, stroke=50, lift=10, smooth=True):
-    duty = .54 if smooth else .60
+def path(t, stroke=50, lift=10, smooth=True, duty=.54):
+    duty = duty if smooth else .60
     if t < duty:
         return stroke*(.5-t/duty), 0.
     u = (t-duty)/(1-duty)
@@ -20,13 +20,17 @@ def path(t, stroke=50, lift=10, smooth=True):
     return x, lift*(4*u*(1-u))**3
 
 
-def pose(phase, depth=285, center=60, stroke=50, lift=10, smooth=True, pivot=False, shift=0, front_cut=0, high_step=False, inside=1.):
+def pose(phase, depth=285, center=60, stroke=50, lift=10, smooth=True, pivot=False, shift=0, front_cut=0, high_step=False, inside=1., duty=.54, differential=False):
     # Positive shift moves both contact paths aft in chassis coordinates.
     # Shorter front strokes reduce the drive demanded of slippery front tips.
     q = dict(arm_l=0., arm_r=0.)
     for leg in ('fl','fr','rl','rr'):
         t = (phase + (.5 if leg in ('fr','rl') else 0)) % 1
-        if high_step:
+        if differential:
+            x,up = path(t,stroke,lift,smooth,duty)
+            if leg.endswith('r'):
+                x *= -inside
+        elif high_step:
             # Inverted FL/RL are on the physical right. For left yaw,
             # drive that side forward and the other side backward.
             x, up = path(t, stroke, lift)
@@ -41,7 +45,7 @@ def pose(phase, depth=285, center=60, stroke=50, lift=10, smooth=True, pivot=Fal
             up = lift*math.sin(math.pi*(t-.54)/.42)**2 if .54<t<.96 else 0.
         else:
             sweep = stroke-front_cut if leg[0]=='f' else stroke
-            x,up = path(t,sweep,lift,smooth)
+            x,up = path(t,sweep,lift,smooth,duty)
         h,k = planar_ik((center+outward_sign(leg)*(x-shift))/1000,(depth-up)/1000)
         q[leg+'_hip'],q[leg+'_knee'] = -h,-k
     return q
@@ -123,8 +127,23 @@ def high_step_gaits():
         yield validate_gait(gait)
 
 
+def demo_gaits():
+    # Keep 26's depth and cadence. Shorten the footprint for yaw.
+    for slug,name,params in (
+        ('steady','Steady D',dict(center=54,shift=6,stroke=50,lift=6,duty=.62)),
+        ('drive','Drive D',dict(center=54,shift=6,stroke=64,lift=9,duty=.62)),
+        ('split','Split pivot',dict(center=36,stroke=60,lift=10,duty=.58,
+                                   pivot=True,differential=True,inside=.5)),
+        ('counter','Counter pivot',dict(center=36,stroke=60,lift=10,duty=.58,
+                                       pivot=True,differential=True,inside=1.)),
+    ):
+        gait = build(period=.6,depth=280,**params)
+        gait.update(id='hardware-outward120-inverted-'+slug,name='Inverted '+name)
+        yield validate_gait(gait)
+
+
 if __name__ == '__main__':
-    for gait in (build(False), build(), fast(), turn(), traction(), tight_turn(), wide(), *high_step_gaits(), tucked()):
+    for gait in (build(False), build(), fast(), turn(), traction(), tight_turn(), wide(), *high_step_gaits(), tucked(), *demo_gaits()):
         filename = gait['id'].removeprefix('hardware-outward120-')+'.json'
         dest = Path(__file__).resolve().parents[1]/'gaits/forward120'/filename
         dest.write_text(json.dumps(gait,separators=(',',':'))+'\n',encoding='utf8',newline='\n')

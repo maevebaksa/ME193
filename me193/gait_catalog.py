@@ -38,6 +38,10 @@ WALKS = {
     'inverted-high-pivot': '29  Inverted high pivot',
     'inverted-arc': '30  Inverted arc',
     'inverted-tucked': '31  Inverted rear tuck',
+    'inverted-steady': '32  Inverted steady D',
+    'inverted-drive': '33  Inverted drive D',
+    'inverted-split': '34  Inverted split pivot',
+    'inverted-counter': '35  Inverted counter pivot',
 }
 
 

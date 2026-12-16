@@ -8,7 +8,7 @@ from me193.leg_coordinates import planar_fk
 from me193.robot.runtime import RobotRuntime
 from me193.robot.standing import standing_pose
 from me193.shared import sample_gait
-from scripts.build_inverted import high_step_gaits, build, path, fast, turn, traction, tight_turn, wide, tucked
+from scripts.build_inverted import high_step_gaits, build, path, fast, turn, traction, tight_turn, wide, tucked, demo_gaits
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -44,6 +44,8 @@ def test_d_reduces_peak_command_jerk():
     ('25  Inverted tight pivot', tight_turn(), 'turn'),
     ('26  Inverted wide D', wide(), 'forward'),
     ('31  Inverted rear tuck', tucked(), 'forward'),
+    *zip(['32  Inverted steady D','33  Inverted drive D','34  Inverted split pivot',
+          '35  Inverted counter pivot'],demo_gaits(),['forward','forward','turn','turn']),
 ])
 def test_inverted_stand_and_drive(label,expected,axis):
     cfg = json.loads((ROOT/'configs/robot-forward120.json').read_text())
@@ -84,7 +86,7 @@ def test_inverted_stand_and_drive(label,expected,axis):
         r.dispatch('manual',{'forward':1})
 
 
-@pytest.mark.parametrize('gait',[turn(),tight_turn()])
+@pytest.mark.parametrize('gait',[turn(),tight_turn(),*list(demo_gaits())[2:]])
 def test_pivot_mirrors_without_reversing_swing(gait):
     for i in range(90):
         t = i/90/gait['frequency_hz']
@@ -95,8 +97,9 @@ def test_pivot_mirrors_without_reversing_swing(gait):
                 assert left[end+'l'+joint] == pytest.approx(right[end+'r'+joint])
                 assert left[end+'r'+joint] == pytest.approx(right[end+'l'+joint])
     q = sample_gait(gait,(22/90)/gait['frequency_hz'],command='left')
-    assert planar_fk(q['fl_hip'],q['fl_knee'])[1] == pytest.approx(-.285)
-    assert planar_fk(q['fr_hip'],q['fr_knee'])[1] > -.282
+    ground = -gait['metadata']['stance_mm']/1000
+    assert planar_fk(q['fl_hip'],q['fl_knee'])[1] == pytest.approx(ground)
+    assert planar_fk(q['fr_hip'],q['fr_knee'])[1] > ground+.003
 
 
 @pytest.mark.parametrize('gait,depth', [(traction(),282), (wide(),280)])

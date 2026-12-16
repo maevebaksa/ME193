@@ -103,7 +103,8 @@ def test_all_active_gaits_have_new_model_and_match_generated_bundle():
     expected['inverted-traction']=traction()
     expected['inverted-tight']=tight_turn()
     expected['inverted-wide']=wide()
-    from scripts.build_inverted import high_step_gaits
+    from scripts.build_inverted import high_step_gaits, demo_gaits
+    expected.update({g["id"].removeprefix("hardware-outward120-"):g for g in demo_gaits()})
     expected.update({g['id'].removeprefix('hardware-outward120-'):g for g in high_step_gaits()})
     expected['inverted-pivot']=turn()
     expected['inverted-fast']=fast()
