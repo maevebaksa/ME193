@@ -45,7 +45,9 @@ def test_d_reduces_peak_command_jerk():
     ('26  Inverted wide D', wide(), 'forward'),
     ('31  Inverted rear tuck', tucked(), 'forward'),
     *zip(['32  Inverted steady D','33  Inverted drive D','34  Inverted split pivot',
-          '35  Inverted counter pivot'],demo_gaits(),['forward','forward','turn','turn']),
+          '35  Inverted counter pivot','36  Inverted glide D',
+          '37  Inverted low pivot','38  Inverted compact pivot','39  Inverted clear D'],
+         demo_gaits(),['forward','forward','turn','turn','forward','turn','turn','forward'],strict=True),
 ])
 def test_inverted_stand_and_drive(label,expected,axis):
     cfg = json.loads((ROOT/'configs/robot-forward120.json').read_text())
@@ -86,7 +88,7 @@ def test_inverted_stand_and_drive(label,expected,axis):
         r.dispatch('manual',{'forward':1})
 
 
-@pytest.mark.parametrize('gait',[turn(),tight_turn(),*list(demo_gaits())[2:]])
+@pytest.mark.parametrize('gait',[turn(),tight_turn(),*(g for g in demo_gaits() if g["metadata"].get("pivot_direction"))])
 def test_pivot_mirrors_without_reversing_swing(gait):
     for i in range(90):
         t = i/90/gait['frequency_hz']
@@ -204,3 +206,23 @@ def test_reverse_in_place_mid_swing():
         q = replay(i*.02,r.hardware.positions.copy())
         assert q == pytest.approx(history[45-i],abs=1e-7)
     assert r.phase_time == pytest.approx(.02)
+
+
+@pytest.mark.parametrize('index,depth_m', [(4,.267),(7,.264)])
+def test_glide_lifts_both_front_feet_early_with_trim_headroom(index,depth_m):
+    from me193.foot_diagnostics import apply_trims
+    g = list(demo_gaits())[index]
+    cfg = json.loads((ROOT/'configs/robot-forward120.json').read_text())
+    cfg['foot_lift_mm'] = dict.fromkeys(('fl','fr','rl','rr'), -4)
+    for leg,shift in [('fl',0.),('fr',.5)]:
+        def depth(phase):
+            q = sample_gait(g, ((phase+shift)%1)*.6)
+            return -planar_fk(q[leg+'_hip'],q[leg+'_knee'])[1]
+        assert depth(.54) < .2795
+        assert depth(.75) == pytest.approx(depth_m,abs=.0001)
+    for i in range(360):
+        q = sample_gait(g,i/360*.6)
+        apply_trims(cfg,q)
+        for leg in ('fl','fr','rl','rr'):
+            x,y = planar_fk(q[leg+'_hip'],q[leg+'_knee'])
+            assert x*x+(y-.002)**2 < .3031**2

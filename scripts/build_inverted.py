@@ -20,7 +20,7 @@ def path(t, stroke=50, lift=10, smooth=True, duty=.54):
     return x, lift*(4*u*(1-u))**3
 
 
-def pose(phase, depth=285, center=60, stroke=50, lift=10, smooth=True, pivot=False, shift=0, front_cut=0, high_step=False, inside=1., duty=.54, differential=False):
+def pose(phase, depth=285, center=60, stroke=50, lift=10, smooth=True, pivot=False, shift=0, front_cut=0, high_step=False, inside=1., duty=.54, differential=False, front_lift=0.):
     # Positive shift moves both contact paths aft in chassis coordinates.
     # Shorter front strokes reduce the drive demanded of slippery front tips.
     q = dict(arm_l=0., arm_r=0.)
@@ -46,6 +46,9 @@ def pose(phase, depth=285, center=60, stroke=50, lift=10, smooth=True, pivot=Fal
         else:
             sweep = stroke-front_cut if leg[0]=='f' else stroke
             x,up = path(t,sweep,lift,smooth,duty)
+        # Front lift begins at the diagonal handoff before horizontal reversal.
+        if front_lift and leg.startswith('f') and t >= .5:
+            up = front_lift * math.sin(math.pi*(t-.5)*2)**2
         h,k = planar_ik((center+outward_sign(leg)*(x-shift))/1000,(depth-up)/1000)
         q[leg+'_hip'],q[leg+'_knee'] = -h,-k
     return q
@@ -136,9 +139,17 @@ def demo_gaits():
                                    pivot=True,differential=True,inside=.5)),
         ('counter','Counter pivot',dict(center=36,stroke=60,lift=10,duty=.58,
                                        pivot=True,differential=True,inside=1.)),
+        ('glide','Glide D',dict(center=62,shift=-2,stroke=64,lift=8,front_lift=13)),
+        ('low-pivot','Low pivot',dict(center=36,stroke=64,lift=6,duty=.60,
+                                     pivot=True,differential=True,inside=1.)),
+        ('compact-pivot','Compact pivot',dict(center=27,stroke=64,lift=6,duty=.60,
+                                             pivot=True,differential=True,inside=1.)),
+        ('clear','Clear D',dict(center=62,shift=-2,stroke=64,lift=8,front_lift=16)),
     ):
         gait = build(period=.6,depth=280,**params)
         gait.update(id='hardware-outward120-inverted-'+slug,name='Inverted '+name)
+        if params.get('front_lift'):
+            gait['metadata']['min_trim_mm'] = -4
         yield validate_gait(gait)
 
 

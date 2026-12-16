@@ -237,3 +237,34 @@ def test_missing_feedback_while_slowed_does_not_count_idle_time(rig):
     assert not t.fault and t.factor==.5
     for _ in range(50):t.advance(.02)
     assert t.fault=='fr_hip'
+
+
+def test_strict_knee_priority_and_recovery(rig):
+    hw,t,port=rig
+    t.mode='strict'
+    assert set(t.order)==set(t.default_order)
+    assert [i for i,joint in enumerate(t.order) if joint=='fr_knee']==[0,3,6,9]
+    for i in range(12):
+        t.request(hw.positions,i*.02)
+        port.reply(110 if i==0 else 120)
+        t.collect(i*.02+.02)
+        t.advance(.02)
+        if i<6:
+            assert t.factor==.75
+    assert .75<t.factor<1 and not t.limits and len(t.samples)==8
+    for _ in range(20):
+        t.advance(.02)
+    assert t.factor==1 and not t.fault
+
+
+def test_strict_progressive_knee_error(rig):
+    _,t,_=rig
+    t.mode='strict'
+    for i,(delta,cap) in enumerate([(8,1),(9,.75),(13,.5),(16,.25)]):
+        t.observe('fr_knee',-delta,.06*i)
+        t.advance(.02)
+        assert t.factor==cap
+    for i in range(4,14):
+        t.observe('fr_knee',-17,.06*i)
+        t.advance(.02)
+    assert t.fault=='fr_knee'

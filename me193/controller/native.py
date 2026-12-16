@@ -357,7 +357,7 @@ class MissionControl(QWidget):
     def build_system(self):
         page=QWidget();body=QHBoxLayout(page);body.setContentsMargins(0,0,0,0);body.setSpacing(16)
         left,box=card();box.addWidget(label('Robot','heading'));self.ip=QLineEdit(getattr(self.backend,'host',self.prefs.get('ip','127.0.0.1')));self.port=number(getattr(self.backend,'port',self.prefs.get('port',19300)),1,65535);box.addLayout(row(self.ip,self.port));self.token=QLineEdit(getattr(self.backend,'token',os.environ.get('ME193_TOKEN','')));self.token.setEchoMode(QLineEdit.Password);self.token.setPlaceholderText('Pairing token · ME193_TOKEN');box.addWidget(self.token);box.addWidget(button('Connect',self.connect_robot,'primary'));self.demo_mode_button=button('Switch demo to motor setup',self.switch_demo_mode);self.demo_mode_button.setVisible(bool(self.config.get('_demo')));box.addWidget(self.demo_mode_button);box.addLayout(row(button('Reset E-stop',lambda:self.send('reset_estop')),button('Disarm',lambda:self.send('disarm'))));box.addStretch();box.addWidget(button('Assign motors',self.setup_dialog));box.addLayout(row(button('Calibrate joints',self.calibration_dialog),button('Foot trims',self.trim_dialog)));box.addWidget(button('Servo diagnostics',self.diagnostics_dialog));self.tracking_choice=InlineChoice(self)
-        for mode in ('warning','stop','adaptive'):
+        for mode in ('warning','stop','adaptive','strict'):
             self.tracking_choice.addItem('Watchdog: '+mode.capitalize(),mode)
         self.tracking_choice.setEnabled(False)
         self.tracking_choice.setText('Watchdog unavailable')
@@ -633,7 +633,13 @@ class MissionControl(QWidget):
             self.send('tracking_mode',{'mode':mode})
 
     def telemetry_dialog(self):
-        d,box=self.dialog('Robot telemetry');text=QPlainTextEdit();text.setReadOnly(True);text.setPlainText(json.dumps(getattr(self,'telemetry',{}),indent=2));text.setMinimumHeight(250);box.addWidget(text);d.open()
+        d,box=self.dialog('Robot telemetry')
+        samples=getattr(self,'telemetry',{}).get('tracking',{}).get('samples',{})
+        if 'fr_knee' in samples:
+            peak=samples['fr_knee'].get('peak_excess_deg')
+            if peak is not None:
+                box.addWidget(label(f'FR knee peak excess  {peak:.1f} deg'))
+        text=QPlainTextEdit();text.setReadOnly(True);text.setPlainText(json.dumps(getattr(self,'telemetry',{}),indent=2));text.setMinimumHeight(250);box.addWidget(text);d.open()
     def diagnostics_dialog(self):
         electrical=self.config.get('model_id') in ('me193-hardware-forward120-v1','me193-hardware-outward120-v2')
         d,box=self.dialog('Individual servo positioning');enable=QCheckBox('Enable manual positioning');box.addWidget(enable)
@@ -898,7 +904,7 @@ class MissionControl(QWidget):
             warning='Position checks delayed'
         elif tracking.get('factor',1.)<1.:
             joint=(tracking.get('limiting_joint') or 'recovering').upper()
-            warning=f"Adaptive | {joint} | {tracking['factor']:.0%} of set speed"
+            warning=f"{tracking.get('mode','adaptive').capitalize()} | {joint} | {tracking['factor']:.0%} of set speed"
         self.tracking_warning.setText(warning)
         script=telemetry.get('script',{})
         self.pause_cycle.setVisible(bool(telemetry.get('armed') and (script.get('active') in ('forward','backward') or script.get('remaining'))))

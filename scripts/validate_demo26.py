@@ -20,17 +20,21 @@ SHAPES = {
     33: dict(WIDE, lift=9, duty=.62),
     34: dict(PIVOT, inside=.5),
     35: dict(PIVOT, inside=1.),
+    36: dict(WIDE, center=62, shift=-2, front_lift=13, lift=8),
+    37: dict(PIVOT, stroke=64, duty=.60, lift=6, inside=1.),
+    38: dict(PIVOT, stroke=64, duty=.60, lift=6, inside=1., center=27),
+    39: dict(WIDE, center=62, shift=-2, front_lift=16, lift=8),
 }
 
 
 def evaluate(task):
     number, direction, model, fit = task
     kp, kd, mu, front = model
-    series = []
+    series, loads = [], []
     result = simulate(**SHAPES[number], period=.6, cycles=(12 if fit else 10)/1.2,
                       mu=mu, front_mu=front, gains=(kp,kd), replay=True, imu=fit,
                       turn=direction, scale=.5, filtered=series if fit else None,
-                      trace=None if fit else series, save=False)
+                      trace=None if fit else series, load_trace=loads, save=False)
     # Exclude the first and last seconds. Use the synthetic IMU for fitting
     # and the physical body frame for the leveling-off simulation comparisons.
     _, roll, pitch, rate = np.array(series)[100:-100].T
@@ -38,6 +42,11 @@ def evaluate(task):
                peak_tilt=result['peak_tilt'], cm_s=result['cm_s'],
                drift_cm=result['drift_cm'], yaw_deg=result.get('yaw_deg'),
                roll_std_deg=float(roll.std()))
+    if not direction:
+        t, phase, fr, fl = np.array(loads).T
+        for leg, ph, force in [('fr',phase,fr), ('fl',(phase+.5)%1,fl)]:
+            mid = (t>1) & (ph>.64) & (ph<.86)
+            row[leg+'_mid_swing_loaded_fraction'] = float((force[mid]>1).mean()) if mid.any() else None
     if fit and np.isfinite(roll).all():
         spectrum = np.fft.rfft((roll-roll.mean())*np.hanning(len(roll)),10000)
         hz = np.argmax(abs(spectrum))*.01
@@ -57,7 +66,7 @@ if __name__ == '__main__':
         tasks = [(26,None,model,True) for model in grid]
     else:
         tasks = [(n,d,m,False) for n in SHAPES
-                 for d in (['left','right'] if n in (34,35) else [None]) for m in MODELS]
+                 for d in (['left','right'] if n in (34,35,37,38) else [None]) for m in MODELS]
     with ProcessPoolExecutor(args.workers) as pool:
         for row in pool.map(evaluate,tasks):
             print(json.dumps(row,allow_nan=False),flush=True)

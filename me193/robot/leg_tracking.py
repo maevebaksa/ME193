@@ -5,11 +5,20 @@ import os
 
 
 class LegTracking:
-    MODES = ('warning', 'stop', 'adaptive')
+    MODES = ('warning', 'stop', 'adaptive', 'strict')
 
     # Four front joints twice per sweep, all four rear joints once.
-    order = ('fr_knee','fl_knee','rr_knee','fr_hip','fl_hip','rl_knee',
+    default_order = ('fr_knee','fl_knee','rr_knee','fr_hip','fl_hip','rl_knee',
              'fr_knee','fl_knee','rr_hip','fr_hip','fl_hip','rl_hip')
+
+    # Same bus budget. In Strict mode poll the labeled FR knee every
+    # third tick and retain all eight joints in the twelve-tick sweep.
+    strict_order = ('fr_knee','fl_knee','rr_knee','fr_knee','fl_hip','rl_knee',
+                    'fr_knee','fl_knee','rr_hip','fr_knee','fr_hip','rl_hip')
+
+    @property
+    def order(self):
+        return self.strict_order if self.mode == 'strict' else self.default_order
 
     def __init__(self, port, joints):
         self.port = port
@@ -21,6 +30,7 @@ class LegTracking:
         self.reset()
 
     def reset(self):
+        self.index = 0
         self.pending = None
         self.history.clear()
         self.strikes = {}
@@ -43,18 +53,22 @@ class LegTracking:
         self.unconfirmed[name] = 0.
         error = abs(error)
         self.strikes[name] = self.strikes.get(name,0)+1 if error>15 else 0
-        if self.mode != 'adaptive':
+        if self.mode not in ('adaptive','strict'):
             if self.strikes[name]>=3:
                 if self.mode=='stop':
                     self.fault = name
                 else:
                     self.warning, self.warning_until = name, now+1.5
             return
+        strict = self.mode == 'strict' and name == 'fr_knee'
+        if strict and error > 8:
+            cap = .25 if error > 15 else .5 if error > 12 else .75
+            self.limits[name] = min(cap,self.limits.get(name,1.))
         self.lag_count[name] = self.lag_count.get(name,0)+1 if error>10 else 0
         self.good_count[name] = self.good_count.get(name,0)+1 if error<=6 else 0
         if error>15:
             since = self.severe_since.setdefault(name,now)
-            if now-since>=1.5 and self.strikes[name]>=3:
+            if now-since>=(.5 if strict else 1.5) and self.strikes[name]>=3:
                 self.fault = name
         else:
             self.severe_since.pop(name,None)
@@ -66,7 +80,7 @@ class LegTracking:
             self.limits.pop(name,None)
 
     def advance(self, dt, walking=True):
-        if self.mode != 'adaptive':
+        if self.mode not in ('adaptive','strict'):
             return
         for name in self.limits:
             # Intentional pauses do not produce position requests.

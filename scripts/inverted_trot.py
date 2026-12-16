@@ -93,7 +93,7 @@ def clearance(m):
 
 
 
-def simulate(period=.9, cycles=6, mu=.6, front_mu=None, video=False, audit=False, shell=False, original=False, replay=False, imu=False, turn=None, backward=False, scale=1., trace=None, gains=None, filtered=None, save=True, **shape):
+def simulate(period=.9, cycles=6, mu=.6, front_mu=None, video=False, audit=False, shell=False, original=False, replay=False, imu=False, turn=None, backward=False, scale=1., trace=None, gains=None, filtered=None, knee_trace=None, load_trace=None, strict=False, save=True, **shape):
     shape = dict({'depth':285,'center':60,'stroke':50,'lift':10},**shape)
     shape['smooth'] = not original
     if turn:
@@ -113,6 +113,8 @@ def simulate(period=.9, cycles=6, mu=.6, front_mu=None, video=False, audit=False
                 gait = installed
                 break
         controller = Replay(gait,scale)
+        if strict:
+            controller.runtime.tracking.mode = "strict"
         if turn:
             controller.runtime.dispatch('manual',{'turn':-1 if turn=='left' else 1})
         if backward:
@@ -137,6 +139,7 @@ def simulate(period=.9, cycles=6, mu=.6, front_mu=None, video=False, audit=False
     frames = [pose(i/100,**shape) for i in range(100)]
     names = list(frames[0])
     ids = np.array([m.actuator(n).id for n in names])
+    fr = names.index("fr_knee")
     joints = m.actuator_trnid[ids,0]
     qs,vs = m.jnt_qposadr[joints],m.jnt_dofadr[joints]
     # Map the nominal hardware limits continuously across the CAD angle wrap.
@@ -163,6 +166,8 @@ def simulate(period=.9, cycles=6, mu=.6, front_mu=None, video=False, audit=False
     d.qpos[3:7] = [0,1,0,0]
     d.ctrl[ids] = d.qpos[qs] = command(0)
     tips = {m.geom(l+'_shank_contact').id for l in LEGS}
+    fl_tip = m.geom("fl_shank_contact").id
+    fr_tip = m.geom("fr_shank_contact").id
     front = {m.geom(l+'_shank_contact').id for l in ('fl','fr')}
     impulse = np.zeros(2)
     sliding = np.zeros(2)
@@ -230,14 +235,20 @@ def simulate(period=.9, cycles=6, mu=.6, front_mu=None, video=False, audit=False
         # Sample post-solve normal load and tangential contact velocity.
         # Weight by force to exclude swinging feet and grazing contacts.
         if i%5 == 0:
+            fr_load = fl_load = 0.
             for ci,c in enumerate(d.contact):
                 tip = c.geom2 if c.geom1==floor else c.geom1 if c.geom2==floor else -1
                 if tip not in tips: continue
                 mujoco.mj_contactForce(m,d,ci,force)
                 mujoco.mj_jac(m,d,jac,None,c.pos,m.geom_bodyid[tip])
+                if tip == fl_tip: fl_load += force[0]
+                if tip == fr_tip: fr_load += force[0]
                 group = 0 if tip in front else 1
                 impulse[group] += force[0]*.005
                 sliding[group] += force[0]*.005*np.linalg.norm(jac[:2]@d.qvel)
+            if load_trace is not None:
+                phase = controller.runtime.phase_time/nominal if replay else t/period
+                load_trace.append((t,(phase+.5)%1,fr_load,fl_load))
         if i==settle: start = d.subtree_com[base].copy()
         yaw.append(math.atan2(d.xmat[base,3],d.xmat[base,0]))
         tilt.append(math.degrees(math.acos(np.clip(-d.xmat[base,8],-1,1))))
@@ -246,6 +257,8 @@ def simulate(period=.9, cycles=6, mu=.6, front_mu=None, video=False, audit=False
             pitch = math.degrees(math.asin(np.clip(-d.xmat[base,6], -1, 1)))
             trace.append((t, roll[-1], pitch, math.degrees(d.qvel[3])))
         height.append(d.xpos[base,2])
+        if knee_trace is not None:
+            knee_trace.append((d.actuator_force[ids[fr]],d.ctrl[ids[fr]]-d.qpos[qs[fr]],d.qvel[vs[fr]]))
         torque.append(abs(d.actuator_force[ids]).max())
         saturated += int(np.any((limits>0)&(abs(d.actuator_force[ids])>=limits-1e-6)))
         if audit and (i-settle)%100==0 and t<period: check(d)

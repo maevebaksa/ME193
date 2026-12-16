@@ -204,7 +204,7 @@ def test_deck_pairs_walk_and_turn(window,app):
         w.on_completed(kind,dict(telemetry=r.telemetry()))
         assert not r.steps
     select(w.gait_choice,'inverted-d')
-    assert len(w.pivot_choice.items)==7
+    assert len(w.pivot_choice.items)==9
     select(w.pivot_choice,'inverted-pivot')
     select(w.gait_choice,'inverted-fast')
     app.processEvents()
