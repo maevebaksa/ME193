@@ -130,3 +130,39 @@ def test_linux_imu_registers_and_units(monkeypatch,identity):
     acc,gyro=sensor.sample()
     assert acc[2]==pytest.approx(-9.80665,abs=.01)
     assert gyro==pytest.approx((math.radians(8.75),math.radians(-8.75),0))
+
+
+def startup(samples):
+    from types import SimpleNamespace
+    reader=Reader([1,-2,-3])
+    data=iter(samples)
+    reader.done=SimpleNamespace(wait=lambda _: next(done))
+    done=iter([False]*len(samples)+[True])
+    reader.collect(SimpleNamespace(sample=lambda:next(data)))
+    return reader
+
+
+def test_startup_preserves_real_tilt_and_recovers_after_motion():
+    tilt=math.radians(12)
+    acc=(0,-9.807*math.sin(tilt),-9.807*math.cos(tilt))
+    still=(acc,(.01,0,0))
+    moving=(acc,(.2,0,0))
+    assert 'gyro' in startup([moving]).state
+    assert '10/60' in startup([still]*59+[moving]+[still]*10).state
+    r=startup([moving]+[still]*61)
+    assert r.state=='ready'
+    assert r.sample[1]==pytest.approx(tilt)
+    assert r.sample[2]==pytest.approx(0.)
+
+
+@pytest.mark.parametrize('acc,reason',[
+    ((0,0,9.807),'Z axis'), ((0,0,0),'acceleration'), ((0,-5,-8.5),'reduce tilt')])
+def test_startup_reports_blocker(acc,reason):
+    r=startup([(acc,(0,0,0))]*100)
+    assert reason in r.state and r.sample is None
+
+
+def test_startup_rejects_vibration_then_recovers():
+    vibrating=[((x,0,-9.807),(0,0,0)) for x in (.3,-.3)]*30
+    assert 'vibration' in startup(vibrating).state
+    assert startup(vibrating+[((0,0,-9.807),(0,0,0))]*61).state=='ready'

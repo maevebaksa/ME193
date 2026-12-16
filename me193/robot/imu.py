@@ -1,6 +1,7 @@
 """LSM6DSOX tilt in the inverted walking frame (+X forward, +Y left, +Z up)."""
 import math
 import ctypes as c
+from collections import deque
 import threading
 import time
 
@@ -152,22 +153,49 @@ class Reader:
             print(self.state,flush=True)
 
     def collect(self, device):
-        self.state = 'hold still and level'
+        self.state = 'waiting for stationary samples'
         filt = Complementary()
-        stationary = []
+        stationary = deque(maxlen=60)
+        bias = None
         while not self.done.wait(.01):
             t = time.monotonic()
             acceleration, angular_rate = device.sample()
             acc = self.transform(acceleration)
             gyro = self.transform(angular_rate)
-            if len(stationary)<100:
-                if math.dist(acc,(0,0,9.807)) > .85 or math.hypot(*gyro) > .06:
+            if bias is None:
+                # Calibrate only gyro bias. Gravity still defines absolute tilt.
+                ax,ay,az = acc
+                gravity = math.hypot(*acc)
+                roll = math.atan2(ay,az)
+                pitch = math.atan2(-ax,math.hypot(ay,az))
+                angles = f'roll {math.degrees(roll):+.1f}, pitch {math.degrees(pitch):+.1f} deg'
+                speed = math.hypot(*gyro)
+                reason = None
+                if abs(gravity-9.807) > .85:
+                    reason = f'unsteady acceleration {gravity/9.807:.2f} g'
+                elif az <= 0:
+                    reason = f'check inverted mount and Z axis (Z {az/9.807:+.2f} g)'
+                elif max(abs(roll),abs(pitch)) > .35:
+                    reason = 'reduce tilt below 20 deg | '+angles
+                elif speed > .06:
+                    reason = f'hold still | gyro {math.degrees(speed):.1f} deg/s'
+                if reason:
                     stationary.clear()
+                    self.state = reason
                     continue
-                stationary.append(gyro)
-                if len(stationary)==100:
-                    bias = tuple(sum(v)/100 for v in zip(*stationary))
-                continue
+                stationary.append((acc,gyro))
+                self.state = f'calibrating {len(stationary)}/{stationary.maxlen} | '+angles
+                if len(stationary) < stationary.maxlen:
+                    continue
+                # Reject drift and vibration even when the mean looks steady.
+                n = len(stationary)
+                mean = tuple(sum(axis)/n for axis in zip(*(a for a,g in stationary)))
+                offset = tuple(sum(axis)/n for axis in zip(*(g for a,g in stationary)))
+                if (sum(math.dist(a,mean)**2 for a,g in stationary) > n*.12**2 or
+                        sum(math.dist(g,offset)**2 for a,g in stationary) > n*.015**2):
+                    self.state = 'vibration detected | rest on a steady surface'
+                    continue
+                bias = offset
             self.sample = filt.update(t,acc,tuple(g-b for g,b in zip(gyro,bias)))
             self.state = 'ready' if self.sample else 'outside tilt range'
 

@@ -20,7 +20,7 @@ sudo raspi-config nonint do_i2c 0
 
 The example assumes the board's X points forward, Y points right and Z points down **when the robot is inverted**. The three arguments select which signed sensor axes point forward, left and up in the walking orientation. For X forward, Y left, Z up use 1 2 3. Both accelerometer and gyro use the same right-handed mapping. The driver probes 0x6A then 0x6B.
 
-Hold the inverted chassis level and motionless through 100 samples at startup. Once ready, lift the left side to check for positive roll, then lower the nose to check for positive pitch. Check both signs and verify it returns near zero. Stop the diagnostic with Ctrl+C. If the device is offline, check the I2C bus, user permissions and chip marking. A LIS3MDL alone cannot provide tilt.
+Rest the inverted chassis motionless for 60 samples (about 0.6 seconds). The Pi estimates only gyro bias and keeps the actual gravity reference. Roll and pitch must each be within about 20 degrees. The IMU panel reports progress, tilt, a reversed Z axis, acceleration, gyro motion or vibration. Calibration retries automatically. Once ready, lift the left side to check for positive roll, then lower the nose to check for positive pitch. Check both signs and verify it returns near zero. Stop the diagnostic with Ctrl+C. If the device is offline, check the I2C bus, user permissions and chip marking. A LIS3MDL alone cannot provide tilt.
 
 ## First walk
 
