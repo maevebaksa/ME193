@@ -10,7 +10,7 @@ from pathlib import Path
 import time
 from collections import OrderedDict
 
-from me193.shared import sample_gait, validate_gait, LOGICAL_SERVO_IDS
+from me193.shared import sample_gait, validate_gait, LOGICAL_SERVO_IDS, LEG_JOINTS
 from me193.gait_catalog import INVERTED_IDS, can_pair, fingerprint, fixed_foot_catalog
 from me193.foot_diagnostics import LEGS, MODEL_ID, apply_trims
 from .ble import BeaconScanner
@@ -272,6 +272,16 @@ class RobotRuntime:
             self.calibration_released = True
             self.calibration_reading = dict(saved_all=False)
             return
+        if kind == 'servo_calibration_reset_legs':
+            if self.armed or self.setup or not set(LEG_JOINTS).issubset(self.config['joints']):
+                raise ValueError('Disarm the configured robot before resetting leg offsets')
+            expected = payload.get('expected_zero_deg')
+            if not isinstance(expected, dict) or set(expected) != set(LEG_JOINTS):
+                raise ValueError('Reload all eight leg centers before resetting')
+            self.persist_servo_centers(dict.fromkeys(LEG_JOINTS, 120.), expected)
+            self.calibration_released = False
+            self.calibration_reading = {}
+            return
         if kind == 'servo_calibration_capture_all':
             if self.armed or not self.calibration_released:
                 raise ValueError('Release all motors before saving straight positions')
@@ -324,6 +334,10 @@ class RobotRuntime:
                     raise ValueError('Calibration target exceeds configured physical travel')
                 targets[name] = max(joint['min_rad'], min(joint['max_rad'], target))
             duration = 3000 if len(names)>1 else 1000
+            if any(name in LEG_JOINTS for name in names):
+                self.inverted_ready = False
+                self.phase_time = 0.
+                self.trot_entry = None
             self.hardware.move(targets, duration_ms=duration)
             self.calibration_move_until = self.clock()+duration/1000
             self.calibration_reading = dict(joint=names[0] if len(names)==1 else None,

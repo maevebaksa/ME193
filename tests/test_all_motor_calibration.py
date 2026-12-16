@@ -1,5 +1,6 @@
 import copy
 import json
+import math
 from pathlib import Path
 from unittest.mock import Mock
 import pytest
@@ -58,3 +59,62 @@ def test_real_torque_read_is_fresh():
     h=LX16Hardware.__new__(LX16Hardware);h.servos={'arm_r':Mock()}
     h.torque_enabled('arm_r')
     h.servos['arm_r'].is_torque_enabled.assert_called_once_with(poll_hardware=True)
+
+
+def test_reset_all_eight_leg_offsets_preserves_arm_trims_and_travel(robot,monkeypatch):
+    r,p=robot
+    r.config['foot_lift_mm']=dict(fl=1.5,fr=-2,rl=0,rr=2)
+    centers={name:118+i*.72 for i,name in enumerate(r.config['joints'])}
+    r.persist_servo_centers(centers,expected(r))
+    before=copy.deepcopy(r.config)
+    save=Mock(wraps=r.save_config);monkeypatch.setattr(r,'save_config',save)
+    legs={name:v for name,v in centers.items() if not name.startswith('arm_')}
+    r.dispatch('servo_calibration_reset_legs',{'expected_zero_deg':legs})
+    assert not r.armed and not r.telemetry()['calibration']['released']
+    assert len(legs)==8 and json.loads(p.read_text())==r.config
+    for name in legs:
+        joint=r.config['joints'][name]
+        assert joint['zero_deg']==120
+        for key in ('id','direction'):
+            assert joint[key]==before['joints'][name][key]
+        for key in ('min_rad','max_rad'):
+            assert 120+joint['direction']*math.degrees(joint[key])==pytest.approx(
+                centers[name]+joint['direction']*math.degrees(before['joints'][name][key]))
+    for name in ('arm_l','arm_r'):
+        assert r.config['joints'][name]==before['joints'][name]
+    assert r.config['foot_lift_mm']==before['foot_lift_mm']
+    save.assert_called_once();r.hardware.move.assert_not_called();r.hardware.arm.assert_not_called()
+
+
+@pytest.mark.parametrize('failure',['armed','setup','stale','missing','extra_arm','disk'])
+def test_reset_legs_rejects_invalid_requests_without_partial_changes(robot,monkeypatch,failure):
+    r,p=robot
+    r.persist_servo_center('fl_hip',124,120)
+    before=copy.deepcopy(r.config);raw=p.read_bytes();positions=dict(r.hardware.positions)
+    legs={name:v for name,v in expected(r).items() if not name.startswith('arm_')}
+    if failure=='armed':r.armed=True
+    elif failure=='setup':r.setup=True
+    elif failure=='stale':legs['rr_knee']+=1
+    elif failure=='missing':del legs['fl_knee']
+    elif failure=='extra_arm':legs['arm_l']=120
+    else:monkeypatch.setattr(r,'save_config',Mock(side_effect=OSError()))
+    with pytest.raises(ValueError):r.dispatch('servo_calibration_reset_legs',{'expected_zero_deg':legs})
+    assert r.config==before and p.read_bytes()==raw and r.hardware.positions==positions
+    r.hardware.move.assert_not_called();r.hardware.arm.assert_not_called()
+
+
+def test_move_all_to_absolute_120_preserves_calibration_and_invalidates_stand(robot):
+    r,p=robot
+    centers={name:116+i*.72 for i,name in enumerate(r.config['joints'])}
+    r.persist_servo_centers(centers,expected(r))
+    before=p.read_bytes()
+    r.dispatch('arm',{})
+    r.inverted_ready=True
+    r.dispatch('servo_calibration_move',dict(joints=list(centers),raw_deg=120))
+    r.hardware.move.assert_called_once()
+    targets=r.hardware.move.call_args.args[0]
+    assert len(targets)==10 and r.hardware.move.call_args.kwargs=={'duration_ms':3000}
+    for name,joint in r.config['joints'].items():
+        assert joint['zero_deg']+joint['direction']*math.degrees(targets[name])==pytest.approx(120)
+    assert r.telemetry()['calibration']['busy'] and not r.inverted_ready
+    assert expected(r)==centers and p.read_bytes()==before

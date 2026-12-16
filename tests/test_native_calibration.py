@@ -1,7 +1,7 @@
-"""Two-action calibration releases motors and captures all measured offsets."""
+"""Steam Deck joint calibration controls and telemetry."""
 import copy
 import math
-from test_native_controller import app, window
+from test_native_controller import app, window, find_button
 
 
 def state(widget,released=False,armed=False,saved=False):
@@ -10,12 +10,15 @@ def state(widget,released=False,armed=False,saved=False):
             'calibration':{'released':released,'saved_all':saved}}
 
 
-def test_dialog_has_only_release_and_save_actions(window):
+def test_dialog_has_explicit_calibration_actions_and_opens_without_motion(window):
     from PySide6.QtWidgets import QPushButton,QCheckBox
     widget,backend=window;widget.calibration_dialog()
     labels=[b.text() for b in widget.calibration_panel.findChildren(QPushButton)]
     assert 'Release all motors' in labels and 'Save all straight positions' in labels
-    assert not any('120' in label or 'Jog' in label or 'Read' in label for label in labels)
+    assert {'Show offsets','Reset leg offsets to 0°','Move all 10 servos to 120°'} <= set(labels)
+    assert not any('Jog' in label or 'Read' in label for label in labels)
+    assert not widget.calibration_reset_button.isEnabled()
+    assert not widget.calibration_move_button.isEnabled()
     assert not widget.calibration_panel.findChildren(QCheckBox)
     assert not widget.calibration_capture_button.isEnabled()
     assert all(kind=='manual' and not any(payload.values()) for kind,payload in backend.calls)
@@ -96,3 +99,77 @@ def test_trim_panel_and_lift_list(window):
     [b for b in buttons if b.text()=='+0.5'][1].click()
     next(b for b in buttons if b.text()=='Save foot trims').click()
     assert backend.calls[-1]==('foot_lift_mm',dict(fl=0,fr=1,rl=0,rr=0))
+
+
+def test_offsets_are_read_only_signed_and_follow_pi_telemetry(window):
+    widget,backend=window
+    telemetry=state(widget,armed=True)
+    joints=telemetry['setup']['assignments']
+    joints['fl_hip'].update(id=11,zero_deg=123.12,direction=-1)
+    joints['arm_r']['zero_deg']=117.5
+    widget.on_telemetry(telemetry);widget.calibration_dialog()
+    before=list(backend.calls)
+    find_button(widget.calibration_panel,'Show offsets').click()
+    assert len(widget.offset_rows)==10
+    assert [cell.text() for cell in widget.offset_rows['fl_hip']]==['11','123.12°','+3.12°']
+    assert widget.offset_rows['arm_r'][2].text()=='-2.50°'
+    assert widget.offset_rows['fl_hip'][2].isVisible()
+    joints['fl_hip']['zero_deg']=120
+    widget.on_telemetry(telemetry)
+    assert widget.offset_rows['fl_hip'][2].text()=='+0.00°'
+    widget.on_connected(False)
+    assert all(cell.text()=='—' for cells in widget.offset_rows.values() for cell in cells)
+    find_button(widget.calibration_panel,'Back to calibration').click()
+    assert not widget.offset_rows['fl_hip'][2].isVisible()
+    assert backend.calls==before
+
+
+def test_leg_reset_requires_confirmation_and_uses_disarmed_snapshot(window):
+    widget,backend=window;widget.calibration_dialog()
+    widget.on_telemetry(state(widget,armed=True))
+    assert not widget.calibration_reset_button.isEnabled()
+    telemetry=state(widget)
+    joints=telemetry['setup']['assignments']
+    joints['fl_hip']['zero_deg']=123
+    widget.on_telemetry(telemetry)
+    before=list(backend.calls)
+    widget.calibration_reset_button.click()
+    find_button(widget.overlays[-1],'Cancel').click()
+    assert backend.calls==before
+    widget.calibration_reset_button.click()
+    joints['fl_hip']['zero_deg']=121
+    widget.on_telemetry(telemetry)
+    find_button(widget.overlays[-1],'Confirm reset').click()
+    expected={name:j['zero_deg'] for name,j in joints.items() if not name.startswith('arm_')}
+    expected['fl_hip']=123
+    assert backend.calls[len(before):]==[('servo_calibration_reset_legs',{'expected_zero_deg':expected})]
+    assert not widget.calibration_reset_button.isEnabled()
+    widget.on_failed('servo_calibration_reset_legs','Center changed')
+    assert widget.calibration_reset_button.isEnabled()
+    assert 'Center changed' in widget.calibration_feedback.text()
+
+
+def test_move_all_requires_confirmation_and_armed_idle_robot(window):
+    widget,backend=window;widget.calibration_dialog()
+    for telemetry in (state(widget),dict(state(widget,armed=True),bus_ready=False),
+                      dict(state(widget,armed=True),script={'active':'wait'})):
+        widget.on_telemetry(telemetry)
+        assert not widget.calibration_move_button.isEnabled()
+    telemetry=state(widget,armed=True)
+    widget.on_telemetry(telemetry)
+    widget.calibration_move_button.click()
+    widget.on_telemetry(state(widget))
+    assert widget.overlays[-1]==widget.calibration_panel
+    widget.on_telemetry(telemetry)
+    widget.calibration_move_button.click()
+    assert not any(kind.startswith('servo') or kind=='arm' for kind,_ in backend.calls)
+    find_button(widget.overlays[-1],'Confirm move').click()
+    kind,payload=backend.calls[-1]
+    assert kind=='servo_calibration_move' and payload['raw_deg']==120
+    assert len(payload['joints'])==10 and set(payload['joints'])==set(widget.config['joints'])
+    assert not widget.calibration_move_button.isEnabled()
+    telemetry['calibration']['busy']=True
+    widget.on_completed(kind,{'telemetry':telemetry})
+    assert not widget.calibration_move_button.isEnabled()
+    widget.on_telemetry(state(widget,armed=True))
+    assert widget.calibration_move_button.isEnabled()

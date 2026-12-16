@@ -7,6 +7,7 @@ import re
 LOGICAL_SERVO_IDS = {'fl_hip':11, 'fl_knee':12, 'fr_hip':21, 'fr_knee':22,
                     'rl_hip':31, 'rl_knee':32, 'rr_hip':41, 'rr_knee':42,
                     'arm_l':51, 'arm_r':52}
+LEG_JOINTS = tuple(name for name in LOGICAL_SERVO_IDS if name.endswith(('_hip', '_knee')))
 
 def finite(value, name, low, high):
     if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or not low <= value <= high:

@@ -1,10 +1,25 @@
-ME193 manual straight-position calibration
+ME193 joint calibration
 
 Keep servo power on. Support the body with the legs and arm clear.
 Update the Deck application and Pi software, then open System > Calibrate joints.
 
-1. Press Release all motors. The Pi stops playback, disables torque, and checks
-   torque is off on all ten motors. It does not command any new joint position.
+Show offsets displays each servo ID, saved center, and signed offset in degrees.
+The offset is the saved center minus 120 degrees, even for reversed servos.
+These values come from the Pi configuration. They are independent of foot trims.
+
+Reset leg offsets to 0° requires a disarmed robot. Confirm to set the eight hip
+and knee centers to 120 degrees in one save. This leaves both arm centers and
+all foot trims unchanged. No servo moves. Use System > Foot trims to adjust feet.
+
+Move all 10 servos to 120° requires Drive > Arm and paused motion. Confirm only
+with all legs and the arm clear. The Pi commands all ten servos to the absolute
+120-degree position over three seconds, regardless of software offsets. This
+saves nothing. Use the appropriate Stand before walking again.
+
+Optional manual straight-position calibration
+
+1. Press Release all motors. The Pi stops playback and requests torque off on
+   all ten motors. Check that the joints move freely before adjusting them.
 2. Straighten the links by hand: each knee continues in line with its upper link,
    and each hip points outward in its reference plane. Straighten the arm too.
 3. Press Save all straight positions. The Pi reads all ten actual servo angles
