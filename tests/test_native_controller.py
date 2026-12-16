@@ -610,20 +610,26 @@ def test_custom_caps_keep_presets(window,turn):
 
 
 def test_sound_settings_saved_and_muted(window):
-    from PySide6.QtWidgets import QSpinBox,QCheckBox
+    from PySide6.QtWidgets import QSpinBox,QDoubleSpinBox,QCheckBox
     w,b=window
     w.audio_button.click()
     panel=w.overlays[-1]
     assert len(panel.findChildren(QCheckBox))==7
     assert len([x for x in panel.findChildren(QPushButton) if x.text()=='Test'])==5
     speed,turn,tilt=panel.findChildren(QSpinBox)
+    delay,feedback=panel.findChildren(QDoubleSpinBox)
+    assert (tilt.value(),delay.value(),feedback.value())==(20,.1,1.)
+    delay.stepUp()
+    feedback.setValue(2.5)
     turn.setValue(72)
     speed.setValue(61)
     tilt.setValue(18)
     find_button(panel,'Save').click()
     cfg=w.load('audio.json',{})
     assert cfg['bmw_pct']==61 and cfg['bmw_turn_pct']==72 and cfg['daf_deg']==18
+    assert cfg['tilt_delay_s']==.2 and cfg['feedback_delay_s']==2.5
     w.audio_button.click()
+    assert [v.value() for v in w.overlays[-1].findChildren(QDoubleSpinBox)]==[.2,2.5]
     find_button(w.overlays[-1],'Mute all').click()
     assert not w.audio.settings['enabled'] and not w.load('audio.json',{})['enabled']
 
@@ -691,7 +697,7 @@ def test_live_audio_panel_receives_tracking_and_tilt(window,monkeypatch):
     monkeypatch.setattr(time,'monotonic',lambda:now[0])
     for now[0] in (1.,1.2,1.4):
         b.telemetry.emit(dict(armed=True,imu=dict(gravity_tilt_deg=26),tracking=dict(factor=.5,limiting_joint='fr_knee')))
-    assert m.play.call_args_list==[call('limited',warning=True),call('daf',loop=True),call('unstable')]
+    assert m.play.call_args_list==[call('limited',warning=True),call('daf',loop=True),call('unstable',warning=True)]
     w.overlays[-1].reject()
 
 

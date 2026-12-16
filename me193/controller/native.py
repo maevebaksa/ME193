@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, 
 from .wifi import DIRECT_IP, WifiMonitor
 from me193.robot.hardware import ARM_DEFAULTS
 from me193.robot.standing import DANCE_26
-from .audio_notices import AudioNotices, Mixer
+from .audio_notices import AudioNotices, DELAY_RANGES, Mixer
 from .theme import STYLE, label, button, row, card, number, InlinePanel, InlineChoice, Pad, MaterialSlider, TouchButton
 from me193.foot_diagnostics import LEGS, MODEL_ID
 from me193.gait_catalog import INVERTED_IDS, can_pair, compatible, fingerprint, fixed_foot_catalog
@@ -349,6 +349,18 @@ class MissionControl(QWidget):
         def preview(key):
             if self.audio.mixer:
                 self.audio.mixer.preview(key)
+        def delay(key,title):
+            field=number(cfg[key],*DELAY_RANGES[key],decimals=1)
+            field.setSuffix(' s')
+            field.setButtonSymbols(field.ButtonSymbols.NoButtons)
+            field.setFixedWidth(104)
+            fields[key]=field
+            line=row(label(title))
+            line.addStretch()
+            line.addWidget(button('−',field.stepDown))
+            line.addWidget(field)
+            line.addWidget(button('+',field.stepUp))
+            box.addLayout(line)
         for key,title in [('bmw','BMW walk / reverse'),('bmw_turn','BMW left / right'),('daf','DAF tilt loop'),('stall','DAF red on lag / stall'),('fall','SpongeBob fail')]:
             line=row(check(key,title))
             line.addStretch()
@@ -367,6 +379,10 @@ class MissionControl(QWidget):
             test.setEnabled(self.audio.mixer is not None)
             line.addWidget(test)
             box.addLayout(line)
+            if key=='daf':
+                delay('tilt_delay_s','Time above tilt angle')
+            elif key=='stall':
+                delay('feedback_delay_s','Feedback lost delay')
         note=label('Fall sound after 0.4 s at 60° or more. IMU leveling can stay off.','muted')
         def refresh(state):
             if self.audio_error:

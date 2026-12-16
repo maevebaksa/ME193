@@ -9,12 +9,14 @@ DIRECTIONS = ('straight','reverse','left','right')
 JOINTS = tuple(f'{leg}_{joint}' for leg in ('fr','fl','rr','rl') for joint in ('hip','knee'))
 GAITS = tuple(f'gait_{i}' for i in range(1,47))
 SPEED = ('limited','restored')
+DELAY_RANGES = {'tilt_delay_s':(.1,3.), 'feedback_delay_s':(.1,10.)}
 WARNINGS = (*SPEED,*JOINTS,'feedback','arm_limit','unstable','connection')
 FAULTS = ('bus','watchdog','fault','imu','error','code','disconnected')
 VOICES = ('heading','degrees','no_heading','hold','engaged','released','armed','disarmed','estop',
           'trot_stand','startup','shutdown','gait','script','connected',*DIRECTIONS,
           'disconnected','error','code','bus','watchdog','fault','imu',*'0123456789',*GAITS,*WARNINGS)
-DEFAULTS = dict(enabled=True, speech=True, daf=True, bmw=True, stall=True, fall=True, daf_deg=15, bmw_pct=50, bmw_turn_pct=50, bmw_turn=True)
+DEFAULTS = dict(enabled=True, speech=True, daf=True, bmw=True, stall=True, fall=True, daf_deg=20, tilt_delay_s=.1, feedback_delay_s=1.0,
+                bmw_pct=50, bmw_turn_pct=50, bmw_turn=True)
 
 
 class Mixer:
@@ -120,6 +122,11 @@ class AudioNotices:
         if isinstance(settings,dict):
             for k,default in DEFAULTS.items():
                 v = settings.get(k)
+                if k in DELAY_RANGES:
+                    low,high = DELAY_RANGES[k]
+                    if type(v) in (int,float) and low <= v <= high:
+                        self.settings[k] = float(v)
+                    continue
                 low,high = (5,55) if k=="daf_deg" else (0,100)
                 if type(v) is type(default) and (type(v) is bool or low <= v <= high):
                     self.settings[k] = v
@@ -142,7 +149,8 @@ class AudioNotices:
 
     def reset_tracking(self):
         self.limited = False
-        self.missing = self.outside = False
+        self.missing_since = {}
+        self.feedback_announced = self.outside = False
         self.joints = set()
         self.stalled = False
         self.alert_count = None
@@ -277,12 +285,17 @@ class AudioNotices:
             if joint in JOINTS:
                 self.speak(joint)
         self.joints = joints
-        missing = bool(tracking.get('missing'))
-        if missing and not self.missing:
+        # A succession of brief misses on different joints isn't a continuous loss.
+        self.missing_since = {joint:self.missing_since.get(joint,now)
+                              for joint in tracking.get('missing',())}
+        prolonged = any(now-start >= cfg['feedback_delay_s']
+                        for start in self.missing_since.values())
+        if prolonged and not self.feedback_announced:
             self.speak('feedback')
-        elif self.missing and not missing:
+            self.feedback_announced = True
+        elif self.feedback_announced and not prolonged:
             self.mixer.clear_pending('feedback')
-        self.missing = missing
+            self.feedback_announced = False
         positions = state.get('positions',{})
         outside = any(name in positions and not math.radians(low) <= positions[name] <= math.radians(high)
                       for name,(low,high) in state.get('arm_limits_deg',{}).items())
@@ -346,7 +359,7 @@ class AudioNotices:
             elif tilt > cfg['daf_deg']:
                 if self.warning_since is None:
                     self.warning_since = now
-                loop = now-self.warning_since >= .1
+                loop = now-self.warning_since >= cfg['tilt_delay_s']
             else:
                 self.warning_since = None
         else:
@@ -354,7 +367,8 @@ class AudioNotices:
         if loop != self.looping:
             if loop:
                 self.mixer.play('daf',loop=True)
-                self.speak('unstable')
+                if cfg['stall'] and cfg['speech']:
+                    self.mixer.play('unstable',warning=True)
             else:
                 self.mixer.stop('daf')
                 self.mixer.clear_pending('unstable')

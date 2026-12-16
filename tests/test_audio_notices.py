@@ -24,7 +24,7 @@ def test_tip_then_fall_once_then_recover():
     n=AudioNotices({'daf_deg':12},m)
     for i,angle in enumerate([70,70,70,70,0,0,0,14,16,14,11,9,15,18,72,73,75,80,80,80]):
         n.update(state(tilt=angle),i*.25)
-    assert m.play.call_args_list==[call('daf',loop=True),call('unstable')]*2+[call('fall')]
+    assert m.play.call_args_list==[call('daf',loop=True),call('unstable',warning=True)]*2+[call('fall')]
     assert m.stop.call_args_list.count(call('daf'))==2
     assert not n.looping
     n.update(state(tilt=80),5.)
@@ -48,7 +48,7 @@ def test_stall_one_shot_and_recovery(mode):
 def test_offline_disarm_and_mute():
     m=Mock()
     n=AudioNotices({},m)
-    for i,angle in enumerate([0,0,0,20,22]):
+    for i,angle in enumerate([0,0,21,22,22]):
         n.update(state(tilt=angle),i*.25)
     assert n.looping
     n.expire(1.8)
@@ -56,7 +56,7 @@ def test_offline_disarm_and_mute():
     n.update(state(1,armed=False),2.)
     n.settings['enabled']=False
     n.update(state(1),2.2)
-    assert m.play.call_args_list==[call('daf',loop=True),call('unstable'),call('connection')]
+    assert m.play.call_args_list==[call('daf',loop=True),call('unstable',warning=True),call('connection')]
 
 
 def test_raw_gravity_without_correction_and_stale_rejection():
@@ -82,7 +82,7 @@ def test_packaged_audio_decodes(monkeypatch):
             m.play(key,loop=key=='daf')
             assert m.channels[key].get_busy()
             m.stop(key)
-        for cue in ('limited','restored'):
+        for cue in ('limited','restored','unstable'):
             m.play(cue,warning=True)
             assert m.voice.get_sound() is m.sounds[cue]
             assert m.channels['stall'].get_sound() is m.warning
@@ -111,10 +111,10 @@ def test_packaged_audio_decodes(monkeypatch):
 def test_missing_imu_frames_and_exact_speed_cap():
     m=Mock()
     n=AudioNotices({},m)
-    for i,angle in enumerate([0,None,0,None,0,20,None,20]):
+    for i,angle in enumerate([0,None,0,None,0,23,None,23,None,23]):
         n.update(state(.50,angle),i*.11)
-    assert m.play.call_args_list==[call('bmw'),call('daf',loop=True),call('unstable')]
-    n.update(state(.5,None),1.3)
+    assert m.play.call_args_list==[call('bmw'),call('daf',loop=True),call('unstable',warning=True)]
+    n.update(state(.5,None),1.52)
     assert not n.looping
     n.settings['speech']=False
     n.speak('hold')
@@ -157,8 +157,8 @@ def test_already_tilted_at_arm():
     m=Mock()
     n=AudioNotices({},m)
     n.update(state(tilt=32),0.)
-    n.update(state(tilt=32),.2)
-    assert m.play.call_args_list==[call('daf',loop=True),call('unstable')]
+    n.update(state(tilt=32),.4)
+    assert m.play.call_args_list==[call('daf',loop=True),call('unstable',warning=True)]
 
 
 def test_direction_speech_and_separate_thresholds():
@@ -218,7 +218,7 @@ def test_numbered_gait_and_armed_warnings():
         n.update(dict(state(),tracking=dict(missing=['fl_hip'] if active else []),
                       positions=dict(arm_l=1. if active else .25),
                       arm_limits_deg=dict(arm_l=[-30,30])),i*.1)
-    assert m.play.call_args_list==[call('gait_26'),call('gait_1')]+[call('feedback'),call('arm_limit')]*2
+    assert m.play.call_args_list==[call('gait_26'),call('gait_1')]+[call('arm_limit')]*2
 
 
 def test_connection_notice_is_rate_limited():
@@ -245,3 +245,68 @@ def test_heading_stale_and_muted():
     n.report_heading(1.6)
     m.heading.assert_called_once_with(0)
     m.play.assert_called_once_with('no_heading')
+
+
+def test_feedback_needs_continuous_loss_on_one_joint():
+    m=Mock()
+    n=AudioNotices({},m)
+    def update(t,*missing):
+        n.update(dict(state(),tracking=dict(missing=list(missing))),t)
+    for i in range(8):
+        update(i*.25,'fl_hip' if i%2 else 'fr_knee')
+    update(2.)
+    for i in range(4):
+        update(2.25+i*.25,'fr_knee')
+    m.play.assert_not_called()
+    update(3.25,'fr_knee')
+    m.play.assert_called_once_with('feedback')
+    for i in range(12):
+        update(3.5+i*.25,'fr_knee','fl_hip')
+    m.play.assert_called_once_with('feedback')
+    update(6.5)
+    m.clear_pending.assert_called_with('feedback')
+    for i in range(5):
+        update(6.75+i*.25,'fl_hip')
+    assert m.play.call_args_list==[call('feedback')]*2
+
+
+@pytest.mark.parametrize('settings',[{'stall':False},{'speech':False}])
+def test_tilt_loop_without_standalone_speech(settings):
+    m=Mock()
+    n=AudioNotices(settings,m)
+    n.update(state(tilt=30),0.)
+    n.update(state(tilt=30),.4)
+    m.play.assert_called_once_with('daf',loop=True)
+
+
+@pytest.mark.parametrize('settings,threshold',[({'tilt_delay_s':.4},20),({'daf_deg':15,'tilt_delay_s':.4},15)])
+def test_tilt_requires_sustained_lean_above_configured_angle(settings,threshold):
+    m=Mock()
+    n=AudioNotices(settings,m)
+    for t,angle in [(0,threshold),(.4,threshold),(.5,26),(.8,26),(.9,threshold),
+                    (1.,26),(1.2,26),(1.34,26)]:
+        n.update(state(tilt=angle),t)
+    m.play.assert_not_called()
+    n.update(state(tilt=26),1.41)
+    n.update(state(tilt=threshold-1),1.5)
+    assert n.looping
+    assert m.play.call_args_list==[call('daf',loop=True),call('unstable',warning=True)]
+    n.update(state(tilt=threshold-2),1.6)
+    assert not n.looping
+
+
+def test_default_tilt_and_custom_feedback_delay():
+    m=Mock()
+    n=AudioNotices({'feedback_delay_s':.5},m)
+    for t,angle in [(0,20),(.2,20),(.3,21),(.39,21)]:
+        n.update(dict(state(tilt=angle),tracking={'missing':['fr_hip']}),t)
+    m.play.assert_not_called()
+    n.update(dict(state(tilt=21),tracking={'missing':['fr_hip']}),.41)
+    assert m.play.call_args_list==[call('daf',loop=True),call('unstable',warning=True)]
+    n.update(dict(state(tilt=21),tracking={'missing':['fr_hip']}),.51)
+    m.play.assert_called_with('feedback')
+
+
+def test_invalid_delays_fall_back_to_defaults():
+    n=AudioNotices({'tilt_delay_s':True,'feedback_delay_s':-1},None)
+    assert n.settings['tilt_delay_s']==.1 and n.settings['feedback_delay_s']==1.
