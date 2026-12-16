@@ -68,8 +68,10 @@ def fast():
     return validate_gait(gait)
 
 
+# The smooth D extends beyond the planted stroke near lift-off. Reserve
+# 5 mm for negative foot trim plus 2 mm of IMU extension at that point.
 def traction():
-    gait = build(period=.6,center=50,shift=5,stroke=64,front_cut=22,lift=8)
+    gait = build(period=.6,depth=282,center=50,shift=5,stroke=64,front_cut=22,lift=8)
     gait.update(id='hardware-outward120-inverted-traction',name='Inverted traction')
     return validate_gait(gait)
 
@@ -82,7 +84,7 @@ def tight_turn():
 
 
 def wide():
-    gait = build(period=.6,center=54,shift=6,stroke=64,lift=10)
+    gait = build(period=.6,depth=280,center=54,shift=6,stroke=64,lift=10)
     gait.update(id='hardware-outward120-inverted-wide',name='Inverted wide D')
     return validate_gait(gait)
 

@@ -68,7 +68,8 @@ def test_inverted_stand_and_drive(label,expected,axis):
     r.dispatch('trot_stand',{})
     advance(255)
     q = r.hardware.positions
-    assert planar_fk(q['fl_hip'],q['fl_knee'])[1]==pytest.approx(-.283)
+    depth = expected['metadata']['stance_mm']
+    assert planar_fk(q['fl_hip'],q['fl_knee'])[1]==pytest.approx(-(depth-2)/1000)
     for direction in (1,-1):
         r.dispatch('manual',{axis:direction})
         advance(45)
@@ -95,3 +96,25 @@ def test_pivot_mirrors_without_reversing_swing(gait):
     q = sample_gait(gait,(22/90)/gait['frequency_hz'],command='left')
     assert planar_fk(q['fl_hip'],q['fl_knee'])[1] == pytest.approx(-.285)
     assert planar_fk(q['fr_hip'],q['fr_knee'])[1] > -.282
+
+
+@pytest.mark.parametrize('gait,depth', [(traction(),282), (wide(),280)])
+def test_trim_and_imu_reach_through_d_arc(gait, depth):
+    from me193.foot_diagnostics import LEGS, apply_trims
+    from me193.robot.imu import level
+
+    cfg = json.loads((ROOT/'configs/robot-forward120.json').read_text())
+    cfg['foot_lift_mm'] = dict.fromkeys(LEGS, -5)
+    assert gait['metadata']['stance_mm'] == depth
+    # Exercise both the stored samples and the interpolated swing overshoot.
+    for i in range(360):
+        q = sample_gait(gait, i/360/gait['frequency_hz'])
+        apply_trims(cfg, q)
+        for roll in (-.2, .2):
+            corrected = level(cfg, q, (1., roll, 0.), 1.)
+            for leg in LEGS:
+                hip, knee = leg+'_hip', leg+'_knee'
+                x, y = planar_fk(q[hip], q[knee])
+                delta = .002 if (leg[1]=='l') == (roll < 0) else -.002
+                assert planar_fk(corrected[hip],corrected[knee]) == pytest.approx((x,y+delta))
+                assert corrected[knee] < 0

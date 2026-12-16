@@ -85,11 +85,17 @@ python -m scripts.inverted_trot --replay --turn right --period .6 --stroke 36 --
 
 For the first floor test, select **24 Inverted traction** for forward/backward and **25 Inverted tight pivot** for left/right. Support the robot during Trot Stand. Try short pulses at 50% and compare at 75% on the same surface. Center the stick between movements. Watch for rear toe drag and front knee tracking errors. Keep space on all sides. Return to 22 and 23 for comparison. All three new gaits are experimental and use the existing inverted stand checks.
 
-* **24** retains the 0.60 s period, 285 mm depth and 8 mm lift of 22. Front and rear stance strokes are 42 and 64 mm. The front contact path is centered 45 mm ahead of the hip instead of 60 mm. The rear path is centered 55 mm behind its hip. The smaller front sweep reduces the sliding demand there and the rear legs do more of the driving. The load redistribution comes from foot placement. There is no foot force sensor.
+* **24 Inverted traction** uses a 282 mm stance depth, a 0.60 s period and 8 mm lift. Front and rear stance strokes are 42 and 64 mm. The front contact path is centered 45 mm ahead of the hip instead of 60 mm. The rear path is centered 55 mm behind its hip. The smaller front sweep reduces the sliding demand there and the rear legs do more of the driving. The load redistribution comes from foot placement. There is no foot force sensor.
 * **25** shortens the fore-aft footprint by moving each contact center 40 mm toward the chassis center relative to 23. The sweep is 30 mm with 4 mm lift over 0.76 s. This reduces resistance to yaw but leaves less toe clearance. Some sideways sliding is necessary for these planar legs to turn. Use short pulses and observe heading, especially on uneven floors.
-* **26 Inverted wide D** uses 64 mm strokes on both ends with 10 mm lift. The front and rear hip excursions rise from about 8 degrees each on 22 to 11.5 and 10.4 degrees. Try this after testing 24 if speed matters more than slip. It demands more knee travel and hit torque limits more often.
+* **26 Inverted wide D** uses a 280 mm stance depth, 64 mm strokes on both ends and 10 mm lift. The front and rear hip excursions rise from about 8 degrees each on 22 to 11.5 and 10.3 degrees. Try this after testing 24 if speed matters more than slip. Watch knee tracking during the wider stroke.
 
-### Simulation with less front grip
+### Foot trim on 24 and 26
+
+Update both the Pi and Deck together so the gait fingerprints match. The original 285 mm depth put the rear tips beyond the leg's reach at −5 mm trim near the end of the stance. Reducing the depth leaves room for the full ±5 mm trim range and up to 2 mm of IMU correction. The horizontal paths, lift and timing are unchanged. The controller still checks calibrated joint limits.
+
+### Earlier simulation with less front grip
+
+The table and plate checks below use the original 285 mm versions of 24 and 26. Speed, slip and physical clearance at the revised depths still need verification.
 
 These are MuJoCo controller replays with assumed front friction 0.30 and rear friction 0.60, no canopy, no IMU correction. The coefficients have not been measured. Front load is the front share of normal impulse. Slip is mean horizontal contact speed weighted by normal force, sampled at 200 Hz. It excludes airborne time. Compare at the same speed setting. Each 50% and 75% trial used four cycles, each 100% trial used five.
 
@@ -107,11 +113,11 @@ These are MuJoCo controller replays with assumed front friction 0.30 and rear fr
 
 At 50%, four cycles of 25 yielded 15.75 degrees left and 14.94 degrees right. Four cycles of 23 yielded 9.90 degrees left. At equal friction 0.60 and 100%, five left cycles yielded 28.61 degrees on 25 and 6.15 degrees on 23. The new pivot takes longer per cycle. No plate intersections appeared in a sampled first-cycle audit of each new gait. This does not guarantee physical clearance.
 
-Reproduce the full-speed trials from the project root with the simulation dependencies installed.
+To simulate the revised gaits at full speed, run these commands from the project root with the simulation dependencies and fixed-tip meshes in `artifacts/tonight`. Omit `--depth` to use the original 285 mm geometry.
 
 ```bash
 python -m scripts.inverted_trot --replay --cycles 5 --period .6 --lift 8 --front-mu .3
-python -m scripts.inverted_trot --replay --cycles 5 --period .6 --lift 8 --center 50 --shift 5 --stroke 64 --front-cut 22 --front-mu .3
+python -m scripts.inverted_trot --replay --cycles 5 --period .6 --lift 8 --depth 282 --center 50 --shift 5 --stroke 64 --front-cut 22 --front-mu .3
 python -m scripts.inverted_trot --replay --cycles 5 --period .76 --lift 4 --center 20 --stroke 30 --turn left
-python -m scripts.inverted_trot --replay --cycles 5 --period .6 --lift 10 --center 54 --shift 6 --stroke 64 --front-mu .3
+python -m scripts.inverted_trot --replay --cycles 5 --period .6 --lift 10 --depth 280 --center 54 --shift 6 --stroke 64 --front-mu .3
 ```
