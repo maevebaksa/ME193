@@ -50,7 +50,7 @@ Canonical IDs are FL 11/12, FR 21/22, BL 31/32, BR 41/42 (hip/knee), and arm 51/
 
 Paths support edit/reorder/import/export and local named saves. Counts remain gait cycles, with wait steps in seconds.
 
-Arm in Drive with the robot upright and an upright gait selected. Open Dance, choose **Dance stance** and wait five seconds for **Ready**. Hold L1 or the on-screen button. Rock the left stick sideways to shimmy or forward and back to bow. Pull the right stick down to kneel or push it up to rise. Combine the sticks to lean while crouching. Center both while holding to return to level. Release to hold the current pose.
+For inverted Dance, select **26 Inverted wide D** while disarmed and support the robot upside down. For upright Dance, select an upright gait. Arm in Drive. Open Dance, choose **Dance stance** and wait five seconds for **Ready**. Hold L1 or the on-screen button. Rock the left stick sideways to shimmy or forward and back to bow. Pull the right stick down to kneel or push it up to rise. Combine the sticks to lean while crouching. Center both while holding to return to level. Release to hold the current pose.
 
 Preferences and paths are UTF-8 JSON files under `~/.config/me193` by default. `--state-dir` selects another directory. Demo calibration and logs live there too. Diagnostics explicitly send one configured joint target at a time. Gait downloads use the same checksummed release pipeline as before; downloading does not activate a gait.
 

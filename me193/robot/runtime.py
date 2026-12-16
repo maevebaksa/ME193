@@ -657,10 +657,11 @@ class RobotRuntime:
         if not self.armed:
             raise ValueError('Arm the robot first')
         if kind == 'dance':
-            if not self.dance_ready or self.stand_in_progress or self.gait_id in INVERTED_IDS:
+            if not self.dance_ready or self.stand_in_progress:
                 raise ValueError('Start Dance stance and wait for it to finish')
-            self.dance_target = dance_pose(self.config, *(finite(payload.get(k, 0), -1, 1)
-                                                          for k in ('sway', 'bow', 'height')))
+            axes = [finite(payload.get(k, 0), -1, 1) for k in ('sway', 'bow', 'height')]
+            inverted = self.gaits[self.gait_id] if self.gait_id in INVERTED_IDS else None
+            self.dance_target = dance_pose(self.config, *axes, gait=inverted)
             self.dance_until = self.clock() + .30
             return
         if kind == 'manual':
@@ -721,9 +722,12 @@ class RobotRuntime:
             if kind in ('home','startup') and self.gait_id in INVERTED_IDS:
                 raise ValueError('Inverted gait selected. Support robot upside down and use Trot Stand.')
             if kind == 'dance_stand':
-                if self.gait_id in INVERTED_IDS or self.stand_in_progress:
-                    raise ValueError('Wait for Stand and select an upright gait for Dance')
-                steps = [{'command':'pose', 'positions':dance_pose(self.config), 'duration_s':5.}]
+                if self.stand_in_progress:
+                    raise ValueError('Wait for Stand to finish before Dance')
+                inverted = self.gaits[self.gait_id] if self.gait_id in INVERTED_IDS else None
+                if inverted:
+                    self.check_trim_reach(inverted)
+                steps = [{'command':'pose', 'positions':dance_pose(self.config, gait=inverted), 'duration_s':5.}]
             elif kind == 'trot_stand':
                 from .standing import trot_stance
                 ids = [*STAGED_IDS,'hardware-outward120-banked-pivot',

@@ -70,7 +70,7 @@ UDP port 19300 accepts versioned JSON commands authenticated by a shared token. 
 
 Movement paths use **gait cycles**, not centimeters: `forward 10` means ten cycles of the chosen gait. Real distance needs measured calibration or feedback. Wait steps use seconds. Homing is a configured pose, not a sensor-seeking procedure. Full servo diagnostics use radians relative to the configured zero and respect limits. Gait uploads are JSON data only and require the robot to be disarmed. Model IDs and joint limits are validated before saving.
 
-Dance uses the outward120 leg joints only. The five-second stance targets 200 mm below each hip before foot trims. Height changes by up to 20 mm and combined lean adds up to 14 mm per corner. The runtime limits subsequent movement to 1.2 rad/s per joint. A neutral manual command stops interpolation immediately. Dance targets expire after 300 ms without fresh stick commands, even when heartbeats continue.
+Dance uses the outward120 leg joints only. The five-second upright stance targets 200 mm below each hip before foot trims. Inverted Dance requires gait 26 and starts at its trimmed phase-zero stance. Extension is limited to 4 mm beyond this stance, with additional lowering during leans to keep all feet in reach. Height changes by up to 20 mm and combined lean adds up to 14 mm per corner. The runtime limits subsequent movement to 1.2 rad/s per joint. A neutral manual command stops interpolation immediately. Dance targets expire after 300 ms without fresh stick commands, even when heartbeats continue.
 
 ## Protocol commands
 

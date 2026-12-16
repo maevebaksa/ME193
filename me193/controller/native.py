@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, 
     QPlainTextEdit, QPushButton)
 from .wifi import DIRECT_IP, WifiMonitor
 from me193.robot.hardware import ARM_DEFAULTS
+from me193.robot.standing import DANCE_26
 from .audio_notices import AudioNotices, Mixer
 from .theme import STYLE, label, button, row, card, number, InlinePanel, InlineChoice, Pad, MaterialSlider, TouchButton
 from me193.foot_diagnostics import LEGS, MODEL_ID
@@ -1211,7 +1212,12 @@ class MissionControl(QWidget):
         if not telemetry.get('pivot_id') and (active_gait or {}).get('metadata',{}).get('allow_turning') is False:
             self.drive_status.setText(self.drive_status.text()+'\nTurning input ignored for this gait; forward/backward walking remains available.')
         ready=telemetry.get('dance_ready')
-        self.dance_status.setText('Ready' if ready else 'Start stance and wait for Ready' if telemetry.get('armed') else 'Arm in Drive first')
+        stance='26 / Inverted' if telemetry.get('gait')==DANCE_26 else 'Upright'
+        if telemetry.get('gait') in INVERTED_IDS and telemetry.get('gait')!=DANCE_26:
+            self.dance_status.setText('Select 26 for inverted Dance')
+        else:
+            status='Ready' if ready else 'Start stance and wait for Ready' if telemetry.get('armed') else 'Arm in Drive first'
+            self.dance_status.setText(stance+' / '+status)
         self.render_setup(telemetry.get('setup',{}))
     def on_completed(self,kind,result):
         if kind in ('trot_stand','startup','shutdown','script') and self.active:
