@@ -1,11 +1,14 @@
 """Deck-only audio. No audio operation sends commands to the robot."""
 from pathlib import Path
+import re
 
 FILES = {'daf':'daf-error.mp3', 'bmw':'bmw-bong.mp3', 'fall':'spongebob-fail.mp3',
          'stall':'daf-red-severe-error-sound-effect.mp3'}
+DIRECTIONS = ('straight','reverse','left','right')
 VOICES = ('hold','engaged','released','armed','disarmed','estop',
-          'trot_stand','startup','shutdown','gait','script','connected')
-DEFAULTS = dict(enabled=True, speech=True, daf=True, bmw=True, stall=True, fall=True, daf_deg=15, bmw_pct=50)
+          'trot_stand','startup','shutdown','gait','script','connected',*DIRECTIONS,
+          'disconnected','error','code','bus','watchdog','fault','imu',*'0123456789')
+DEFAULTS = dict(enabled=True, speech=True, daf=True, bmw=True, stall=True, fall=True, daf_deg=15, bmw_pct=50, bmw_turn_pct=50, bmw_turn=True)
 
 
 class Mixer:
@@ -23,6 +26,12 @@ class Mixer:
         for key in VOICES:
             self.sounds[key] = pygame.mixer.Sound(str(base / f'voice-{key}.mp3'))
             self.channels[key] = voice
+
+    def error_code(self, digits):
+        import pygame
+        if self.available():
+            data = b''.join(self.sounds[key].get_raw() for key in ('code',*digits))
+            self.channels['code'].play(pygame.mixer.Sound(buffer=data))
 
     def preview(self, key):
         if self.available():
@@ -44,6 +53,8 @@ class Mixer:
 class AudioNotices:
     def __init__(self, settings, mixer):
         self.mixer = mixer
+        self.last_error = None
+        self.last_fault = None
         self.settings = DEFAULTS.copy()
         if isinstance(settings,dict):
             for k,default in DEFAULTS.items():
@@ -52,12 +63,17 @@ class AudioNotices:
                 if type(v) is type(default) and (type(v) is bool or low <= v <= high):
                     self.settings[k] = v
         self.stalled = False
+        if isinstance(settings,dict):
+            for key,source in [('bmw_turn','bmw'),('bmw_turn_pct','bmw_pct')]:
+                if key not in settings:
+                    self.settings[key] = self.settings[source]
         self.alert_count = None
         self.last = None
         self.level_since = self.tilt_since = None
         self.warning_since = None
         self.ready = False
         self.looping = self.chimed = False
+        self.direction = None
 
         self.last_angle = None
         self.previous = None
@@ -65,6 +81,20 @@ class AudioNotices:
     def speak(self, key):
         if self.mixer and self.settings['enabled'] and self.settings['speech']:
             self.mixer.play(key)
+
+    def error(self, message, now):
+        if not self.mixer or not self.settings['enabled'] or not self.settings['speech']:
+            return
+        match = re.search(r'\b(?:winerror|errno|error(?:\s+code)?|code)\s*[:#=]?\s*(\d{1,6})\b',str(message),re.I)
+        digits = match.group(1) if match else None
+        key = digits or str(message)
+        if self.last_error and self.last_error[0] == key and now-self.last_error[1] < 5.:
+            return
+        self.last_error = key,now
+        if digits:
+            self.mixer.error_code(digits)
+        else:
+            self.speak('error')
 
     def announce(self, state):
         # A pump pause keeps the valve latched. Announce release only on vent.
@@ -75,10 +105,19 @@ class AudioNotices:
         gripping = state.get('grip_active', outputs.get('valve') and
                              (outputs.get('pump') or (old and old[2])))
         self.previous = armed, stopped, bool(armed and gripping)
-        if old is None:
-            return
-        if stopped and not old[1]:
+        fault = {'hardware_fault':'fault','watchdog_timeout':'watchdog'}.get(state.get('state'))
+        if not fault and state.get('bus_ready') is False:
+            fault = 'bus'
+        if not fault and state.get('imu',{}).get('state','').startswith('IMU offline'):
+            fault = 'imu'
+        new_fault = fault and fault != self.last_fault
+        self.last_fault = fault
+        if stopped and old and not old[1]:
             self.speak('estop')
+        elif new_fault:
+            self.speak(fault)
+        elif old is None:
+            return
         elif armed != old[0] and not stopped:
             self.speak('armed' if armed else 'disarmed')
         elif armed and not stopped and self.previous[2] != old[2]:
@@ -87,6 +126,7 @@ class AudioNotices:
     def silence(self, reset_voice=True):
         if reset_voice:
             self.previous = None
+            self.last_fault = None
             self.alert_count = None
             self.stalled = False
             if self.mixer:
@@ -99,6 +139,7 @@ class AudioNotices:
         self.last = self.level_since = self.tilt_since = None
         self.warning_since = None
         self.ready = self.looping = self.chimed = False
+        self.direction = None
 
     def expire(self, now):
         if self.last is not None and now-self.last > .65:
@@ -129,8 +170,15 @@ class AudioNotices:
         # The raw gravity angle remains available beyond the leveling cutoff.
         tilt = state.get('imu',{}).get('gravity_tilt_deg')
         rate = state.get('requested_gait_rate',state.get('gait_rate',0.))
-        above = cfg['bmw'] and rate > 0 and rate >= cfg['bmw_pct']/100
-        if above and not self.chimed:
+        direction = state.get('drive_direction') if rate else None
+        turning = direction in ('left','right')
+        changed_axis = turning != (self.direction in ('left','right'))
+        if direction in DIRECTIONS and direction != self.direction:
+            self.speak(direction)
+        self.direction = direction
+        key = 'bmw_turn' if turning else 'bmw'
+        above = cfg[key] and rate > 0 and rate >= cfg[key+'_pct']/100
+        if above and (changed_axis or not self.chimed):
             self.mixer.play('bmw')
         self.chimed = above
 

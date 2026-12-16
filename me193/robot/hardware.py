@@ -25,7 +25,26 @@ def servo_id(value):
     return value
 
 
+def arm_limit_deg(config):
+    limit = config.get('arm_limit_deg',90)
+    if type(limit) is not int or not 1 <= limit <= 90:
+        raise ValueError('Arm travel must be 1 to 90 whole degrees per side')
+    return limit
+
+
+def motion_limits(config, name):
+    joint = config['joints'][name]
+    low, high = joint['min_rad'], joint['max_rad']
+    if name in config.get('arm_joints', ()) or name in ('arm_l','arm_r'):
+        limit = math.radians(arm_limit_deg(config))
+        low, high = max(low,-limit), min(high,limit)
+        if low > high:
+            raise ValueError(f'{name}: arm travel does not overlap calibrated range')
+    return low, high
+
+
 def validate_config(config, allow_duplicate_ids=False):
+    arm_limit_deg(config)
     ids = []
     for name, joint in config['joints'].items():
         servo_id = joint['id']
@@ -72,7 +91,8 @@ class DryRunHardware:
         for name, value in positions.items():
             joint = self.config['joints'][name]
             value = float(value)
-            if not math.isfinite(value) or not joint['min_rad'] <= value <= joint['max_rad']:
+            low, high = motion_limits(self.config,name)
+            if not math.isfinite(value) or not low <= value <= high:
                 raise ValueError(f'{name}: target outside configured joint limits')
             checked[name] = value
         self.positions.update(checked)

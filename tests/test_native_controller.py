@@ -614,14 +614,15 @@ def test_sound_settings_saved_and_muted(window):
     w,b=window
     w.audio_button.click()
     panel=w.overlays[-1]
-    assert len(panel.findChildren(QCheckBox))==6
-    assert len([x for x in panel.findChildren(QPushButton) if x.text()=='Test'])==4
-    speed,tilt=panel.findChildren(QSpinBox)
+    assert len(panel.findChildren(QCheckBox))==7
+    assert len([x for x in panel.findChildren(QPushButton) if x.text()=='Test'])==5
+    speed,turn,tilt=panel.findChildren(QSpinBox)
+    turn.setValue(72)
     speed.setValue(61)
     tilt.setValue(18)
     find_button(panel,'Save').click()
     cfg=w.load('audio.json',{})
-    assert cfg['bmw_pct']==61 and cfg['daf_deg']==18
+    assert cfg['bmw_pct']==61 and cfg['bmw_turn_pct']==72 and cfg['daf_deg']==18
     w.audio_button.click()
     find_button(w.overlays[-1],'Mute all').click()
     assert not w.audio.settings['enabled'] and not w.load('audio.json',{})['enabled']
@@ -654,7 +655,10 @@ def test_b_hold_and_live_notices(window):
     assert w.b_since is None and len(b.calls)==1
     pad.poll.return_value=((0.,-1.,0.,0.),{'b','lb'},True)
     w.tick()
-    w.b_since-=2.
+    w.b_since-=.5
+    w.tick()
+    assert b.calls[-1][0]=='manual'
+    w.b_since-=.5
     w.tick()
     w.tick()
     assert [k for k,_ in b.calls]==['manual','manual','estop']
@@ -674,7 +678,7 @@ def test_connection_and_confirmed_stand_speech(window):
     w.on_connected(True)
     for k in ('trot_stand','startup','script','shutdown'):
         w.on_completed(k,{})
-    assert m.play.call_args_list==[call(k) for k in ('connected','trot_stand','startup','script','shutdown')]
+    assert m.play.call_args_list==[call(k) for k in ('disconnected','connected','trot_stand','startup','script','shutdown')]
 
 
 def test_live_audio_panel_receives_tracking_and_tilt(window,monkeypatch):
@@ -689,3 +693,17 @@ def test_live_audio_panel_receives_tracking_and_tilt(window,monkeypatch):
         b.telemetry.emit(dict(armed=True,imu=dict(gravity_tilt_deg=26),tracking=dict(factor=.5,limiting_joint='fr_knee')))
     assert m.play.call_args_list==[call('stall'),call('daf',loop=True)]
     w.overlays[-1].reject()
+
+
+def test_set_arm_travel(window):
+    from PySide6.QtWidgets import QSpinBox
+    w,b=window
+    w.set_page(3)
+    w.on_telemetry(dict(armed=False,arm_limit_deg=90))
+    find_button(w,'Arm travel').click()
+    panel=w.overlays[-1]
+    field=panel.findChild(QSpinBox)
+    assert field.maximum()==field.value()==90
+    find_button(panel,'-5').click()
+    find_button(panel,'Save').click()
+    assert b.calls[-1]==('arm_limit_deg',{'degrees':85})

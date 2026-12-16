@@ -15,7 +15,7 @@ from me193.gait_catalog import INVERTED_IDS, can_pair, fingerprint, fixed_foot_c
 from me193.foot_diagnostics import LEGS, MODEL_ID, apply_trims
 from .ble import BeaconScanner
 from .trot_entry import STAGED_IDS, TrotEntry, DURATION as ENTRY_DURATION
-from .hardware import DryRunHardware, LX16Hardware, ServoBusFault, ReaddressUncertain, servo_id, validate_config
+from .hardware import DryRunHardware, LX16Hardware, ServoBusFault, ReaddressUncertain, servo_id, validate_config, arm_limit_deg, motion_limits
 
 
 def finite(value, low, high):
@@ -31,6 +31,7 @@ class RobotRuntime:
     def __init__(self, config, gaits, hardware=None, token='', clock=time.monotonic, gait_dir=None, setup=False, config_path=None):
         self.pivot_id = None
         self.driving_pivot = False
+        self.drive_direction = None
         self.imu = None
         self.config, self.token, self.clock = config, token, clock
         self.gait_speed_scale = finite(config.get('gait_speed_scale', 1.0), .05, 1.0)
@@ -159,12 +160,14 @@ class RobotRuntime:
                 'imu': dict(self.imu.status(self.clock()) if self.imu else {'state':'not configured'},
                             strength=self.config.get('imu_strength','normal') if self.config.get('imu_level') is True else 'off'),
                 'tracking': self.tracking.status(self.clock()) if self.tracking else {},
+                'arm_limit_deg': arm_limit_deg(self.config),
                 'foot_lift_mm': dict(self.config.get('foot_lift_mm', {})),
                 'positions': dict(self.hardware.positions), 'outputs': dict(self.hardware.outputs), 'grip_active': self.grip_active,
                 'pivot_id': self.pivot_id,
                 'gait': self.gait_id, 'gaits': list(self.gaits), 'gait_speed_scale': self.gait_speed_scale,
                 'turn_speed_scale': self.turn_speed_scale, 'gait_rate': self.gait_rate,
                 'requested_gait_rate': self.requested_gait_rate,
+                'drive_direction': self.drive_direction if self.requested_gait_rate else None,
                 'script': {'active': self.step_command, 'remaining': len(self.steps)},
                 'calibration': dict(self.calibration_reading, released=self.calibration_released and not self.armed,
                                     busy=self.clock() < self.calibration_move_until,
@@ -368,6 +371,19 @@ class RobotRuntime:
                 self.manual = dict.fromkeys(self.manual, 0.)
                 return
             raise ValueError('Wait for the calibration move to finish')
+        if kind == 'arm_limit_deg':
+            if self.setup or self.armed or not self.config.get('arm_joints'):
+                raise ValueError('Disarm the configured robot before changing arm travel')
+            updated = dict(self.config, arm_limit_deg=payload['degrees'])
+            limit = arm_limit_deg(updated)
+            for name in updated['arm_joints']:
+                motion_limits(updated,name)
+            try:
+                self.save_config(updated)
+            except OSError as exc:
+                raise ValueError('Could not save arm travel') from exc
+            self.config['arm_limit_deg'] = limit
+            return
         if kind == 'foot_lift_mm':
             if self.setup or self.config.get('model_id') != MODEL_ID or not self.config_path:
                 raise ValueError('Foot trims require a configured outward120 Pi')
@@ -783,8 +799,7 @@ class RobotRuntime:
                     copy['positions']=sample_gait(gait,0.)
                 copy['duration_s'] = finite(copy.get('duration_s', 1), 0.05, 60)
                 for name, value in copy['positions'].items():
-                    j = self.config['joints'][name]
-                    finite(value, j['min_rad'], j['max_rad'])
+                    finite(value, *motion_limits(self.config,name))
             result.append(copy)
         return result
 
@@ -950,7 +965,12 @@ class RobotRuntime:
             trajectory = 'trajectory' in gait
             drive_rate = min(1.,abs(forward)+abs(turn)) if trajectory else 1.
             # Select after pivot hysteresis. Keep phase and slew on the same clock.
-            motion_scale = self.turn_speed_scale if abs(turn)>abs(forward) else self.gait_speed_scale
+            if abs(turn)>abs(forward):
+                self.drive_direction = 'right' if turn>0 else 'left'
+                motion_scale = self.turn_speed_scale
+            else:
+                self.drive_direction = 'straight' if forward>0 else 'reverse'
+                motion_scale = self.gait_speed_scale
             delta = dt * motion_scale * drive_rate * factor
             entry_targets = None
             if gait['id'] in STAGED_IDS and self.config.get('model_id') == MODEL_ID:
@@ -1010,10 +1030,18 @@ class RobotRuntime:
         arm_joints = self.config.get('arm_joints', [])
         targets = {}
         for name, axis in zip(arm_joints, ('arm_x', 'arm_y')):
-            joint = self.config['joints'][name]
-            value = self.hardware.positions[name] + self.manual[axis] * dt * self.config.get('arm_speed_rad_s', 0.5)
-            targets[name] = max(joint['min_rad'], min(joint['max_rad'], value))
-        if targets and any(self.manual[k] for k in ('arm_x', 'arm_y')):
+            if not self.manual[axis]:
+                continue
+            low, high = motion_limits(self.config,name)
+            current = self.hardware.positions[name]
+            # Never snap a physically displaced joint to the nearest endpoint.
+            if not low <= current <= high:
+                continue
+            value = current + self.manual[axis] * dt * self.config.get('arm_speed_rad_s', 0.5)
+            target = max(low,min(high,value))
+            if target != current:
+                targets[name] = target
+        if targets:
             self.hardware.move(targets,duration_ms=max(1,round(dt*1000)))
 
         if self.tracking and gait and (forward or turn) and not self.tracking.fault:

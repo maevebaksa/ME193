@@ -308,6 +308,8 @@ def test_paired_manual_speed_and_script_duration(axis,sign,scale):
     r.dispatch('manual',{axis:sign})
     now[0]=.02
     r.tick()
+    direction=('right' if sign>0 else 'left') if axis=='turn' else ('straight' if sign>0 else 'reverse')
+    assert r.telemetry()['drive_direction']==direction
     assert r.phase_time==pytest.approx(.02*scale)
     assert max(abs(v-start[k]) for k,v in r.hardware.positions.items())<=5*.02*scale+1e-9
     r.dispatch('manual',{axis:0})

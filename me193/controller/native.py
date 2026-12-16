@@ -196,7 +196,7 @@ class MissionControl(QWidget):
         if hasattr(self,'title_label'):self.title_label.setVisible(page!=0)
     def build(self):
         root=QVBoxLayout(self);root.setContentsMargins(28,20,28,18);root.setSpacing(16)
-        self.connection=label('Offline','muted');self.stop_button=button('E-stop | B 2s',self.stop,'stop');self.stop_button.setMinimumWidth(150)
+        self.connection=label('Offline','muted');self.stop_button=button('E-stop | B 1s',self.stop,'stop');self.stop_button.setMinimumWidth(150)
         self.title_label=label('ME193','title');header=row(self.title_label);header.addStretch()
         self.tracking_warning=label('','muted');self.tracking_warning.setStyleSheet('color:#ffb4ab')
         header.addWidget(self.tracking_warning);header.addWidget(self.connection);header.addSpacing(20);header.addWidget(self.stop_button);root.addLayout(header)
@@ -206,7 +206,7 @@ class MissionControl(QWidget):
         root.addLayout(navigation);self.pages=QStackedWidget();root.addWidget(self.pages,1)
         self.build_drive();self.build_paths();self.build_beacons();self.build_system()
         self.notice=label('','notice');self.notice.setMinimumHeight(24);self.notice.setWordWrap(True)
-        self.input_hint=label('L1 Hold to move    X Pump    Y Release    B 2s E-stop','muted');footer=row(self.notice);footer.addStretch();footer.addWidget(self.input_hint);root.addLayout(footer)
+        self.input_hint=label('L1 Hold to move    X Pump    Y Release    B 1s E-stop','muted');footer=row(self.notice);footer.addStretch();footer.addWidget(self.input_hint);root.addLayout(footer)
     def build_drive(self):
         page=QWidget();layout=QVBoxLayout(page);layout.setContentsMargins(0,0,0,0);layout.setSpacing(16)
         layout.addLayout(row(button('Arm',lambda:self.send('arm'),'primary'),button('Trot Stand',lambda:self.send('trot_stand')),button('Basic Stand',lambda:self.send('startup')),button('Shutdown',lambda:self.send('shutdown')),button('Disarm',lambda:self.send('disarm'))))
@@ -281,7 +281,7 @@ class MissionControl(QWidget):
         readout.addStretch()
         pads.addLayout(readout)
         box.addLayout(pads,1)
-        self.gamepad_label=label('Hold L1 + right stick     |     Left / right: shoulder     |     Up / down: elbow (calf)')
+        self.gamepad_label=label('Shoulder   Left (−)   Right (+)       |       Elbow   Up (+)   Down (−)')
         self.gamepad_label.setAlignment(Qt.AlignCenter)
         box.addWidget(self.gamepad_label)
         self.drive_status=label('Select a gait, arm, then hold L1 to move.','muted');self.drive_status.setWordWrap(True);self.drive_status.hide();content.addWidget(visual,3);layout.addLayout(content,1);self.pages.addWidget(page)
@@ -351,25 +351,24 @@ class MissionControl(QWidget):
         voice=button('Test voice',lambda:preview('hold'))
         voice.setEnabled(self.audio.mixer is not None)
         box.addLayout(row(check('enabled','Enable audio'),check('speech','Speech'),voice))
-        box.addWidget(label('Armed only  •  BMW uses speed after the cap','muted'))
         def preview(key):
             if self.audio.mixer:
                 self.audio.mixer.preview(key)
-        for key,title in [('bmw','BMW chime once'),('daf','DAF tilt loop'),('stall','DAF red on lag / stall'),('fall','SpongeBob fail')]:
+        for key,title in [('bmw','BMW walk / reverse'),('bmw_turn','BMW left / right'),('daf','DAF tilt loop'),('stall','DAF red on lag / stall'),('fall','SpongeBob fail')]:
             line=row(check(key,title))
             line.addStretch()
-            if key in ('daf','bmw'):
-                name='daf_deg' if key=='daf' else 'bmw_pct'
+            if key in ('daf','bmw','bmw_turn'):
+                name='daf_deg' if key=='daf' else key+'_pct'
                 field=number(cfg[name],5,55) if key=='daf' else number(cfg[name],0,100)
                 field.setSuffix('°' if key=='daf' else '%')
                 field.setButtonSymbols(field.ButtonSymbols.NoButtons)
                 field.setFixedWidth(84)
                 fields[name]=field
-                line.addWidget(label('at' if key=='bmw' else 'above','muted'))
+                line.addWidget(label('above' if key=='daf' else 'at','muted'))
                 line.addWidget(button('−',field.stepDown))
                 line.addWidget(field)
                 line.addWidget(button('+',field.stepUp))
-            test=button('Test',lambda k=key:preview(k))
+            test=button('Test',lambda k=key:preview('bmw' if k=='bmw_turn' else k))
             test.setEnabled(self.audio.mixer is not None)
             line.addWidget(test)
             box.addLayout(line)
@@ -550,7 +549,7 @@ class MissionControl(QWidget):
         d.actions.addWidget(button('Remove',remove));d.actions.addWidget(button('Save',save,'primary'));d.open()
     def build_system(self):
         page=QWidget();body=QHBoxLayout(page);body.setContentsMargins(0,0,0,0);body.setSpacing(16)
-        left,box=card();box.addWidget(label('Robot','heading'));self.ip=QLineEdit(getattr(self.backend,'host',self.prefs.get('ip','127.0.0.1')));self.port=number(getattr(self.backend,'port',self.prefs.get('port',19300)),1,65535);box.addLayout(row(self.ip,self.port));self.token=QLineEdit(getattr(self.backend,'token',os.environ.get('ME193_TOKEN','')));self.token.setEchoMode(QLineEdit.Password);self.token.setPlaceholderText('Pairing token · ME193_TOKEN');box.addWidget(self.token);box.addWidget(button('Connect',self.connect_robot,'primary'));self.demo_mode_button=button('Switch demo to motor setup',self.switch_demo_mode);self.demo_mode_button.setVisible(bool(self.config.get('_demo')));box.addWidget(self.demo_mode_button);box.addLayout(row(button('Reset E-stop',lambda:self.send('reset_estop')),button('Disarm',lambda:self.send('disarm'))));box.addStretch();box.addWidget(button('Assign motors',self.setup_dialog));box.addLayout(row(button('Calibrate joints',self.calibration_dialog),button('Foot trims',self.trim_dialog)));box.addWidget(button('Servo diagnostics',self.diagnostics_dialog));self.tracking_choice=InlineChoice(self)
+        left,box=card();box.addWidget(label('Robot','heading'));self.ip=QLineEdit(getattr(self.backend,'host',self.prefs.get('ip','127.0.0.1')));self.port=number(getattr(self.backend,'port',self.prefs.get('port',19300)),1,65535);box.addLayout(row(self.ip,self.port));self.token=QLineEdit(getattr(self.backend,'token',os.environ.get('ME193_TOKEN','')));self.token.setEchoMode(QLineEdit.Password);self.token.setPlaceholderText('Pairing token · ME193_TOKEN');box.addWidget(self.token);box.addWidget(button('Connect',self.connect_robot,'primary'));self.demo_mode_button=button('Switch demo to motor setup',self.switch_demo_mode);self.demo_mode_button.setVisible(bool(self.config.get('_demo')));box.addWidget(self.demo_mode_button);box.addLayout(row(button('Reset E-stop',lambda:self.send('reset_estop')),button('Disarm',lambda:self.send('disarm'))));box.addStretch();box.addWidget(button('Assign motors',self.setup_dialog));box.addLayout(row(button('Calibrate joints',self.calibration_dialog),button('Foot trims',self.trim_dialog)));box.addLayout(row(button('Servo diagnostics',self.diagnostics_dialog),button('Arm travel',self.arm_travel_dialog)));self.tracking_choice=InlineChoice(self)
         for mode in ('warning','stop','adaptive','strict'):
             self.tracking_choice.addItem('Watchdog: '+mode.capitalize(),mode)
         self.tracking_choice.setEnabled(False)
@@ -859,6 +858,35 @@ class MissionControl(QWidget):
                 else:self.message('Enable manual positioning first')
             box.addLayout(row(label(joint_title(joint)),value,button('Send',move)))
         d.open()
+    def arm_travel_dialog(self):
+        state=getattr(self,'telemetry',{})
+        if not self.connected or 'arm_limit_deg' not in state:
+            self.message('Connect to an updated Pi to adjust arm travel.')
+            return
+        panel,box=self.dialog('Arm travel')
+        hint=label('Both arm joints use the same limit from their calibrated centers. Tighter joint limits still apply. Disarm to save.','muted')
+        hint.setWordWrap(True)
+        box.addWidget(hint)
+        field=number(state['arm_limit_deg'],1,90)
+        field.setSuffix(' deg')
+        total=label('')
+        def show_total(value):
+            total.setText(f'{value} deg each way  |  {2*value} deg total')
+        field.valueChanged.connect(show_total)
+        show_total(field.value())
+        box.addLayout(row(button('-5',lambda:field.stepBy(-5)),button('-1',field.stepDown),field,
+                          button('+1',field.stepUp),button('+5',lambda:field.stepBy(5))))
+        box.addWidget(total)
+        def save():
+            if getattr(self,'telemetry',{}).get('armed'):
+                hint.setText('Disarm the robot before saving arm travel.')
+                return
+            if self.send('arm_limit_deg',{'degrees':field.value()}):
+                panel.accept()
+        panel.actions.addWidget(button('Default 90',lambda:field.setValue(90)))
+        panel.actions.addWidget(button('Save',save,'primary'))
+        panel.open()
+
     def trim_dialog(self):
         saved=getattr(self,'telemetry',{}).get('foot_lift_mm')
         if saved is None or self.config.get('model_id') != MODEL_ID:
@@ -1061,12 +1089,15 @@ class MissionControl(QWidget):
         assignments=setup.get('assignments',{});self.assignment_status.setText(' · '.join(f'{joint_title(j)} = {v["id"]}' for j,v in assignments.items()))
         if assignments:self.config['joints']=assignments
     def on_connected(self,connected):
+        was_connected=self.connected
         if connected and not self.connected and not self.config.get('_demo'):
             self.audio.speak('connected')
         self.connected=connected
         if not connected:
             self.cancel_b_hold()
             self.audio.silence()
+            if was_connected and not self.config.get('_demo'):
+                self.audio.speak('disconnected')
             self.rate_value.setText('—')
             self.telemetry={}
             self.calibration_pending=False
@@ -1115,6 +1146,12 @@ class MissionControl(QWidget):
         elif tracking.get('factor',1.)<1.:
             joint=(tracking.get('limiting_joint') or 'recovering').upper()
             warning=f"{tracking.get('mode','adaptive').capitalize()} | {joint} | {tracking['factor']:.0%} of set speed"
+        limit=telemetry.get('arm_limit_deg')
+        if limit and telemetry.get('armed') and not warning:
+            for name in self.config.get('arm_joints',[]):
+                if abs(telemetry.get('positions',{}).get(name,0.))>math.radians(limit):
+                    warning='Arm outside limit | Disarm and center arm'
+                    break
         self.tracking_warning.setText(warning)
         script=telemetry.get('script',{})
         self.pause_cycle.setVisible(bool(telemetry.get('armed') and (script.get('active') in ('forward','backward') or script.get('remaining'))))
@@ -1302,6 +1339,8 @@ class MissionControl(QWidget):
             self.ssh_host.setEnabled(True);self.ssh_user.setEnabled(True);self.ssh_port.setEnabled(True)
         if kind in ('gait_run','gait_upload','gait_select','gait_speed','stop_motion') and self.motion_change_pending():self.finish_gait_switch()
         self.message(str(error))
+        if kind!='heartbeat' and self.active and self.b_since is None:
+            self.audio.error(error,time.monotonic())
         if kind=='manual':self.reset_input()
     def start_pump(self,source):
         if not self.connected or not self.active or self.updating or self.page or self.overlays:return
@@ -1339,7 +1378,7 @@ class MissionControl(QWidget):
                 self.stop_motion()
                 if self.pump_source:self.pause_pump(self.pump_source)
                 self.audio.speak('hold')
-            remaining=2.-(now-self.b_since)
+            remaining=1.-(now-self.b_since)
             if remaining<=0 and not self.b_fired:
                 self.b_fired=True
                 self.stop()
@@ -1382,7 +1421,7 @@ class MissionControl(QWidget):
             self.reset_input()
             self.b_since=None
             self.b_fired=False
-            self.stop_button.setText('E-stop | B 2s')
+            self.stop_button.setText('E-stop | B 1s')
 
     def app_state(self,state):
         self.active=state==Qt.ApplicationActive

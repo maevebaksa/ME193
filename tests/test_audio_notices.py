@@ -82,6 +82,8 @@ def test_packaged_audio_decodes(monkeypatch):
             m.play(key,loop=key=='daf')
             assert m.channels[key].get_busy()
             m.stop(key)
+        m.error_code('105')
+        assert m.channels['code'].get_busy()
     finally:
         pygame.mixer.quit()
 
@@ -137,3 +139,36 @@ def test_already_tilted_at_arm():
     n.update(state(tilt=32),0.)
     n.update(state(tilt=32),.2)
     m.play.assert_called_once_with('daf',loop=True)
+
+
+def test_direction_speech_and_separate_thresholds():
+    m=Mock()
+    n=AudioNotices(dict(bmw_pct=45,bmw_turn_pct=70),m)
+    for i,(direction,rate) in enumerate([('straight',.5),('straight',.5),('left',.5),
+            ('left',.7),('right',.8),('straight',.5),('reverse',.5)]):
+        n.update(dict(state(rate),drive_direction=direction),i*.1)
+    assert m.play.call_args_list==[call('straight'),call('bmw'),call('left'),call('bmw'),
+                                  call('right'),call('straight'),call('bmw'),call('reverse')]
+    old=AudioNotices(dict(bmw=False,bmw_pct=72),m)
+    assert not old.settings['bmw_turn'] and old.settings['bmw_turn_pct']==72
+
+
+def test_numeric_and_plain_error_voice():
+    m=Mock()
+    n=AudioNotices({},m)
+    n.error('[Errno 5] Input/output error',0.)
+    n.error('Error code 5',.5)
+    n.error('[WinError 10013]',1.)
+    n.error('Check joint',2.)
+    n.settings['speech']=False
+    n.error('Error 6',3.)
+    assert m.error_code.call_args_list==[call('5'),call('10013')]
+    m.play.assert_called_once_with('error')
+
+
+def test_reported_hardware_fault_once():
+    m=Mock()
+    n=AudioNotices({},m)
+    for i,ready in enumerate([True,False,False,True,False]):
+        n.update(dict(armed=False,bus_ready=ready),i*.2)
+    assert m.play.call_args_list==[call('bus'),call('bus')]
