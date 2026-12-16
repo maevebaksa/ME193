@@ -88,3 +88,45 @@ def test_correction_settings_and_limits(tmp_path):
     r.imu.sample = None
     set_mode('off')
     assert not json.loads(path.read_text())['imu_level']
+
+
+@pytest.mark.parametrize('identity',[0x6c,0x42])
+def test_linux_imu_registers_and_units(monkeypatch,identity):
+    import ctypes
+    import struct
+    import sys
+    from types import SimpleNamespace
+    from me193.robot.imu import LinuxIMU
+
+    writes=[]
+    def write(data):
+        writes.append(data)
+        return len(data)
+    bus=SimpleNamespace(write=write)
+    def ioctl(handle,request,arg):
+        assert handle is bus
+        if request==0x0703:
+            if arg==0x6a:
+                raise OSError(121,'no response')
+            assert arg==0x6b
+            return 0
+        assert request==0x0707 and arg.count==2
+        pointer,read=arg.messages[0],arg.messages[1]
+        assert pointer.addr==read.addr==0x6b
+        assert pointer.flags==0 and read.flags==1
+        reg=ctypes.string_at(pointer.buf,1)[0]
+        data={15:bytes([identity]),34:struct.pack('<6h',1000,-1000,0,0,1,-16384)}[reg]
+        assert read.length==len(data)
+        ctypes.memmove(read.buf,data,len(data))
+        return 2
+    monkeypatch.setitem(sys.modules,'fcntl',SimpleNamespace(ioctl=ioctl))
+    if identity!=0x6c:
+        with pytest.raises(RuntimeError,match='ID 0x42'):
+            LinuxIMU(bus)
+        assert not writes
+        return
+    sensor=LinuxIMU(bus)
+    assert list(map(tuple,writes))==[(18,68),(16,64),(17,64)]
+    acc,gyro=sensor.sample()
+    assert acc[2]==pytest.approx(-9.80665,abs=.01)
+    assert gyro==pytest.approx((math.radians(8.75),math.radians(-8.75),0))

@@ -22,7 +22,8 @@ def installation(tmp_path,monkeypatch):
     def run(args,cwd,phase,**kw):
         args=[str(a) for a in args];calls.append((args,kw));out='';code=0
         if state['fail']==phase:raise RuntimeError('simulated '+phase+' failure')
-        if phase=='IMU imports' and state.get('missing'):code=1
+        if phase=='IMU driver check' and state.get('missing'):
+            return SimpleNamespace(returncode=1,stderr='ImportError: missing LinuxIMU')
         if args[0]=='git':
             git=args[5:]
             if git==['rev-parse','--show-toplevel']:out=str(repo)
@@ -145,9 +146,16 @@ def test_imu_setup_preserves_calibration(installation,missing):
     imu.touch()
     original=dict(joints={'fl_hip':{'zero_deg':123}},foot_lift_mm={'fl':2},imu_level=True)
     path.write_text(json.dumps(original))
+    if missing:
+        with pytest.raises(RuntimeError,match='Update Pi.*missing LinuxIMU'):
+            remote.update('secret',lambda _:None,home,imu_setup=True)
+        assert not any('stop' in args for args,_ in calls)
+        assert json.loads(path.read_text())==original
+        return
     assert remote.update('secret',lambda _:None,home,imu_setup=True)['imu_setup']
     assert json.loads(path.read_text())==dict(original,imu_axes=[1,-2,-3],imu_level=False,imu_strength='low')
-    assert any('pip' in args for args,_ in calls)==missing
+    assert not any('pip' in args for args,_ in calls)
+    assert any('usermod' in args and 'i2c' in args for args,_ in calls)
     assert any('do_i2c' in args for args,_ in calls)
     assert not any('fetch' in args for args,_ in calls)
     state['fail']='Robot listener'

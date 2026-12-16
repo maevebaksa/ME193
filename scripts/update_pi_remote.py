@@ -40,15 +40,17 @@ def configure_imu(repo, sudo, progress):
     path = repo/'configs/robot.local.json'
     if not path.is_file() or path.is_symlink() or not (repo/'me193/robot/imu.py').is_file():
         raise RuntimeError('Missing robot configuration or IMU support. Run Update Pi first.')
-    progress('Checking IMU libraries on the Pi...')
-    probe = [python,'-c','import board; from adafruit_lsm6ds.lsm6dsox import LSM6DSOX']
-    if run(probe,repo,'IMU imports',check=False).returncode:
-        progress('Installing IMU libraries. The Pi needs internet for this step.')
-        run([python,'-m','pip','install','adafruit-blinka','adafruit-circuitpython-lsm6ds'],
-            repo,'IMU library installation (Pi internet required)',timeout=360)
-        run(probe,repo,'Checking IMU libraries')
+    progress('Checking the Pi IMU driver...')
+    probe = [python,'-c','from me193.robot.imu import LinuxIMU; import fcntl, ctypes']
+    result = run(probe,repo,'IMU driver check',check=False)
+    if result.returncode:
+        detail = (result.stderr or '').strip().splitlines()
+        reason = detail[-1][:180] if detail else 'Driver unavailable'
+        raise RuntimeError('Run Update Pi first, then retry IMU setup. '+reason)
     progress('Enabling I2C and configuring the inverted IMU...')
     sudo('raspi-config','nonint','do_i2c','0')
+    if 'i2c' not in run(['id','-nG',getpass.getuser()],repo,'Checking I2C access').stdout.split():
+        sudo('usermod','-aG','i2c',getpass.getuser())
     sudo('systemctl','stop',SERVICE)
     changed = False
     try:

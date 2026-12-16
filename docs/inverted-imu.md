@@ -4,18 +4,17 @@ Use the forward120 fixed-tip profile on both the Pi and Deck. This experiment as
 
 ## Set up from the Steam Deck
 
-For the inverted LSM6DSOX with +X toward the arm and +Z pointing down, support the robot, switch off motor power and keep the chassis level. With the Pi paired, open **Drive → IMU → Set up inverted IMU on Pi**. Check the account and press **Configure IMU**. The Deck uses SSH to enable I2C, install missing libraries, save [1, -2, -3] and restart the robot service. Missing libraries require internet on the Pi. Existing joint calibration and foot trims stay unchanged. This action leaves correction off even if it was enabled before.
+For the inverted LSM6DSOX with +X toward the arm and +Z pointing down, support the robot, switch off motor power and keep the chassis level. With the Pi paired, open **Drive → IMU → Set up inverted IMU on Pi**. Check the account and press **Configure IMU**. The Deck uses SSH to enable I2C, grant the service user I2C access if needed, save [1, -2, -3] and restart the robot service. Update the Deck and Pi first. Setup then runs offline using the Pi's Linux I2C driver. Existing joint calibration and foot trims stay unchanged. This action leaves correction off even if it was enabled before.
 
 After reconnection, open IMU again. Wait for Ready, check that roll increases when you lift the left side and pitch increases when you lower the arm end. Choose Low only after verifying both directions. If the axes differ, use the manual procedure below.
 
 ## Manual sensor check
 
-With motor power off, enable I2C on the Pi and install the optional dependencies in the robot environment. The diagnostic only reads I2C. INT is unused.
+With motor power off, enable I2C on the Pi. The diagnostic configures the IMU and reads samples through /dev/i2c-1. INT is unused.
 
 ```bash
 cd ~/ME193
 sudo raspi-config nonint do_i2c 0
-.venv/bin/python -m pip install '.[imu]'
 .venv/bin/python -m me193.robot.imu 1 -2 -3
 ```
 

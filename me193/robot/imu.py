@@ -1,5 +1,6 @@
 """LSM6DSOX tilt in the inverted walking frame (+X forward, +Y left, +Z up)."""
 import math
+import ctypes as c
 import threading
 import time
 
@@ -66,6 +67,56 @@ def level(config, targets, sample, now):
     return adjusted
 
 
+class Message(c.Structure):
+    _fields_ = [('addr',c.c_uint16),('flags',c.c_uint16),
+                ('length',c.c_uint16),('buf',c.c_void_p)]
+class Transfer(c.Structure):
+    _fields_ = [('messages',c.POINTER(Message)),('count',c.c_uint32)]
+
+
+class LinuxIMU:
+    """LSM6DSOX on the Pi header bus. No GPIO or board detection imports."""
+    def __init__(self, bus):
+        import fcntl
+        self.bus = bus
+        errors = []
+        for address in (0x6a, 0x6b):
+            try:
+                fcntl.ioctl(bus, 0x0703, address)  # I2C_SLAVE, never force a busy device
+                self.address = address
+                chip = self.read(0x0f, 1)[0]
+            except OSError as exc:
+                errors.append(f'{address:#x} errno {exc.errno}')
+                continue
+            if chip == 0x6c:
+                break
+            errors.append(f'{address:#x} ID {chip:#x}')
+        else:
+            raise RuntimeError('Expected LSM6DSOX ID 0x6c. '+', '.join(errors))
+        # ST LSM6DSOX datasheet, sections 9.15–9.17. Enable block update
+        # and address increment, then 104 Hz, ±2 g and ±250 degrees/s.
+        for reg,value in ((0x12,0x44),(0x10,0x40),(0x11,0x40)):
+            if bus.write(bytes((reg,value))) != 2:
+                raise OSError('Incomplete IMU configuration write')
+        time.sleep(.1)
+
+    def read(self, register, count):
+        import fcntl
+        pointer = c.c_uint8(register)
+        data = (c.c_uint8 * count)()
+        messages = (Message*2)(Message(self.address,0,1,c.addressof(pointer)),
+                               Message(self.address,1,count,c.addressof(data)))
+        if fcntl.ioctl(self.bus,0x0707,Transfer(messages,2)) != 2:  # I2C_RDWR
+            raise OSError('Incomplete IMU read')
+        return bytes(data)
+
+    def sample(self):
+        import struct
+        raw = struct.unpack('<6h',self.read(0x22,12))
+        return (tuple(v*.000061*9.80665 for v in raw[3:]),
+                tuple(math.radians(v*.00875) for v in raw[:3]))
+
+
 class Reader:
     """Only this background thread accesses I2C. Publish immutable snapshots."""
     def __init__(self, axes):
@@ -87,34 +138,38 @@ class Reader:
 
     def run(self):
         try:
-            import board
-            from adafruit_lsm6ds.lsm6dsox import LSM6DSOX
-            bus = board.I2C()
             try:
-                device = LSM6DSOX(bus,address=0x6a)
-            except (ValueError, OSError, RuntimeError):
-                device = LSM6DSOX(bus,address=0x6b)
-            self.state = 'hold still and level'
-            filt = Complementary()
-            stationary = []
-            while not self.done.wait(.01):
-                t = time.monotonic()
-                acc = self.transform(device.acceleration)
-                gyro = self.transform(device.gyro)
-                if len(stationary)<100:
-                    if math.dist(acc,(0,0,9.807)) > .85 or math.hypot(*gyro) > .06:
-                        stationary.clear()
-                        continue
-                    stationary.append(gyro)
-                    if len(stationary)==100:
-                        bias = tuple(sum(v)/100 for v in zip(*stationary))
-                    continue
-                self.sample = filt.update(t,acc,tuple(g-b for g,b in zip(gyro,bias)))
-                self.state = 'ready' if self.sample else 'outside tilt range'
+                bus = open('/dev/i2c-1','r+b',buffering=0)
+            except FileNotFoundError:
+                raise RuntimeError('No /dev/i2c-1. Enable I2C and reboot the Pi.') from None
+            except PermissionError:
+                raise RuntimeError('Pi service user needs access to /dev/i2c-1 (i2c group).') from None
+            with bus:
+                self.collect(LinuxIMU(bus))
         except Exception as exc:
             self.sample = None
             self.state = 'IMU offline: '+str(exc)[:100]
             print(self.state,flush=True)
+
+    def collect(self, device):
+        self.state = 'hold still and level'
+        filt = Complementary()
+        stationary = []
+        while not self.done.wait(.01):
+            t = time.monotonic()
+            acceleration, angular_rate = device.sample()
+            acc = self.transform(acceleration)
+            gyro = self.transform(angular_rate)
+            if len(stationary)<100:
+                if math.dist(acc,(0,0,9.807)) > .85 or math.hypot(*gyro) > .06:
+                    stationary.clear()
+                    continue
+                stationary.append(gyro)
+                if len(stationary)==100:
+                    bias = tuple(sum(v)/100 for v in zip(*stationary))
+                continue
+            self.sample = filt.update(t,acc,tuple(g-b for g,b in zip(gyro,bias)))
+            self.state = 'ready' if self.sample else 'outside tilt range'
 
     def status(self, now):
         s = self.sample

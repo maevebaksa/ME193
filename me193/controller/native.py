@@ -424,7 +424,7 @@ class MissionControl(QWidget):
         self.ssh_fetch=button('Update Pi' if update_pi else 'Get token',self.start_ssh_pair,'primary');d.actions.addWidget(self.ssh_fetch);d.actions.addWidget(self.ssh_trust)
         if imu:
             self.ssh_host.setReadOnly(True)
-            self.ssh_status.setText('LSM6DSOX mounted upside down, +X toward arm. Support the robot and keep it level. Setup disarms, enables I2C, installs missing libraries and restarts the service with correction off. The Pi may need internet.')
+            self.ssh_status.setText('LSM6DSOX mounted upside down, +X toward arm. Support the robot and keep it level. Setup disarms, enables I2C, grants the Pi user I2C access if needed and restarts with correction off. Update Pi first for the built-in driver.')
             self.ssh_fetch.setText('Configure IMU')
         if wifi:
             self.ssh_status.setText('Show and save the hotspot name before leaving router range. Switching Wi-Fi disconnects the Pi. Join the new network on the Deck afterward.')
