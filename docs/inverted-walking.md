@@ -23,3 +23,28 @@ python -m scripts.inverted_trot --replay --scale .25
 ```
 
 The model uses estimated torque, inertia and friction. The surface audit samples the two plates against leg and arm meshes every 100 ms for the first walking cycle. It does not simulate the physical flip, stand transition, wiring or every possible arm pose. The simulation starts in the planted stance. The replay uses the Pi controller with ideal feedback transport.
+
+
+## High steps and turning with fixed tips
+
+On both devices use the updated forward120 catalog. Support the inverted robot, select 28 under Forward / backward and 29 under Left / right, then use Trot Stand. Start at 50% with the IMU correction off. Use separate forward and sideways inputs. Stop if the legs bind. The two choices share the same stance depth. Try 30 for a sweeping turn.
+
+| Selection | Depth (mm) | Planted stroke (mm) | Lift (mm) | Full-speed period (s) |
+| --- | ---: | ---: | ---: | ---: |
+| 26 Wide D | 280 | 64 | 10 | 0.60 |
+| 27 High D | 288 | 68 | 16 | 0.78 |
+| 28 Long D | 286 | 78 | 16 | 0.86 |
+| 29 High pivot | 286 | 78 opposite on each side | 16 | 0.86 |
+| 30 Arc | 286 | 78 outside, 11.7 opposite inside | 16 | 0.86 |
+
+Negative trim extends a leg. The Pi rejects trims below -3 mm for 27 and below -2 mm for 28 through 30, including the paired turn. The nominal tip paths stay at least 5 mm outward of the hip. This describes commanded geometry only. Servo lag, actual zero offsets, balance and body contact can change the physical path.
+
+Backward on inverted walks exchanges front and rear joint trajectories on each side at the same phase. Trims and IMU corrections stay with the physical leg. Pivot directions still mirror left and right. See [IMU setup](inverted-imu.md).
+
+Four nominal cycles of MuJoCo replay at equal friction 0.6, no canopy, no IMU and 100% speed produced 50.7 cm forward for 27 and 58.0 cm for 28. The periods differ. Backward travel was only 10.6 and 17.5 cm for 27 and 28. In a separate 50% replay starting from the 28 stand with 29 paired, left yaw was 39.6 degrees and right yaw was 22.9 degrees in magnitude. Forward drift was under 1 cm and lateral drift was 6.4 and 2.7 cm respectively. These are predictions, with no physical validation.
+
+To replay 28, run the following command. Append --backward for reverse, --turn left for standalone 29, or --turn right --inside .15 for standalone 30.
+
+```sh
+python -m scripts.inverted_trot --replay --cycles 4 --high-step --period .86 --depth 286 --center 51 --stroke 78 --lift 16
+```

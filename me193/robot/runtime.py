@@ -140,7 +140,8 @@ class RobotRuntime:
     def telemetry(self):
         return {'state': self.state, 'armed': self.armed, 'estop': self.estop,
                 'bus_ready': self.hardware.bus_ready,
-                'imu': self.imu.status(self.clock()) if self.imu else {},
+                'imu': dict(self.imu.status(self.clock()) if self.imu else {'state':'not configured'},
+                            strength=self.config.get('imu_strength','normal') if self.config.get('imu_level') is True else 'off'),
                 'tracking': self.tracking.status(self.clock()) if self.tracking else {},
                 'foot_lift_mm': dict(self.config.get('foot_lift_mm', {})),
                 'positions': dict(self.hardware.positions), 'outputs': dict(self.hardware.outputs),
@@ -365,6 +366,26 @@ class RobotRuntime:
             except OSError as exc:
                 raise ValueError('Could not save foot heights') from exc
             self.config['foot_lift_mm'] = trims
+            return
+        if kind == 'imu_correction':
+            from .imu import STRENGTHS
+            strength = payload.get('strength')
+            if strength not in ('off', *STRENGTHS):
+                raise ValueError('Unknown IMU correction strength')
+            if self.setup:
+                raise ValueError('Exit motor setup before adjusting the IMU')
+            if self.armed:
+                self.calibration_stationary()
+            if strength != 'off' and (not self.imu or self.imu.status(self.clock())['state'] != 'ready'):
+                raise ValueError('IMU not ready. Check imu_axes, I2C and stationary calibration.')
+            settings = dict(imu_level=strength != 'off')
+            if strength != 'off':
+                settings['imu_strength'] = strength
+            try:
+                self.save_config(dict(self.config, **settings))
+            except OSError as exc:
+                raise ValueError('Could not save IMU correction') from exc
+            self.config.update(settings)
             return
         if kind == 'tracking_mode':
             if not self.tracking or not self.config_path or self.setup:
@@ -638,6 +659,7 @@ class RobotRuntime:
                        'hardware-outward120-four-leg-speed', 'hardware-outward120-four-leg-high-clearance']
                 trot = self.gaits.get(self.gait_id) if self.gait_id in ids or self.gait_id in INVERTED_IDS else next(
                     (self.gaits[i] for i in ids if i in self.gaits), None)
+                self.check_trim_reach(trot)
                 steps = [{'command':'pose','positions':trot_stance(self.config,trot),'duration_s':5.}]
             elif kind in ('home','startup') and self.config.get('model_id') in ('me193-cad-clearance-v4','me193-hardware-forward120-v1','me193-hardware-outward120-v2'):
                 from .standing import standing_pose
@@ -674,10 +696,22 @@ class RobotRuntime:
         else:
             raise ValueError(f'Unknown command: {kind}')
 
+    def check_trim_reach(self, gait):
+        for candidate in (gait, self.gaits.get(self.pivot_id)):
+            if not candidate:
+                continue
+            minimum = candidate.get('metadata',{}).get('min_trim_mm')
+            if minimum is None:
+                continue
+            for leg,trim in self.config.get('foot_lift_mm',{}).items():
+                if trim < minimum:
+                    raise ValueError(f"{candidate['name']} requires {leg.upper()} trim of {minimum} mm or higher")
+
     def check_orientation(self, gait):
         if not gait or self.config.get('model_id')!=MODEL_ID:
             return
         if gait['id'] in INVERTED_IDS:
+            self.check_trim_reach(gait)
             if not self.inverted_ready or any(self.hardware.positions[l+'_knee']>=0 or self.hardware.positions[l+'_hip']>=0 for l in LEGS):
                 raise ValueError('Support upside down and use Trot Stand before inverted walking')
         elif any(self.hardware.positions[l+'_knee']<0 for l in LEGS):

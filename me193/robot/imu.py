@@ -40,11 +40,15 @@ class Complementary:
         return now, self.roll, self.pitch
 
 
+STRENGTHS = {'low': .5, 'normal': 1., 'strong': 1.5}
+
+
 def level(config, targets, sample, now):
-    """Apply at most 2 mm, preserving horizontal position and the knee branch."""
+    """Apply at most 1, 2 or 3 mm, preserving horizontal position and the knee branch."""
     if sample is None or not 0 <= now-sample[0] <= .08:
         return targets
     _, roll, pitch = sample
+    strength = STRENGTHS.get(config.get('imu_strength','normal'),1.)
     adjusted = targets.copy()
     for leg in ('fl','fr','rl','rr'):
         hip, knee = leg+'_hip', leg+'_knee'
@@ -54,7 +58,7 @@ def level(config, targets, sample, now):
         front = 1 if leg[0]=='f' else -1
         delta = .20*(front*(.085+x)*pitch - side*.09*roll)
         try:
-            h,k = planar_ik(x, depth+max(-.002,min(.002,delta)))
+            h,k = planar_ik(x, depth+strength*max(-.002,min(.002,delta)))
             adjusted[hip] = _check_joint(config,hip,-h)
             adjusted[knee] = _check_joint(config,knee,-k)
         except ValueError:

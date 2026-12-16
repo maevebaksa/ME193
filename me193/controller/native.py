@@ -186,7 +186,8 @@ class MissionControl(QWidget):
         pump_button.pressed.connect(lambda:self.start_pump('touch'))
         pump_button.released.connect(lambda:self.pause_pump('touch'))
         box.addLayout(row(pump_button,button('Y  Release',self.release_grip)))
-        box.addWidget(button('Pneumatics',self.pneumatics_dialog))
+        self.imu_button=button('IMU',self.imu_dialog)
+        box.addLayout(row(button('Pneumatics',self.pneumatics_dialog),self.imu_button))
         self.output_label=label('Pump off · Valve off','muted');box.addWidget(self.output_label);content.addWidget(controls,2)
         visual,box=card();pads=QHBoxLayout();pads.setSpacing(12)
         selectors=QHBoxLayout()
@@ -202,6 +203,36 @@ class MissionControl(QWidget):
         self.move_pad=Pad();self.arm_pad=Pad();self.move_pad.changed.connect(lambda x,y,h:self.pad_changed('move',x,y,h));self.arm_pad.changed.connect(lambda x,y,h:self.pad_changed('arm',x,y,h));pads.addWidget(self.move_pad);pads.addWidget(self.arm_pad);box.addLayout(pads,1)
         self.gamepad_label=label('Left stick · move / turn     Right stick · arm','muted');self.gamepad_label.setWordWrap(True);self.gamepad_label.hide()
         self.drive_status=label('Select a gait, arm, then hold L1 to move.','muted');self.drive_status.setWordWrap(True);self.drive_status.hide();content.addWidget(visual,3);layout.addLayout(content,1);self.pages.addWidget(page)
+    def imu_dialog(self):
+        panel,box=self.dialog('IMU correction')
+        status=label('')
+        status.setWordWrap(True)
+        box.addWidget(status)
+        box.addWidget(label('Inverted driving only. Off keeps sensor readings available.','muted'))
+        options={}
+        def refresh(telemetry):
+            imu=telemetry.get('imu',{})
+            state=imu.get('state','unavailable')
+            ready=state=='ready'
+            if ready:
+                state+=f"   Roll {imu['roll_deg']:+.1f}°   Pitch {imu['pitch_deg']:+.1f}°"
+            elif state=='not configured':
+                state+='   Configure imu_axes on the Pi and restart the robot service.'
+            status.setText(f"Sensor {state}   |   Correction {imu.get('strength','unknown')}")
+            for value,option in options.items():
+                option.setEnabled(value=='off' or ready)
+        def choose(value):
+            self.send('imu_correction',{'strength':value})
+            panel.reject()
+        for value,title in [('off','Off'),('low','Low   1 mm'),('normal','Normal   2 mm'),('strong','Strong   3 mm')]:
+            option=button(title,lambda checked=False,v=value:choose(v))
+            options[value]=option
+            box.addWidget(option)
+        refresh(getattr(self,'telemetry',{}))
+        self.backend.telemetry.connect(refresh)
+        panel.finished.connect(lambda _:self.backend.telemetry.disconnect(refresh))
+        panel.open()
+
     def pneumatics_dialog(self):
         panel,box=self.dialog('Manual pneumatics')
         box.addLayout(row(button('Pump on',lambda:self.send('pump',{'enabled':True})),button('Pump off',lambda:self.send('pump',{'enabled':False}))))
@@ -853,6 +884,8 @@ class MissionControl(QWidget):
         self.pause_cycle.setVisible(bool(telemetry.get('armed') and (script.get('active') in ('forward','backward') or script.get('remaining'))))
         active_gait=next((g for g in self.gaits if g['id']==telemetry.get('gait')),None)
         self.sync_gait_choice()
+        imu=telemetry.get('imu',{})
+        self.imu_button.setText('IMU '+str(imu.get('strength','?')).title()+('' if imu.get('state')=='ready' else ' !'))
         scale=telemetry.get('gait_speed_scale')
         if self.config.get('model_id')==MODEL_ID and not self.motion_change_pending() and self.speed_choice.findData(scale)>=0 and not self.speed_dirty:
             self.speed_choice.blockSignals(True)

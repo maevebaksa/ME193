@@ -27,7 +27,7 @@ To enable measurements, merge these two fields into the existing configs/robot.l
 
 Start with 21 Inverted D. Support the inverted chassis, select the gait, use Trot Stand and check all tips and wiring before applying forward input. Begin at 50% with short runs on a level surface. Repeat for 22 Inverted fast D. Stop for toe dragging, binding, unexpected lean or a tracking fault. At 50% gait 22 takes 1.2 s per cycle. The table below uses 100%.
 
-Only after verifying the axes, setting imu_level to true and restarting enables experimental feedback during inverted walking. It adjusts reach up to 2 mm before normal slew limiting. A missing or stale sample (over 80 ms) restores open-loop targets. The filter uses a 0.5 s time constant and rejects accelerometer corrections during large specific-force changes. It cannot separate all translational acceleration from gravity. Set imu_level back to false for monitoring only.
+After verifying the axes, release L1 and open **Drive → IMU**. The panel shows live roll, pitch and sensor status. Select Off for monitoring only, Low for half gain (1 mm maximum), Normal for the original gain (2 mm), or Strong for 1.5 times gain (3 mm). The Pi saves the selection without a restart. The sensor must be ready to enable correction. An exclamation mark indicates that measurements are unavailable. Correction applies during inverted movement, including pivots, before normal slew limiting. A missing or stale sample (over 80 ms) restores open-loop targets. The filter uses a 0.5 s time constant and rejects accelerometer corrections during large specific-force changes. It cannot separate all translational acceleration from gravity. Set imu_level back to false for monitoring only.
 
 ## MuJoCo comparison
 

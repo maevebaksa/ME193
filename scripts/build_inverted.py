@@ -20,13 +20,21 @@ def path(t, stroke=50, lift=10, smooth=True):
     return x, lift*(4*u*(1-u))**3
 
 
-def pose(phase, depth=285, center=60, stroke=50, lift=10, smooth=True, pivot=False, shift=0, front_cut=0):
+def pose(phase, depth=285, center=60, stroke=50, lift=10, smooth=True, pivot=False, shift=0, front_cut=0, high_step=False, inside=1.):
     # Positive shift moves both contact paths aft in chassis coordinates.
     # Shorter front strokes reduce the drive demanded of slippery front tips.
     q = dict(arm_l=0., arm_r=0.)
     for leg in ('fl','fr','rl','rr'):
         t = (phase + (.5 if leg in ('fr','rl') else 0)) % 1
-        if pivot:
+        if high_step:
+            # Inverted FL/RL are on the physical right. For left yaw,
+            # drive that side forward and the other side backward.
+            x, up = path(t, stroke, lift)
+            if t > .54:
+                up = lift*math.sin(math.pi*(t-.54)/.46)**2
+            if pivot and leg.endswith('r'):
+                x *= -inside
+        elif pivot:
             # After inversion FL is physically on the right. During left yaw
             # FL and RR retract together while FR and RL recover unloaded.
             x = outward_sign(leg)*.5*stroke*math.cos(2*math.pi*phase)
@@ -89,8 +97,25 @@ def wide():
     return validate_gait(gait)
 
 
+HIGH_STEPS = {
+    'inverted-high': ('Inverted high D', dict(period=.78,depth=288,center=46,stroke=68,lift=16)),
+    'inverted-long': ('Inverted long D', dict(period=.86,depth=286,center=51,stroke=78,lift=16)),
+    'inverted-high-pivot': ('Inverted high pivot', dict(period=.86,depth=286,center=51,stroke=78,lift=16,pivot=True)),
+    'inverted-arc': ('Inverted arc', dict(period=.86,depth=286,center=51,stroke=78,lift=16,pivot=True,inside=.15)),
+}
+
+
+def high_step_gaits():
+    for slug,(name,params) in HIGH_STEPS.items():
+        gait = build(high_step=True,**params)
+        gait.update(id='hardware-outward120-'+slug,name=name)
+        # Keep extension headroom at the outermost point of the arc.
+        gait['metadata']['min_trim_mm'] = -3 if params['stroke']==68 else -2
+        yield validate_gait(gait)
+
+
 if __name__ == '__main__':
-    for gait in (build(False), build(), fast(), turn(), traction(), tight_turn(), wide()):
+    for gait in (build(False), build(), fast(), turn(), traction(), tight_turn(), wide(), *high_step_gaits()):
         filename = gait['id'].removeprefix('hardware-outward120-')+'.json'
         dest = Path(__file__).resolve().parents[1]/'gaits/forward120'/filename
         dest.write_text(json.dumps(gait,separators=(',',':'))+'\n',encoding='utf8',newline='\n')

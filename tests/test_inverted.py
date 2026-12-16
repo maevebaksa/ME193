@@ -8,7 +8,7 @@ from me193.leg_coordinates import planar_fk
 from me193.robot.runtime import RobotRuntime
 from me193.robot.standing import standing_pose
 from me193.shared import sample_gait
-from scripts.build_inverted import build, path, fast, turn, traction, tight_turn, wide
+from scripts.build_inverted import high_step_gaits, build, path, fast, turn, traction, tight_turn, wide
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -118,3 +118,35 @@ def test_trim_and_imu_reach_through_d_arc(gait, depth):
                 delta = .002 if (leg[1]=='l') == (roll < 0) else -.002
                 assert planar_fk(corrected[hip],corrected[knee]) == pytest.approx((x,y+delta))
                 assert corrected[knee] < 0
+
+
+@pytest.mark.parametrize('gait',list(high_step_gaits()))
+def test_high_step_limits(gait):
+    from me193.foot_diagnostics import apply_trims, LEGS
+    cfg = json.loads((ROOT/'configs/robot-forward120.json').read_text())
+    cfg['foot_lift_mm'] = dict.fromkeys(LEGS,gait['metadata']['min_trim_mm'])
+    frames = gait['trajectory']['frames']
+    for i,frame in enumerate(frames):
+        q = frame['positions']
+        apply_trims(cfg,q.copy())
+        for leg in LEGS:
+            x,y = planar_fk(q[leg+'_hip'],q[leg+'_knee'])
+            assert x > .005 and y < -.26
+        for joint,value in q.items():
+            assert abs(value-frames[i-1]['positions'][joint])*len(frames)*gait['frequency_hz'] <= 5
+    cfg['foot_lift_mm']['fl'] = -5
+    r = RobotRuntime(cfg,[gait])
+    r.dispatch('arm',{})
+    with pytest.raises(ValueError,match='FL trim'):
+        r.dispatch('trot_stand',{})
+
+
+@pytest.mark.parametrize('gait',[fast(),traction(),wide(),*list(high_step_gaits())[:2]])
+def test_backwards_swaps_front_and_rear(gait):
+    for i in range(90):
+        t = (i+.3)/90/gait['frequency_hz']
+        forward = sample_gait(gait,t)
+        backward = sample_gait(gait,t,command='backward')
+        for joint in forward:
+            source = {'f':'r','r':'f','a':'a'}[joint[0]]+joint[1:]
+            assert backward[joint] == pytest.approx(forward[source])

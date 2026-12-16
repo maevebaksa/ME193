@@ -204,7 +204,7 @@ def test_deck_pairs_walk_and_turn(window,app):
         w.on_completed(kind,dict(telemetry=r.telemetry()))
         assert not r.steps
     select(w.gait_choice,'inverted-d')
-    assert len(w.pivot_choice.items)==3
+    assert len(w.pivot_choice.items)==5
     select(w.pivot_choice,'inverted-pivot')
     select(w.gait_choice,'inverted-fast')
     app.processEvents()
@@ -231,6 +231,12 @@ def test_deck_pairs_walk_and_turn(window,app):
     select(w.pivot_choice,'inverted-tight')
     select(w.gait_choice,'inverted-wide')
     assert r.pivot_id.endswith('inverted-tight')
+    select(w.gait_choice,'inverted-high')
+    select(w.pivot_choice,'inverted-high-pivot')
+    assert r.pivot_id.endswith('inverted-high-pivot')
+    select(w.gait_choice,'inverted-long')
+    select(w.pivot_choice,'inverted-arc')
+    assert r.pivot_id.endswith('inverted-arc')
     select(w.pivot_choice,None)
     assert not r.turning_allowed() and not any(r.manual.values())
 
@@ -254,3 +260,12 @@ def test_pair_validation_and_script_timing():
     r.last_seen=r.clock()
     r.tick()
     assert r.step_remaining==pytest.approx(2*pivot['trajectory']['period_s']/r.gait_speed_scale)
+
+
+def test_deck_imu_control(window):
+    from test_native_controller import find_button
+    w,b=window
+    w.on_telemetry(dict(imu=dict(state='ready',strength='off',roll_deg=0.,pitch_deg=0.)))
+    w.imu_button.click()
+    find_button(w,'Low   1 mm').click()
+    assert b.calls[-1]==('imu_correction',{'strength':'low'})

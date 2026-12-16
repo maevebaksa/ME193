@@ -93,26 +93,30 @@ def clearance(m):
 
 
 
-def simulate(period=.9, cycles=6, mu=.6, front_mu=None, video=False, audit=False, shell=False, original=False, replay=False, imu=False, turn=None, scale=1., **shape):
+def simulate(period=.9, cycles=6, mu=.6, front_mu=None, video=False, audit=False, shell=False, original=False, replay=False, imu=False, turn=None, backward=False, scale=1., **shape):
     shape = dict({'depth':285,'center':60,'stroke':50,'lift':10},**shape)
     shape['smooth'] = not original
     if turn:
         if turn not in ('left','right') or not replay or original:
             raise ValueError('Use --turn left/right with --replay')
         shape['pivot'] = True
+    if backward and (turn or not replay):
+        raise ValueError('Backward requires a walk with --replay')
     nominal = period
     if replay:
         from scripts.trot_replay import Replay
         from scripts.build_inverted import fast, traction, tight_turn, wide
         gait = build(period=period,**shape)
-        for preset in (fast, traction, tight_turn, wide):
-            installed = preset()
+        from scripts.build_inverted import high_step_gaits
+        for installed in (fast(), traction(), tight_turn(), wide(), *high_step_gaits()):
             if gait['trajectory'] == installed['trajectory']:
                 gait = installed
                 break
         controller = Replay(gait,scale)
         if turn:
             controller.runtime.dispatch('manual',{'turn':-1 if turn=='left' else 1})
+        if backward:
+            controller.runtime.dispatch('manual',{'forward':-1})
         period /= scale
     if imu:
         if not replay:
@@ -172,8 +176,12 @@ def simulate(period=.9, cycles=6, mu=.6, front_mu=None, video=False, audit=False
     out = out / ('replay' if replay else 'ideal') / f"{nominal}-{shape['depth']}-{shape['center']}-{shape['stroke']}-{shape['lift']}"
     if shape.get('shift') or shape.get('front_cut'):
         out = out/f"shift{shape.get('shift',0)}-cut{shape.get('front_cut',0)}"
+    if shape.get('high_step'):
+        out = out/f"high-inside{shape.get('inside',1.)}"
     if turn:
         out = out/turn
+    if backward:
+        out = out/'backward'
     out.mkdir(exist_ok=True,parents=True)
     if imu:
         out = out/'imu'
@@ -280,12 +288,14 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     for key,val in dict(depth=285,center=60,stroke=50,lift=10,period=.9,mu=.6,cycles=6).items():
         parser.add_argument('--'+key,type=type(val),default=val)
-    for key in ('video','audit','shell','original','replay','imu'): parser.add_argument('--'+key,action='store_true')
+    for key in ('video','audit','shell','original','replay','imu','backward'): parser.add_argument('--'+key,action='store_true')
     parser.add_argument('--front-mu',type=float)
     parser.add_argument('--front-cut',type=float,default=0)
     parser.add_argument('--shift',type=float,default=0)
     parser.add_argument('--turn',choices=['left','right'])
     parser.add_argument('--scale',type=float,default=1.)
+    parser.add_argument('--high-step',action='store_true')
+    parser.add_argument('--inside',type=float,default=1.)
     simulate(**vars(parser.parse_args()))
 
 

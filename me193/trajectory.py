@@ -45,6 +45,12 @@ def sample_trajectory(gait,t,command='forward'):
         if pivot in ('left','right') and command in ('left','right'):
             reverse=command!=pivot
         source=name
+        # The local outward axes already reflect fore/aft geometry. Exchange
+        # paths before applying physical leg trims and feedback on the Pi.
+        if command=='backward' and gait.get('metadata',{}).get('inverted') and not pivot:
+            reverse=False
+            if name.startswith(('fl_', 'fr_', 'rl_', 'rr_')):
+                source=('r' if name[0]=='f' else 'f')+name[1:]
         if reverse and pivot and gait['metadata'].get('mirror_pivot'):
             # Reversing time would bank outward and delay the turning stroke.
             if name.startswith(('fl_', 'fr_', 'rl_', 'rr_')):

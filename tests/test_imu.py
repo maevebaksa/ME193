@@ -63,3 +63,28 @@ def test_feedback_is_opt_in_and_falls_back_on_stale_samples():
     assert drive(False,.15) == baseline
     assert drive(True,-1) == baseline
     assert drive(True,.15) != baseline
+
+
+def test_correction_settings_and_limits(tmp_path):
+    from me193.robot.runtime import RobotRuntime
+    from scripts.build_inverted import fast
+    cfg = json.loads((Path(__file__).resolve().parents[1]/'configs/robot-forward120.json').read_text())
+    path = tmp_path/'config.json'
+    r = RobotRuntime(cfg,[fast()],clock=lambda:1.,config_path=path)
+    def set_mode(mode):
+        r.dispatch('imu_correction',{'strength':mode})
+    with pytest.raises(ValueError,match='not ready'):
+        set_mode('low')
+    r.imu = Reader([1,-2,-3])
+    r.imu.sample = (1.,.18,0.)
+    q = pose(.12)
+    def depth(targets):
+        return -planar_fk(targets['fl_hip'],targets['fl_knee'])[1]
+    for mode,mm in [('low',1),('normal',2),('strong',3)]:
+        set_mode(mode)
+        assert r.telemetry()['imu']['strength']==mode
+        assert json.loads(path.read_text())['imu_strength']==mode
+        assert depth(level(cfg,q,r.imu.sample,1.))-depth(q)==pytest.approx(mm/1000)
+    r.imu.sample = None
+    set_mode('off')
+    assert not json.loads(path.read_text())['imu_level']
