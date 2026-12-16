@@ -271,3 +271,47 @@ def test_deck_imu_control(window):
     w.imu_button.click()
     find_button(w,'Low   1 mm').click()
     assert b.calls[-1]==('imu_correction',{'strength':'low'})
+
+
+def test_deck_two_speed_controls(window,app):
+    w,b=window
+    w.on_telemetry(dict(gait_speed_scale=.5,turn_speed_scale=.5))
+    app.processEvents()
+    assert w.turn_speed_choice.isEnabled()
+    assert w.turn_speed_choice.y()>=w.speed_choice.y()+w.speed_choice.height()
+    assert w.width()==1280 and w.height()==800
+    w.turn_speed_choice.setCurrentIndex(w.turn_speed_choice.findData(.75))
+    w.on_telemetry(dict(gait_speed_scale=.5,turn_speed_scale=.5))
+    w.apply_speed()
+    assert b.calls[-1][0]=='manual'
+    w.on_completed('stop_motion',{})
+    assert b.calls[-1]==('gait_speed',dict(scale=.5,turn_scale=.75))
+    w.on_completed('gait_speed',dict(telemetry=dict(gait_speed_scale=.5,turn_speed_scale=.75)))
+    assert not w.motion_change_pending() and w.turn_speed_choice.currentData()==.75
+    assert w.speed_choice.currentData()==.5 and w.turn_speed_choice.isEnabled()
+
+
+@pytest.mark.parametrize('axis,sign,scale',[('turn',-1,.75),('turn',1,.75),('forward',1,.5),('forward',-1,.5)])
+def test_paired_manual_speed_and_script_duration(axis,sign,scale):
+    cfg=config()
+    cfg.update(gait_speed_scale=.5,turn_speed_scale=.75)
+    g=dict(fixed_foot_catalog(DIRECTORY,cfg))
+    walk,pivot=g['26  Inverted wide D'],g['41  Inverted sweep pivot']
+    now=[0.]
+    r=RobotRuntime(cfg,[walk,pivot],clock=lambda:now[0])
+    r.dispatch('gait_run',dict(id=walk['id'],fingerprint=fingerprint(walk),
+                               pivot_id=pivot['id'],pivot_fingerprint=fingerprint(pivot)))
+    r.dispatch('arm',{})
+    r.hardware.move(trot_stance(cfg,walk))
+    r.inverted_ready=True
+    start=dict(r.hardware.positions)
+    r.dispatch('manual',{axis:sign})
+    now[0]=.02
+    r.tick()
+    assert r.phase_time==pytest.approx(.02*scale)
+    assert max(abs(v-start[k]) for k,v in r.hardware.positions.items())<=5*.02*scale+1e-9
+    r.dispatch('manual',{axis:0})
+    command=('right' if sign>0 else 'left') if axis=='turn' else ('forward' if sign>0 else 'backward')
+    r.dispatch('script',dict(steps=[dict(command=command,cycles=2)]))
+    r.tick()
+    assert r.step_remaining==pytest.approx(1.2/scale)

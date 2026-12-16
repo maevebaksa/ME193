@@ -27,6 +27,8 @@ SHAPES = {
     40: dict(WIDE, stroke=74, lift=13),
     41: dict(PIVOT, center=40, stroke=84, duty=.60, lift=8, inside=1.),
     42: dict(PIVOT, center=46, stroke=92, duty=.60, lift=8, inside=1.),
+    43: dict(depth=280, center=48, stroke=84, duty=.60, lift=8),
+    44: dict(depth=280, center=50, stroke=68, duty=.60, lift=8),
 }
 
 

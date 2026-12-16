@@ -34,6 +34,7 @@ class RobotRuntime:
         self.imu = None
         self.config, self.token, self.clock = config, token, clock
         self.gait_speed_scale = finite(config.get('gait_speed_scale', 1.0), .05, 1.0)
+        self.turn_speed_scale = finite(config.get('turn_speed_scale', self.gait_speed_scale), .05, 1.)
         self.hardware = hardware or DryRunHardware(config)
         self.tracking = getattr(self.hardware,'tracking',None)
         self.previous_factor = 1.
@@ -150,6 +151,7 @@ class RobotRuntime:
                 'positions': dict(self.hardware.positions), 'outputs': dict(self.hardware.outputs),
                 'pivot_id': self.pivot_id,
                 'gait': self.gait_id, 'gaits': list(self.gaits), 'gait_speed_scale': self.gait_speed_scale,
+                'turn_speed_scale': self.turn_speed_scale,
                 'script': {'active': self.step_command, 'remaining': len(self.steps)},
                 'calibration': dict(self.calibration_reading, released=self.calibration_released and not self.armed,
                                     busy=self.clock() < self.calibration_move_until,
@@ -421,13 +423,17 @@ class RobotRuntime:
             if self.stand_in_progress or self.step_command or self.steps or any(self.manual.values()):
                 raise ValueError('Pause motion before changing speed; no disarm needed')
             updated = copy.deepcopy(self.config)
+            # Older clients have a single control for both directions.
+            turn_scale = finite(payload.get('turn_scale',scale),.05,1.)
             updated['gait_speed_scale'] = scale
+            updated['turn_speed_scale'] = turn_scale
             try:
                 self.save_config(updated)
             except OSError as exc:
                 raise ValueError('Could not save speed; previous speed is unchanged') from exc
             self.config['gait_speed_scale'] = scale
             self.gait_speed_scale = scale
+            self.turn_speed_scale = self.config['turn_speed_scale'] = turn_scale
             return
         if kind == 'servo_center':
             if self.armed:
@@ -889,7 +895,8 @@ class RobotRuntime:
             else:
                 self.step_command = command
                 selected = self.gaits[self.pivot_id] if self.pivot_id and command in ('left','right') else gait
-                self.step_remaining = step['cycles'] / (selected['frequency_hz'] * self.gait_speed_scale if command != 'wait' and gait else 1)
+                step_scale = self.turn_speed_scale if command in ('left','right') else self.gait_speed_scale
+                self.step_remaining = step['cycles'] / (selected['frequency_hz'] * step_scale if command != 'wait' and gait else 1)
         if self.step_command:
             forward = {'forward': 1, 'backward': -1}.get(self.step_command, 0)
             turn = {'left': -1, 'right': 1}.get(self.step_command, 0)
@@ -918,7 +925,9 @@ class RobotRuntime:
                 self.check_orientation(gait)
             trajectory = 'trajectory' in gait
             drive_rate = min(1.,abs(forward)+abs(turn)) if trajectory else 1.
-            delta = dt * self.gait_speed_scale * drive_rate * factor
+            # Select after pivot hysteresis. Keep phase and slew on the same clock.
+            motion_scale = self.turn_speed_scale if abs(turn)>abs(forward) else self.gait_speed_scale
+            delta = dt * motion_scale * drive_rate * factor
             entry_targets = None
             if gait['id'] in STAGED_IDS and self.config.get('model_id') == MODEL_ID:
                 if self.phase_time == 0 and self.trot_entry is None:
@@ -929,7 +938,7 @@ class RobotRuntime:
                     used = min(delta, ENTRY_DURATION-self.trot_entry.elapsed)
                     self.trot_entry.elapsed += used
                     if self.step_command:
-                        self.step_remaining += used / (self.gait_speed_scale * drive_rate)
+                        self.step_remaining += used / (motion_scale * drive_rate)
                     delta -= used
                     if self.trot_entry.elapsed >= ENTRY_DURATION:
                         self.trot_entry = None
@@ -960,7 +969,7 @@ class RobotRuntime:
             if 'paddle' in gait or 'trajectory' in gait:
                 # Use the verified gait rate within the configured robot ceiling.
                 rate=finite(gait.get('metadata',{}).get('target_slew_rad_s',self.config.get('gait_slew_rad_s',1.0)),.05,5.)
-                rate *= self.gait_speed_scale * drive_rate * factor
+                rate *= motion_scale * drive_rate * factor
                 if self.config.get('model_id') == 'me193-hardware-outward120-v2':
                     from .trajectory_transition import slew_foot_targets
                     targets=slew_foot_targets(self.config,self.hardware.positions,targets,dt,rate,

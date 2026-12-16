@@ -150,6 +150,10 @@ def demo_gaits():
                                      pivot=True,differential=True,inside=1.)),
         ('broad','Broad pivot',dict(center=46,stroke=92,lift=8,duty=.60,
                                      pivot=True,differential=True,inside=1.)),
+        # Like 41, with both sides driving forward. Lengthen the footprint
+        # to keep support during the front-to-rear load transfer.
+        ('sweep-walk','Sweep walk',dict(center=48,stroke=84,lift=8,duty=.60)),
+        ('short-sweep','Short sweep',dict(center=50,stroke=68,lift=8,duty=.60)),
     ):
         gait = build(period=.6,depth=280,**params)
         gait.update(id='hardware-outward120-inverted-'+slug,name='Inverted '+name)

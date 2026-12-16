@@ -57,3 +57,19 @@ def test_full_speed_advances_phase_four_times_faster(tmp_path):
     r.dispatch('manual',{'forward':1.})
     before=r.phase_time;now[0]=.04;r.tick()
     assert r.phase_time-before==pytest.approx(4*slow)
+
+
+def test_independent_walk_and_turn_speed(tmp_path):
+    r=robot(tmp_path)
+    assert r.telemetry()['turn_speed_scale']==.25
+    r.dispatch('gait_speed',dict(scale=.5,turn_scale=.75))
+    saved=json.loads(r.config_path.read_text())
+    assert (saved['gait_speed_scale'],saved['turn_speed_scale'])==(.5,.75)
+    restarted=RobotRuntime(saved,list(r.gaits.values()))
+    assert restarted.telemetry()['turn_speed_scale']==.75
+    with pytest.raises(ValueError):
+        r.dispatch('gait_speed',dict(scale=1.,turn_scale=1.25))
+    assert (r.gait_speed_scale,r.turn_speed_scale)==(.5,.75)
+    assert json.loads(r.config_path.read_text())==saved
+    r.dispatch('gait_speed',dict(scale=.25))
+    assert r.turn_speed_scale==.25

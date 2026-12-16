@@ -47,8 +47,9 @@ def test_d_reduces_peak_command_jerk():
     *zip(['32  Inverted steady D','33  Inverted drive D','34  Inverted split pivot',
           '35  Inverted counter pivot','36  Inverted glide D',
           '37  Inverted low pivot','38  Inverted compact pivot','39  Inverted clear D',
-          '40  Inverted reach D','41  Inverted sweep pivot','42  Inverted broad pivot'],
-         demo_gaits(),['forward','forward','turn','turn','forward','turn','turn','forward','forward','turn','turn'],strict=True),
+          '40  Inverted reach D','41  Inverted sweep pivot','42  Inverted broad pivot',
+          '43  Inverted sweep walk','44  Inverted short sweep'],
+         demo_gaits(),['forward','forward','turn','turn','forward','turn','turn','forward','forward','turn','turn','forward','forward'],strict=True),
 ])
 def test_inverted_stand_and_drive(label,expected,axis):
     cfg = json.loads((ROOT/'configs/robot-forward120.json').read_text())
@@ -229,7 +230,7 @@ def test_glide_lifts_both_front_feet_early_with_trim_headroom(index,depth_m):
             assert x*x+(y-.002)**2 < .3031**2
 
 
-@pytest.mark.parametrize('gait',list(demo_gaits())[-3:])
+@pytest.mark.parametrize('gait',list(demo_gaits())[-5:])
 def test_long_stroke_trim_and_leveling_headroom(gait):
     from me193.foot_diagnostics import LEGS, apply_trims
     cfg = json.loads((ROOT/'configs/robot-forward120.json').read_text())

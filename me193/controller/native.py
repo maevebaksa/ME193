@@ -180,11 +180,23 @@ class MissionControl(QWidget):
         box.addWidget(self.pause_cycle)
         self.speed_label=label('Speed','muted');box.addWidget(self.speed_label)
         self.speed_choice=InlineChoice(self)
-        for percent in (25,50,75,100):self.speed_choice.addItem(str(percent)+'%',percent/100)
+        self.turn_speed_choice=InlineChoice(self)
         self.speed_dirty=False
-        self.speed_choice.currentIndexChanged.connect(self.speed_edited)
+        self.pending_turn_speed=None
+        speeds=QGridLayout()
+        for i,(title,choice) in enumerate((('Walk',self.speed_choice),('Turn',self.turn_speed_choice))):
+            for percent in (25,50,75,100):
+                choice.addItem(str(percent)+'%',percent/100)
+            choice.currentIndexChanged.connect(self.speed_edited)
+            speeds.addWidget(label(title,'muted'),i,0)
+            speeds.addWidget(choice,i,1)
+        self.turn_speed_choice.setEnabled(False)
+        self.turn_speed_choice.setText('Linked')
         self.speed_label.setVisible(self.config.get('model_id')!=MODEL_ID)
-        self.apply_speed_button=button('Apply speed',self.apply_speed);box.addLayout(row(self.speed_choice,self.apply_speed_button))
+        self.apply_speed_button=button('Apply',self.apply_speed)
+        speeds.addWidget(self.apply_speed_button,0,2,2,1)
+        speeds.setColumnStretch(1,1)
+        box.addLayout(speeds)
         box.addStretch();self.hold_button=button('L1  Hold to move',role='primary');self.hold_button.setMinimumHeight(60);self.hold_button.pressed.connect(lambda:self.set_hold(True));self.hold_button.released.connect(lambda:self.set_hold(False));box.addWidget(self.hold_button)
         pump_button=button('X  Hold to pump')
         pump_button.pressed.connect(lambda:self.start_pump('touch'))
@@ -604,6 +616,9 @@ class MissionControl(QWidget):
     def apply_speed(self):
         if self.motion_change_pending():return
         self.pending_speed=float(self.speed_choice.currentData())
+        self.pending_turn_speed=self.turn_speed_choice.currentData() if self.turn_speed_choice.isEnabled() else None
+        self.speed_choice.setEnabled(False)
+        self.turn_speed_choice.setEnabled(False)
         self.gait_switch_stage='speed-stopping';self.gait_switch_deadline=time.monotonic()+15
         self.reset_input();self.gait_choice.setEnabled(False);self.apply_speed_button.setEnabled(False)
         self.message('Pausing motion to change speed…')
@@ -611,6 +626,9 @@ class MissionControl(QWidget):
             self.on_failed('gait_speed','Could not pause motion for speed change. Release L1 and retry.')
     def finish_gait_switch(self):
         self.pending_pivot=None
+        self.pending_turn_speed=None
+        self.speed_choice.setEnabled(True)
+        self.turn_speed_choice.setEnabled('turn_speed_scale' in getattr(self,'telemetry',{}))
         self.pending_gait=None;self.pending_speed=None;self.gait_switch_stage=None;self.gait_switch_deadline=0.
         self.reset_input();self.gait_choice.setEnabled(True);self.apply_speed_button.setEnabled(True)
         self.sync_gait_choice()
@@ -635,10 +653,10 @@ class MissionControl(QWidget):
     def telemetry_dialog(self):
         d,box=self.dialog('Robot telemetry')
         samples=getattr(self,'telemetry',{}).get('tracking',{}).get('samples',{})
-        if 'fr_knee' in samples:
-            peak=samples['fr_knee'].get('peak_excess_deg')
+        for leg in ('fr','fl'):
+            peak=samples.get(leg+'_knee',{}).get('peak_excess_deg')
             if peak is not None:
-                box.addWidget(label(f'FR knee peak excess  {peak:.1f} deg'))
+                box.addWidget(label(f'{leg.upper()} knee peak excess  {peak:.1f} deg'))
         text=QPlainTextEdit();text.setReadOnly(True);text.setPlainText(json.dumps(getattr(self,'telemetry',{}),indent=2));text.setMinimumHeight(250);box.addWidget(text);d.open()
     def diagnostics_dialog(self):
         electrical=self.config.get('model_id') in ('me193-hardware-forward120-v1','me193-hardware-outward120-v2')
@@ -663,7 +681,7 @@ class MissionControl(QWidget):
         if saved is None or self.config.get('model_id') != MODEL_ID:
             self.message('Connect to an updated outward120 Pi to adjust foot trims.');return
         panel,box=self.dialog('Foot trims (mm)')
-        hint=label('Positive lifts the foot. Negative lowers it. Pause before saving, then use Basic Stand. Set all to 0 to reset.','muted')
+        hint=label('Positive lifts the foot. Pause to save. For inverted gaits, FR is physical left. Support the robot and use Trot Stand.','muted')
         hint.setWordWrap(True);box.addWidget(hint)
         fields={}
         for leg in LEGS:
@@ -913,10 +931,18 @@ class MissionControl(QWidget):
         imu=telemetry.get('imu',{})
         self.imu_button.setText('IMU '+str(imu.get('strength','?')).title()+('' if imu.get('state')=='ready' else ' !'))
         scale=telemetry.get('gait_speed_scale')
-        if self.config.get('model_id')==MODEL_ID and not self.motion_change_pending() and self.speed_choice.findData(scale)>=0 and not self.speed_dirty:
-            self.speed_choice.blockSignals(True)
-            self.speed_choice.setCurrentIndex(self.speed_choice.findData(scale))
-            self.speed_choice.blockSignals(False)
+        turn_scale=telemetry.get('turn_speed_scale')
+        if not self.motion_change_pending():
+            self.turn_speed_choice.setEnabled(turn_scale is not None)
+            for choice,value in ((self.speed_choice,scale),(self.turn_speed_choice,turn_scale)):
+                if value is not None and not self.speed_dirty:
+                    choice.blockSignals(True)
+                    if choice.findData(value)<0:
+                        choice.addItem(f'{value*100:g}%',value)
+                    choice.setCurrentIndex(choice.findData(value))
+                    choice.blockSignals(False)
+            if turn_scale is None:
+                self.turn_speed_choice.setText('Linked')
         self.speed_label.setText('Speed: '+(f'{scale*100:g}%' if isinstance(scale,(int,float)) else 'unknown'))
         if self.config.get('model_id')==MODEL_ID:
             self.speed_label.setVisible(scale!=self.speed_choice.currentData())
@@ -1004,12 +1030,16 @@ class MissionControl(QWidget):
         if self.pending_speed is not None:
             if kind=='stop_motion' and self.gait_switch_stage=='speed-stopping':
                 self.gait_switch_stage='speed-applying'
-                if not self.send('gait_speed',{'scale':self.pending_speed}) and self.motion_change_pending():
+                payload={'scale':self.pending_speed}
+                if self.pending_turn_speed is not None:
+                    payload['turn_scale']=self.pending_turn_speed
+                if not self.send('gait_speed',payload) and self.motion_change_pending():
                     self.on_failed('gait_speed','Could not apply speed. Release L1 and retry.')
                 return
             if kind=='gait_speed' and self.gait_switch_stage=='speed-applying':
                 telemetry=result.get('telemetry',{}) if isinstance(result,dict) else {}
-                if telemetry.get('gait_speed_scale')!=self.pending_speed:
+                if (telemetry.get('gait_speed_scale')!=self.pending_speed or
+                        (self.pending_turn_speed is not None and telemetry.get('turn_speed_scale')!=self.pending_turn_speed)):
                     self.on_failed('gait_speed','Robot did not confirm requested speed. Release L1 and retry.');return
                 self.speed_dirty=False
                 self.on_telemetry(telemetry);self.finish_gait_switch()
