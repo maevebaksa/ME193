@@ -1,5 +1,18 @@
 """Replaceable actuator backend; all public positions are radians."""
 import math
+from contextlib import contextmanager
+
+try:
+    import termios
+except ImportError:  # Windows
+    SERIAL_ERRORS = (OSError,)
+else:
+    # On a hung-up Linux tty, tcflush raises termios.error, not OSError.
+    SERIAL_ERRORS = (OSError, termios.error)
+
+
+class ServoBusFault(RuntimeError):
+    """The active serial session failed. Never replay the failed command."""
 
 
 class ReaddressUncertain(RuntimeError):
@@ -37,6 +50,8 @@ def validate_config(config, allow_duplicate_ids=False):
 
 
 class DryRunHardware:
+    bus_ready = True
+
     def __init__(self, config):
         self.config = config
         self.positions = {name: 0.0 for name in config['joints']}
@@ -120,8 +135,17 @@ class LX16Hardware(DryRunHardware):
         if not setup and not config.get('calibrated', False):
             raise ValueError('Hardware requires calibrated=true after measuring every servo limit and direction')
         super().__init__(config)
-        from lx16a import LX16A
+        from lx16a import LX16A, ServoTimeoutError, ServoChecksumError
         from gpiozero import OutputDevice
+        self._driver = LX16A
+        self._bus_errors = SERIAL_ERRORS + (ServoTimeoutError, ServoChecksumError)
+        self._port = config.get('serial_port', '/dev/ttyUSB0')
+        self.bus_ready = False
+        self._retry_at = 0.
+        self._joint_names = tuple(config['joints'])
+        if not setup and not self._joint_names:
+            raise ValueError('Hardware requires at least one configured servo')
+        self._last_error = None
         self.servos = {}
         self.pins = {}
         try:
@@ -129,31 +153,93 @@ class LX16Hardware(DryRunHardware):
                 # Pi LOW means ON with the user's sinking-input wiring; HIGH means OFF.
                 # Board input polarity is separate. Keep 5 V off Pi GPIO through an interface.
                 self.pins[name] = OutputDevice(config['gpio'][name], active_high=False, initial_value=False)
-            LX16A.initialize(config.get('serial_port', '/dev/ttyUSB0'), timeout=0.05)
+            if setup:
+                # Setup intentionally allows missing and unassigned servos.
+                LX16A.initialize(self._port, timeout=0.05)
+                self.bus_ready = True
+                return
             import sys
             from me193.leg_coordinates import MODEL_ID
-            if not setup and sys.platform.startswith('linux') and config.get('model_id') == MODEL_ID:
+            if sys.platform.startswith('linux') and config.get('model_id') == MODEL_ID:
                 from .leg_tracking import LegTracking
-                self.tracking = LegTracking(LX16A._controller, config['joints'])
-            for name, joint in ({} if setup else config['joints']).items():
-                self.servos[name] = LX16A(joint['id'], disable_torque=True)
-                self.servos[name].servo_mode()
-                self.positions[name] = math.radians(self.servos[name].get_physical_angle() - joint['zero_deg']) / joint['direction']
+                self.tracking = LegTracking(None, config['joints'])
         except Exception:
             self.close()
             raise
 
+    def _disconnect(self):
+        self.bus_ready = False
+        self.servos.clear()
+        if hasattr(self, 'tracking'):
+            self.tracking.reset()
+            self.tracking.port = None
+        try:
+            self._driver.close()
+        except SERIAL_ERRORS:
+            pass  # The driver detached this descriptor before attempting close.
+
+    def _position(self, name):
+        joint = self.config['joints'][name]
+        angle = self.servos[name].get_physical_angle()
+        return math.radians(angle - joint['zero_deg']) / joint['direction']
+
+    def poll_bus(self, now):
+        """Bring up at most one joint per disarmed tick on the serial owner."""
+        if self.armed or self.bus_ready or now < self._retry_at:
+            return
+        try:
+            if not self.servos:
+                self._driver.initialize(self._port, timeout=0.05)
+                self._measured = {}
+            name = self._joint_names[len(self.servos)]
+            servo = self._driver(self.config['joints'][name]['id'], disable_torque=True)
+            self.servos[name] = servo
+            servo.servo_mode()
+            self._measured[name] = self._position(name)
+        except self._bus_errors as exc:
+            self._disconnect()
+            self._retry_at = now + 2.
+            if str(exc) != self._last_error:
+                print(f'BusLinker waiting on {self._port}: {exc}. Retrying every 2 seconds.', flush=True)
+                self._last_error = str(exc)
+            return
+        if len(self.servos) == len(self._joint_names):
+            self.positions.update(self._measured)
+            if hasattr(self, 'tracking'):
+                self.tracking.port = self._driver._controller
+            self._last_error = None
+            self.bus_ready = True
+            print(f'BusLinker ready on {self._port}, {len(self.servos)} servos, disarmed.', flush=True)
+
+    @contextmanager
+    def _bus_io(self):
+        try:
+            yield
+        except self._bus_errors as exc:
+            self.stop()
+            self._disconnect()
+            print(f'BusLinker disconnected: {exc}', flush=True)
+            raise ServoBusFault('BusLinker disconnected. Check servo power. Reconnecting disarmed.') from exc
+
     def arm(self):
-        for servo in self.servos.values():
-            servo.enable_torque()
+        if not self.bus_ready or not self.servos:
+            raise ValueError('Waiting for BusLinker and servo power. Try Arm again when ready.')
+        with self._bus_io():
+            # A USB adapter can accept writes while the servo rail is off.
+            # Confirm replies from every joint before enabling any torque.
+            if not self.armed:
+                self._driver._controller.reset_input_buffer()
+                self.positions.update({name: self._position(name) for name in self.servos})
+            for servo in self.servos.values():
+                servo.enable_torque()
         super().arm()
 
     def read_physical_angle(self, name):
-        # This driver method always sends POS_READ; it has no cached/poll flag.
-        if hasattr(self,'tracking'):
-            # Exclude a late watchdog reply from an explicit calibration read.
-            self.tracking.port.reset_input_buffer()
-        return self.servos[name].get_physical_angle()
+        with self._bus_io():
+            if hasattr(self,'tracking'):
+                # Exclude a late watchdog reply from an explicit calibration read.
+                self.tracking.port.reset_input_buffer()
+            return self.servos[name].get_physical_angle()
 
     def scan(self, max_id):
         from lx16a import LX16A
@@ -231,10 +317,11 @@ class LX16Hardware(DryRunHardware):
             if not math.isfinite(angle) or not 0 <= angle <= 240:
                 raise ValueError(f'{name}: physical servo angle outside 0..240 degrees')
         super().move(positions)
-        for name, value in positions.items():
-            joint = self.config['joints'][name]
-            angle = joint['zero_deg'] + joint['direction'] * math.degrees(value)
-            self.servos[name].move(angle, time=max(1,min(30000,int(duration_ms))))
+        with self._bus_io():
+            for name, value in positions.items():
+                joint = self.config['joints'][name]
+                angle = joint['zero_deg'] + joint['direction'] * math.degrees(value)
+                self.servos[name].move(angle, time=max(1,min(30000,int(duration_ms))))
 
     def output(self, name, enabled):
         super().output(name, enabled)
@@ -248,6 +335,7 @@ class LX16Hardware(DryRunHardware):
                 pin.off()
             except Exception:
                 pass
+        failed = False
         for servo in getattr(self, 'servos', {}).values():
             try:
                 if hasattr(self,'tracking'):
@@ -257,13 +345,17 @@ class LX16Hardware(DryRunHardware):
                 else:
                     servo.move_stop()
             except Exception:
-                pass
+                failed = True
             try:
                 servo.disable_torque()
             except Exception:
-                pass
+                failed = True
+
+        if failed:
+            self._disconnect()
 
     def close(self):
         self.stop()
+        self._disconnect()
         for pin in getattr(self, 'pins', {}).values():
             pin.close()

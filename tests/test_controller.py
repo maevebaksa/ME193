@@ -50,6 +50,41 @@ class TransportTests(unittest.TestCase):
             client.command('gait_select', {'id':'test'})
         thread.join(1)
 
+    def test_stale_retry_is_bounded_and_uses_fresh_id(self):
+        seen = []
+        def serve(sock):
+            for _ in range(2):
+                raw, address = sock.recvfrom(65535)
+                message = json.loads(raw)
+                seen.append(message)
+                reply = dict(version=1, id=message['id'], ok=False,
+                             error='Stale sequence', last_seq=message['seq'] + 25)
+                sock.sendto(json.dumps(reply).encode(), address)
+        client, thread = self.robot(serve)
+        with self.assertRaisesRegex(ValueError, 'Stale sequence'):
+            client.command('status')
+        thread.join(1)
+        self.assertEqual(len(seen), 2)
+        self.assertNotEqual(seen[0]['id'], seen[1]['id'])
+        self.assertEqual(seen[1]['seq'], seen[0]['seq'] + 26)
+        self.assertEqual(client.sequence, seen[1]['seq'] + 25)
+
+    def test_old_pi_or_invalid_hint_does_not_reset_sequence(self):
+        def serve(sock):
+            raw, address = sock.recvfrom(65535)
+            reply = dict(version=1, id=json.loads(raw)['id'], ok=False, error='Stale sequence')
+            if hint is not None:
+                reply['last_seq'] = hint
+            sock.sendto(json.dumps(reply).encode(), address)
+        for hint in (None, True, -1, 99.5, '99'):
+            with self.subTest(hint=hint):
+                client, thread = self.robot(serve)
+                client.sequence = 0
+                with self.assertRaisesRegex(ValueError, 'Stale sequence'):
+                    client.command('status')
+                thread.join(1)
+                self.assertEqual(client.sequence, 1)
+
     def test_nonfinite_motion_never_sent(self):
         client = RobotClient()
         with self.assertRaises(ValueError):

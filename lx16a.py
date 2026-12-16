@@ -88,12 +88,16 @@ class LX16A:
     _controller = None
 
     @staticmethod
-    def initialize(port: str, timeout: float = 0.02) -> None:
-        if LX16A._controller is not None:
-            LX16A._controller.reset_input_buffer()
-            LX16A._controller.reset_output_buffer()
-            LX16A._controller.close()
+    def close() -> None:
+        # A disconnected USB tty can raise EIO on either buffer reset.
+        # Detach before closing so the next open never reuses a dead fd.
+        port, LX16A._controller = LX16A._controller, None
+        if port is not None:
+            port.close()
 
+    @staticmethod
+    def initialize(port: str, timeout: float = 0.02) -> None:
+        LX16A.close()
         LX16A._controller = serial.Serial(
             port=port, baudrate=115200, timeout=timeout, write_timeout=timeout
         )

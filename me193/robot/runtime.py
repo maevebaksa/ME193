@@ -15,7 +15,7 @@ from me193.gait_catalog import INVERTED_IDS, can_pair, fingerprint, fixed_foot_c
 from me193.foot_diagnostics import LEGS, MODEL_ID, apply_trims
 from .ble import BeaconScanner
 from .trot_entry import STAGED_IDS, TrotEntry, DURATION as ENTRY_DURATION
-from .hardware import DryRunHardware, LX16Hardware, ReaddressUncertain, servo_id, validate_config
+from .hardware import DryRunHardware, LX16Hardware, ServoBusFault, ReaddressUncertain, servo_id, validate_config
 
 
 def finite(value, low, high):
@@ -139,6 +139,7 @@ class RobotRuntime:
 
     def telemetry(self):
         return {'state': self.state, 'armed': self.armed, 'estop': self.estop,
+                'bus_ready': self.hardware.bus_ready,
                 'imu': self.imu.status(self.clock()) if self.imu else {},
                 'tracking': self.tracking.status(self.clock()) if self.tracking else {},
                 'foot_lift_mm': dict(self.config.get('foot_lift_mm', {})),
@@ -174,10 +175,16 @@ class RobotRuntime:
             if self.armed and self.owner != client and kind not in ('status', 'estop'):
                 raise ValueError('Another controller owns the armed session')
             if seq <= self.sequence.get(client, -1):
+                # Share the counter only after authentication and ownership checks.
+                # The rejected command must not run or feed the watchdog.
+                reply['last_seq'] = self.sequence[client]
                 raise ValueError('Stale sequence')
             payload = packet.get('payload', {})
             if not isinstance(payload, dict):
                 raise ValueError('payload must be an object')
+            if kind == 'arm':
+                # A UDP retry of an unsuccessful Arm must never arm after recovery.
+                self.sequence[client] = seq
             self.dispatch(kind, payload)
             self.sequence[client] = seq
             if kind == 'arm':
@@ -212,6 +219,8 @@ class RobotRuntime:
             raise ValueError('Unknown joint')
         try:
             return finite(self.hardware.read_physical_angle(name), 0., 240.)
+        except ServoBusFault:
+            raise
         except Exception as exc:
             raise ValueError(f'Could not read a valid physical angle for {name}; retry the read') from exc
 
@@ -253,6 +262,8 @@ class RobotRuntime:
             self.hardware.positions[name] = positions[name]
 
     def dispatch(self, kind, payload):
+        if not self.hardware.bus_ready and kind not in ('status', 'heartbeat', 'estop', 'reset_estop', 'disarm'):
+            raise ValueError('Waiting for BusLinker and servo power. Retry when ready.')
         if kind == 'arm': self.calibration_released = False
         if kind == 'servo_calibration_release':
             if self.setup or set(self.config['joints']) != set(LOGICAL_SERVO_IDS):
@@ -731,6 +742,11 @@ class RobotRuntime:
         dt = min(max(now - self.last_tick, 0), 0.1)
         self.last_tick = now
         if not self.armed:
+            if not self.hardware.bus_ready:
+                self.hardware.poll_bus(now)
+                if self.hardware.bus_ready and not self.estop:
+                    self.state = 'disarmed'
+                    self.calibration_reading = {}
             return
         if now - self.last_seen > self.config.get('watchdog_s', 0.75):
             self.stop('watchdog_timeout')

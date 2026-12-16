@@ -12,6 +12,11 @@ import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 
+def _neutral_stop(kind, payload):
+    return kind == 'manual' and all((payload or {}).get(axis, 0) == 0
+                                    for axis in ('forward', 'turn', 'arm_x', 'arm_y'))
+
+
 class RobotClient:
     def __init__(self, host="127.0.0.1", port=19300, token="", timeout=.18, retries=2):
         self.host, self.port, self.token = host, int(port), token
@@ -30,9 +35,8 @@ class RobotClient:
             raise ValueError("Command payload must be an object")
         # A slow setup scan or lost normal request must not delay a stop packet.
         # Its later sequence safely makes a subsequently retried older command stale.
-        neutral = kind == 'manual' and all((payload or {}).get(axis, 0) == 0 for axis in ('forward','turn','arm_x','arm_y'))
         try:
-            if kind in ("estop", "disarm", "servo_calibration_release") or neutral:
+            if kind in ("estop", "disarm", "servo_calibration_release") or _neutral_stop(kind, payload):
                 return self._command(kind, payload)
             with self.wire_lock:
                 return self._command(kind, payload)
@@ -44,11 +48,40 @@ class RobotClient:
             ) from None
 
     def _command(self, kind, payload=None):
+        # Packet loss repeats an identical envelope in _exchange. A stale
+        # rejection is different: only these commands may get a fresh ID.
+        for attempt in range(2):
+            with self.lock:
+                self.sequence += 1
+                envelope = dict(version=1, id=uuid.uuid4().hex, seq=self.sequence,
+                                type=kind, payload=payload or {}, token=self.token)
+                address = (self.host, self.port)
+            reply = self._exchange(address, envelope)
+            if reply.get("ok"):
+                break
+            error = reply.get("error", "Robot rejected command")
+            last = reply.get("last_seq")
+            if error != "Stale sequence" or type(last) is not int or last < envelope['seq']:
+                raise ValueError(error)
+            with self.lock:
+                # An urgent stop may already have advanced the counter.
+                self.sequence = max(self.sequence, last)
+            if kind not in ("status", "heartbeat", "disarm", "estop") and not _neutral_stop(kind, payload):
+                raise ValueError("Sequence synchronized. Command not repeated. Check robot state before retrying.")
+            if attempt:
+                raise ValueError("Stale sequence after resync. Check for another active controller.")
         with self.lock:
-            self.sequence += 1
-            envelope = dict(version=1, id=uuid.uuid4().hex, seq=self.sequence,
-                            type=kind, payload=payload or {}, token=self.token)
-            address = (self.host, self.port)
+            if envelope['seq'] >= self.last_reply_sequence:
+                self.telemetry = reply.get("telemetry", self.telemetry)
+                self.last_reply_sequence = envelope['seq']
+            else:
+                # A delayed heartbeat ACK cannot overwrite a newer stop state.
+                reply['telemetry'] = self.telemetry
+            self.last_reply = time.monotonic()
+        return reply
+
+    def _exchange(self, address, envelope):
+        kind = envelope["type"]
         packet = json.dumps(envelope, allow_nan=False).encode()
         timeout = 30.0 if kind == "setup_scan" else 2.0 if kind.startswith('servo_calibration_') else 1.5 if kind.startswith("setup_") else self.timeout
         if len(packet) > 60000:
@@ -71,16 +104,6 @@ class RobotClient:
                         continue
                     if reply.get("version") != 1:
                         raise ValueError("Robot protocol version mismatch")
-                    if not reply.get("ok"):
-                        raise ValueError(reply.get("error", "Robot rejected command"))
-                    with self.lock:
-                        if envelope['seq'] >= self.last_reply_sequence:
-                            self.telemetry = reply.get("telemetry", self.telemetry)
-                            self.last_reply_sequence = envelope['seq']
-                        else:
-                            # A delayed heartbeat ACK cannot overwrite a newer stop state.
-                            reply['telemetry'] = self.telemetry
-                        self.last_reply = time.monotonic()
                     return reply
         raise TimeoutError("Robot did not acknowledge. Check Wi-Fi, address, token, and robot service.")
 

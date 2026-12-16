@@ -482,3 +482,33 @@ def test_native_ui_switches_gait_over_udp_without_disarming(app,udp_robot,tmp_pa
         assert widget.telemetry['gait']==candidate['id']
         assert widget.inhibit and widget.gait_choice.isEnabled()
     finally:widget.close()
+
+
+def test_servo_power_wait_is_distinct_from_wifi_disconnect(window):
+    widget, backend = window
+    widget.on_telemetry({'armed':False, 'bus_ready':False})
+    assert widget.connected and 'servo power' in widget.tracking_warning.text()
+    widget.on_telemetry({'armed':False, 'bus_ready':True})
+    assert widget.connected and not widget.tracking_warning.text()
+    assert not any(kind == 'arm' for kind, args in backend.calls)
+
+
+def test_deck_reconnect_with_counter_behind_pi(app, udp_robot):
+    runtime, port = udp_robot
+    backend = Backend(port=port, token='native-test')
+    errors = []
+    backend.failed.connect(lambda kind, error: errors.append((kind, error)))
+    try:
+        assert backend.connect_robot('127.0.0.1', port, 'native-test')
+        until(lambda: backend.connected)
+        assert backend.command('arm')
+        until(lambda: runtime.armed)
+        # Earlier session on this address used nanoseconds instead of microseconds.
+        runtime.sequence['127.0.0.1'] = time.time_ns()
+        previous = backend.client
+        assert backend.connect_robot('127.0.0.1', port, 'native-test')
+        until(lambda: backend.connected or errors)
+        assert not errors and backend.client is not previous
+        assert not runtime.armed and not backend.client.telemetry['armed']
+    finally:
+        backend.shutdown()
