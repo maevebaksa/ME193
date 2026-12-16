@@ -107,8 +107,8 @@ def simulate(period=.9, cycles=6, mu=.6, front_mu=None, video=False, audit=False
         from scripts.trot_replay import Replay
         from scripts.build_inverted import fast, traction, tight_turn, wide
         gait = build(period=period,**shape)
-        from scripts.build_inverted import high_step_gaits
-        for installed in (fast(), traction(), tight_turn(), wide(), *high_step_gaits()):
+        from scripts.build_inverted import high_step_gaits, tucked
+        for installed in (fast(), traction(), tight_turn(), wide(), tucked(), *high_step_gaits()):
             if gait['trajectory'] == installed['trajectory']:
                 gait = installed
                 break
@@ -274,7 +274,7 @@ def simulate(period=.9, cycles=6, mu=.6, front_mu=None, video=False, audit=False
     result['torque_limited_fraction'] = saturated/len(tilt)
     if replay:
         result['tracking_min'] = controller.low
-        result['cycles_executed'] = controller.runtime.phase_time/nominal
+        result['cycles_executed'] = abs(controller.runtime.phase_time)/nominal
     if audit: result['audit_interval_s'] = 0.1
     if audit: result['audit_duration_s'] = period
     if audit: result['surface_hits'] = check.hits

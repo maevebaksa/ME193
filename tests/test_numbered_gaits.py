@@ -237,6 +237,8 @@ def test_deck_pairs_walk_and_turn(window,app):
     select(w.gait_choice,'inverted-long')
     select(w.pivot_choice,'inverted-arc')
     assert r.pivot_id.endswith('inverted-arc')
+    select(w.gait_choice,'inverted-tucked')
+    assert r.gait_id.endswith('inverted-tucked') and not r.steps
     select(w.pivot_choice,None)
     assert not r.turning_allowed() and not any(r.manual.values())
 

@@ -8,7 +8,7 @@ from me193.leg_coordinates import planar_fk
 from me193.robot.runtime import RobotRuntime
 from me193.robot.standing import standing_pose
 from me193.shared import sample_gait
-from scripts.build_inverted import high_step_gaits, build, path, fast, turn, traction, tight_turn, wide
+from scripts.build_inverted import high_step_gaits, build, path, fast, turn, traction, tight_turn, wide, tucked
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -43,6 +43,7 @@ def test_d_reduces_peak_command_jerk():
     ('24  Inverted traction', traction(), 'forward'),
     ('25  Inverted tight pivot', tight_turn(), 'turn'),
     ('26  Inverted wide D', wide(), 'forward'),
+    ('31  Inverted rear tuck', tucked(), 'forward'),
 ])
 def test_inverted_stand_and_drive(label,expected,axis):
     cfg = json.loads((ROOT/'configs/robot-forward120.json').read_text())
@@ -150,3 +151,53 @@ def test_backwards_swaps_front_and_rear(gait):
         for joint in forward:
             source = {'f':'r','r':'f','a':'a'}[joint[0]]+joint[1:]
             assert backward[joint] == pytest.approx(forward[source])
+
+
+def test_tucked_retraces_each_joint():
+    gait = tucked()
+    for i in range(90):
+        t = (i+.3)/90/gait['frequency_hz']
+        forward = sample_gait(gait,-t)
+        backward = sample_gait(gait,t,command='backward')
+        assert backward == pytest.approx(forward)
+
+
+def test_tuck_only_shifts_rear_contacts():
+    original, new = wide(), tucked()
+    for i in range(90):
+        q, r = [sample_gait(g,i/150) for g in (original,new)]
+        for leg in ('fl','fr','rl','rr'):
+            x,y = planar_fk(q[leg+'_hip'],q[leg+'_knee'])
+            shift = .076 if leg.startswith('r') else 0.
+            assert planar_fk(r[leg+'_hip'],r[leg+'_knee']) == pytest.approx((x-shift,y))
+
+
+def test_tucked_reach_and_slew():
+    from me193.foot_diagnostics import LEGS,apply_trims
+    cfg=json.loads((ROOT/'configs/robot-forward120.json').read_text())
+    gait=tucked()
+    for trim in (-5,0,5):
+        cfg['foot_lift_mm']=dict.fromkeys(LEGS,trim)
+        for i in range(360):
+            q=sample_gait(gait,i/600)
+            apply_trims(cfg,q)
+            for joint,v in q.items():
+                spec=cfg['joints'][joint]
+                assert spec['min_rad'] <= v <= spec['max_rad']
+    frames=gait['trajectory']['frames']
+    for i,f in enumerate(frames):
+        for name,value in f['positions'].items():
+            assert abs(value-frames[i-1]['positions'][name])*150 <= 5
+
+
+def test_reverse_in_place_mid_swing():
+    gait = tucked()
+    from scripts.trot_replay import Replay
+    replay = Replay(gait,1.)
+    r = replay.runtime
+    history = [replay(i*.02,r.hardware.positions.copy()) for i in range(1,24)]
+    r.dispatch('manual',{'forward':-1})
+    for i in range(24,46):
+        q = replay(i*.02,r.hardware.positions.copy())
+        assert q == pytest.approx(history[45-i],abs=1e-7)
+    assert r.phase_time == pytest.approx(.02)

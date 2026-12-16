@@ -45,9 +45,9 @@ def sample_trajectory(gait,t,command='forward'):
         if pivot in ('left','right') and command in ('left','right'):
             reverse=command!=pivot
         source=name
-        # The local outward axes already reflect fore/aft geometry. Exchange
-        # paths before applying physical leg trims and feedback on the Pi.
-        if command=='backward' and gait.get('metadata',{}).get('inverted') and not pivot:
+        # Keep the rear tuck on the rear legs in both directions.
+        if (command=='backward' and gait.get('metadata',{}).get('inverted') and not pivot
+                and gait['metadata'].get('retain_leg_paths') is not True):
             reverse=False
             if name.startswith(('fl_', 'fr_', 'rl_', 'rr_')):
                 source=('r' if name[0]=='f' else 'f')+name[1:]

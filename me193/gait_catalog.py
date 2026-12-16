@@ -37,6 +37,7 @@ WALKS = {
     'inverted-long': '28  Inverted long D',
     'inverted-high-pivot': '29  Inverted high pivot',
     'inverted-arc': '30  Inverted arc',
+    'inverted-tucked': '31  Inverted rear tuck',
 }
 
 

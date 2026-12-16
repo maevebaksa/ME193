@@ -935,8 +935,11 @@ class RobotRuntime:
                         self.trot_entry = None
                     else:
                         entry_targets = self.trot_entry.sample(self.trot_entry.elapsed)
-            self.phase_time += delta
-            moving = sample_gait(gait, self.phase_time, command='forward' if forward >= 0 else 'backward')
+            # Integrate signed time so changing direction mid-step retraces
+            # the current phase instead of jumping to its phase reflection.
+            signed_walk = gait.get('metadata',{}).get('retain_leg_paths') is True
+            self.phase_time += -delta if signed_walk and forward < 0 else delta
+            moving = sample_gait(gait, self.phase_time, command='forward' if signed_walk or forward >= 0 else 'backward')
             turning = sample_gait(gait, self.phase_time, command='right' if turn >= 0 else 'left')
             denominator = (abs(forward) + abs(turn)) if trajectory else max(1., abs(forward) + abs(turn))
             targets = {}

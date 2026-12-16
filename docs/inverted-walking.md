@@ -39,7 +39,7 @@ On both devices use the updated forward120 catalog. Support the inverted robot, 
 
 Negative trim extends a leg. The Pi rejects trims below -3 mm for 27 and below -2 mm for 28 through 30, including the paired turn. The nominal tip paths stay at least 5 mm outward of the hip. This describes commanded geometry only. Servo lag, actual zero offsets, balance and body contact can change the physical path.
 
-Backward on inverted walks exchanges front and rear joint trajectories on each side at the same phase. Trims and IMU corrections stay with the physical leg. Pivot directions still mirror left and right. See [IMU setup](inverted-imu.md).
+Backward on inverted walks 20–28 exchanges front and rear joint trajectories on each side at the same phase. Trims and IMU corrections stay with the physical leg. Pivot directions still mirror left and right. See [IMU setup](inverted-imu.md).
 
 Four nominal cycles of MuJoCo replay at equal friction 0.6, no canopy, no IMU and 100% speed produced 50.7 cm forward for 27 and 58.0 cm for 28. The periods differ. Backward travel was only 10.6 and 17.5 cm for 27 and 28. In a separate 50% replay starting from the 28 stand with 29 paired, left yaw was 39.6 degrees and right yaw was 22.9 degrees in magnitude. Forward drift was under 1 cm and lateral drift was 6.4 and 2.7 cm respectively. These are predictions, with no physical validation.
 
@@ -47,4 +47,16 @@ To replay 28, run the following command. Append --backward for reverse, --turn l
 
 ```sh
 python -m scripts.inverted_trot --replay --cycles 4 --high-step --period .86 --depth 286 --center 51 --stroke 78 --lift 16
+```
+
+## 31 Inverted rear tuck
+
+Support the inverted robot before selecting 31 and using Trot Stand. Check rear shank clearance while supported. Start with short straight commands at 50% and IMU correction off. Re-run Trot Stand when switching between 26 and 31 because their rear targets differ by 76 mm.
+
+The front feet follow 26 exactly. The rear stroke centers move from 60 mm behind the rear hips to 16 mm ahead of them, toward the arm. Both ends keep the 64 mm planted stroke, 10 mm lift, 280 mm depth and 0.60 s period. The rear feet travel under the chassis for part of each step. The mechanical knee bend stays unchanged. Gait 31 runs each leg's path backward for reverse to keep the tuck at the rear.
+
+In an equal-duration MuJoCo replay at 50% speed (9.6 s, friction 0.6, no canopy or IMU), 31 advanced 67.3 cm with 2.4 degrees peak tilt and 6.4 cm sideways drift. Gait 26 advanced 37.6 cm with 5.8 degrees peak tilt and 12.2 cm sideways drift. Adaptive tracking slowed 26 more. These are simulated results with nominal trims.
+
+```sh
+python -m scripts.inverted_trot --replay --period .6 --depth 280 --center 16 --shift -32 --stroke 64 --lift 10 --scale .5 --cycles 8
 ```

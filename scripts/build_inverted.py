@@ -97,6 +97,15 @@ def wide():
     return validate_gait(gait)
 
 
+def tucked():
+    # Front local center = 16 - (-32) = 48 mm, unchanged from 26.
+    # Rear local center = 16 + (-32) = -16 mm, toward the arm.
+    gait = build(period=.6,depth=280,center=16,shift=-32,stroke=64,lift=10)
+    gait.update(id='hardware-outward120-inverted-tucked',name='Inverted rear tuck')
+    gait['metadata']['retain_leg_paths'] = True
+    return validate_gait(gait)
+
+
 HIGH_STEPS = {
     'inverted-high': ('Inverted high D', dict(period=.78,depth=288,center=46,stroke=68,lift=16)),
     'inverted-long': ('Inverted long D', dict(period=.86,depth=286,center=51,stroke=78,lift=16)),
@@ -115,7 +124,7 @@ def high_step_gaits():
 
 
 if __name__ == '__main__':
-    for gait in (build(False), build(), fast(), turn(), traction(), tight_turn(), wide(), *high_step_gaits()):
+    for gait in (build(False), build(), fast(), turn(), traction(), tight_turn(), wide(), *high_step_gaits(), tucked()):
         filename = gait['id'].removeprefix('hardware-outward120-')+'.json'
         dest = Path(__file__).resolve().parents[1]/'gaits/forward120'/filename
         dest.write_text(json.dumps(gait,separators=(',',':'))+'\n',encoding='utf8',newline='\n')
