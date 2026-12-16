@@ -11,7 +11,7 @@ from PySide6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, 
     QLineEdit, QCheckBox, QProgressBar, QFrame, QScrollArea, QFileDialog, QListWidget,
     QPlainTextEdit, QPushButton)
 from .wifi import DIRECT_IP, WifiMonitor
-from .theme import STYLE, label, button, row, card, number, InlinePanel, InlineChoice, Pad, MaterialSlider
+from .theme import STYLE, label, button, row, card, number, InlinePanel, InlineChoice, Pad, MaterialSlider, TouchButton
 from me193.foot_diagnostics import LEGS, MODEL_ID
 from me193.gait_catalog import INVERTED_IDS, can_pair, compatible, fingerprint, fixed_foot_catalog
 from me193.shared import validate_gait, LOGICAL_SERVO_IDS, LEG_JOINTS
@@ -138,7 +138,7 @@ class MissionControl(QWidget):
     def reset_input(self):
         self.held=False;self.inhibit=True;self.was_driving=False;self.touch_move=self.touch_arm=(0.,0.)
         for pad in (getattr(self,'move_pad',None),getattr(self,'arm_pad',None)):
-            if pad:pad.held=False;pad.x=pad.y=0;pad.update()
+            if pad:pad.touch_id=None;pad.held=False;pad.x=pad.y=0;pad.update()
     def stop_motion(self):
         if self.motion_change_pending():self.finish_gait_switch()
         self.reset_input()
@@ -217,10 +217,16 @@ class MissionControl(QWidget):
             panel.accept()
             self.ssh_pair_dialog(imu=True)
         panel.actions.addWidget(button('Set up inverted IMU on Pi',setup,'primary'))
+        def recalibrate():
+            if self.send('imu_recalibrate'):
+                status.setText('Recalibrating. Keep the robot still.')
+        reset=button('Recalibrate',recalibrate)
+        panel.actions.addWidget(reset)
         options={}
         def refresh(telemetry):
             imu=telemetry.get('imu',{})
             state=imu.get('state','unavailable')
+            reset.setEnabled(state not in ('not configured','unavailable') and not state.startswith('IMU offline'))
             ready=state=='ready'
             if ready:
                 state+=f"   Roll {imu['roll_deg']:+.1f}°   Pitch {imu['pitch_deg']:+.1f}°"
@@ -1121,7 +1127,10 @@ class MissionControl(QWidget):
             self.send('grip',{'closed':False})
     def app_state(self,state):
         self.active=state==Qt.ApplicationActive
-        if not self.active:self.stop_motion()
+        if not self.active:
+            for control in self.findChildren(TouchButton):
+                control.cancel_touch()
+            self.stop_motion()
         if not self.active and self.pump_source:self.pause_pump(self.pump_source)
     def keyPressEvent(self,event):
         if event.key()==Qt.Key_Space and not isinstance(QApplication.focusWidget(),QLineEdit):self.stop();event.accept()

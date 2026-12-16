@@ -512,3 +512,38 @@ def test_deck_reconnect_with_counter_behind_pi(app, udp_robot):
         assert not runtime.armed and not backend.client.telemetry['armed']
     finally:
         backend.shutdown()
+
+
+def test_real_touch_release_and_focus_recovery(window,app):
+    w,b=window
+    w.active=True
+    device=QTest.createTouchDevice()
+    seq=QTest.touchEvent(w,device,False)
+    pump=find_button(w,'X  Hold to pump')
+    pos=pump.mapTo(w,pump.rect().center())
+    seq.press(0,pos,w).commit()
+    assert pump.isDown() and w.pump_source=='touch'
+    seq.stationary(0).press(1,pos,w).commit()
+    seq.release(0,pos,w).stationary(1).commit()
+    assert not pump.isDown() and w.pump_source is None
+    seq.release(1,pos,w).commit()
+    seq.press(2,pos,w).commit()
+    w.app_state(Qt.ApplicationInactive)
+    assert not pump.isDown() and w.pump_source is None
+    w.app_state(Qt.ApplicationActive)
+    seq.release(2,pos,w).commit()
+    for i in range(3,9):
+        control=w.imu_button if i%2 else w.overlays[-1].findChildren(QPushButton)[0]
+        pos=control.mapTo(w,control.rect().center())
+        seq.press(i,pos,w).commit()
+        seq.release(i,pos,w).commit()
+        app.processEvents()
+        assert len(w.overlays)==i%2
+
+
+def test_imu_recalibrate_button(window):
+    w,b=window
+    w.on_telemetry(dict(imu=dict(state='ready',strength='low',roll_deg=0.,pitch_deg=0.)))
+    w.imu_button.click()
+    find_button(w,'Recalibrate').click()
+    assert b.calls[-1]==('imu_recalibrate',{})

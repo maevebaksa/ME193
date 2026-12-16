@@ -2,7 +2,7 @@
 
 from PySide6.QtCore import Qt, Signal, QPointF, QEvent
 
-from PySide6.QtGui import QColor, QPainter, QPen, QMouseEvent
+from PySide6.QtGui import QColor, QPainter, QPen, QMouseEvent, QEventPoint
 
 from PySide6.QtWidgets import QApplication, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QSlider, QSpinBox, QDoubleSpinBox, QFrame, QScrollArea
 
@@ -47,34 +47,49 @@ class TouchButton(QPushButton):
     def __init__(self,*args):
         super().__init__(*args); self.setAttribute(Qt.WA_AcceptTouchEvents); self.touch_id=None
 
+    def cancel_touch(self):
+        if self.touch_id is not None:
+            self.touch_id=None
+            held=self.isDown()
+            self.setDown(False)
+            if held:self.released.emit()
+
     def event(self,event):
         kind=event.type()
-        if kind in (QEvent.TouchBegin,QEvent.TouchUpdate,QEvent.TouchEnd,QEvent.TouchCancel):
-            points=event.points()
-            if kind==QEvent.TouchBegin and points: self.touch_id=points[0].id()
-            point=next((p for p in points if p.id()==self.touch_id),None)
-            if self.touch_id is not None:
-                pos=point.position() if point else QPointF(-1,-1)
-                if kind==QEvent.TouchCancel: pos=QPointF(-1,-1)
-                ending=kind in (QEvent.TouchEnd,QEvent.TouchCancel)
-                if ending:
-                    self.touch_id=None  # Clear before clicked handlers can hide/disable this widget.
-                    # A cancelled touch may have no final move. Send that move
-                    # so hold controls emit released even when ending outside.
-                    move=QMouseEvent(QEvent.MouseMove,pos,QPointF(self.mapToGlobal(pos.toPoint())),Qt.NoButton,Qt.LeftButton,Qt.NoModifier)
-                    QApplication.sendEvent(self,move)
-                mouse_kind=QEvent.MouseButtonRelease if ending else QEvent.MouseButtonPress if kind==QEvent.TouchBegin else QEvent.MouseMove
-                btn=Qt.NoButton if kind==QEvent.TouchUpdate else Qt.LeftButton
-                buttons=Qt.NoButton if ending else Qt.LeftButton
-                mouse=QMouseEvent(mouse_kind,pos,QPointF(self.mapToGlobal(pos.toPoint())),btn,buttons,Qt.NoModifier)
-                QApplication.sendEvent(self,mouse)
-                if ending: self.touch_id=None
-            event.accept(); return True
-        if kind in (QEvent.Hide, QEvent.EnabledChange) and self.touch_id is not None:
-            self.touch_id=None
-            held=self.isDown(); self.setDown(False)
-            if held: self.released.emit()
-        return super().event(event)
+        if kind in (QEvent.Hide,QEvent.EnabledChange,QEvent.WindowDeactivate,QEvent.TouchCancel):
+            self.cancel_touch()
+        if kind==QEvent.TouchCancel:
+            event.accept()
+            return True
+        if kind not in (QEvent.TouchBegin,QEvent.TouchUpdate,QEvent.TouchEnd):
+            return super().event(event)
+        event.accept()
+        points=event.points()
+        point=next((p for p in points if p.id()==self.touch_id),None)
+        if point is None and kind==QEvent.TouchBegin:
+            self.cancel_touch()
+        if self.touch_id is None:
+            point=next((p for p in points if p.state()==QEventPoint.State.Pressed),None)
+            if point is None or not self.isEnabled():return True
+            self.touch_id=point.id()
+            pos=point.position()
+            # Call the button handler directly. Re-dispatching mouse presses
+            # through QApplication can leave global mouse routing out of sync.
+            self.mousePressEvent(QMouseEvent(QEvent.MouseButtonPress,pos,point.globalPosition(),
+                                             Qt.LeftButton,Qt.LeftButton,Qt.NoModifier))
+            return True
+        if point is None:
+            if kind==QEvent.TouchEnd:self.cancel_touch()
+            return True
+        ending=kind==QEvent.TouchEnd or point.state()==QEventPoint.State.Released
+        pos=point.position()
+        if ending:self.touch_id=None
+        self.mouseMoveEvent(QMouseEvent(QEvent.MouseMove,pos,point.globalPosition(),
+                                        Qt.NoButton,Qt.LeftButton,Qt.NoModifier))
+        if ending:
+            self.mouseReleaseEvent(QMouseEvent(QEvent.MouseButtonRelease,pos,point.globalPosition(),
+                                               Qt.LeftButton,Qt.NoButton,Qt.NoModifier))
+        return True
 
 def button(text, callback=None, role=None):
     widget = TouchButton(text)
@@ -255,18 +270,33 @@ class Pad(QWidget):
         super().__init__()
         self.x = self.y = 0
         self.held = False
+        self.touch_id = None
         self.setMinimumSize(220, 220)
         self.setAttribute(Qt.WA_AcceptTouchEvents)
         self.setObjectName('transparent')
 
     def event(self, event):
-        if event.type() in (QEvent.TouchBegin,QEvent.TouchUpdate,QEvent.TouchEnd,QEvent.TouchCancel):
-            if event.type() in (QEvent.TouchEnd,QEvent.TouchCancel):
+        kind=event.type()
+        if kind in (QEvent.Hide,QEvent.WindowDeactivate,QEvent.TouchCancel,QEvent.EnabledChange):
+            if self.held:self.mouseReleaseEvent(event)
+        if kind==QEvent.TouchCancel:
+            event.accept()
+            return True
+        if kind in (QEvent.TouchBegin,QEvent.TouchUpdate,QEvent.TouchEnd):
+            event.accept()
+            point=next((p for p in event.points() if p.id()==self.touch_id),None)
+            if kind==QEvent.TouchBegin and point is None and self.held:
                 self.mouseReleaseEvent(event)
-            elif event.points():
+            if self.touch_id is None:
+                point=next((p for p in event.points() if p.state()==QEventPoint.State.Pressed),None)
+                if point is None:return True
+                self.touch_id=point.id()
                 self.held=True
-                self.move(event.points()[0])
-            event.accept(); return True
+            if kind==QEvent.TouchEnd or (point and point.state()==QEventPoint.State.Released):
+                self.mouseReleaseEvent(event)
+            elif point is not None:
+                self.move(point)
+            return True
         return super().event(event)
 
     def paintEvent(self, _):
@@ -294,5 +324,6 @@ class Pad(QWidget):
         if self.held: self.move(event)
 
     def mouseReleaseEvent(self, _):
+        self.touch_id = None
         self.held = False; self.x = self.y = 0
         self.changed.emit(0, 0, False); self.update()

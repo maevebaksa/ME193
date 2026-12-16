@@ -8,6 +8,12 @@ For the inverted LSM6DSOX with +X toward the arm and +Z pointing down, support t
 
 After reconnection, open IMU again. Wait for Ready, check that roll increases when you lift the left side and pitch increases when you lower the arm end. Choose Low only after verifying both directions. If the axes differ, use the manual procedure below.
 
+## Recalibrate and stop
+
+Release the drive controls and let the feet settle. Open **Drive → IMU → Recalibrate** and leave the robot still until Ready returns. This repeats gyro bias measurement without changing the mounted axes, selected strength, or foot trims. Gravity remains the level reference. If the device is offline, reconnect it and restart the service first.
+
+With correction enabled, returning to neutral after inverted driving removes the last height correction and lowers lifted feet to the selected gait's stance depth with individual foot trims. Horizontal targets and gait phase stay fixed. The Pi uses a limited joint rate and stops adjusting once the feet settle. Disarm, a tracking fault or a new pose takes priority.
+
 ## Manual sensor check
 
 With motor power off, enable I2C on the Pi. The diagnostic configures the IMU and reads samples through /dev/i2c-1. INT is unused.

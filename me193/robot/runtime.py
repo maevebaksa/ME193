@@ -45,6 +45,7 @@ class RobotRuntime:
         self.gait_id = preferred if preferred in self.gaits else next(iter(self.gaits), None)
         self.gait_dir = Path(gait_dir) if gait_dir else None
         self.armed = False
+        self.settle_depth = None
         self.inverted_ready = False
         self.estop = False
         self.state = 'disarmed'
@@ -112,6 +113,7 @@ class RobotRuntime:
 
     def stop(self, state='disarmed'):
         self.armed = False
+        self.settle_depth = None
         self.inverted_ready = False
         self.trot_entry = None
         self.calibration_released = False
@@ -130,6 +132,7 @@ class RobotRuntime:
 
     def hold_for_gait_change(self):
         """Cancel playback without releasing torque or commanding a new pose."""
+        self.settle_depth = None
         self.steps.clear()
         self.step_command = None
         self.step_remaining = 0.0
@@ -366,6 +369,15 @@ class RobotRuntime:
             except OSError as exc:
                 raise ValueError('Could not save foot heights') from exc
             self.config['foot_lift_mm'] = trims
+            return
+        if kind == 'imu_recalibrate':
+            if self.setup or not self.imu:
+                raise ValueError('Configure the IMU in Drive first')
+            if self.armed:
+                self.calibration_stationary()
+                if self.settle_depth is not None:
+                    raise ValueError('Wait for feet to settle before recalibrating')
+            self.imu.recalibrate()
             return
         if kind == 'imu_correction':
             from .imu import STRENGTHS
@@ -628,6 +640,7 @@ class RobotRuntime:
             self.steps.clear()
             self.step_command = None
             self.manual = dict.fromkeys(self.manual, 0.)
+            self.settle_depth = None
             self.hardware.move({payload['joint']: float(payload['position_rad'])})
         elif kind == 'grip_pump':
             if self.config.get('gripper', {}).get('type') != 'pneumatic':
@@ -675,6 +688,7 @@ class RobotRuntime:
                 else:
                     steps = [{'command': 'disarm'}]
             checked = self.validate_steps(steps)
+            self.settle_depth = None
             if kind in ('home','startup','trot_stand'):
                 self.inverted_ready = False
             if kind in ('home','startup','trot_stand') and self.tracking:
@@ -784,6 +798,33 @@ class RobotRuntime:
             raise ValueError('Configure gripper open/closed joint positions first')
         self.hardware.move(positions)
 
+    def settle_inverted_feet(self, dt):
+        """Remove tilt correction and swing lift vertically, without advancing phase."""
+        from me193.leg_coordinates import planar_fk, planar_ik
+        from .trajectory_transition import slew_foot_targets
+        if not self.inverted_ready or self.stand_in_progress or (self.tracking and self.tracking.fault):
+            self.settle_depth = None
+            return
+        current = self.hardware.positions
+        target = {}
+        try:
+            for leg in LEGS:
+                hip,knee = leg+'_hip',leg+'_knee'
+                x,_ = planar_fk(current[hip],current[knee])
+                depth = self.settle_depth - self.config.get('foot_lift_mm',{}).get(leg,0.)
+                h,k = planar_ik(x,depth/1000)
+                target[hip],target[knee] = -h,-k
+            step = slew_foot_targets(self.config,current,target,dt,
+                                     min(1.5,self.config.get('gait_slew_rad_s',1.)),inverted=True)
+        except ValueError:
+            # Never force a transition past a calibrated limit.
+            self.settle_depth = None
+            return
+        if all(abs(step[n]-target[n]) < 1e-8 for n in target):
+            self.settle_depth = None
+        if any(abs(step[n]-current[n]) > 1e-9 for n in step):
+            self.hardware.move(step,duration_ms=max(1,round(dt*1000)))
+
     def tick(self):
         started = time.monotonic()
         now = self.clock()
@@ -835,6 +876,7 @@ class RobotRuntime:
             if command in ('grab', 'release'):
                 self.grip(command == 'grab')
             elif command == 'pose':
+                self.settle_depth = None
                 self.hardware.move(step['positions'],duration_ms=round(step.get('duration_s',1.0)*1000))
                 if step.get('use_selected_gait',False):
                     self.phase_time = 0.0
@@ -903,10 +945,12 @@ class RobotRuntime:
                     continue
                 center = gait['joints'][name]['offset_rad']
                 targets[name] = center + ((value-center)*abs(forward) + (turning[name]-center)*abs(turn))/denominator
+            self.settle_depth = None
             if entry_targets is None:
                 apply_trims(self.config, targets)
                 if self.imu and gait['id'] in INVERTED_IDS and self.config.get('imu_level') is True:
                     from .imu import level
+                    self.settle_depth = gait['metadata'].get('stance_mm')
                     targets = level(self.config, targets, self.imu.sample, now)
             else:
                 targets = entry_targets
@@ -923,6 +967,8 @@ class RobotRuntime:
                         current=self.hardware.positions[name]
                         targets[name]=current+max(-rate*dt,min(rate*dt,value-current))
             self.hardware.move(targets,duration_ms=max(1,round(dt*1000)))
+        elif self.settle_depth is not None and dt > 0:
+            self.settle_inverted_feet(dt)
         arm_joints = self.config.get('arm_joints', [])
         targets = {}
         for name, axis in zip(arm_joints, ('arm_x', 'arm_y')):

@@ -166,3 +166,32 @@ def test_startup_rejects_vibration_then_recovers():
     vibrating=[((x,0,-9.807),(0,0,0)) for x in (.3,-.3)]*30
     assert 'vibration' in startup(vibrating).state
     assert startup(vibrating+[((0,0,-9.807),(0,0,0))]*61).state=='ready'
+
+
+def test_recalibrate_and_settle_without_idle_feedback():
+    from scripts.trot_replay import Replay
+    from scripts.build_inverted import high_step_gaits
+    replay = Replay(list(high_step_gaits())[1],1.)
+    r = replay.runtime
+    r.imu = Reader([1,-2,-3])
+    r.config.update(imu_level=True,foot_lift_mm={'fl':2})
+    def advance(i,roll):
+        r.imu.sample=(i*.02,roll,0.)
+        return replay(i*.02,r.hardware.positions.copy())
+    for i in range(1,34):
+        q=advance(i,.12)
+    with pytest.raises(ValueError,match='Pause'):
+        r.dispatch('imu_recalibrate',{})
+    phase=r.phase_time
+    r.dispatch('manual',{})
+    for i in range(34,65):
+        neutral=advance(i,-.12)
+    assert r.phase_time==phase and r.settle_depth is None
+    for leg in ('fl','fr','rl','rr'):
+        def foot(p):
+            return planar_fk(p[leg+'_hip'],p[leg+'_knee'])
+        assert foot(neutral)==pytest.approx((foot(q)[0],-.284 if leg=='fl' else -.286))
+    assert advance(65,.18)==neutral
+    r.dispatch('imu_recalibrate',{})
+    assert r.imu.sample is None and r.imu.reset_requested.is_set()
+    assert r.config['imu_level'] and r.hardware.positions==neutral

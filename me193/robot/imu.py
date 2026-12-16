@@ -130,6 +130,14 @@ class Reader:
         self.sample = None
         self.state = 'starting'
         self.done = threading.Event()
+        self.reset_requested = threading.Event()
+
+    def recalibrate(self):
+        if self.state.startswith('IMU offline'):
+            raise ValueError('Reconnect the IMU and restart the Pi service first')
+        self.reset_requested.set()
+        self.sample = None
+        self.state = 'waiting for stationary samples'
 
     def transform(self, values):
         return tuple(values[abs(i)-1]*(1 if i>0 else -1) for i in self.axes)
@@ -158,6 +166,12 @@ class Reader:
         stationary = deque(maxlen=60)
         bias = None
         while not self.done.wait(.01):
+            if self.reset_requested.is_set():
+                self.reset_requested.clear()
+                self.sample = None
+                stationary.clear()
+                bias = None
+                filt = Complementary()
             t = time.monotonic()
             acceleration, angular_rate = device.sample()
             acc = self.transform(acceleration)
