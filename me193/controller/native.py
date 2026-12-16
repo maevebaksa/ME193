@@ -279,7 +279,7 @@ class MissionControl(QWidget):
         readout.addStretch()
         pads.addLayout(readout)
         box.addLayout(pads,1)
-        self.gamepad_label=label('Blue dot   Drive     •     Gold ring   Arm','muted')
+        self.gamepad_label=label('Hold L1 + right stick     |     Left / right: shoulder     |     Up / down: elbow (calf)')
         self.gamepad_label.setAlignment(Qt.AlignCenter)
         box.addWidget(self.gamepad_label)
         self.drive_status=label('Select a gait, arm, then hold L1 to move.','muted');self.drive_status.setWordWrap(True);self.drive_status.hide();content.addWidget(visual,3);layout.addLayout(content,1);self.pages.addWidget(page)
